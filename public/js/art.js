@@ -281,6 +281,17 @@ const SDC = {
   cream: P4('#c9c0a3', '#e6ddc2', '#f7f1dc', '#ffffff'),
   leather: P4('#3a2114', '#5c3720', '#7d4e2c', '#a06c42'),
   wood: P4('#4a3018', '#6d4623', '#8f5f30', '#b88450'),
+  petFur: P4('#9b6843', '#c28a59', '#e6c18c', '#fff0d2'),
+  petFurShade: P4('#795031', '#a36c42', '#ca9862', '#e8c18c'),
+  petBrown: P4('#59351e', '#80502b', '#ad713d', '#d29658'),
+  petEar: P4('#663d28', '#905b3b', '#bd8055', '#dfad78'),
+  petShirt: P4('#536078', '#818ba4', '#bbc4d6', '#f1eee0'),
+  petStripeRed: P4('#9d3a32', '#d45642', '#f17a5d', '#ffc09a'),
+  petStripeGold: P4('#9a6a20', '#d19a2e', '#f2cb4f', '#fff0a4'),
+  petStripeBlue: P4('#23677b', '#328da2', '#50bed0', '#a4eced'),
+  petStripeGreen: P4('#3b723d', '#58a24d', '#83cb67', '#c8ef9a'),
+  petScarf: P4('#762b2d', '#b43c40', '#e35c57', '#ffb6a1'),
+  petGold: P4('#875c13', '#be8e24', '#edd15a', '#fff4b0'),
   dark: '#241610'
 };
 
@@ -1423,9 +1434,141 @@ function sd_npc(npc, t) {
   return S;
 }
 
+/* ============================================================
+   은동이 — 1px 고해상도 SD 도트 스프라이트
+   발끝 y=52, 중심 x=40 기준. pet의 물리 좌표에는 손대지 않는다.
+   ============================================================ */
+function sd_pet(pet, t) {
+  const S = sdNew(80, 58);
+  const now = Number.isFinite(t) ? t : 0;
+  const run = Math.abs(pet.vx || 0) > 22 && pet.onGround;
+  const ph = pet.walkPhase || 0;
+  const barkK = Math.max(0, Math.min(1, (pet.barkTimer || 0) / 0.5));
+  const happy = pet.happy > 0;
+  const blink = Math.sin(now * 1.5 + 0.7) > 0.975;
+  const offsetY = (run
+    ? -Math.round(Math.abs(Math.sin(ph)) * 2)
+    : Math.round(Math.sin(now * 2.3) * 0.5)) - Math.round(barkK * 1.5);
+  const headY = 22 + (barkK > 0 ? -Math.round(barkK * 1.2) : 0);
+  const wag = Math.sin(now * (run ? 15 : 6.2)) * (run ? 2.0 : 1.15);
+  const airborne = !pet.onGround;
+
+  /* 꼬리와 먼 쪽 다리 */
+  S.limb(26, 35, 3.0, 19.5, 30.5 + wag, 2.35,
+    (tt, ss) => sdTone(SDC.petBrown, ss * 0.7, 0.2));
+  S.disc(19.5, 30.5 + wag, 3.0, 2.8, (nx, ny) => sdTone(SDC.petFur, nx, ny));
+
+  function drawLeg(hipX, phase, near) {
+    const stride = run ? Math.sin(ph + phase) * 2.4 : (airborne ? Math.sin(phase) * 1.2 : 0);
+    const lift = run ? Math.max(0, Math.cos(ph + phase)) * 1.1 : (airborne ? 1.8 : 0);
+    const footX = hipX + stride;
+    const footY = 49.3 - lift;
+    const fur = near ? SDC.petFur : SDC.petFurShade;
+    S.limb(hipX, 41.2, 3.15, footX, footY - 1.2, 2.55,
+      (tt, ss) => sdToneS(fur, ss));
+    S.disc(footX + 0.8, footY, 3.8, 2.7, (nx, ny) => sdTone(fur, nx, ny));
+    S.dot(footX + 0.5, footY + 1.5, SDC.petBrown[1]);
+    S.dot(footX + 2.2, footY + 1.3, SDC.petBrown[1]);
+  }
+  drawLeg(29.5, Math.PI, false);
+  drawLeg(43.2, 0, false);
+
+  /* 통통한 몸통과 등 패치 */
+  S.disc(37.8, 37.0, 15.0, 10.6, (nx, ny) => sdTone(SDC.petFur, nx, ny));
+  S.disc(39.5, 40.5, 9.4, 5.1, (nx, ny) => sdTone(SDC.petFur, nx * 0.65, ny - 0.25));
+  S.poly([[24, 34], [27, 29], [33, 27], [39, 30], [40, 35], [37, 40], [29, 41], [25, 38]], (x, y) =>
+    sdTone(SDC.petBrown, (x - 32) / 8, (y - 34) / 7));
+  S.limb(28.2, 31.1, 0.9, 34.6, 29.2, 0.9, '#d7a16b');
+
+  /* 알록달록 줄무늬 티셔츠 */
+  S.poly([[30, 31], [36, 28.7], [44, 29.8], [49, 34], [48, 40.7], [44, 43.7], [33, 43.3], [29, 38]], (x, y) =>
+    sdTone(SDC.petShirt, (x - 39) / 10, (y - 35) / 8));
+  const stripes = [
+    { y: 31, x: 33, w: 13, p: SDC.petStripeRed },
+    { y: 33, x: 31, w: 16, p: SDC.petStripeGold },
+    { y: 35, x: 31, w: 16, p: SDC.petStripeBlue },
+    { y: 37, x: 32, w: 14, p: SDC.petStripeGreen }
+  ];
+  for (let i = 0; i < stripes.length; i++) {
+    const band = stripes[i];
+    S.rect(band.x, band.y, band.w, 2, band.p[2]);
+    S.rect(band.x + 1, band.y, band.w - 2, 1, band.p[3]);
+  }
+  S.limb(33, 30, 0.65, 43, 30.5, 0.65, 'rgba(255,255,255,0.55)');
+  S.limb(32, 41.4, 0.8, 46, 41.8, 0.8, SDC.petShirt[0]);
+
+  /* 가까운 쪽 다리 */
+  drawLeg(33.2, 0, true);
+  drawLeg(46.0, Math.PI, true);
+
+  /* 목 스카프와 금빛 인식표 */
+  S.limb(44.6, 28.0, 2.0, 48.4, 34.2, 2.3, (tt, ss) => sdToneS(SDC.petScarf, ss));
+  S.poly([[44, 30], [48, 31], [50, 35], [47, 37], [44, 34]], (x, y) =>
+    sdTone(SDC.petScarf, (x - 47) / 3, (y - 33) / 3));
+  S.disc(48.1, 36.4, 2.2, 2.6, (nx, ny) => sdTone(SDC.petGold, nx, ny));
+  S.dot(47.5, 35.5, '#fff6c4');
+
+  /* 뒤쪽 늘어진 귀와 머리 */
+  S.disc(43.2, headY + 2.0, 3.7, 7.8, (nx, ny) => sdTone(SDC.petEar, nx, ny));
+  S.limb(43.2, headY - 0.5, 1.1, 43.6, headY + 7.2, 1.1, '#d9a078');
+  S.disc(52.0, headY, 12.1, 12.4, (nx, ny) => sdTone(SDC.petFur, nx, ny));
+  S.poly([[45, headY - 7], [48, headY - 11], [51, headY - 9], [54, headY - 11],
+          [59, headY - 7], [57, headY - 3], [49, headY - 3]], (x, y) =>
+    sdTone(SDC.petFur, (x - 52) / 8, (y - headY + 7) / 4));
+
+  /* 가까운 쪽 접힌 귀 */
+  S.disc(61.2, headY + 2.1, 4.1, 8.0, (nx, ny) => sdTone(SDC.petEar, nx, ny));
+  S.limb(61.3, headY - 0.1, 1.25, 61.8, headY + 7.4, 1.15, '#dfab7d');
+
+  /* 눈가의 연갈색 털 패치와 큰 반짝이는 눈 */
+  S.disc(56.6, headY - 1.2, 4.4, 5.0, (nx, ny) => sdTone(SDC.petFurShade, nx, ny));
+  const eyes = [49.5, 56.4];
+  for (let i = 0; i < eyes.length; i++) {
+    const ex = eyes[i], ey = headY - 1.5;
+    if (happy) {
+      S.limb(ex - 2.4, ey + 0.6, 0.9, ex, ey - 1.5, 0.9, '#37241d');
+      S.limb(ex, ey - 1.5, 0.9, ex + 2.4, ey + 0.6, 0.9, '#37241d');
+    } else if (blink) {
+      S.limb(ex - 2.2, ey, 0.85, ex + 2.2, ey, 0.85, '#37241d');
+    } else {
+      S.disc(ex, ey, 2.45, 3.05, '#fffaf0');
+      S.disc(ex + 0.45, ey + 0.45, 1.55, 2.15, '#35231c');
+      S.disc(ex + 0.15, ey - 0.35, 0.95, 1.05, '#ffffff');
+      S.dot(ex + 1.25, ey + 1.1, '#d8eaff');
+    }
+  }
+
+  /* 주둥이와 표정 */
+  S.disc(59.2, headY + 4.5, 7.3, 4.8, (nx, ny) => sdTone(SDC.petFur, nx * 0.72, ny));
+  S.disc(62.0, headY + 4.9, 4.5, 3.0, (nx, ny) => sdTone(SDC.petFur, nx, ny));
+  S.disc(65.3, headY + 2.8, 2.15, 1.85, '#38251e');
+  S.dot(64.6, headY + 2.1, '#fff2dc');
+  S.disc(53.8, headY + 5.2, 2.1, 1.25, 'rgba(255,145,150,0.58)');
+  S.dot(62.3, headY + 5.3, '#8d5a3c');
+  S.dot(64.0, headY + 5.2, '#8d5a3c');
+  if (barkK > 0) {
+    S.disc(61.1, headY + 8.5, 2.8, 3.1, '#4d241f');
+    S.rect(59.9, headY + 6.7, 2.2, 1, '#fff4df');
+    S.disc(61.2, headY + 9.5, 1.55, 1.15, '#f37d88');
+    S.limb(68.4, headY - 0.6, 0.65, 70.2, headY + 1.0, 0.65, '#fff6c4');
+    S.limb(69.0, headY - 3.0, 0.65, 72.0, headY + 0.5, 0.65, '#ffe9a6');
+    S.dot(72.3, headY - 3.7, '#ffffff');
+  } else if (happy) {
+    S.limb(59.2, headY + 7.3, 0.75, 62.3, headY + 8.1, 0.8, '#733628');
+    S.disc(61.8, headY + 8.8, 1.3, 1.0, '#f37d88');
+  } else {
+    S.limb(59.3, headY + 7.4, 0.7, 62.0, headY + 7.8, 0.7, '#80513a');
+  }
+
+  S.meta = { run: run, barkK: barkK, offsetY: offsetY };
+  return S;
+}
+
 /* 스프라이트 기준점: 발끝 y=SD_ANCHOR_Y, 중심 x=SD_ANCHOR_X */
 const SD_ANCHOR_X = 60;
 const SD_ANCHOR_Y = 84;
+const SD_PET_ANCHOR_X = 40;
+const SD_PET_ANCHOR_Y = 52;
 const SD_NPC_CACHE = {};
 
 const Art = {
@@ -3585,110 +3728,19 @@ const Art = {
 
   /* ============================================================
      4단계 — 은동이 (강아지 파트너 펫)
-     크림색 몸 + 갈색 귀·등 패치 + 알록달록 줄무늬 티셔츠
+     플레이어·NPC와 같은 1px SD 래스터와 발끝 기준점
      ============================================================ */
   drawPet(ctx, sx, sy, pet, t) {
-    if (sx < -90 || sx > GAME_W + 90) return;
-    const run = Math.abs(pet.vx) > 22 && pet.onGround;
-    const ph = pet.walkPhase;
-    const idle = Math.sin(t * 2.6) * 0.9;
-    const bounce = run ? -Math.abs(Math.sin(ph)) * 1.7 : idle;
-    const barkK = pet.barkTimer > 0 ? pet.barkTimer / 0.5 : 0;
-
+    if (sx < -90 || sx > GAME_W + 90) return 0;
+    const S = sd_pet(pet, t);
     ctx.save();
-    ctx.translate(Math.round(sx), Math.round(sy + bounce - barkK * 3));
-    ctx.scale(pet.facing, 1);
-    const u = 2;
-    const P = (x, y, w, h, c) => pxRect(ctx, x * u, y * u, w * u, h * u, c);
-
-    const cream = '#f7e6c4', creamSh = '#e2c9a0', creamHi = '#fff7e6';
-    const brown = '#b57a45', brownSh = '#8d5a2e', brownHi = '#d29a63';
-    const stripe = ['#ff7a5a', '#ffd84a', '#4fc0d8', '#8fe07a'];
-
-    /* 꼬리 (뒤) — 흔들흔들 */
-    const wag = Math.sin(t * (run ? 16 : 8)) * 1.6;
-    P(-9.5, -13.5 + wag * 0.4, 2.4, 2.2, brown);
-    P(-11, -12.4 + wag * 0.7, 2.2, 2.2, brownHi);
-    P(-11.6, -10.6 + wag, 2, 2, cream);
-
-    /* 다리 */
-    const legF = run ? Math.sin(ph) * 1.6 : 0;
-    const legB = run ? -Math.sin(ph) * 1.6 : 0;
-    P(-6.2 + legB, -4.6, 3, 4.8, creamSh);
-    P(3.2 + legF, -4.6, 3, 4.8, creamSh);
-    P(-6.4 + legB, -1.2, 3.4, 1.4, brownSh);
-    P(3.0 + legF, -1.2, 3.4, 1.4, brownSh);
-
-    /* 몸통 */
-    P(-7, -12.4, 13, 8.4, cream);
-    P(-6.4, -5.2, 11.4, 1.6, creamSh);
-    P(-6.4, -11.8, 3, 3.4, brownHi);
-
-    /* 알록달록 줄무늬 티셔츠 */
-    for (let i = 0; i < 4; i++) {
-      P(-5.6, -10.6 + i * 1.55, 11.2, 1.25, stripe[i]);
-    }
-    P(-5.6, -10.6, 11.2, 0.5, 'rgba(255,255,255,0.28)');
-
-    /* 목걸이 */
-    P(0.8, -12.2, 6.2, 1.2, '#e04a4a');
-    P(3.4, -11.2, 1.4, 1.4, '#ffd84a');
-
-    /* 머리 */
-    const headTilt = barkK > 0 ? -1.4 : Math.sin(t * 1.8) * 0.5;
-    ctx.save();
-    ctx.translate(0, headTilt);
-    P(2, -20.2, 10.4, 9.4, cream);
-    P(2, -20.6, 10.4, 1.2, creamHi);
-    P(2.2, -12.4, 4, 2, creamSh);
-
-    /* 귀 — 갈색 늘어진 귀 */
-    P(2.0, -21.4, 3.2, 5.2, brown);
-    P(2.6, -20.4, 1.6, 3.2, brownSh);
-    P(8.2, -21.4, 3.2, 4.4, brownHi);
-    P(8.6, -20.6, 1.6, 2.6, brown);
-
-    /* 눈가 갈색 패치 + 눈 */
-    P(5.0, -18.4, 4.2, 3.2, brownHi);
-    const blink = Math.sin(t * 1.5 + 0.7) > 0.975;
-    const happy = pet.happy > 0;
-    if (blink && !happy) {
-      P(6.6, -17.0, 2.2, 0.6, '#2a1c10');
-    } else if (happy) {
-      P(6.5, -17.6, 1.0, 1.4, '#2a1c10');
-      P(8.0, -17.6, 1.0, 1.4, '#2a1c10');
-      P(7.2, -16.6, 1.4, 0.6, '#2a1c10');
-    } else {
-      P(6.8, -17.6, 1.5, 1.8, '#2a1c10');
-      P(7.2, -17.2, 0.7, 0.7, '#ffffff');
-    }
-
-    /* 주둥이 · 코 */
-    P(9.4, -14.6, 3.6, 3.0, creamHi);
-    P(11.6, -14.4, 1.6, 1.5, '#3a2418');
-    P(11.8, -14.2, 0.6, 0.6, '#6b5040');
-
-    /* 입 — 짖을 때는 크게 벌어짐 */
-    if (barkK > 0) {
-      P(8.6, -12.4, 4.6, 2.4, '#5a2a22');
-      P(9.0, -11.6, 3.4, 1.4, '#ff8fa0');
-      P(8.8, -12.6, 4.2, 0.5, '#fff7e6');
-    } else {
-      P(9.6, -12.6, 3.0, 0.6, '#8d5a2e');
-      if (run || happy) P(10.4, -12.2, 1.8, 2.2, '#ff8fa0');
-    }
-
-    /* 볼터치 */
-    P(4.4, -14.4, 1.4, 1.0, 'rgba(255,150,150,0.55)');
+    ctx.translate(Math.round(sx), Math.round(sy + S.meta.offsetY));
+    ctx.scale(pet.facing < 0 ? -1 : 1, 1);
+    ctx.translate(-SD_PET_ANCHOR_X, -SD_PET_ANCHOR_Y);
+    S.outline(SDC.dark, 1, 1);
+    S.blit(ctx, 0, 0);
     ctx.restore();
-
-    /* 짖는 순간의 음파 점 */
-    if (barkK > 0) {
-      ctx.globalAlpha = barkK;
-      pxRect(ctx, 15 * u, -16 * u, 2, 2, '#fffbe6');
-      pxRect(ctx, 17 * u, -18 * u, 2.4, 2.4, '#ffe9a6');
-    }
-    ctx.restore();
+    return S.meta.offsetY;
   },
 
   /* ============================================================
