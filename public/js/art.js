@@ -1448,134 +1448,138 @@ function sd_pet(pet, t) {
   const barkK = Math.max(0, Math.min(1, (pet.barkTimer || 0) / 0.5));
   const happy = pet.happy > 0;
   const blink = Math.sin(now * 1.5 + 0.7) > 0.975;
+  const airborne = !pet.onGround;
   const offsetY = (run
     ? -Math.round(Math.abs(Math.sin(ph)) * 2)
     : Math.round(Math.sin(now * 2.3) * 0.5)) - Math.round(barkK * 1.5);
-  const headY = 22 + (barkK > 0 ? -Math.round(barkK * 1.2) : 0);
-  const wag = Math.sin(now * (run ? 15 : 6.2)) * (run ? 2.0 : 1.15);
-  const airborne = !pet.onGround;
+  const hx = 48;                       // 머리 중심
+  const hy = 19 + (barkK > 0 ? -Math.round(barkK * 1.2) : 0) + (run ? Math.round(Math.sin(ph * 2) * 0.6) : 0);
+  const wag = Math.sin(now * (run ? 15 : 6.2)) * (run ? 2.2 : 1.2);
+  const fur = SDC.petFur;
+  const furSh = SDC.petFurShade;
+  const brown = SDC.petBrown;
 
-  /* 위로 둥글게 말린 통통한 꼬리 — 끝만 갈색 */
-  S.limb(26, 35, 3.7, 20.7, 29.0 + wag * 0.45, 3.7,
-    (tt, ss) => sdTone(SDC.petFurShade, ss * 0.7, 0.15));
-  S.limb(20.7, 29.0 + wag * 0.45, 3.7, 18.0, 23.8 + wag, 3.0,
-    (tt, ss) => sdTone(SDC.petFur, ss * 0.7, 0.1));
-  S.disc(18.2, 23.8 + wag, 3.0, 3.0, (nx, ny) => sdTone(SDC.petBrown, nx, ny));
-  S.dot(17.7, 22.7 + wag, '#d29658');
+  /* ---------- 꼬리 (위로 말림, 끝은 갈색) ---------- */
+  S.limb(26.0, 33.0, 3.5, 20.2, 26.4 + wag * 0.3, 3.3, (tt, ss) => sdTone(furSh, ss * 0.8, 0.1));
+  S.limb(20.2, 26.4 + wag * 0.3, 3.3, 17.6, 20.0 + wag * 0.8, 2.8, (tt, ss) => sdTone(fur, ss * 0.8, -0.1));
+  S.disc(17.4, 19.6 + wag * 0.8, 2.8, 2.8, (nx, ny) => sdTone(brown, nx, ny));
 
+  /* ---------- 다리 ---------- */
   function drawLeg(hipX, phase, near) {
-    const stride = run ? Math.sin(ph + phase) * 3.2 : (airborne ? Math.sin(phase) * 1.2 : 0);
-    const lift = run ? Math.max(0, Math.cos(ph + phase)) * 1.9 : (airborne ? 1.8 : 0);
+    const stride = run ? Math.sin(ph + phase) * 3.2 : (airborne ? Math.sin(phase) * 1.3 : 0);
+    const lift = run ? Math.max(0, Math.cos(ph + phase)) * 2.1 : (airborne ? 1.8 : 0);
     const footX = hipX + stride;
-    const footY = 49.3 - lift;
-    const fur = near ? SDC.petFur : SDC.petFurShade;
-    S.limb(hipX, 41.2, 3.15, footX, footY - 1.2, 2.55,
-      (tt, ss) => sdToneS(fur, ss));
-    S.disc(footX + 0.8, footY, 3.8, 2.7, (nx, ny) => sdTone(fur, nx, ny));
-    S.dot(footX + 0.5, footY + 1.5, SDC.petBrown[1]);
-    S.dot(footX + 2.2, footY + 1.3, SDC.petBrown[1]);
+    const footY = 49.6 - lift;
+    const p = near ? fur : furSh;
+    S.limb(hipX, 40.5, 3.0, footX, footY - 1.4, 2.4, (tt, ss) => sdToneS(p, ss));
+    S.disc(footX + 0.6, footY, 3.4, 2.4, (nx, ny) => sdTone(p, nx, ny));
   }
-  drawLeg(29.5, Math.PI, false);
-  drawLeg(43.2, 0, false);
+  drawLeg(28.5, Math.PI, false);
+  drawLeg(42.0, 0, false);
 
-  /* 통통한 몸통과 등 패치 */
-  S.disc(37.8, 37.0, 15.0, 10.6, (nx, ny) => sdTone(SDC.petFur, nx, ny));
-  S.disc(39.5, 40.5, 9.4, 5.1, (nx, ny) => sdTone(SDC.petFur, nx * 0.65, ny - 0.25));
-  S.poly([[24, 34], [27, 29], [33, 27], [39, 30], [40, 35], [37, 40], [29, 41], [25, 38]], (x, y) =>
-    sdTone(SDC.petBrown, (x - 32) / 8, (y - 34) / 7));
-  S.limb(28.2, 31.1, 0.9, 34.6, 29.2, 0.9, '#d7a16b');
+  /* ---------- 몸통 ---------- */
+  S.disc(34.5, 36.5, 13.6, 9.6, (nx, ny) => sdTone(fur, nx, ny));
+  S.disc(41.5, 39.0, 8.0, 7.6, (nx, ny) => sdTone(fur, nx, ny));
+  S.disc(27.0, 37.5, 8.2, 8.8, (nx, ny) => sdTone(furSh, nx, ny));
+  /* 등 패치 */
+  S.poly([[23, 34.5], [26.5, 29.5], [33.5, 28.5], [39, 30.5], [39.5, 35],
+          [34.5, 39.5], [27, 39.5], [23.5, 37]], (x, y) =>
+    sdTone(brown, (x - 31) / 8, (y - 33) / 7));
 
-  /* 알록달록 줄무늬 티셔츠 */
-  S.poly([[30, 31], [36, 28.7], [44, 29.8], [49, 34], [48, 40.7], [44, 43.7], [33, 43.3], [29, 38]], (x, y) =>
-    sdTone(SDC.petShirt, (x - 39) / 10, (y - 35) / 8));
+  /* ---------- 줄무늬 티셔츠 ---------- */
+  S.poly([[32.5, 30], [38.5, 27.5], [45, 29], [48, 34], [47, 41.5],
+          [42.5, 44.5], [34, 44], [31.5, 40]], (x, y) =>
+    sdTone(SDC.petShirt, (x - 39) / 9, (y - 35) / 8));
   const stripes = [
-    { y: 31, x: 33, w: 13, p: SDC.petStripeRed },
-    { y: 33, x: 31, w: 16, p: SDC.petStripeGold },
-    { y: 35, x: 31, w: 16, p: SDC.petStripeBlue },
-    { y: 37, x: 32, w: 14, p: SDC.petStripeGreen }
+    { y: 30.5, x: 35.5, w: 11, p: SDC.petStripeRed },
+    { y: 33, x: 33.5, w: 14.5, p: SDC.petStripeGold },
+    { y: 35.5, x: 33, w: 15, p: SDC.petStripeBlue },
+    { y: 38, x: 33.5, w: 13.5, p: SDC.petStripeGreen }
   ];
   for (let i = 0; i < stripes.length; i++) {
-    const band = stripes[i];
-    S.rect(band.x, band.y, band.w, 2, band.p[2]);
-    S.rect(band.x + 1, band.y, band.w - 2, 1, band.p[3]);
+    const b = stripes[i];
+    S.rect(b.x, b.y, b.w, 2, b.p[2]);
+    S.rect(b.x + 1, b.y, b.w - 2, 1, b.p[3]);
   }
-  S.limb(33, 30, 0.65, 43, 30.5, 0.65, 'rgba(255,255,255,0.55)');
-  S.limb(32, 41.4, 0.8, 46, 41.8, 0.8, SDC.petShirt[0]);
+  S.limb(34.5, 42.5, 0.8, 46, 42.8, 0.8, SDC.petShirt[0]);
 
-  /* 가까운 쪽 다리 */
-  drawLeg(33.2, 0, true);
-  drawLeg(46.0, Math.PI, true);
+  /* ---------- 가까운 쪽 다리 ---------- */
+  drawLeg(32.0, 0, true);
+  drawLeg(44.5, Math.PI, true);
 
-  /* 옆면에서 볼 아래로 축 처지는 납작한 물방울 귀 */
-  S.poly([[44, headY - 4], [40.5, headY - 3.6], [38.4, headY - 0.4],
-          [38, headY + 4.8], [39.2, headY + 10.4], [42.4, headY + 13.2],
-          [45.2, headY + 10], [46.4, headY + 5], [46, headY]], (x, y) =>
-    sdTone(SDC.petEar, (x - 42) / 4, (y - headY - 3) / 10));
-  S.poly([[59.6, headY - 5], [63.1, headY - 4], [66, headY - 1],
-          [67, headY + 4], [66.1, headY + 10], [63.8, headY + 13.2],
-          [60.8, headY + 10], [59.3, headY + 5], [59, headY]], (x, y) =>
-    sdTone(SDC.petEar, (x - 63) / 4, (y - headY - 3) / 10));
+  /* ---------- 머리 ---------- */
+  S.disc(hx, hy, 10.2, 9.8, (nx, ny) => sdTone(fur, nx, ny));
 
-  /* 머리 폭을 줄여 몸통·목과 균형을 맞춤 */
-  S.disc(52.0, headY, 10.6, 12.4, (nx, ny) => sdTone(SDC.petFur, nx, ny));
-  S.poly([[45, headY - 7], [48, headY - 11], [51, headY - 9], [54, headY - 11],
-          [59, headY - 7], [57, headY - 3], [49, headY - 3]], (x, y) =>
-    sdTone(SDC.petFur, (x - 52) / 8, (y - headY + 7) / 4));
+  /* ---------- 접힌 귀 (머리 위 좌우에서 바깥으로 축 처짐) ---------- */
+  S.poly([[hx - 2.6, hy - 9.4], [hx - 8.6, hy - 8.6], [hx - 11.6, hy - 5.0],
+          [hx - 11.8, hy + 0.6], [hx - 10.0, hy + 3.4], [hx - 7.4, hy + 1.6],
+          [hx - 6.2, hy - 3.0], [hx - 4.4, hy - 6.6]], (x, y) =>
+    sdTone(brown, (x - hx + 9) / 3.2, (y - hy) / 6));
+  S.poly([[hx + 2.6, hy - 9.4], [hx + 8.8, hy - 8.6], [hx + 11.8, hy - 5.0],
+          [hx + 12.0, hy + 0.6], [hx + 10.2, hy + 3.4], [hx + 7.6, hy + 1.6],
+          [hx + 6.4, hy - 3.0], [hx + 4.6, hy - 6.6]], (x, y) =>
+    sdTone(brown, (x - hx - 9) / 3.2, (y - hy) / 6));
+  /* 귀와 머리 경계를 1px 어둡게 */
+  S.limb(hx + 5.4, hy - 7.6, 0.55, hx + 6.2, hy - 1.0, 0.55, SDC.petBrown[0]);
+  S.limb(hx + 6.2, hy - 1.0, 0.55, hx + 6.6, hy + 1.6, 0.55, SDC.petBrown[0]);
+  S.poly([[hx - 6.0, hy - 7.2], [hx - 9.2, hy - 6.0], [hx - 10.3, hy - 2.6],
+          [hx - 9.4, hy + 0.6], [hx - 7.9, hy - 0.8], [hx - 7.3, hy - 4.2]], (x, y) =>
+    sdTone(SDC.petEarInner, (x - hx + 8) / 1.8, (y - hy) / 4));
+  S.poly([[hx + 6.2, hy - 7.2], [hx + 9.4, hy - 6.0], [hx + 10.5, hy - 2.6],
+          [hx + 9.6, hy + 0.6], [hx + 8.1, hy - 0.8], [hx + 7.5, hy - 4.2]], (x, y) =>
+    sdTone(SDC.petEarInner, (x - hx - 8) / 1.8, (y - hy) / 4));
 
-  /* 연한 살구색 귀 안쪽 */
-  S.poly([[41.5, headY + 0.4], [43.8, headY + 1.5], [44.1, headY + 6.2],
-          [42.5, headY + 10], [40.7, headY + 7], [40.5, headY + 3]], (x, y) =>
-    sdTone(SDC.petEarInner, (x - 42.3) / 2, (y - headY - 4) / 6));
-  S.poly([[62, headY + 0.2], [64.4, headY + 1.5], [64.9, headY + 6.5],
-          [63.2, headY + 10], [61.2, headY + 7], [60.8, headY + 3]], (x, y) =>
-    sdTone(SDC.petEarInner, (x - 63) / 2, (y - headY - 4) / 6));
+  /* ---------- 주둥이 ---------- */
+  S.disc(hx + 5.5, hy + 5.0, 4.3, 3.2, (nx, ny) => sdTone(fur, nx * 0.7, ny));
+  S.disc(hx + 6.3, hy + 5.4, 2.9, 2.3, (nx, ny) => sdTone(fur, nx, ny));
+  /* 코 */
+  S.disc(hx + 7.8, hy + 2.9, 2.0, 1.5, '#3b2720');
+  S.dot(hx + 7.2, hy + 2.4, '#96736a');
 
-  /* 목 스카프와 금빛 인식표 — 턱 아래에서 가슴까지 보이게 */
-  S.limb(43.4, headY + 10.8, 1.8, 50.5, headY + 13.6, 2.0,
-    (tt, ss) => sdToneS(SDC.petScarf, ss));
-  S.poly([[47, headY + 12], [51, headY + 13], [50, headY + 18],
-          [47.5, headY + 16.5]], (x, y) => sdTone(SDC.petScarf, (x - 49) / 2, (y - headY - 14) / 3));
-  S.disc(49.8, headY + 16.2, 1.9, 2.3, (nx, ny) => sdTone(SDC.petGold, nx, ny));
-  S.dot(49.2, headY + 15.3, '#fff6c4');
-
-  /* 한쪽 눈 크기의 연갈색 패치와 주둥이 쪽으로 모인 눈동자 */
-  S.disc(59.3, headY - 2.0, 2.7, 3.4, (nx, ny) => sdTone(SDC.petEyePatch, nx, ny));
-  const eyes = [53.3, 59.3];
-  for (let i = 0; i < eyes.length; i++) {
-    const ex = eyes[i], ey = headY - 2.3;
+  /* ---------- 눈 ---------- */
+  const eyeY = hy - 2.0;
+  function eye(ex, w, h) {
     if (happy) {
-      S.limb(ex - 2.4, ey + 0.6, 0.9, ex, ey - 1.5, 0.9, '#37241d');
-      S.limb(ex, ey - 1.5, 0.9, ex + 2.4, ey + 0.6, 0.9, '#37241d');
-    } else if (blink) {
-      S.limb(ex - 2.2, ey, 0.85, ex + 2.2, ey, 0.85, '#37241d');
-    } else {
-      S.disc(ex + 0.1, ey + 0.1, 2.15, 2.25, '#35231c');
-      S.disc(ex - 0.55, ey - 0.8, 0.9, 0.95, '#fffdf3');
-      S.disc(ex + 0.9, ey + 1.05, 0.58, 0.62, '#ffffff');
+      S.limb(ex - w * 0.6, eyeY + 0.9, 0.8, ex, eyeY - 1.4, 0.8, '#3a2a20');
+      S.limb(ex, eyeY - 1.4, 0.8, ex + w * 0.6, eyeY + 0.9, 0.8, '#3a2a20');
+      return;
     }
+    if (blink) {
+      S.limb(ex - w * 0.6, eyeY + 0.3, 0.85, ex + w * 0.6, eyeY + 0.3, 0.85, '#3a2a20');
+      return;
+    }
+    S.disc(ex, eyeY, w, h, '#33231b');
+    S.disc(ex - w * 0.3, eyeY - h * 0.34, 1.1, 1.15, '#fffdf3');
+    S.disc(ex + w * 0.32, eyeY + h * 0.34, 0.6, 0.64, '#ffffff');
+  }
+  eye(hx - 2.9, 1.7, 2.1);
+  eye(hx + 2.7, 1.95, 2.35);
+
+  /* ---------- 볼터치 · 입 ---------- */
+  S.disc(hx - 5.0, hy + 2.2, 1.85, 1.15, 'rgba(255,150,150,0.45)');
+  if (barkK > 0) {
+    S.disc(hx + 6.4, hy + 8.0, 2.4, 2.6, '#4d241f');
+    S.rect(hx + 5.3, hy + 6.6, 2.2, 1, '#fff4df');
+    S.disc(hx + 6.5, hy + 8.8, 1.35, 0.95, '#f37d88');
+    S.limb(hx + 13.4, hy - 1.4, 0.6, hx + 15.0, hy + 0.2, 0.6, '#fff6c4');
+    S.limb(hx + 14.0, hy - 3.8, 0.6, hx + 16.8, hy - 0.4, 0.6, '#ffe9a6');
+    S.dot(hx + 17.1, hy - 4.6, '#ffffff');
+  } else if (happy) {
+    S.limb(hx + 5.4, hy + 6.6, 0.7, hx + 7.2, hy + 7.4, 0.75, '#733628');
+    S.limb(hx + 7.2, hy + 7.4, 0.7, hx + 8.8, hy + 6.4, 0.7, '#733628');
+    S.disc(hx + 7.4, hy + 8.1, 1.05, 0.8, '#f37d88');
+  } else {
+    S.limb(hx + 5.6, hy + 6.7, 0.62, hx + 7.2, hy + 7.1, 0.62, '#7d5138');
+    S.limb(hx + 7.2, hy + 7.1, 0.62, hx + 8.8, hy + 6.3, 0.62, '#7d5138');
   }
 
-  /* 주둥이와 표정 */
-  S.disc(59.2, headY + 4.5, 7.3, 4.8, (nx, ny) => sdTone(SDC.petFur, nx * 0.72, ny));
-  S.disc(62.0, headY + 4.9, 4.5, 3.0, (nx, ny) => sdTone(SDC.petFur, nx, ny));
-  S.disc(65.3, headY + 2.8, 2.15, 1.85, '#38251e');
-  S.dot(64.6, headY + 2.1, '#fff2dc');
-  S.disc(53.8, headY + 5.2, 2.1, 1.25, 'rgba(255,145,150,0.58)');
-  S.dot(62.3, headY + 5.3, '#8d5a3c');
-  S.dot(64.0, headY + 5.2, '#8d5a3c');
-  if (barkK > 0) {
-    S.disc(61.1, headY + 8.5, 2.8, 3.1, '#4d241f');
-    S.rect(59.9, headY + 6.7, 2.2, 1, '#fff4df');
-    S.disc(61.2, headY + 9.5, 1.55, 1.15, '#f37d88');
-    S.limb(68.4, headY - 0.6, 0.65, 70.2, headY + 1.0, 0.65, '#fff6c4');
-    S.limb(69.0, headY - 3.0, 0.65, 72.0, headY + 0.5, 0.65, '#ffe9a6');
-    S.dot(72.3, headY - 3.7, '#ffffff');
-  } else if (happy) {
-    S.limb(59.2, headY + 7.3, 0.75, 62.3, headY + 8.1, 0.8, '#733628');
-    S.disc(61.8, headY + 8.8, 1.3, 1.0, '#f37d88');
-  } else {
-    S.limb(59.3, headY + 7.4, 0.7, 62.0, headY + 7.8, 0.7, '#80513a');
-  }
+  /* ---------- 스카프 · 인식표 ---------- */
+  S.limb(hx - 6.4, hy + 9.2, 1.9, hx + 1.4, hy + 11.6, 2.1, (tt, ss) => sdToneS(SDC.petScarf, ss));
+  S.poly([[hx - 2.0, hy + 10.8], [hx + 1.4, hy + 11.6], [hx + 0.4, hy + 16.2],
+          [hx - 1.8, hy + 14.6]], (x, y) =>
+    sdTone(SDC.petScarf, (x - hx) / 2, (y - hy - 12.5) / 3));
+  S.disc(hx - 0.2, hy + 14.6, 1.8, 2.1, (nx, ny) => sdTone(SDC.petGold, nx, ny));
+  S.dot(hx - 0.8, hy + 13.7, '#fff6c4');
 
   S.meta = { run: run, barkK: barkK, offsetY: offsetY };
   return S;
