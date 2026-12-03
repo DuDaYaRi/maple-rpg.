@@ -1,0 +1,1220 @@
+'use strict';
+/* 단풍 RPG 로직 스모크 테스트 (헤드리스) — 배포 전 검증용 */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const root = path.join(__dirname, '..', 'public', 'js');
+
+/* ---------- 브라우저 스텁 ---------- */
+const gradient = { addColorStop() {} };
+const ctx = new Proxy({}, {
+  get(t, k) {
+    if (k in t) return t[k];
+    if (k === 'measureText') return () => ({ width: 42 });
+    if (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern') return () => gradient;
+    if (k === 'getImageData') return () => ({ data: [] });
+    if (k === 'canvas') return canvasEl;
+    return () => {};
+  },
+  set(t, k, v) { t[k] = v; return true; }
+});
+
+function el(id) {
+  return {
+    id,
+    _html: '',
+    set innerHTML(v) { this._html = v; },
+    get innerHTML() { return this._html; },
+    textContent: '',
+    style: { setProperty() {} },
+    classList: { add() {}, remove() {}, contains() { return false; } },
+    addEventListener() {},
+    querySelectorAll() { return []; },
+    querySelector() { return el('sub'); },
+    getBoundingClientRect() { return { left: 0, top: 0, width: 960, height: 540 }; },
+    clientWidth: 960
+  };
+}
+const canvasEl = el('game');
+canvasEl.getContext = () => ctx;
+const elCache = {};
+
+const store = {};
+const sandbox = {
+  console,
+  Math, JSON, Object, Array, String, Number, Boolean, Date, isFinite, parseInt, parseFloat,
+  setTimeout: (fn) => { /* 즉시 실행하지 않음 */ return 0; },
+  clearTimeout() {},
+  performance: { now: () => Date.now() },
+  requestAnimationFrame() { return 0; },
+  localStorage: {
+    getItem: (k) => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: (k) => { delete store[k]; }
+  },
+  document: {
+    getElementById: (id) => {
+      if (id === 'game') return canvasEl;
+      if (!elCache[id]) elCache[id] = el(id);
+      return elCache[id];
+    },
+    addEventListener() {},
+    querySelectorAll() { return []; }
+  },
+  AudioContext: undefined
+};
+sandbox.window = sandbox;
+sandbox.globalThis = sandbox;
+sandbox.window.addEventListener = (name, fn) => { (sandbox.__handlers = sandbox.__handlers || {})[name] = fn; };
+sandbox.location = { reload() {} };
+vm.createContext(sandbox);
+
+for (const f of ['util.js', 'story.js', 'art.js', 'entities.js', 'ui.js', 'main.js']) {
+  vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sandbox, { filename: f });
+}
+
+/* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
+Object.assign(sandbox, vm.runInContext(
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, Sound, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES })',
+  sandbox));
+
+/* ---------- 테스트 유틸 ---------- */
+let pass = 0, fail = 0;
+function ok(cond, label, extra) {
+  if (cond) { pass++; console.log('  ✓ ' + label); }
+  else { fail++; console.log('  ✗ ' + label + (extra !== undefined ? '  → ' + JSON.stringify(extra) : '')); }
+}
+const G = sandbox.Game;
+const Input = sandbox.Input;
+const MAPS = sandbox.MAPS;
+const ITEMS = sandbox.ITEMS;
+const Player = sandbox.Player;
+const Monster = sandbox.Monster;
+
+function step(n, dt) {
+  dt = dt || 1 / 60;
+  for (let i = 0; i < n; i++) {
+    G.time += dt;
+    G.update(dt);
+    Input.endFrame();
+  }
+}
+function press(act) { Input.justDown.add(act); Input.down.add(act); }
+function release(act) { Input.down.delete(act); }
+function tap(act) { press(act); }
+
+/* ---------- 0. 초기화 ---------- */
+console.log('\n[0] 초기화 / 저장 마이그레이션');
+sandbox.__handlers.load();
+ok(!!G.player && G.player.level === 1, 'Game.init 후 플레이어 생성', G.player && G.player.level);
+
+// v1 세이브(장비 필드 없음) 병합
+const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 480,
+  potions: { hp: 4, mp: 2 }, hp: 100, mp: 30, mapId: 'hill', x: 600, y: 452, deaths: 1 };
+store['maple-rpg-save-v1'] = JSON.stringify(v1);
+const loaded = sandbox.Save.load();
+ok(loaded && loaded.v === 5 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v5 승격)');
+ok(loaded.mats && loaded.foods && Array.isArray(loaded.buffs), 'v1 세이브 → mats/foods/buffs 기본값 병합');
+ok(loaded.story && loaded.story.ch === 1 && loaded.story.guitar === 1, 'v1 세이브 → story 기본값 병합');
+ok(loaded.equip && loaded.equip.weapon === null && loaded.equip.hat === null, 'v1 세이브 → equip 기본값 병합');
+const p2 = new Player(loaded);
+ok(p2.level === 7 && p2.maxHp > 0 && p2.inv && Object.keys(p2.inv).length === 0, 'v1 세이브로 플레이어 복원 (에러 없음)');
+// 깨진 세이브도 예외 없이
+const pBad = new Player({ level: 3, inv: [1, 2], equip: 'oops' });
+ok(pBad.level === 3 && typeof pBad.inv === 'object', '깨진 inv/equip 형태도 안전하게 처리');
+
+/* ---------- 1. 2단 점프 ---------- */
+console.log('\n[1] 2단 점프');
+G.player.mapId = 'town';
+G.player.x = 400; G.player.y = 452; G.player.vx = 0; G.player.vy = 0;
+G.player.onGround = true; G.player.jumps = 0; G.player.dead = false;
+G.monsters = []; G.hazards = [];
+tap('jump'); step(1);
+ok(G.player.vy < -600, '1단 점프 상승 (vy=' + Math.round(G.player.vy) + ')');
+step(6);
+const before = G.player.vy;
+tap('jump'); step(1);
+ok(G.player.jumps === 2, '공중에서 점프 키 재입력 → jumps=2');
+ok(G.player.vy < before + 100 && G.player.vy <= -500, '2단 점프로 상승력 회복 (vy=' + Math.round(G.player.vy) + ')');
+ok(G.effects.filter(e => e.type === 'cloud').length > 0, '구름/바람 도트 파티클 생성');
+tap('jump'); step(1);
+ok(G.player.jumps === 2, '3번째 점프는 불가 (2단 고정)');
+let guard = 0;
+while (!G.player.onGround && guard++ < 300) step(1);
+ok(G.player.onGround && G.player.jumps === 0, '착지 후 점프 횟수 리셋');
+
+/* ---------- 2. 3연타 콤보 ---------- */
+console.log('\n[2] 3연타 콤보');
+const realRandom = Math.random;
+Math.random = () => 0.5;   // 크리티컬/변동 제거 → 계수만 검증
+G.player.mapId = 'hill';
+G.player.x = 500; G.player.y = 452; G.player.onGround = true; G.player.dead = false;
+G.player.attackCd = 0; G.player.comboStep = 0; G.player.comboTimer = 0;
+const dummy = new Monster('slime', 560, 452);
+dummy.hp = 100000; dummy.maxHp = 100000;
+G.monsters = [dummy];
+
+function comboHit() {
+  G.player.attackCd = 0;
+  G.player.attackTimer = 0;
+  G.player.hitDone = false;
+  const hp0 = dummy.hp;
+  tap('attack');
+  step(1);
+  const st = G.player.attackStep;
+  let n = 0;
+  while (!G.player.hitDone && n++ < 40) step(1);
+  return { step: st, dmg: hp0 - dummy.hp, mult: sandbox.COMBO_MULT[st - 1] };
+}
+const h1 = comboHit();
+ok(h1.step === 1, '1타 = 기본 베기 (step 1)');
+const h2 = comboHit();
+ok(h2.step === 2, '2타 = 올려 베기 (step 2)');
+const h3 = comboHit();
+ok(h3.step === 3, '3타 = 강력한 찌르기 (step 3)');
+ok(h3.dmg > h2.dmg && Math.abs(h3.dmg / h1.dmg - 1.5) < 0.08, `데미지 계수 100/110/150% (${h1.dmg} → ${h2.dmg} → ${h3.dmg})`);
+Math.random = realRandom;
+// 콤보 윈도우 만료
+G.player.comboTimer = 0; G.player.comboStep = 0;
+G.player.attackCd = 0; tap('attack');
+step(1);
+G.player.attackTimer = 0; G.player.hitDone = true;
+for (let i = 0; i < 40; i++) step(1);   // 0.66초 대기 → 윈도우(0.4s) 만료
+const restep = (() => { G.player.attackCd = 0; tap('attack'); return G.player.attackStep; })();
+ok(restep === 1, '0.4초 경과 후 1타로 리셋', restep);
+
+/* ---------- 3. 장비 ---------- */
+console.log('\n[3] 장비 드롭·장착');
+const p = G.player;
+const atk0 = p.atk, hp0 = p.maxHp;
+p.addItem('wood_sword', 1);
+p.addItem('maple_hat', 1);
+ok(p.itemCount('wood_sword') === 1, '아이템 획득 (수련자의 목검)');
+ok(p.toggleEquip('wood_sword') === 'equip', '무기 장착');
+ok(p.equip.weapon === 'wood_sword', '무기 슬롯 반영');
+ok(Math.round(p.atk - atk0) === 7, '공격력 +7 반영', Math.round(p.atk - atk0));
+p.toggleEquip('maple_hat');
+ok(p.equip.hat === 'maple_hat' && p.maxHp - hp0 === 25 + 0, '모자 장착 → 최대HP +25 (& +1 공격력)', p.maxHp - hp0);
+ok(Math.round(p.atk - atk0) === 8, '모자 공격력 +1 포함 총 +8');
+ok(p.toggleEquip('wood_sword') === 'unequip', '같은 장비 클릭 → 해제');
+ok(p.equip.weapon === null && Math.round(p.atk - atk0) === 1, '해제 시 공격력 원복');
+p.equip.weapon = 'steel_sword';
+ok(p.atk > atk0, '강철 롱소드 장착 시 공격력 상승');
+// 저장/복원
+const save = p.toSave();
+const p3 = new Player(JSON.parse(JSON.stringify(save)));
+ok(p3.equip.weapon === 'steel_sword' && p3.inv.wood_sword === 1, '장비·가방 저장/복원');
+
+/* ---------- 4. 보스 ---------- */
+console.log('\n[4] 보스맵 / 킹슬라임');
+const hillPt = MAPS.hill.portals.find(x => x.to === 'boss');
+ok(!!hillPt && hillPt.x > 1400 && hillPt.y < 200, '언덕 우측 최상단에 보스 포탈', hillPt);
+ok(!!MAPS.boss && MAPS.boss.spawns[0].type === 'boss', '보스맵 "버섯 숲 깊은 곳" + 보스 스폰');
+G.player.mapId = 'boss';
+G.buildMonsters();
+G.player.x = 400; G.player.y = 452; G.player.onGround = true; G.player.hp = G.player.maxHp; G.player.invuln = 0;
+const boss = G.monsters[0];
+ok(boss.isBoss && boss.name === '킹슬라임' && boss.maxHp === 900, '킹슬라임 스폰 (HP 900)');
+
+const seen = { slam: false, jump: false, summon: false };
+let hazardSeen = 0;
+/* 결정적 난수로 보스 패턴을 돌려 테스트가 확률에 흔들리지 않게 한다 */
+const _randRestore = Math.random;
+let _randSeed = 20261203;
+Math.random = () => (_randSeed = (_randSeed * 1103515245 + 12345) % 2147483648) / 2147483648;
+for (let i = 0; i < 60 * 30; i++) {
+  G.time += 1 / 60;
+  G.update(1 / 60);
+  Input.endFrame();
+  if (boss.phase === 'slam_wind') seen.slam = true;
+  if (boss.phase === 'jump_air' || boss.phase === 'jump_wind') seen.jump = true;
+  if (boss.phase === 'summon_wind') seen.summon = true;
+  hazardSeen = Math.max(hazardSeen, G.hazards.length);
+  if (G.player.dead) { G.player.dead = false; G.player.hp = G.player.maxHp; G.paused = false; }
+}
+Math.random = _randRestore;
+ok(seen.slam, '패턴: 지면 강타 사용');
+ok(seen.jump, '패턴: 점프 쿵 찍기 사용');
+ok(hazardSeen >= 2, '지진 파동(좌/우) 생성', hazardSeen);
+
+// 소환 패턴은 확률에 기대지 않고 조건을 고정해 검증
+G.monsters = G.monsters.filter(m => !m.minion);
+Math.random = () => 0.05;
+G.player.dead = false; G.player.x = boss.x + 90; G.player.y = 452; G.player.onGround = true;
+boss.phase = 'idle'; boss.actionCd = 0; boss.pose = 'stand';
+G.time += 1 / 60; G.update(1 / 60); Input.endFrame();
+ok(boss.phase === 'summon_wind', '패턴: 미니언 소환 선택');
+for (let i = 0; i < 90; i++) { G.time += 1 / 60; G.update(1 / 60); Input.endFrame(); }
+ok(G.monsters.filter(m => m.minion && m.state !== 'dead').length >= 2, '미니언 2마리 소환', G.monsters.filter(m => m.minion).length);
+Math.random = realRandom;
+
+// 지진은 점프로 회피, 지상에서는 피격
+function shockTest(airborne) {
+  const pl = G.player;
+  pl.mapId = 'boss';
+  pl.hp = 300; pl.invuln = 0; pl.dead = false; pl.vx = 0;
+  pl.x = 500;
+  pl.y = airborne ? 400 : 452;
+  pl.vy = 0;
+  pl.onGround = !airborne;
+  pl.jumps = airborne ? 2 : 0;
+  G.monsters = [];   // 접촉 피해와 분리해 파동만 검사
+  G.hazards = [{ kind: 'shock', x: 500, y: 452, dir: 1, speed: 430, w: 30, h: 20, dmg: 30, life: 2, maxLife: 2, hit: false }];
+  G.paused = false;        // 앞선 보스 테스트에서 사망 → 일시정지 남는 것 방지
+  sandbox.UI.panel = null;
+  const before = pl.hp;
+  G.time += 1 / 60;
+  G.update(1 / 60);
+  Input.endFrame();
+  return before - pl.hp;
+}
+const groundDmg = shockTest(false);
+const airDmg = shockTest(true);
+ok(groundDmg > 0, '지면 강타 파동 → 지상 플레이어 피격', groundDmg);
+ok(airDmg === 0, '지면 강타 파동 → 점프 중이면 회피', airDmg);
+// 보스 처치 보상
+G.player.mapId = 'boss';
+G.buildMonsters();
+const b2 = G.monsters[0];
+G.drops = [];
+const exp0 = G.player.exp, lv0 = G.player.level;
+b2.hp = 1;
+b2.takeDamage(50, b2.x - 20, 'basic', false, G, { step: 3, knock: 2 });
+ok(b2.state === 'dead', '보스 처치');
+ok(G.drops.some(d => d.kind === 'equip' && d.itemId === 'king_crown'), '킹슬라임 왕관 확정 드롭');
+ok(G.drops.filter(d => d.kind === 'meso').length >= 20, '대량 메소 드롭', G.drops.filter(d => d.kind === 'meso').length);
+ok(G.player.exp > exp0 || G.player.level > lv0, '보스 EXP 획득');
+ok(G.bossDefeat > 0, '처치 축하 연출 트리거');
+
+/* ---------- 5. 일반 몬스터 장비 드롭 ---------- */
+console.log('\n[5] 장비 드롭 확률 테이블');
+let drops = 0;
+for (let i = 0; i < 4000; i++) if (sandbox.rollEquip('slime')) drops++;
+ok(drops > 250 && drops < 550, `슬라임 장비 드롭률 ≈10% (${(drops / 4000 * 100).toFixed(1)}%)`);
+ok(sandbox.rollEquip('boss') === 'king_crown', '보스 드롭표 = 왕관 확정');
+let badItem = null;
+for (const type of Object.keys(sandbox.EQUIP_DROPS)) {
+  for (const [id] of sandbox.EQUIP_DROPS[type].items) {
+    const it = sandbox.ITEMS[id];
+    if (!it || (it.slot !== 'weapon' && it.slot !== 'hat')) badItem = id;
+  }
+}
+ok(!badItem, '모든 드롭 아이템 정의/슬롯 유효', badItem);
+
+/* ---------- 6. 장비 드롭 주워오기 ---------- */
+console.log('\n[6] 장비 드롭 획득 처리');
+G.player.mapId = 'town';
+G.buildMonsters();
+G.player.x = 300;
+const beforeInv = G.player.itemCount('mush_hat');
+G.pickup(new sandbox.Drop('equip', G.player.x, G.player.y - 20, 0, 'mush_hat'));
+ok(G.player.itemCount('mush_hat') === beforeInv + 1, '장비 드롭 획득 → 인벤토리 증가');
+ok(sandbox.UI.toasts.some(t => String(t.msg).includes('버섯 모자')), '획득 토스트 표시');
+
+/* ---------- 7. 전체 프레임 렌더 스모크 ---------- */
+console.log('\n[7] 렌더 스모크 (모든 맵)');
+let renderErr = null;
+try {
+  for (const id of ['town', 'hill', 'boss']) {
+    G.player.mapId = id;
+    G.buildMonsters();
+    G.player.x = id === 'boss' ? 300 : 400;
+    G.player.y = 452; G.player.onGround = true; G.player.dead = false;
+    sandbox.UI.panel = null;
+    for (let i = 0; i < 30; i++) { G.time += 1 / 60; G.update(1 / 60); G.draw(); Input.endFrame(); }
+  }
+  sandbox.UI.openStats();
+  G.draw();
+  sandbox.UI.closePanel();
+} catch (e) { renderErr = e; }
+ok(!renderErr, '3개 맵 + 스탯창 렌더 예외 없음', renderErr && (renderErr.message + ' @ ' + (renderErr.stack || '').split('\n')[1]));
+
+/* ---------- 8. v2 → v3 마이그레이션 ---------- */
+console.log('\n[8] v2 → v3 세이브 마이그레이션');
+const v2 = {
+  v: 2, level: 9, exp: 3, str: 12, dex: 6, ap: 1, hpBonus: 0, meso: 900,
+  potions: { hp: 3, mp: 1 }, inv: { steel_sword: 1 }, equip: { weapon: 'steel_sword', hat: null },
+  hp: 80, mp: 20, mapId: 'town', x: 300, y: 452, deaths: 0
+};
+store['maple-rpg-save-v1'] = JSON.stringify(v2);
+const m3 = sandbox.Save.load();
+ok(m3.v === 5, 'v2 세이브 → v5 승격', m3.v);
+ok(m3.mats && typeof m3.mats === 'object' && !Array.isArray(m3.mats), 'mats 기본값 병합');
+ok(m3.foods && typeof m3.foods === 'object' && !Array.isArray(m3.foods), 'foods 기본값 병합');
+ok(Array.isArray(m3.buffs) && m3.buffs.length === 0, 'buffs 기본값 병합');
+ok(m3.equip.weapon === 'steel_sword' && m3.inv.steel_sword === 1 && m3.meso === 900, 'v2 장비·가방·메소 보존');
+const pv2 = new Player(m3);
+ok(pv2.level === 9 && pv2.equip.weapon === 'steel_sword' && Object.keys(pv2.mats).length === 0, 'v2 세이브 복원 정상');
+// v3 저장 라운드트립 (재료/요리/버프)
+const FOODS_T = sandbox.FOODS;
+pv2.addMat('herb', 3);
+pv2.addFood('grilled_carp', 1);
+pv2.applyBuff({ kind: 'atk', value: 5, time: 60 }, FOODS_T.grilled_carp);
+const save3 = pv2.toSave();
+const pv3 = new Player(JSON.parse(JSON.stringify(save3)));
+const pv3raw = new Player(Object.assign(JSON.parse(JSON.stringify(save3)), { buffs: [] }));
+ok(pv3.matCount('herb') === 3 && pv3.foodCount('grilled_carp') === 1, 'v3 재료·요리 저장/복원');
+ok(pv3.buffs.length === 1 && pv3.buffs[0].kind === 'atk' && Math.round(pv3.atk - pv3raw.atk) === 5, 'v3 버프 저장/복원 + 공격력 반영');
+ok(pv3raw.equip.weapon === 'steel_sword' && pv3raw.maxHp === pv3.maxHp, '버프 외 스탯은 그대로');
+
+/* ---------- 9. 낚시 (연못 · 타이밍) ---------- */
+console.log('\n[9] 낚시 — 찌 · 입질 · 타이밍');
+const RECIPES_T = sandbox.RECIPES;
+const MATERIALS_T = sandbox.MATERIALS;
+const FISH_TABLE_IDS = sandbox.FISH_TABLE.map(f => f.id);
+G.player.dead = false;
+G.player.mapId = 'town';
+G.buildMonsters();
+G.player.x = 2150; G.player.y = 452; G.player.onGround = true; G.player.vx = 0;
+ok(!!MAPS.town.fishing && MAPS.town.width > MAPS.town.fishing.waterX + MAPS.town.fishing.waterW, '단풍마을에 연못+부두 영역 정의');
+ok(!!G.fishingZone(), '부두 위에서 낚시존 인식', G.fishingZone() && G.fishingZone().x);
+G.player.x = 300;
+ok(!G.fishingZone(), '마을 안쪽에서는 낚시존 아님');
+ok(G.startFishing() === false && G.fish.state === 'idle', '부두 밖에서는 낚시 시작 불가');
+G.player.x = 2150; G.player.y = 452; G.player.onGround = true; G.player.vx = 0;
+
+const randSaved = Math.random;
+Math.random = () => 0.5;      // waitT = 1.85s 고정
+const beforeCarp = G.player.matCount('carp');
+ok(G.startFishing() === true, 'F / 클릭으로 낚시 시작');
+ok(G.fish.state === 'cast', '찌 던지기(cast) 상태', G.fish.state);
+step(30);
+ok(G.fish.state === 'wait', '찌가 물에 떠 대기(wait)', G.fish.state);
+let fguard = 0;
+while (G.fish.state === 'wait' && fguard++ < 400) step(1);
+ok(G.fish.state === 'bite', '입질 발생(bite) — ! 표시 + 물보라', G.fish.state);
+tap('interact'); step(1);
+ok(G.fish.state === 'reel', '입질 타이밍에 F → 낚아채기 성공', G.fish.state);
+const caughtId = G.fish.result;
+ok(!!MATERIALS_T[caughtId] && G.player.matCount(caughtId) === 1, '어획물 획득 (' + caughtId + ')', G.player.mats);
+ok(FISH_TABLE_IDS.includes(caughtId), '어획물은 어획표 안의 재료', caughtId);
+ok(G.fish.perfect === true, '빠른 반응 → PERFECT 판정');
+step(40);
+ok(G.fish.state === 'idle', '성공 후 대기 상태 복귀');
+
+// 놓치기: 입질 창을 넘기면 재료가 늘지 않는다
+G.startFishing();
+step(30);
+fguard = 0;
+while (G.fish.state === 'wait' && fguard++ < 400) step(1);
+const matSum = () => Object.keys(G.player.mats).reduce((a, k) => a + G.player.mats[k], 0);
+const beforeMiss = matSum();
+fguard = 0;
+while (G.fish.state === 'bite' && fguard++ < 400) step(1);
+ok(G.fish.state === 'miss', '입질 시간 초과 → 놓침(miss)', G.fish.state);
+ok(matSum() === beforeMiss, '놓치면 어획물 없음');
+step(80);
+// 던져 둔 채 F를 다시 누르면 거둔다
+G.startFishing();
+step(30);
+tap('interact'); step(1);
+ok(G.fish.state === 'idle', '대기 중 F → 낚싯대 거두기');
+Math.random = randSaved;
+
+/* ---------- 10. 채집 · 재생성 ---------- */
+console.log('\n[10] 채집 포인트 (약초 · 단풍 열매)');
+G.player.mapId = 'town';
+G.buildMonsters();
+ok(G.gathers.length === MAPS.town.gathers.length && G.gathers.length >= 4, '마을 채집 포인트 생성', G.gathers.length);
+const herbNode = G.gathers.find(g => g.kind === 'herb');
+G.player.x = herbNode.x; G.player.y = herbNode.y; G.player.onGround = true;
+const beforeHerb = G.player.matCount('herb');
+ok(G.nearGather() && G.nearGather().id === herbNode.id, '채집 포인트 근접 인식');
+tap('jump'); step(1);
+const herbAfterSpace = G.player.matCount('herb');
+ok(herbAfterSpace > beforeHerb, 'Space로 약초 채집', herbAfterSpace);
+ok(!herbNode.ready && herbNode.timer > 0, '채집 후 비활성 + 재생성 타이머');
+ok(G.player.onGround, '채집 입력은 점프로 이어지지 않음');
+ok(!G.nearGather(), '비활성 포인트는 상호작용 대상이 아님');
+tap('interact'); step(1);
+ok(G.player.matCount('herb') === herbAfterSpace, '비활성 상태에서 F는 효과 없음', G.player.matCount('herb'));
+herbNode.timer = 0.2;
+step(20);
+ok(herbNode.ready === true, '일정 시간 뒤 재생성');
+tap('interact'); step(1);
+ok(G.player.matCount('herb') > herbAfterSpace, 'F로도 채집 가능', G.player.matCount('herb'));
+const berryNode = G.gathers.find(g => g.kind === 'maple_berry');
+ok(!!berryNode, '단풍 열매 포인트 존재');
+G.player.x = berryNode.x; G.player.y = berryNode.y;
+tap('interact'); step(1);
+ok(G.player.matCount('maple_berry') >= 1, '단풍 열매 획득');
+
+/* ---------- 11. 몬스터 전리품 ---------- */
+console.log('\n[11] 몬스터 전리품 드롭');
+G.player.mapId = 'hill';
+G.buildMonsters();
+G.drops = [];
+const gelBefore = G.player.matCount('slime_gel');
+Math.random = () => 0.1;   // 전리품 확률 통과
+const lootSlime = G.monsters.find(m => m.type === 'slime');
+lootSlime.hp = 1;
+lootSlime.takeDamage(50, lootSlime.x - 10, 'basic', false, G, { step: 1 });
+const matDrops = G.drops.filter(d => d.kind === 'mat');
+ok(matDrops.length >= 1, '슬라임 처치 → 재료 드롭', matDrops.map(d => d.itemId));
+ok(matDrops.some(d => d.itemId === 'slime_gel'), '슬라임 방울 드롭 포함');
+const gelDrop = matDrops.find(d => d.itemId === 'slime_gel');
+G.pickup(gelDrop);
+ok(G.player.matCount('slime_gel') === gelBefore + gelDrop.amount, '전리품 획득 → 재료 증가', G.player.matCount('slime_gel'));
+const mush = G.monsters.find(m => m.type === 'mushroom');
+if (mush) {
+  G.drops = [];
+  mush.hp = 1;
+  mush.takeDamage(50, mush.x - 10, 'basic', false, G, { step: 1 });
+  ok(G.drops.some(d => d.kind === 'mat' && d.itemId === 'mush_cap'), '주황버섯 처치 → 버섯 갓 드롭');
+}
+const pig = G.monsters.find(m => m.type === 'pig');
+if (pig) {
+  G.drops = [];
+  pig.hp = 1;
+  pig.takeDamage(50, pig.x - 10, 'basic', false, G, { step: 1 });
+  ok(G.drops.some(d => d.kind === 'mat' && d.itemId === 'ribbon'), '리본돼지 처치 → 리본 조각 드롭');
+}
+Math.random = randSaved;
+
+/* ---------- 12. 제작 · 요리 · 버프 ---------- */
+console.log('\n[12] 제작대 / 요리솥 · 버프');
+G.player.mapId = 'town';
+G.buildMonsters();
+G.player.x = 900; G.player.y = 452; G.player.onGround = true;
+G.player.equip.weapon = null;
+G.player.equip.hat = null;
+G.player.buffs = [];
+G.player.foods = {};
+G.player.mats = { carp: 4, herb: 8, mush_cap: 2, maple_berry: 6, pearl: 1, golden_carp: 2, rainbow_trout: 2, slime_gel: 1, ribbon: 2 };
+G.player.hp = 10; G.player.invuln = 0;
+ok(G.craft('pearl_sword') === false, '재료 부족(진주 1/2) → 제작 거부');
+ok(G.player.itemCount('pearl_sword') === 0, '실패 시 아이템 생성 없음');
+G.player.mats.pearl = 2;
+ok(G.craft('grilled_carp') === true, '붕어구이 제작');
+ok(G.player.foodCount('grilled_carp') === 1, '요리 인벤토리 +1');
+ok(G.player.matCount('carp') === 2 && G.player.matCount('herb') === 7, '재료 차감 (붕어 2 · 약초 1)', [G.player.matCount('carp'), G.player.matCount('herb')]);
+ok(G.craft('mushroom_stew') === true && G.player.foodCount('mushroom_stew') === 1, '버섯 스튜 제작');
+ok(G.craft('pearl_sword') === true, '진주 단풍검 제작');
+ok(G.player.itemCount('pearl_sword') === 1 && G.player.matCount('pearl') === 0, '진주 2개 소모 → 검 획득');
+ok(G.craft('guardian_hat') === false, '진주가 없어 수호자 모자는 제작 불가');
+ok(G.craft('red_potion') === true && G.player.potions.hp >= 3, '소모품(빨간 포션 3개) 제작', G.player.potions.hp);
+ok(G.craft('blue_potion') === true && G.player.potions.mp >= 3, '파란 포션 제작', G.player.potions.mp);
+
+// 제작 장비 장착 + 도트 외형 데이터
+const atkEq = G.player.atk;
+ok(G.player.toggleEquip('pearl_sword') === 'equip', '진주 단풍검 착용');
+ok(G.player.equip.weapon === 'pearl_sword' && Math.round(G.player.atk - atkEq) === 22, '공격력 +22 반영', Math.round(G.player.atk - atkEq));
+ok(ITEMS.pearl_sword.rare === 2 && ITEMS.pearl_sword.slot === 'weapon', '제작 장비 정의(레어·무기 슬롯)');
+ok(!!sandbox.Art.weaponStyle('pearl_sword') && sandbox.Art.weaponStyle('pearl_sword').kind === 'pearl', '진주 단풍검 전용 무기 도트 스타일');
+G.player.mats.herb = 5; G.player.mats.rainbow_trout = 2; G.player.mats.pearl = 1;
+ok(G.craft('guardian_hat') === true && G.player.itemCount('guardian_hat') === 1, '단풍 수호자 모자 제작');
+const hpEq = G.player.maxHp;
+G.player.toggleEquip('guardian_hat');
+ok(G.player.equip.hat === 'guardian_hat' && G.player.maxHp - hpEq === 55, '모자 착용 → 최대HP +55', G.player.maxHp - hpEq);
+
+// 요리 섭취 → 버프
+G.player.buffs = [];
+G.player.hp = 10;
+const atkNoBuff = G.player.atk;
+tap('food'); step(1);
+ok(G.player.foodCount('grilled_carp') === 0, '3번 키로 첫 번째 요리 섭취', G.player.foods);
+ok(G.player.hp > 10, '붕어구이 → HP 회복', G.player.hp);
+ok(G.player.buffs.length === 1 && G.player.buffs[0].kind === 'atk', '공격력 버프 적용');
+ok(Math.round(G.player.atk - atkNoBuff) === 5, '공격력 +5 반영', Math.round(G.player.atk - atkNoBuff));
+ok(G.player.buffs[0].time > 50, '버프 남은 시간 기록', G.player.buffs[0].time);
+ok(G.eat('grilled_carp') === false, '요리가 없으면 섭취 불가');
+
+// 시간 감소 · 만료
+const atkBuffVal = G.player.atk;
+G.player.buffs[0].time = 0.1;
+step(15);
+ok(G.player.buffs.length === 0, '시간이 지나면 버프 만료');
+ok(Math.round(G.player.atk) === Math.round(atkBuffVal - 5), '만료 시 공격력 원복', Math.round(G.player.atk));
+
+// 버섯 스튜: 최대HP/방어
+G.player.buffs = [];
+const maxHp0 = G.player.maxHp;
+ok(G.eat('mushroom_stew') === true, '버섯 스튜 섭취');
+ok(G.player.maxHp - maxHp0 === 30, '최대HP +30 반영', G.player.maxHp - maxHp0);
+ok(G.player.buffs.some(b => b.kind === 'def'), '방어 버프 적용');
+const bHp = G.player.hp;
+G.player.hp = G.player.maxHp; G.player.invuln = 0;
+const hpBeforeHit = G.player.hp;
+G.player.takeDamage(100, G.player.x + 60, G);
+ok(hpBeforeHit - G.player.hp === 85, '방어 버프 → 받는 피해 15% 감소', hpBeforeHit - G.player.hp);
+ok(bHp > 0, '스튜 HP 회복 처리');
+
+// 황금 잉어 회: 공격력 + 크리티컬
+G.player.buffs = [];
+G.player.foods.golden_carp_sashimi = 1;
+ok(G.eat('golden_carp_sashimi') === true, '황금 잉어 회 섭취');
+ok(G.player.buffs.some(b => b.kind === 'atk' && b.value === 12) && G.player.buffs.some(b => b.kind === 'crit'), '공격력 +12 · 크리티컬 버프');
+ok(Math.abs(G.player.buffCrit - 0.18) < 1e-6, '크리티컬 +18%p', G.player.buffCrit);
+
+/* ---------- 13. 렌더 스모크 (낚시터 · 제작 창) ---------- */
+console.log('\n[13] 렌더 스모크 (낚시터 · 제작/스탯 창)');
+let renderErr2 = null;
+try {
+  G.player.mapId = 'town';
+  G.buildMonsters();
+  G.player.x = 2150; G.player.y = 452; G.player.onGround = true; G.player.dead = false;
+  G.player.hp = G.player.maxHp;
+  sandbox.UI.panel = null; G.paused = false;
+  G.startFishing();
+  for (let i = 0; i < 120; i++) { G.time += 1 / 60; G.update(1 / 60); G.draw(); Input.endFrame(); }
+  sandbox.UI.openCraft();
+  G.draw();
+  sandbox.UI.renderCraft();
+  sandbox.UI.closePanel();
+  sandbox.UI.openStats();
+  G.draw();
+  sandbox.UI.closePanel();
+  G.player.mapId = 'hill'; G.buildMonsters(); G.draw();
+} catch (e) { renderErr2 = e; }
+ok(!renderErr2, '낚시 연출 + 제작/스탯 창 렌더 예외 없음', renderErr2 && (renderErr2.message + ' @ ' + (renderErr2.stack || '').split('\n')[1]));
+ok(sandbox.UI.panel === null && G.paused === false, '창 닫기 후 일시정지 해제');
+
+/* ---------- 14. 은동이 펫 ---------- */
+console.log('\n[14] 은동이 — 추적 · 자동 회수 · 멍!');
+const Pet = sandbox.Pet;
+const StoryT = sandbox.Story;
+G.player.story = sandbox.normalizeStory(null);
+G.player.mapId = 'town';
+G.buildMonsters();
+G.player.dead = false;
+G.player.hp = G.player.maxHp;
+G.paused = false;
+sandbox.UI.panel = null;
+G.player.x = 400; G.player.y = 452; G.player.vx = 0; G.player.onGround = true;
+G.pet = new Pet();
+G.pet.placeNear(G);
+ok(G.pet.ready && Math.abs(G.pet.x - G.player.x) < 80, '은동이 소환 — 주인 곁', [Math.round(G.pet.x), G.player.x]);
+
+G.player.x = 760;
+for (let i = 0; i < 120; i++) { G.time += 1 / 60; G.update(1 / 60); Input.endFrame(); }
+ok(Math.abs(G.pet.x - (G.player.x - G.player.facing * 38)) < 80, '플레이어를 부드럽게 따라옴', [Math.round(G.pet.x), Math.round(G.player.x)]);
+
+G.drops = [];
+G.player.x = 1000; G.player.facing = 1;
+G.pet.x = 962; G.pet.y = 452; G.pet.state = 'follow'; G.pet.target = null;
+const herbBefore = G.player.matCount('herb');
+const lootD = new sandbox.Drop('mat', 860, 452, 2, 'herb');
+lootD.grounded = true;
+G.drops.push(lootD);
+let fetched = false;
+for (let i = 0; i < 240; i++) {
+  G.time += 1 / 60; G.update(1 / 60); Input.endFrame();
+  if (!G.drops.includes(lootD)) { fetched = true; break; }
+}
+ok(fetched && G.player.matCount('herb') === herbBefore + 2, '떨어진 전리품을 달려가 자동 회수', [G.player.matCount('herb'), herbBefore]);
+
+G.player.mapId = 'hill';
+G.buildMonsters();
+G.player.x = 700; G.player.y = 452; G.player.onGround = true; G.player.dead = false;
+G.pet.placeNear(G);
+const mob = G.monsters.find(m => m.type === 'slime');
+mob.x = G.pet.x + 50; mob.y = 452; mob.hp = 500; mob.maxHp = 500; mob.vx = 0; mob.state = 'walk';
+const mobHp0 = mob.hp;
+G.pet.barkCd = 0;
+const barked = G.pet.bark(G);
+ok(barked && mob.hp < mobHp0, 'Q "멍!" — 주변 몬스터 소량 대미지', [mobHp0, mob.hp]);
+ok(Math.abs(mob.vx) > 100, '짖기 → 몬스터 밀쳐내기(넉백)', Math.round(mob.vx));
+ok(G.pet.barkCd > 5, '짖기 쿨타임 부여', G.pet.barkCd);
+const mobHp1 = mob.hp;
+G.pet.bark(G);
+ok(mob.hp === mobHp1, '쿨타임 중 재사용 불가');
+ok(G.effects.some(e => e.type === 'bark'), '음파 이펙트 생성');
+
+/* ---------- 15. 기타 선율 스킬 ---------- */
+console.log('\n[15] 기타 선율 스킬 (E)');
+G.player.mapId = 'hill';
+G.buildMonsters();
+G.player.dead = false; G.paused = false;
+sandbox.UI.panel = null;
+G.player.x = 600; G.player.y = 452; G.player.onGround = true;
+G.player.hp = 20; G.player.mp = G.player.maxMp; G.melodyCd = 0;
+G.player.story = sandbox.normalizeStory(null);
+const tgt = G.monsters[0];
+tgt.x = 650; tgt.y = 452; tgt.hp = 100000; tgt.maxHp = 100000; tgt.state = 'walk';
+const tgtHp = tgt.hp, mp0 = G.player.mp;
+const played = G.playMelody();
+ok(played === true, 'E 키 — 기타 선율 발동');
+ok(G.player.mp === mp0 - 20, 'MP 20 소모', [mp0, G.player.mp]);
+ok(tgt.hp < tgtHp, '주변 정령(몬스터) 범위 대미지');
+ok(G.player.hp > 20, '플레이어 HP 소량 회복', Math.round(G.player.hp));
+ok(G.melodyCd > 8, '선율 쿨타임', G.melodyCd);
+ok(G.effects.some(e => e.type === 'note') && G.effects.some(e => e.type === 'melody'), '음표 · 선율 파티클 생성');
+const tgtHp2 = tgt.hp;
+G.playMelody();
+ok(tgt.hp === tgtHp2, '쿨타임 중 재발동 불가');
+
+/* ---------- 16. 마을 모닥불 ---------- */
+console.log('\n[16] 마을 모닥불');
+G.player.mapId = 'town';
+G.buildMonsters();
+G.player.dead = false; G.paused = false;
+sandbox.UI.panel = null;
+G.player.story = sandbox.normalizeStory(null);
+const cf = MAPS.town.campfire;
+ok(!!cf && cf.x > 0 && cf.y === MAPS.town.groundY, '단풍마을에 모닥불 배치', cf);
+G.player.x = 300; G.player.y = 452;
+ok(!G.nearCampfire(), '멀리 있으면 상호작용 불가');
+G.player.x = cf.x; G.player.y = cf.y;
+ok(!!G.nearCampfire(), '모닥불 근접 인식');
+Input.justDown.add('up'); Input.down.add('up');
+step(1);
+ok(sandbox.UI.panel === 'campfire' && G.paused === true, '↑ 키로 모닥불 창 열기');
+Input.down.delete('up');
+G.player.hp = 10; G.player.mp = 0;
+sandbox.UI.fireAction('rest');
+ok(G.player.hp === G.player.maxHp && G.player.mp === G.player.maxMp, '휴식 → HP·MP 완전 회복');
+sandbox.UI.fireAction('play');
+ok(!G.player.story.played, '조각이 없으면 연주 불가');
+sandbox.UI.closePanel();
+ok(G.paused === false, '창 닫기 → 게임 재개');
+
+/* ---------- 17. 4장 통합 스토리 ---------- */
+console.log('\n[17] 4장 통합 스토리 — 모닥불 · 악보 · 자장가 · 합주');
+G.player.mapId = 'town';
+G.buildMonsters();
+G.player.dead = false; G.paused = false;
+sandbox.UI.panel = null;
+G.player.story = sandbox.normalizeStory(null);
+const S = G.player.story;
+ok(StoryT.chapter().n === 1 && S.ch === 1, '1장 시작 — 모닥불에 불을 붙이며');
+ok(StoryT.goals(StoryT.chapter(), S).length === 3, '1장 목표 3개');
+
+sandbox.UI.openNpc(MAPS.town.npcs.find(n => n.id === 'healer'));
+sandbox.UI.closePanel();
+sandbox.UI.openNpc(MAPS.town.npcs.find(n => n.id === 'shop'));
+sandbox.UI.closePanel();
+ok(S.greet.healer && S.greet.shop, '마리·덕팔과 인사', S.greet);
+
+StoryT.onKill('slime'); StoryT.onKill('mushroom'); StoryT.onKill('pig');
+ok(S.hunt === 3, '사냥 3마리 목표', S.hunt);
+
+G.player.mats = { carp: 4, herb: 4 };
+G.craft('grilled_carp');
+ok(G.player.foodCount('grilled_carp') === 1, '첫 요리 제작');
+const deliverId = sandbox.UI.deliverFoodId();
+ok(deliverId === 'grilled_carp', '주민에게 배달할 요리 인식', deliverId);
+sandbox.UI.deliverFood(MAPS.town.npcs.find(n => n.id === 'shop'));
+ok(S.cleared.includes(1) && S.pieces.ember === true, '1장 클리어 → 멜로디 조각 「불씨」');
+ok(S.ch === 2, '2장 시작 — 물가에 뜬 첫 번째 음표', S.ch);
+ok(!!G.storyBanner && G.storyBanner.title.includes('1장'), '1장 클리어 배너 표시');
+
+G.player.mapId = 'town';
+G.buildMonsters();
+G.player.x = 2150; G.player.y = 452; G.player.onGround = true; G.player.dead = false;
+G.pet.placeNear(G);
+const savedRandom2 = Math.random;
+Math.random = () => 0.5;
+G.startFishing();
+step(30);
+let guard2 = 0;
+while (G.fish.state === 'wait' && guard2++ < 400) step(1);
+ok(G.fish.state === 'bite', '2장: 낚시 입질');
+tap('interact'); step(1);
+ok(G.drops.some(d => d.kind === 'score'), '2장: 잃어버린 악보가 물 위에 등장');
+let gotScore = false;
+for (let i = 0; i < 420; i++) {
+  G.time += 1 / 60; G.update(1 / 60); Input.endFrame();
+  if (S.fish >= 1) { gotScore = true; break; }
+}
+ok(gotScore, '은동이가 악보를 물어 와 목표 달성', S.fish);
+Math.random = savedRandom2;
+
+ok(StoryT.playAtCampfire() === true, '모닥불에서 멜로디 조각 연주');
+ok(S.guitar === 2, '기타 선율 각성 (2단계)', S.guitar);
+ok(S.ch === 3 && S.pieces.water, '2장 클리어 → 물빛 음표', S.ch);
+
+ok(S.ch === 3, '3장 — 어둠 속 버섯 숲의 자장가');
+G.player.mapId = 'boss';
+G.buildMonsters();
+G.player.dead = false; sandbox.UI.panel = null; G.paused = false;
+G.player.hp = G.player.maxHp;
+const bossT = G.monsters[0];
+bossT.hp = 1;
+bossT.takeDamage(50, bossT.x - 20, 'basic', false, G, { step: 3 });
+ok(S.cleared.includes(3) && S.ch === 4, '킹슬라임 진정 → 3장 클리어', [S.ch, S.cleared]);
+ok(S.bloom === 2 && S.pieces.lullaby, '수호 단풍나무 2단계 개화 + 자장가', [S.bloom, S.pieces]);
+
+ok(S.ch === 4 && !S.ending, '4장 — 마을의 합주');
+ok(StoryT.pieceCount() === 3, '멜로디 조각 3개', StoryT.pieceCount());
+const fin = StoryT.finale();
+ok(fin === true && S.ending === true && S.pieces.chorus, '모닥불 합주 → 엔딩 + 합주 조각');
+ok(G.finaleT > 0, '엔딩 축제 연출 시작');
+ok(StoryT.chapter().n === 4 && StoryT.state().ending, '엔딩 후 자유 플레이 유지');
+const finSave = G.player.toSave();
+ok(finSave.v === 5 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v5 세이브에 스토리 완료 저장');
+const pBack = new sandbox.Player(JSON.parse(JSON.stringify(finSave)));
+ok(pBack.story.ending && pBack.story.guitar === 2 && pBack.story.pieces.lullaby, 'v4 세이브 → 스토리 복원');
+
+/* ---------- 18. v3 → v4 세이브 호환성 ---------- */
+console.log('\n[18] v3 → v4 세이브 호환성');
+const v3save = {
+  v: 3, level: 12, exp: 5, str: 10, dex: 8, ap: 2, hpBonus: 1, meso: 1200,
+  potions: { hp: 4, mp: 2 }, inv: { pearl_sword: 1 }, equip: { weapon: 'pearl_sword', hat: 'guardian_hat' },
+  mats: { carp: 3, herb: 2 }, foods: { grilled_carp: 1 }, buffs: [{ kind: 'atk', value: 5, time: 30 }],
+  hp: 150, mp: 40, mapId: 'hill', x: 500, y: 452, deaths: 2
+};
+store['maple-rpg-save-v1'] = JSON.stringify(v3save);
+const m4 = sandbox.Save.load();
+ok(m4.v === 5, 'v3 → v5 승격', m4.v);
+ok(m4.story && m4.story.ch === 1 && m4.story.bloom === 1 && !m4.story.ending, 'v3 세이브에 story 기본값 병합', m4.story);
+ok(m4.mats.carp === 3 && m4.foods.grilled_carp === 1 && m4.buffs.length === 1, 'v3 재료·요리·버프 보존');
+const p4 = new sandbox.Player(m4);
+ok(p4.level === 12 && p4.equip.weapon === 'pearl_sword' && p4.matCount('carp') === 3, 'v3 세이브 복원 정상');
+const pbad = new sandbox.Player({ level: 3, story: { ch: 99, pieces: 'x', cleared: [7, 'a', 2], guitar: 5, bloom: 9 } });
+ok(pbad.story.ch === 3 && pbad.story.guitar === 2 && pbad.story.bloom === 2, '깨진 story → 안전 정규화', pbad.story);
+
+/* ---------- 19. 렌더 스모크 (모닥불 · 은동이 · 선율) ---------- */
+console.log('\n[19] 렌더 스모크 (모닥불 창 · 은동이 · 선율 · 엔딩)');
+let renderErr3 = null;
+try {
+  G.player.mapId = 'town';
+  G.buildMonsters();
+  G.player.dead = false; G.player.hp = G.player.maxHp; G.paused = false;
+  sandbox.UI.panel = null;
+  G.player.x = MAPS.town.campfire.x; G.player.y = 452; G.player.onGround = true;
+  G.pet.placeNear(G);
+  G.player.story = sandbox.normalizeStory({ ch: 4, cleared: [1, 2, 3], pieces: { ember: true, water: true, lullaby: true }, guitar: 2, bloom: 2 });
+  G.player.guitarTimer = 1;
+  G.melodyCd = 0;
+  G.player.mp = G.player.maxMp;
+  G.playMelody();
+  for (let i = 0; i < 60; i++) { G.time += 1 / 60; G.update(1 / 60); G.draw(); Input.endFrame(); }
+  sandbox.UI.openCampfire();
+  G.draw();
+  sandbox.UI.closePanel();
+  sandbox.UI.openNpc(MAPS.town.npcs[0]);
+  G.draw();
+  sandbox.UI.closePanel();
+  G.player.mapId = 'hill'; G.buildMonsters(); G.draw();
+  G.player.mapId = 'boss'; G.buildMonsters(); G.draw();
+  G.player.mapId = 'town'; G.buildMonsters();
+  StoryT.finale();
+  for (let i = 0; i < 30; i++) { G.time += 1 / 60; G.update(1 / 60); G.draw(); Input.endFrame(); }
+} catch (e) { renderErr3 = e; }
+ok(!renderErr3, '모닥불 · 은동이 · 선율 · 엔딩 렌더 예외 없음', renderErr3 && (renderErr3.message + ' @ ' + (renderErr3.stack || '').split('\n')[1]));
+
+
+/* ---------- 20. 5단계: 1차 전직 · 장비 강화 · 수집 도감 · 2차 보스 ---------- */
+console.log('\n[20] 1차 전직 / 장비 강화 / 수집 도감 / 별빛 고원 & 2차 보스');
+const JOBS_T = sandbox.JOBS;
+const ENHANCE_T = sandbox.ENHANCE;
+const DEX_T = sandbox.DEX;
+
+/* v4 → v5 마이그레이션 */
+const v4save = {
+  v: 4, level: 6, exp: 0, str: 8, dex: 6, ap: 0, hpBonus: 0, meso: 500,
+  potions: { hp: 2, mp: 2 }, inv: { steel_sword: 2 }, equip: { weapon: 'steel_sword', hat: null },
+  mats: { pearl: 1 }, foods: {}, buffs: [],
+  story: { ch: 1, cleared: [], pieces: {}, guitar: 1, bloom: 1, ending: false },
+  hp: 90, mp: 30, mapId: 'town', x: 300, y: 452, deaths: 0
+};
+store['maple-rpg-save-v1'] = JSON.stringify(v4save);
+const m5 = sandbox.Save.load();
+ok(m5.v === 5, 'v4 세이브 → v5 승격', m5.v);
+ok(m5.job === null && m5.enh && Object.keys(m5.enh).length === 0, 'v5: 직업/강화 기본값 병합');
+ok(m5.codex && Object.keys(m5.codex.monsters).length === 0 && Array.isArray(Object.keys(m5.codex)), 'v5: 도감 기본값 병합');
+const p5 = new Player(m5);
+ok(p5.level === 6 && p5.equip.weapon === 'steel_sword' && p5.itemCount('steel_sword') === 2, 'v4 자산(장비·가방) 보존');
+ok(p5.jobName === '초보자', '전직 전 직업명 = 초보자');
+// 깨진 v5 필드도 안전하게
+const pBad5 = new Player({ level: 3, job: 'dragon', enh: { steel_sword: 99, nope: 3 }, codex: { monsters: { slime: -2, ghost: 4 } } });
+ok(pBad5.job === null && pBad5.enh.steel_sword === 7 && !pBad5.enh.nope, '깨진 job/enh 정규화');
+ok(!pBad5.codex.monsters.slime && !pBad5.codex.monsters.ghost, '깨진 codex 정규화');
+
+/* 전직 */
+G.player = new Player({ level: 12, meso: 6000, inv: { steel_sword: 1 }, equip: { weapon: 'steel_sword', hat: null } });
+G.player.mapId = 'town';
+G.buildMonsters();
+G.paused = false;
+sandbox.UI.panel = null;
+G.player.hp = G.player.maxHp;
+const atkNoJob = G.player.atk, hpNoJob = G.player.maxHp, mpNoJob = G.player.maxMp;
+G.player.level = 4;
+ok(G.chooseJob('warrior') === false && G.player.job === null, 'Lv.5 미만 → 전직 불가');
+G.player.level = 12;
+ok(G.chooseJob('warrior') === true && G.player.job === 'warrior', '전직 완료 — 전사');
+ok(G.player.jobName === '전사', '직업명 반영 (HUD/스탯창)');
+ok(Math.round(G.player.atk - atkNoJob) === 5, '전사 공격력 +5', Math.round(G.player.atk - atkNoJob));
+ok(G.player.maxHp - hpNoJob === 60, '전사 최대HP +60', G.player.maxHp - hpNoJob);
+const svJob = G.player.toSave();
+const pj = new Player(JSON.parse(JSON.stringify(svJob)));
+ok(pj.job === 'warrior' && pj.jobName === '전사' && pj.jobData.color, '직업 세이브/복원');
+ok(JOBS_T.warrior.skills[0].key === 'R' && JOBS_T.warrior.skills[1].key === 'T', '직업 스킬 R · T 배정');
+
+/* 전사 스킬: 돌진(관통) · 회전베기(광역) */
+G.player.mapId = 'hill';
+G.buildMonsters();
+const dummyA = new Monster('slime', 700, 452);
+dummyA.hp = 100000; dummyA.maxHp = 100000;
+G.monsters = [dummyA];
+G.player.x = 600; G.player.y = 452; G.player.facing = 1; G.player.onGround = true;
+G.player.mp = G.player.maxMp; G.player.jsCd = [0, 0]; G.player.attackCd = 0;
+const dashX0 = G.player.x, dashHp0 = dummyA.hp, mp0js = G.player.mp;
+ok(G.castJobSkill(0) === true, 'R — 전사 돌진 발동');
+ok(G.player.mp === mp0js - JOBS_T.warrior.skills[0].mp, '돌진 MP 소모', G.player.mp);
+step(24);
+ok(G.player.x > dashX0 + 60, '돌진으로 전방 이동', Math.round(G.player.x - dashX0));
+ok(dummyA.hp < dashHp0, '돌진 관통 피해', dashHp0 - dummyA.hp);
+ok(G.player.jsCd[0] > 0, '돌진 쿨다운 부여');
+const dashHp1 = dummyA.hp;
+ok(G.castJobSkill(0) === false && dummyA.hp === dashHp1, '쿨다운 중 재사용 불가');
+G.player.jsCd[1] = 0; G.player.mp = G.player.maxMp;
+dummyA.x = G.player.x + 70; dummyA.y = 452; dummyA.hp = 100000;
+const whirlHp0 = dummyA.hp;
+ok(G.castJobSkill(1) === true, 'T — 회전베기 발동');
+ok(dummyA.hp < whirlHp0, '회전베기 360도 광역 피해', whirlHp0 - dummyA.hp);
+ok(G.effects.some(e => e.type === 'whirl'), '회전베기 회오리 이펙트');
+
+/* 궁수 스킬: 속사(연사) · 관통 화살 */
+ok(G.chooseJob('archer') === true && G.player.job === 'archer', '직업 변경 — 궁수');
+ok(Math.abs(G.player.critChance - (0.12 + 0.06)) < 1e-6, '궁수 크리티컬 +6%p', G.player.critChance);
+G.player.mapId = 'hill';
+G.buildMonsters();
+const tgtArcher = new Monster('pig', 1100, 452);
+tgtArcher.hp = 100000; tgtArcher.maxHp = 100000;
+G.monsters = [tgtArcher];
+G.player.x = 700; G.player.y = 452; G.player.onGround = true; G.player.facing = 1;
+G.player.mp = G.player.maxMp; G.player.jsCd = [0, 0]; G.shots = [];
+ok(G.castJobSkill(0) === true, 'R — 속사 발동');
+ok(G.shots.length === 5, '화살 5발 생성', G.shots.length);
+const rapidHp0 = tgtArcher.hp;
+step(60);
+ok(tgtArcher.hp < rapidHp0, '속사 화살이 원거리 적중', rapidHp0 - tgtArcher.hp);
+ok(G.shots.length < 5, '화살은 명중/비행 후 소멸');
+G.player.jsCd = [0, 0]; G.player.mp = G.player.maxMp; G.shots = [];
+const tgtB = new Monster('slime', 1000, 452);
+tgtB.hp = 100000; tgtB.maxHp = 100000;
+G.monsters = [tgtArcher, tgtB];
+tgtArcher.x = 1000; tgtB.x = 1060;
+const pierceHp0 = tgtArcher.hp + tgtB.hp;
+ok(G.castJobSkill(1) === true, 'T — 관통 화살 발동');
+ok(G.shots[0] && G.shots[0].pierce === 3 && G.shots[0].big === true, '관통 화살 속성 (관통 3)');
+step(40);
+ok(tgtArcher.hp + tgtB.hp < pierceHp0 - 1, '관통 화살 다중 적중', pierceHp0 - (tgtArcher.hp + tgtB.hp));
+
+/* 마법사 스킬: 텔레포트 · 원소 마법 */
+ok(G.chooseJob('mage') === true && G.player.job === 'mage', '직업 변경 — 마법사');
+ok(G.player.maxMp - mpNoJob === 45, '마법사 최대MP +45', G.player.maxMp - mpNoJob);
+G.player.mapId = 'hill';
+G.buildMonsters();
+const mageTgt = new Monster('mushroom', 900, 452);
+mageTgt.hp = 100000; mageTgt.maxHp = 100000;
+G.monsters = [mageTgt];
+G.player.x = 500; G.player.y = 452; G.player.onGround = true; G.player.facing = 1;
+G.player.mp = G.player.maxMp; G.player.jsCd = [0, 0]; G.hazards = [];
+const tpX0 = G.player.x;
+ok(G.castJobSkill(0) === true, 'R — 텔레포트 발동');
+ok(Math.abs(G.player.x - (tpX0 + 235)) < 40, '전방으로 순간이동', Math.round(G.player.x - tpX0));
+ok(G.player.invuln > 0, '텔레포트 직후 무적');
+ok(G.effects.some(e => e.type === 'afterimage'), '잔상 이펙트');
+G.player.jsCd[1] = 0; G.player.mp = G.player.maxMp;
+G.player.x = 600; G.player.facing = 1;
+mageTgt.x = 790; mageTgt.y = 452; mageTgt.hp = 100000;
+const mageHp0 = mageTgt.hp;
+ok(G.castJobSkill(1) === true, 'T — 원소 마법 발동');
+ok(G.hazards.some(h => h.kind === 'zone' && h.owner === 'player'), '원소 마법 장판 생성');
+step(50);
+ok(mageTgt.hp < mageHp0, '원소 마법 범위 피해', mageHp0 - mageTgt.hp);
+step(60);
+ok(!G.hazards.some(h => h.kind === 'zone' && h.owner === 'player'), '장판은 폭발 후 수명이 끝나면 사라짐');
+
+/* 장비 강화 (+1 ~ +7, 안전 실패) */
+G.chooseJob('warrior');
+G.player.meso = 8000;
+G.player.mats = { slime_gel: 9, mush_cap: 9, pearl: 9, star_shard: 9 };
+G.player.inv = { steel_sword: 1 };
+G.player.enh = {};
+G.player.equip = { weapon: 'steel_sword', hat: null };
+G.player.hp = G.player.maxHp;
+const enhAtk0 = G.player.atk;
+ok(G.enhance('nope') === false, '없는 장비는 강화 불가');
+Math.random = () => 0.0;
+ok(G.enhance('steel_sword') === true, '+1 강화 성공 (확률 판정)');
+ok(G.player.enhLevel('steel_sword') === 1, '강화 수치 +1 기록');
+ok(Math.round(G.player.atk - enhAtk0) === 2, '강화 +1 → 공격력 +2 반영', Math.round(G.player.atk - enhAtk0));
+const mesoBeforeFail = G.player.meso;
+const lvBeforeFail = G.player.enhLevel('steel_sword');
+const failCost = ENHANCE_T.steps[lvBeforeFail].meso;
+Math.random = () => 0.999;
+ok(G.enhance('steel_sword') === false, '강화 실패 처리');
+ok(G.player.enhLevel('steel_sword') === lvBeforeFail, '실패해도 강화도 유지 (파괴·하락 없음)');
+ok(G.player.meso === mesoBeforeFail - Math.ceil(failCost / 2), '실패 시 메소 절반 환급', [mesoBeforeFail, G.player.meso, failCost]);
+Math.random = () => 0.0;
+for (let i = 0; i < 8; i++) G.enhance('steel_sword');
+ok(G.player.enhLevel('steel_sword') === 7, '최대 +7 강화', G.player.enhLevel('steel_sword'));
+ok(G.enhance('steel_sword') === false, '+7 이후 추가 강화 불가');
+ok(G.player.enhBonusOf('steel_sword').atk === 14, '+7 무기 추가 공격력 +14', G.player.enhBonusOf('steel_sword').atk);
+const enhSave = G.player.toSave();
+const pEnh = new Player(JSON.parse(JSON.stringify(enhSave)));
+ok(pEnh.enhLevel('steel_sword') === 7 && pEnh.equipAtk === G.player.equipAtk, '강화 수치 세이브/복원 + 공격력 유지');
+Math.random = realRandom;
+// 메소 부족 · 재료 부족
+G.player.meso = 0;
+ok(G.enhance('steel_sword') === false, '메소가 모자라면 강화 불가');
+G.player.inv = { maple_hat: 1 };
+G.player.meso = 99999;
+G.player.mats = {};
+ok(G.enhance('maple_hat') === false, '재료가 모자라면 강화 불가');
+
+/* 수집 도감 */
+G.player.codex = sandbox.normalizeDex(null);
+G.player.mapId = 'hill';
+G.buildMonsters();
+const dexKill = new Monster('slime', G.player.x + 60, 452);
+dexKill.hp = 1;
+G.monsters = [dexKill];
+dexKill.takeDamage(50, dexKill.x - 10, 'basic', false, G, { step: 1 });
+ok((G.player.codex.monsters.slime || 0) >= 1, '몬스터 처치 → 몬스터 도감 기록');
+G.pickup(new sandbox.Drop('mat', G.player.x, G.player.y - 20, 1, 'herb'));
+ok((G.player.codex.loot.herb || 0) >= 1, '전리품 획득 → 전리품 도감 기록');
+G.pickup(new sandbox.Drop('mat', G.player.x, G.player.y - 20, 1, 'carp'));
+ok((G.player.codex.fish.carp || 0) >= 1, '낚은 물고기 → 낚시 도감 기록');
+const dexAtk0 = G.player.atk;
+for (const id of ['mushroom', 'pig', 'star_sprite', 'crystal_golem']) G.recordCodex('monsters', id);
+ok(G.player.dexCount('monsters') === 5, '몬스터 도감 5종 등록', G.player.dexCount('monsters'));
+ok(G.player.dexBonus('atk') === 6, '몬스터 도감 달성 보너스 (공격력 +2 / +4)', G.player.dexBonus('atk'));
+ok(Math.round(G.player.atk - dexAtk0) === 6, '도감 보너스가 실제 공격력에 반영', Math.round(G.player.atk - dexAtk0));
+G.recordCodex('fish', 'rainbow_trout'); G.recordCodex('fish', 'golden_carp'); G.recordCodex('fish', 'pearl');
+ok(G.player.dexBonus('hp') === 15, '낚시 도감 완성 → 최대HP +15 보너스');
+const dexSave = G.player.toSave();
+const pDex = new Player(JSON.parse(JSON.stringify(dexSave)));
+ok(pDex.dexCount('monsters') === 5 && pDex.codex.fish.carp === 1, '도감 세이브/복원');
+
+/* 신규 지역 · 포탈 · 신규 몬스터 */
+ok(!!MAPS.highland && MAPS.highland.name === '별빛 단풍 고원', '신규 사냥터 «별빛 단풍 고원»');
+ok(MAPS.hill.portals.some(p => p.to === 'highland'), '언덕 → 별빛 고원 포탈', MAPS.hill.portals.map(p => p.to));
+ok(MAPS.highland.portals.some(p => p.to === 'star_boss'), '고원 → 별의 제단 포탈');
+ok(MAPS.highland.spawns.some(s => s.type === 'star_sprite') && MAPS.highland.spawns.some(s => s.type === 'crystal_golem'), '신규 일반 몬스터 2종 배치');
+ok(!!sandbox.MONSTER_TYPES.star_sprite.ranged && !!sandbox.MONSTER_TYPES.crystal_golem, '신규 몬스터 정의');
+G.player.mapId = 'hill';
+G.buildMonsters();
+const hlPt = MAPS.hill.portals.find(p => p.to === 'highland');
+G.player.x = hlPt.x; G.player.y = 452; G.player.onGround = true; G.player.dead = false;
+G.enterPortal(hlPt);
+step(45);
+ok(G.player.mapId === 'highland', '포탈로 별빛 고원 이동', G.player.mapId);
+ok(G.monsters.some(m => m.type === 'star_sprite' || m.type === 'crystal_golem'), '고원 몬스터 스폰');
+G.hazards = [];
+const sprite = G.monsters.find(m => m.type === 'star_sprite' && m.y === 452) || G.monsters.find(m => m.type === 'star_sprite');
+if (sprite) {
+  G.player.x = sprite.x + 140; G.player.y = sprite.y; G.player.onGround = true;
+  sprite.shotCd = 0;
+  step(100);
+  ok(G.hazards.some(h => h.kind === 'bolt'), '별빛 정령 — 원거리 별 탄 발사');
+}
+
+/* 2차 보스: 별빛 수호자 아르카 */
+G.player.mapId = 'star_boss';
+G.buildMonsters();
+G.player.x = 420; G.player.y = 452; G.player.onGround = true;
+G.player.hp = G.player.maxHp; G.player.dead = false; G.paused = false;
+sandbox.UI.panel = null;
+const boss2 = G.monsters[0];
+ok(boss2 && boss2.isBoss && boss2.type === 'boss2' && boss2.name.includes('아르카'), '아르카 스폰', boss2 && boss2.name);
+ok(boss2.maxHp === 1750 && boss2.maxHp > sandbox.MONSTER_TYPES.boss.hp, '킹슬라임보다 높은 난이도 (HP 1750)');
+const seen2 = { volley: false, zone: false };
+let boltMax = 0, zoneMax = 0;
+for (let i = 0; i < 60 * 26; i++) {
+  G.time += 1 / 60; G.update(1 / 60); Input.endFrame();
+  if (boss2.b2phase === 'volley_wind') seen2.volley = true;
+  if (boss2.b2phase === 'zone_wind') seen2.zone = true;
+  boltMax = Math.max(boltMax, G.hazards.filter(h => h.kind === 'bolt').length);
+  zoneMax = Math.max(zoneMax, G.hazards.filter(h => h.kind === 'zone').length);
+  if (G.player.dead) { G.player.dead = false; G.player.hp = G.player.maxHp; G.paused = false; G.player.invuln = 0; }
+}
+ok(seen2.volley && boltMax >= 3, '패턴: 원거리 별빛 탄막', boltMax);
+ok(seen2.zone && zoneMax >= 2, '패턴: 장판 폭발', zoneMax);
+// 소환 패턴은 확률에 기대지 않고 조건 고정
+Math.random = () => 0.05;
+G.monsters = G.monsters.filter(m => !m.minion);
+boss2.b2phase = 'idle'; boss2.b2Cd = 0; boss2.hp = boss2.maxHp * 0.8;
+G.player.dead = false; G.player.x = boss2.x + 120; G.player.y = 452; G.player.onGround = true;
+G.time += 1 / 60; G.update(1 / 60); Input.endFrame();
+ok(boss2.b2phase === 'summon_wind', '패턴: 정령 소환 선택');
+for (let i = 0; i < 120; i++) { G.time += 1 / 60; G.update(1 / 60); Input.endFrame(); }
+ok(G.monsters.filter(m => m.minion && m.state !== 'dead').length >= 1, '미니언(별빛 정령) 소환', G.monsters.filter(m => m.minion).length);
+Math.random = realRandom;
+// 격노(50% 이하)
+boss2.hp = boss2.maxHp * 0.4;
+G.time += 1 / 60; G.update(1 / 60); Input.endFrame();
+ok(boss2.rage === true, 'HP 50% 이하 → 격노 상태');
+// 처치 보상 + 도감
+G.player.mapId = 'star_boss';
+G.buildMonsters();
+const b2k = G.monsters[0];
+b2k.hp = 1;
+G.drops = [];
+G.player.codex.bosses = {};
+G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
+b2k.takeDamage(50, b2k.x - 20, 'basic', false, G, { step: 3 });
+ok(b2k.state === 'dead', '아르카 처치');
+ok(G.drops.some(d => d.kind === 'equip' && d.itemId === 'star_crown'), '신규 보상 장비 «별빛 수호자의 관» 확정 드롭');
+ok(G.drops.some(d => d.kind === 'mat' && d.itemId === 'star_shard'), '별빛 조각 드롭');
+ok((G.player.codex.bosses.boss2 || 0) >= 1, '보스 도감 등록');
+ok(sandbox.ITEMS.starlight_sword && sandbox.ITEMS.starlight_sword.atk === 40, '신규 무기 «별빛 대검» 정의');
+
+/* 강화/도감 UI + 신규 맵 렌더 */
+let rerr = null;
+try {
+  G.player.mapId = 'highland';
+  G.buildMonsters();
+  G.player.x = 300; G.player.y = 452; G.player.onGround = true; G.player.dead = false;
+  for (let i = 0; i < 40; i++) { G.time += 1 / 60; G.update(1 / 60); G.draw(); Input.endFrame(); }
+  sandbox.UI.openStats();
+  G.draw();
+  sandbox.UI.renderEnh();
+  sandbox.UI.closePanel();
+  sandbox.UI.openJobSelect();
+  G.draw();
+  sandbox.UI.closePanel();
+  sandbox.UI.openDex();
+  G.draw();
+  sandbox.UI.closePanel();
+  G.player.mapId = 'star_boss'; G.buildMonsters(); G.draw();
+  G.hudAction('dex');
+  G.hudAction('dex');
+  G.hudAction('job');
+  G.hudAction('job');
+} catch (e) { rerr = e; }
+ok(!rerr, '신규 맵 · 전직/도감/강화 창 렌더 예외 없음', rerr && (rerr.message + ' @ ' + (rerr.stack || '').split('\n')[1]));
+ok(sandbox.UI.panel === null && G.paused === false, '창 닫기 후 일시정지 해제 (5단계 창)');
+
+/* ---------- 21. 6단계: 히트스톱 연출 · 원화 배경 · 컷인 · 초상화 ---------- */
+console.log('\n[21] 3·4순위: 히트스톱 · 원화 배경 · 보스 컷인 · NPC 초상화');
+
+/* 생성 에셋 7종이 실제 파일로 존재 */
+const ART_ASSETS = vm.runInContext('ART_ASSETS', sandbox);
+const assetDir = path.join(__dirname, '..', 'public', 'assets');
+const assetNames = Object.keys(ART_ASSETS);
+ok(assetNames.length === 7, '에셋 표 7종 (배경 3 · 컷인 2 · 초상화 2)', assetNames);
+let assetsOk = true, smallAssets = [];
+for (const k of assetNames) {
+  const fp = path.join(__dirname, '..', 'public', ART_ASSETS[k]);
+  if (!fs.existsSync(fp) || fs.statSync(fp).size < 2000) { assetsOk = false; smallAssets.push(ART_ASSETS[k]); }
+}
+ok(assetsOk, '모든 생성 이미지 파일 존재 · 2KB 이상', smallAssets);
+ok(ART_ASSETS['bg-town'].endsWith('.webp') && ART_ASSETS['portrait-mari'].endsWith('.webp'), '웹 최적화 webp 포맷');
+
+/* 이미지 로드 전 폴백 · 로드 후 원화 배경 */
+ok(sandbox.Art.image('bg-town') === null, '이미지 로드 전에는 null (절차적 폴백 유지)');
+ok(typeof sandbox.Art.preload === 'function', 'Art.preload 제공 (Image 없는 헤드리스에서도 안전)');
+let bgErr = null;
+try {
+  sandbox.Art.drawBackground(ctx, MAPS.town, { x: 0 }, 0);
+  sandbox.Art.images['bg-town'] = { complete: true, naturalWidth: 1600, naturalHeight: 900, width: 1600, height: 900 };
+  sandbox.Art.drawBackground(ctx, MAPS.town, { x: 600 }, 1.2);
+  sandbox.Art.drawBackground(ctx, MAPS.star_boss, { x: 300 }, 2.4);
+  delete sandbox.Art.images['bg-town'];
+} catch (e) { bgErr = e; }
+ok(!bgErr, '원화 배경 · 폴백 배경 렌더 예외 없음', bgErr && bgErr.message);
+ok(MAPS.town.bgArt === 'town' && MAPS.hill.bgArt === 'hill' && MAPS.highland.bgArt === 'highland' && MAPS.star_boss.bgArt === 'highland',
+  '맵별 배경 원화 매핑 (마을·언덕·고원·제단)');
+
+/* 히트스톱 API */
+G.hitStop = 0; G.shakeAmt = 0; G.critFlash = 0; G.punchT = 0;
+G.hitStopFx(45, 6.5, true);
+ok(Math.abs(G.hitStop - 0.045) < 1e-6, '히트스톱 45ms 설정', G.hitStop);
+ok(G.shakeAmt >= 6.5 && G.shakeT > 0, '히트스톱과 함께 화면 흔들림');
+ok(G.critFlash > 0 && G.punchT > 0, '크리티컬 금빛 섬광 · 줌 펀치');
+G.hitStop = 0;
+G.hitStopFx(999, 0, false);
+ok(G.hitStop <= 0.06, '히트스톱 상한 60ms', G.hitStop);
+
+/* 크리티컬 적중 — 3연타 막타 45ms + 크리티컬 연출 */
+G.player.mapId = 'hill';
+G.buildMonsters();
+G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
+const hm = G.monsters.find(m => m.type === 'slime');
+G.player.x = hm.x - 40; G.player.y = hm.y; G.player.onGround = true; G.player.facing = 1;
+G.player.attackKind = 'basic'; G.player.attackStep = 3; G.player.attackTimer = 0; G.player.hitDone = false;
+G.hitStop = 0; G.critFlash = 0; G.punchT = 0; G.effects = [];
+Math.random = () => 0.0; // 크리티컬 확정
+G.player.strike(G);
+Math.random = realRandom;
+ok(Math.abs(G.hitStop - 0.045) < 1e-6, '3연타 막타 크리티컬 → 45ms 정지 프레임', G.hitStop);
+ok(G.effects.some(e => e.type === 'critburst'), '크리티컬 방사형 섬광 이펙트');
+ok(G.effects.some(e => e.type === 'damage' && e.crit), '크리티컬 데미지 폰트 플래그');
+ok(G.effects.some(e => e.type === 'impact'), '크리티컬 강조 별 섬광');
+
+/* 일반 1타는 28ms */
+G.buildMonsters();
+const hm2 = G.monsters.find(m => m.type === 'slime');
+G.player.x = hm2.x - 40; G.player.y = hm2.y; G.player.onGround = true; G.player.facing = 1;
+G.player.attackKind = 'basic'; G.player.attackStep = 1; G.player.attackTimer = 0; G.player.hitDone = false;
+G.hitStop = 0; G.effects = [];
+Math.random = () => 0.99; // 크리티컬 아님
+G.player.strike(G);
+Math.random = realRandom;
+ok(Math.abs(G.hitStop - 0.028) < 1e-6, '일반 1타 → 28ms 짧은 정지', G.hitStop);
+
+/* 강화 연출 */
+G.player.meso = 99999;
+G.player.mats = { slime_gel: 9, mush_cap: 9, pearl: 9, star_shard: 9 };
+G.player.inv = { steel_sword: 1 };
+G.player.enh = {};
+G.player.equip = { weapon: 'steel_sword', hat: null };
+G.effects = [];
+Math.random = () => 0.0;
+G.enhance('steel_sword');
+ok(G.effects.some(e => e.type === 'pillar'), '강화 성공 → 빛기둥 연출');
+ok(sandbox.document.getElementById('enhfx').innerHTML.includes('enh-pillar') && sandbox.document.getElementById('enhfx').innerHTML.includes('enh-badge success'), '강화 성공 패널 연출 (빛기둥·배지)');
+G.effects = [];
+Math.random = () => 0.999;
+G.enhance('steel_sword');
+Math.random = realRandom;
+ok(G.effects.some(e => e.type === 'soothe'), '강화 실패 → 부드러운 안심 물결');
+ok(sandbox.document.getElementById('enhfx').innerHTML.includes('enh-soothe') && sandbox.document.getElementById('enhfx').innerHTML.includes('enh-badge soft'), '강화 실패 패널 연출 (안심 배지)');
+
+/* 보스 컷인 */
+G.player.mapId = 'hill';
+G.buildMonsters();
+G.doMapSwitch({ to: 'boss', tx: 120, ty: 452 });
+ok(G.cutin && G.cutin.key === 'cutin-kingslime' && G.cutin.name === '킹슬라임', '킹슬라임 컷인 발동', G.cutin && G.cutin.key);
+let cutErr = null;
+try {
+  for (const tt of [0.08, 0.5, 1.2, 2.75]) { G.cutin.t = tt; G.draw(); }
+} catch (e) { cutErr = e; }
+ok(!cutErr, '킹슬라임 컷인 렌더 예외 없음', cutErr && cutErr.message);
+G.player.invuln = 999;
+step(200);
+ok(!G.cutin, '컷인은 연출 시간이 지나면 사라짐');
+G.doMapSwitch({ to: 'star_boss', tx: 120, ty: 452 });
+ok(G.cutin && G.cutin.key === 'cutin-arka', '아르카 컷인 발동', G.cutin && G.cutin.key);
+let cut2Err = null;
+try { G.cutin.t = 1.1; G.draw(); } catch (e) { cut2Err = e; }
+ok(!cut2Err, '아르카 컷인 렌더 예외 없음', cut2Err && cut2Err.message);
+G.cutin = null;
+
+/* NPC 초상화 창 */
+G.player.mapId = 'town';
+G.buildMonsters();
+G.player.dead = false; G.paused = false;
+sandbox.UI.panel = null;
+sandbox.UI.openNpc(MAPS.town.npcs.find(n => n.type === 'healer'));
+const healerHtml = sandbox.UI.npcEl.innerHTML;
+ok(healerHtml.includes('portrait-mari.webp') && healerHtml.includes('npc-portrait') && healerHtml.includes('힐러 마리'), '힐러 마리 초상화 창');
+sandbox.UI.closePanel();
+sandbox.UI.openNpc(MAPS.town.npcs.find(n => n.type === 'shop'));
+const shopHtml = sandbox.UI.npcEl.innerHTML;
+ok(shopHtml.includes('portrait-deokpal.webp') && shopHtml.includes('npc-portrait') && shopHtml.includes('상인 덕팔'), '상인 덕팔 초상화 창');
+sandbox.UI.closePanel();
+
+/* 챕터 클리어 시네마틱 배너 */
+G.player.story = sandbox.defaultStory();
+const clearRes = sandbox.Story.complete(sandbox.STORY_CHAPTERS[0]);
+ok(clearRes === true && G.storyBanner && G.storyBanner.style === 'clear', '챕터 클리어 → 시네마틱 배너', G.storyBanner && G.storyBanner.style);
+ok(G.chapterFlash > 0, '챕터 클리어 → 따뜻한 섬광 연출');
+let bannerErr = null;
+try {
+  for (const tt of [5.5, 4.0, 2.0, 0.4]) { G.storyBanner.t = tt; G.draw(); }
+  G.storyBanner = { t: 4.2, max: 4.2, style: 'start', title: '제1장 · 모닥불', lines: ['테스트'] };
+  G.draw();
+  sandbox.UI.enhanceFx(true, '테스트', '장비');
+  sandbox.UI.enhanceFx(false, '테스트', '장비');
+} catch (e) { bannerErr = e; }
+ok(!bannerErr, '시네마틱 배너 · 강화 오버레이 렌더 예외 없음', bannerErr && bannerErr.message);
+G.storyBanner = null;
+
+console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
+process.exit(fail ? 1 : 0);

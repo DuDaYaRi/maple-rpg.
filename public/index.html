@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단풍 RPG — 클래식 메이플 스타일</title>
+<meta name="description" content="클래식 메이플스토리 감성의 2D 횡스크롤 웹 RPG 프로토타입">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style-v6.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <div id="statwin" class="window"></div>
+    <div id="npcwin" class="window"></div>
+    <div id="craftwin" class="window"></div>
+    <div id="firewin" class="window"></div>
+    <div id="jobwin" class="window"></div>
+    <div id="dexwin" class="window"></div>
+    <div id="enhfx" class="fx-overlay"></div>
+
+    <div id="deathwin" class="overlay">
+      <div class="modal-box death">
+        <div class="skull">☠</div>
+        <h3>캐릭터가 쓰러졌습니다</h3>
+        <p>단풍마을에서 다시 시작합니다.<br>HP와 MP가 모두 회복됩니다.</p>
+        <button id="reviveBtn" class="big-btn">마을로 귀환</button>
+      </div>
+    </div>
+
+    <div id="confirmwin" class="overlay">
+      <div class="modal-box">
+        <h3>저장 초기화</h3>
+        <p>모든 진행 상황(레벨·메소·포션)이 삭제됩니다.<br>정말 초기화할까요?</p>
+        <div class="modal-btns">
+          <button id="confirmYes" class="danger">초기화</button>
+          <button id="confirmNo">취소</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/util.js?v=16"></script>
+<script src="js/story.js?v=16"></script>
+<script src="js/art.js?v=16"></script>
+<script src="js/entities.js?v=16"></script>
+<script src="js/ui.js?v=16"></script>
+<script src="js/main.js?v=16"></script>
+</body>
+</html>

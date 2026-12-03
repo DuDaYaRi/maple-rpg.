@@ -1,0 +1,1957 @@
+'use strict';
+
+/* ============================================================
+   단풍 RPG — 맵 데이터 / 플레이어 / 몬스터 / 드롭
+   ============================================================ */
+
+const GRAV = 1950;
+const MAX_FALL = 950;
+const MOVE_SPEED = 236;
+const ACCEL = 1750;
+const FRICTION = 2500;
+const JUMP_V = -650;
+const JUMP2_V = -545;
+const COMBO_WINDOW = 0.4;
+
+const MONSTER_TYPES = {
+  slime: { name: '초록 슬라임', hp: 26, exp: 9, dmg: 6, speed: 24, w: 30, h: 26, meso: [6, 14], potion: 0.16 },
+  mushroom: { name: '주황버섯', hp: 48, exp: 16, dmg: 10, speed: 32, w: 34, h: 42, meso: [12, 24], potion: 0.2 },
+  pig: { name: '리본돼지', hp: 80, exp: 26, dmg: 14, speed: 46, w: 46, h: 36, meso: [18, 34], potion: 0.26 },
+  star_sprite: {
+    name: '별빛 정령', hp: 112, exp: 34, dmg: 16, speed: 54, w: 34, h: 40, meso: [24, 44], potion: 0.28,
+    ranged: { cd: 2.6, speed: 300, dmg: 13 }
+  },
+  crystal_golem: { name: '수정 골렘', hp: 220, exp: 52, dmg: 21, speed: 30, w: 54, h: 58, meso: [40, 72], potion: 0.34 },
+  boss: {
+    name: '킹슬라임', hp: 900, exp: 480, dmg: 22, speed: 58, w: 118, h: 86,
+    meso: [0, 0], potion: 0, boss: true
+  },
+  boss2: {
+    name: '별빛 수호자 아르카', hp: 1750, exp: 980, dmg: 28, speed: 52, w: 96, h: 108,
+    meso: [0, 0], potion: 0, boss: true, tier: 2
+  }
+};
+
+/* ---------------- 장비 아이템 ---------------- */
+const ITEMS = {
+  wood_sword: {
+    name: '수련자의 목검', slot: 'weapon', atk: 7, hp: 0, rare: 0, icon: 'sword_wood',
+    desc: '초보 수련생이 쓰는 나무 검. 가볍고 다루기 쉽다.'
+  },
+  maple_hat: {
+    name: '단풍 나뭇잎 모자', slot: 'hat', atk: 1, hp: 25, rare: 0, icon: 'hat_maple',
+    desc: '단풍잎을 엮어 만든 모자. 왠지 기분이 좋아진다.'
+  },
+  steel_sword: {
+    name: '강철 롱소드', slot: 'weapon', atk: 16, hp: 0, rare: 1, icon: 'sword_steel',
+    desc: '길고 묵직한 강철 검. 사거리가 한 뼘 더 길다.'
+  },
+  mush_hat: {
+    name: '버섯 모자', slot: 'hat', atk: 2, hp: 45, rare: 1, icon: 'hat_mushroom',
+    desc: '버섯 갓으로 만든 푹신한 모자. 머리가 편하다.'
+  },
+  flame_sword: {
+    name: '작열의 대검', slot: 'weapon', atk: 30, hp: 10, rare: 2, icon: 'sword_flame',
+    desc: '불꽃이 타오르는 거대한 검. 보스의 심장에서 나왔다.'
+  },
+  king_crown: {
+    name: '킹슬라임의 왕관', slot: 'hat', atk: 8, hp: 50, rare: 2, icon: 'hat_crown',
+    desc: '킹슬라임이 쓰고 있던 왕관. 착용자를 왕으로 만든다.'
+  },
+  pearl_sword: {
+    name: '진주 단풍검', slot: 'weapon', atk: 22, hp: 10, rare: 2, icon: 'sword_pearl', craftOnly: true,
+    desc: '빛나는 진주를 벼려 만든 검. 강철 롱소드보다 단단하고 날카롭다.'
+  },
+  guardian_hat: {
+    name: '단풍 수호자 모자', slot: 'hat', atk: 4, hp: 55, rare: 2, icon: 'hat_guardian', craftOnly: true,
+    desc: '단풍잎과 진주로 엮은 수호자의 모자. 지키는 자에게 힘을 준다.'
+  },
+  starlight_sword: {
+    name: '별빛 대검', slot: 'weapon', atk: 40, hp: 15, rare: 2, icon: 'sword_star',
+    desc: '별빛 수호자의 심장에서 벼려진 대검. 밤하늘의 빛이 날을 따라 흐른다.'
+  },
+  star_crown: {
+    name: '별빛 수호자의 관', slot: 'hat', atk: 10, hp: 70, rare: 2, icon: 'hat_star',
+    desc: '별이 잠든 제단의 수호자가 쓰던 관. 쓴 사람을 별빛으로 감싼다.'
+  }
+};
+
+/* ---------------- 3단계: 재료 · 요리 · 제작 ---------------- */
+const MATERIALS = {
+  herb: { name: '약초', short: '약초', color: '#7fe07a', icon: 'mat_herb', desc: '들판에서 캐는 향긋한 약초' },
+  maple_berry: { name: '단풍 열매', short: '단풍 열매', color: '#ff8a5a', icon: 'mat_berry', desc: '단풍나무에 맺힌 새콤한 열매' },
+  slime_gel: { name: '슬라임 방울', short: '슬라임 방울', color: '#9ef07a', icon: 'mat_gel', desc: '초록 슬라임이 떨어뜨린 말랑한 방울' },
+  mush_cap: { name: '주황버섯 갓', short: '버섯 갓', color: '#ffb04a', icon: 'mat_cap', desc: '주황버섯의 쫄깃한 갓' },
+  ribbon: { name: '리본 조각', short: '리본 조각', color: '#ff9ad5', icon: 'mat_ribbon', desc: '리본돼지의 빨간 리본 조각' },
+  carp: { name: '붕어', short: '붕어', color: '#c9c07a', icon: 'mat_carp', desc: '단풍 연못에서 흔히 잡히는 붕어' },
+  rainbow_trout: { name: '무지개 송어', short: '무지개 송어', color: '#8fd8ff', icon: 'mat_trout', desc: '비늘에 무지개빛이 도는 송어' },
+  golden_carp: { name: '황금 잉어', short: '황금 잉어', color: '#ffd84a', icon: 'mat_goldfish', desc: '연못의 전설. 황금빛으로 빛난다' },
+  pearl: { name: '빛나는 진주', short: '진주', color: '#e8fbff', icon: 'mat_pearl', desc: '물속에서 빛나는 진주' },
+  star_shard: { name: '별빛 조각', short: '별빛 조각', color: '#b6c8ff', icon: 'mat_star', desc: '별빛 단풍 고원에 떨어진 별의 파편. 장비 강화에 쓰인다' }
+};
+
+/* 요리·제작품: 먹으면 버프가 걸리는 음식 (FOODS) */
+const FOODS = {
+  grilled_carp: {
+    name: '붕어구이', icon: 'dish_fish', color: '#ffb45a',
+    heal: { hp: 60 }, buffs: [{ kind: 'atk', value: 5, time: 60 }],
+    desc: 'HP 60 회복 · 60초 공격력 +5'
+  },
+  mushroom_stew: {
+    name: '버섯 스튜', icon: 'dish_stew', color: '#ffd08a',
+    heal: { hp: 40, mp: 25 }, buffs: [{ kind: 'maxhp', value: 30, time: 90 }, { kind: 'def', value: 0.15, time: 90 }],
+    desc: 'HP 40·MP 25 회복 · 90초 최대HP +30, 받는 피해 -15%'
+  },
+  golden_carp_sashimi: {
+    name: '황금 잉어 회', icon: 'dish_sashimi', color: '#ffe06a',
+    heal: { hp: 80 }, buffs: [{ kind: 'atk', value: 12, time: 60 }, { kind: 'crit', value: 0.18, time: 60 }],
+    desc: 'HP 80 회복 · 60초 공격력 +12, 크리티컬 +18%p'
+  }
+};
+
+const BUFF_KIND = {
+  atk: { name: '공격력', color: '#ffb45a' },
+  maxhp: { name: '최대HP', color: '#7ef29a' },
+  def: { name: '방어', color: '#8fc4ff' },
+  crit: { name: '크리티컬', color: '#ffd84a' }
+};
+
+/* 제작 목록 (요리 3 / 제작 장비 2 / 소모품 2) */
+const RECIPES = [
+  { id: 'grilled_carp', group: 'food', name: '붕어구이', desc: FOODS.grilled_carp.desc,
+    mats: { carp: 2, herb: 1 }, out: { food: 'grilled_carp', n: 1 }, icon: 'dish_fish' },
+  { id: 'mushroom_stew', group: 'food', name: '버섯 스튜', desc: FOODS.mushroom_stew.desc,
+    mats: { mush_cap: 2, herb: 1, maple_berry: 1 }, out: { food: 'mushroom_stew', n: 1 }, icon: 'dish_stew' },
+  { id: 'golden_carp_sashimi', group: 'food', name: '황금 잉어 회', desc: FOODS.golden_carp_sashimi.desc,
+    mats: { golden_carp: 1, pearl: 1 }, out: { food: 'golden_carp_sashimi', n: 1 }, icon: 'dish_sashimi' },
+  { id: 'pearl_sword', group: 'equip', name: '진주 단풍검', desc: '무기 · 공격력 +22, 최대HP +10 (제작 전용)',
+    mats: { pearl: 2, golden_carp: 2, maple_berry: 3 }, out: { item: 'pearl_sword' }, icon: 'sword_pearl' },
+  { id: 'guardian_hat', group: 'equip', name: '단풍 수호자 모자', desc: '모자 · 공격력 +4, 최대HP +55 (제작 전용)',
+    mats: { pearl: 1, rainbow_trout: 2, herb: 5 }, out: { item: 'guardian_hat' }, icon: 'hat_guardian' },
+  { id: 'red_potion', group: 'consumable', name: '빨간 포션 ×3', desc: 'HP 포션 3개',
+    mats: { herb: 2, slime_gel: 1 }, out: { potion: 'hp', n: 3 }, icon: 'potion_hp' },
+  { id: 'blue_potion', group: 'consumable', name: '파란 포션 ×3', desc: 'MP 포션 3개',
+    mats: { maple_berry: 2, ribbon: 1 }, out: { potion: 'mp', n: 3 }, icon: 'potion_mp' }
+];
+
+const RECIPE_GROUPS = [
+  { id: 'food', label: '전투 버프 요리' },
+  { id: 'equip', label: '제작 전용 장비' },
+  { id: 'consumable', label: '소모품' }
+];
+
+/* ============================================================
+   5단계 — 1차 전직 (Lv.5)
+     R / T 두 키에 직업 스킬을 연결한다.
+   ============================================================ */
+const JOB_LEVEL = 5;
+
+const JOBS = {
+  warrior: {
+    id: 'warrior', name: '전사', tag: '근접 · 강타', color: '#ff8a5a',
+    icon: 'job_warrior',
+    desc: '두 손에 검을 쥐고 정면에서 맞서는 전사. 단단한 몸과 묵직한 한 방이 무기입니다.',
+    bonus: { hp: 60, atk: 5 },
+    bonusText: '최대HP +60 · 공격력 +5',
+    skills: [
+      { id: 'charge', name: '돌진', key: 'R', mp: 12, cd: 5.5, color: '#ff9a5a',
+        desc: '전방으로 돌진하며 지나치는 적을 베어 넘깁니다 (관통).' },
+      { id: 'whirl', name: '회전베기', key: 'T', mp: 20, cd: 8.5, color: '#ffcf6a',
+        desc: '360도 회전 강타로 주변의 적을 모두 쓸어버립니다.' }
+    ]
+  },
+  archer: {
+    id: 'archer', name: '궁수', tag: '원거리 · 연사', color: '#7fe0a0',
+    icon: 'job_archer',
+    desc: '멀리서 화살을 꽂는 궁수. 발빠른 연사와 궤도를 뚫는 한 발로 싸웁니다.',
+    bonus: { atk: 4, crit: 0.06 },
+    bonusText: '공격력 +4 · 크리티컬 +6%p',
+    skills: [
+      { id: 'rapid', name: '속사', key: 'R', mp: 14, cd: 4.5, color: '#9ef0b8',
+        desc: '전방으로 화살 5발을 연달아 쏘아 봅니다.' },
+      { id: 'pierce', name: '관통 화살', key: 'T', mp: 20, cd: 7.5, color: '#ffe06a',
+        desc: '긴 화살 한 발로 전방의 적들을 꿰뚫습니다.' }
+    ]
+  },
+  mage: {
+    id: 'mage', name: '마법사', tag: '공간 · 원소', color: '#c8a8ff',
+    icon: 'job_mage',
+    desc: '공간을 접고 원소를 부리는 마법사. 순식간에 자리를 비우고 별빛을 떨어뜨립니다.',
+    bonus: { mp: 45, atk: 3 },
+    bonusText: '최대MP +45 · 공격력 +3',
+    skills: [
+      { id: 'teleport', name: '텔레포트', key: 'R', mp: 10, cd: 3.6, color: '#bff2ff',
+        desc: '바라보는 방향으로 순간이동해 위기를 벗어납니다.' },
+      { id: 'elemental', name: '원소 마법', key: 'T', mp: 24, cd: 6.5, color: '#c8a8ff',
+        desc: '전방에 원소 폭발을 일으켜 범위 피해를 줍니다.' }
+    ]
+  }
+};
+
+const JOB_IDS = ['warrior', 'archer', 'mage'];
+
+/* ============================================================
+   5단계 — 장비 강화 (+1 ~ +7)
+     · 실패해도 장비가 파괴되거나 등급이 내려가지 않는 안전한 도전
+     · 실패 시 메소 절반 환급 + 재료 소모
+   ============================================================ */
+const ENH_MAX = 7;
+
+const ENHANCE = {
+  /* steps[현재 강화도] = 다음 단계 도전 비용과 확률 */
+  steps: [
+    { meso: 80, mats: { slime_gel: 1 }, rate: 0.95 },
+    { meso: 160, mats: { slime_gel: 2 }, rate: 0.88 },
+    { meso: 280, mats: { mush_cap: 2 }, rate: 0.8 },
+    { meso: 460, mats: { pearl: 1 }, rate: 0.7 },
+    { meso: 700, mats: { pearl: 1, star_shard: 1 }, rate: 0.58 },
+    { meso: 1000, mats: { pearl: 2, star_shard: 2 }, rate: 0.45 },
+    { meso: 1500, mats: { pearl: 3, star_shard: 3 }, rate: 0.32 }
+  ],
+  /** 강화 단계별 추가 능력치 */
+  bonus(id, lv) {
+    const it = ITEMS[id];
+    if (!it || !lv) return { atk: 0, hp: 0 };
+    if (it.slot === 'weapon') return { atk: lv * 2, hp: lv * 2 };
+    return { atk: Math.ceil(lv * 0.5), hp: lv * 7 };
+  },
+  /** 표시용 접두어: +3 */
+  label(id, lv) { return (lv > 0 ? '+' + lv + ' ' : '') + (ITEMS[id] ? ITEMS[id].name : ''); }
+};
+
+/* ============================================================
+   5단계 — 수집 도감
+     처치한 몬스터 · 낚은 물고기 · 획득 전리품 · 처치 보스
+   ============================================================ */
+const DEX = {
+  monsters: {
+    label: '몬스터', color: '#8ef27a',
+    entries: {
+      slime: { name: '초록 슬라임', desc: '초록버섯의 언덕에서 폴짝거리는 슬라임. 겁이 많다.' },
+      mushroom: { name: '주황버섯', desc: '갓을 흔들며 걷는 버섯. 한 번 놀라면 멀리 뛴다.' },
+      pig: { name: '리본돼지', desc: '빨간 리본을 단 돼지. 달리기만큼은 누구에게도 안 진다.' },
+      star_sprite: { name: '별빛 정령', desc: '별빛 단풍 고원을 떠도는 작은 정령. 손끝에서 별을 쏜다.' },
+      crystal_golem: { name: '수정 골렘', desc: '고원 깊은 곳의 수정이 굳어 깨어난 골렘. 느리지만 단단하다.' }
+    }
+  },
+  fish: {
+    label: '낚시', color: '#8fd8ff',
+    entries: {
+      carp: { name: '붕어', desc: '단풍 연못에서 가장 흔한 물고기.' },
+      rainbow_trout: { name: '무지개 송어', desc: '비늘에 무지개빛이 도는 송어. 손맛이 좋다.' },
+      golden_carp: { name: '황금 잉어', desc: '연못의 전설. PERFECT 판정에서 자주 오른다.' },
+      pearl: { name: '빛나는 진주', desc: '물속에서 빛나는 진주. 강화 재료로 귀하다.' }
+    }
+  },
+  loot: {
+    label: '전리품', color: '#ffb45a',
+    entries: {
+      herb: { name: '약초', desc: '들판에서 캐는 향긋한 약초.' },
+      maple_berry: { name: '단풍 열매', desc: '단풍나무에 맺힌 새콤한 열매.' },
+      slime_gel: { name: '슬라임 방울', desc: '초록 슬라임이 떨어뜨린 말랑한 방울.' },
+      mush_cap: { name: '주황버섯 갓', desc: '주황버섯의 쫄깃한 갓. 요리에 쓰인다.' },
+      ribbon: { name: '리본 조각', desc: '리본돼지의 빨간 리본 조각.' },
+      star_shard: { name: '별빛 조각', desc: '별빛 고원에 떨어진 별의 파편. 높은 강화에 쓰인다.' }
+    }
+  },
+  bosses: {
+    label: '보스', color: '#ff8a6a',
+    entries: {
+      boss: { name: '킹슬라임', desc: '버섯 숲 깊은 곳의 지배자. 지진 파동과 쿵 찍기를 쓴다.' },
+      boss2: { name: '별빛 수호자 아르카', desc: '별이 잠든 제단을 지키는 수호자. 별빛 탄막과 장판으로 길을 막는다.' }
+    }
+  }
+};
+
+const DEX_CATS = ['monsters', 'fish', 'loot', 'bosses'];
+
+/* 도감 달성 보상 — 영구 보너스 */
+const DEX_REWARDS = [
+  { id: 'mon3', cat: 'monsters', need: 3, name: '몬스터 도감 3종', desc: '공격력 +2', bonus: { atk: 2 } },
+  { id: 'monAll', cat: 'monsters', need: 5, name: '몬스터 도감 완성', desc: '공격력 +4', bonus: { atk: 4 } },
+  { id: 'fishAll', cat: 'fish', need: 4, name: '낚시 도감 완성', desc: '최대HP +15', bonus: { hp: 15 } },
+  { id: 'lootAll', cat: 'loot', need: 6, name: '전리품 도감 완성', desc: '크리티컬 +4%p', bonus: { crit: 0.04 } },
+  { id: 'bossAll', cat: 'bosses', need: 2, name: '보스 도감 완성', desc: '최대HP +25 · 공격력 +3', bonus: { hp: 25, atk: 3 } }
+];
+
+function defaultDex() {
+  return { monsters: {}, fish: {}, loot: {}, bosses: {} };
+}
+
+function normalizeDex(raw) {
+  const out = defaultDex();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const cat of DEX_CATS) {
+    const src = raw[cat];
+    if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+    for (const id of Object.keys(src)) {
+      if (!DEX[cat].entries[id]) continue;
+      const n = Math.floor(Number(src[id]));
+      if (n > 0) out[cat][id] = Math.min(999999, n);
+    }
+  }
+  return out;
+}
+
+/* 낚시 어획표 (가중치) */
+const FISH_TABLE = [
+  { id: 'carp', w: 50 },
+  { id: 'rainbow_trout', w: 27 },
+  { id: 'golden_carp', w: 14 },
+  { id: 'pearl', w: 9 }
+];
+
+function rollFish(perfect) {
+  let total = 0;
+  const ws = FISH_TABLE.map(f => {
+    const w = (perfect && (f.id === 'golden_carp' || f.id === 'pearl')) ? f.w * 2.4 : f.w;
+    total += w;
+    return w;
+  });
+  let r = Math.random() * total;
+  for (let i = 0; i < FISH_TABLE.length; i++) {
+    r -= ws[i];
+    if (r <= 0) return FISH_TABLE[i].id;
+  }
+  return FISH_TABLE[0].id;
+}
+
+/* 몬스터 전리품: [재료 id, 확률, 최소, 최대] */
+const MONSTER_LOOT = {
+  slime: [['slime_gel', 0.55, 1, 2], ['herb', 0.12, 1, 1]],
+  mushroom: [['mush_cap', 0.55, 1, 2], ['herb', 0.12, 1, 1]],
+  pig: [['ribbon', 0.5, 1, 2], ['maple_berry', 0.16, 1, 1]],
+  star_sprite: [['star_shard', 0.55, 1, 2], ['maple_berry', 0.2, 1, 1]],
+  crystal_golem: [['star_shard', 0.8, 1, 2], ['pearl', 0.16, 1, 1]],
+  boss: [['pearl', 1, 1, 1], ['slime_gel', 1, 2, 3]],
+  boss2: [['star_shard', 1, 3, 4], ['pearl', 1, 2, 2], ['golden_carp', 0.5, 1, 1]]
+};
+
+function rollLoot(type) {
+  const table = MONSTER_LOOT[type];
+  if (!table) return [];
+  const out = [];
+  for (const [id, chance, lo, hi] of table) {
+    if (Math.random() < chance) out.push({ id, n: randInt(lo, hi) });
+  }
+  return out;
+}
+
+/* 몬스터별 장비 드롭표: { chance, items: [[itemId, weight], ...] } */
+const EQUIP_DROPS = {
+  slime: { chance: 0.1, items: [['wood_sword', 5], ['maple_hat', 5]] },
+  mushroom: { chance: 0.11, items: [['maple_hat', 4], ['mush_hat', 3], ['wood_sword', 3]] },
+  pig: { chance: 0.12, items: [['steel_sword', 3], ['mush_hat', 3], ['maple_hat', 2]] },
+  star_sprite: { chance: 0.12, items: [['steel_sword', 3], ['pearl_sword', 2], ['mush_hat', 2]] },
+  crystal_golem: { chance: 0.16, items: [['flame_sword', 2], ['guardian_hat', 3], ['steel_sword', 2]] },
+  boss: { chance: 1, items: [['king_crown', 1]] },
+  boss2: { chance: 1, items: [['star_crown', 1]] }
+};
+
+function rollEquip(type) {
+  const table = EQUIP_DROPS[type];
+  if (!table || Math.random() >= table.chance) return null;
+  let total = 0;
+  for (const it of table.items) total += it[1];
+  let r = Math.random() * total;
+  for (const it of table.items) {
+    r -= it[1];
+    if (r <= 0) return it[0];
+  }
+  return table.items[0][0];
+}
+
+function itemAtk(id) { const it = ITEMS[id]; return it ? (it.atk || 0) : 0; }
+function itemHp(id) { const it = ITEMS[id]; return it ? (it.hp || 0) : 0; }
+
+const MAPS = {
+  town: {
+    id: 'town',
+    name: '단풍마을',
+    bgArt: 'town',
+    width: 2480,
+    seed: 1337,
+    groundY: 452,
+    sky: ['#7fc8f2', '#bfe9ff', '#e8f8ff'],
+    grass: '#5cc063', grassDark: '#3f9448', grassHi: '#7cd472',
+    soilTop: '#9a6a41', soilBottom: '#63402a',
+    hillFar: '#a9d9c6', hillMid: '#88c8a8',
+    fog: 'rgba(226,255,236,0.5)',
+    ambient: 'leaves',
+    platforms: [{ x: 0, y: 452, w: 2480, h: 30, ground: true }],
+    ladders: [],
+    portals: [{ x: 1636, y: 388, w: 72, h: 64, to: 'hill', tx: 150, ty: 452, label: '초록버섯의 언덕' }],
+    npcs: [
+      { id: 'healer', name: '힐러 마리', x: 470, y: 452, type: 'healer' },
+      { id: 'shop', name: '상인 덕팔', x: 742, y: 452, type: 'shop' }
+    ],
+    /* 4단계: 마을 모닥불 + 수호 단풍나무 */
+    campfire: { x: 940, y: 452 },
+    guardian: { x: 1450, y: 452 },
+    /* 3단계: 낚시터(연못 + 나무 부두)와 채집 포인트 */
+    fishing: { x: 2030, y: 452, w: 396, waterX: 1978, waterW: 486, bobberY: 418, dockY: 452 },
+    gathers: [
+      { kind: 'herb', x: 360, y: 452 },
+      { kind: 'maple_berry', x: 1090, y: 452 },
+      { kind: 'herb', x: 1430, y: 452 },
+      { kind: 'maple_berry', x: 1905, y: 452 }
+    ],
+    spawns: [],
+    deco: [
+      { type: 'house', x: 180, y: 452, s: 1.15 },
+      { type: 'house', x: 1060, y: 452, s: 0.95 },
+      { type: 'lamp', x: 620, y: 452 },
+      { type: 'lamp', x: 880, y: 452 },
+      { type: 'cauldron', x: 1210, y: 452 },
+      { type: 'fence', x: 1180, y: 452, n: 5 },
+      { type: 'fence', x: 1290, y: 452, n: 4 },
+      { type: 'sign', x: 1560, y: 452, text: '→ 사냥터' },
+      { type: 'sign', x: 1000, y: 452, text: '단풍마을' },
+      { type: 'sign', x: 1730, y: 452, text: '낚시터 →' }
+    ],
+    start: { x: 300, y: 452 },
+    hint: '← → 이동 · Alt/Space 점프 · 공중에서 한 번 더 = 2단 점프'
+  },
+  hill: {
+    id: 'hill',
+    name: '초록버섯의 언덕',
+    bgArt: 'hill',
+    width: 2100,
+    seed: 90210,
+    groundY: 452,
+    sky: ['#6fb8e8', '#a8e2f7', '#dcf6ec'],
+    grass: '#4fae59', grassDark: '#35893f', grassHi: '#6ccb6c',
+    soilTop: '#8c5f39', soilBottom: '#54351f',
+    hillFar: '#8fc9b8', hillMid: '#6fb494',
+    fog: 'rgba(214,246,226,0.42)',
+    ambient: 'leaves',
+    platforms: [
+      { x: 0, y: 452, w: 2100, h: 30, ground: true },
+      { x: 200, y: 340, w: 400, h: 14 },
+      { x: 468, y: 238, w: 430, h: 14 },
+      { x: 1030, y: 352, w: 430, h: 14 },
+      { x: 1250, y: 246, w: 380, h: 14 }
+    ],
+    ladders: [
+      { x: 290, top: 340, bottom: 452 },
+      { x: 520, top: 238, bottom: 340 },
+      { x: 1150, top: 352, bottom: 452 },
+      { x: 1330, top: 246, bottom: 352 }
+    ],
+    portals: [
+      { x: 52, y: 388, w: 72, h: 64, to: 'town', tx: 1570, ty: 452, label: '단풍마을' },
+      { x: 1538, y: 182, w: 72, h: 64, to: 'boss', tx: 120, ty: 452, label: '버섯 숲 깊은 곳', danger: true },
+      { x: 1854, y: 388, w: 72, h: 64, to: 'highland', tx: 140, ty: 452, label: '별빛 단풍 고원' }
+    ],
+    npcs: [],
+    gathers: [
+      { kind: 'herb', x: 380, y: 340 },
+      { kind: 'maple_berry', x: 780, y: 238 },
+      { kind: 'herb', x: 1120, y: 352 },
+      { kind: 'maple_berry', x: 1790, y: 452 },
+      { kind: 'herb', x: 2040, y: 452 }
+    ],
+    spawns: [
+      { type: 'slime', x: 350, y: 340 },
+      { type: 'slime', x: 620, y: 452 },
+      { type: 'mushroom', x: 700, y: 238 },
+      { type: 'mushroom', x: 1180, y: 352 },
+      { type: 'pig', x: 1520, y: 452 },
+      { type: 'slime', x: 1740, y: 452 },
+      { type: 'mushroom', x: 1470, y: 246 },
+      { type: 'slime', x: 960, y: 452 }
+    ],
+    deco: [
+      { type: 'sign', x: 170, y: 452, text: '← 마을' },
+      { type: 'sign', x: 1500, y: 246, text: '↑ 보스' },
+      { type: 'sign', x: 1790, y: 452, text: '별빛 고원 →' },
+      { type: 'fence', x: 1620, y: 452, n: 4 }
+    ],
+    start: { x: 150, y: 452 },
+    hint: '사다리 앞에서 ↑ / ↓ · 우측 최상단 포탈 = 보스맵'
+  },
+  boss: {
+    id: 'boss',
+    name: '버섯 숲 깊은 곳',
+    width: 1400,
+    seed: 4711,
+    groundY: 452,
+    sky: ['#16222e', '#203a44', '#2c5450'],
+    grass: '#2f6f4c', grassDark: '#1f4d36', grassHi: '#3d8a5e',
+    vine: '#26553a', vineHi: '#32704a',
+    soilTop: '#4a3a2e', soilBottom: '#2a2018',
+    hillFar: '#2f5a55', hillMid: '#24464a',
+    fog: 'rgba(120,190,170,0.28)',
+    ambient: 'spores',
+    night: true,
+    platforms: [
+      { x: 0, y: 452, w: 1400, h: 30, ground: true },
+      { x: 90, y: 330, w: 230, h: 14 },
+      { x: 1080, y: 330, w: 230, h: 14 },
+      { x: 520, y: 252, w: 360, h: 14 }
+    ],
+    ladders: [
+      { x: 250, top: 330, bottom: 452 },
+      { x: 1150, top: 330, bottom: 452 }
+    ],
+    portals: [{ x: 36, y: 388, w: 72, h: 64, to: 'hill', tx: 1500, ty: 246, label: '초록버섯의 언덕' }],
+    npcs: [],
+    spawns: [{ type: 'boss', x: 950, y: 452 }],
+    deco: [
+      { type: 'sign', x: 150, y: 452, text: '← 후퇴' }
+    ],
+    start: { x: 120, y: 452 },
+    hint: '보스: 지면 강타는 점프로 피하세요!'
+  },
+  highland: {
+    id: 'highland',
+    name: '별빛 단풍 고원',
+    bgArt: 'highland',
+    width: 2500,
+    seed: 88231,
+    groundY: 452,
+    sky: ['#211a44', '#3a2f6e', '#6a5aa0'],
+    grass: '#5b7fc4', grassDark: '#3a5794', grassHi: '#8fb4ea',
+    soilTop: '#4a4a72', soilBottom: '#262640',
+    hillFar: '#4a5f92', hillMid: '#3a4b78',
+    ridgeFar: '#2f3f6e', ridgeMid: '#26325a',
+    fog: 'rgba(170,190,255,0.28)',
+    ambient: 'leaves',
+    night: true,
+    aurora: true,
+    platforms: [
+      { x: 0, y: 452, w: 2500, h: 30, ground: true },
+      { x: 240, y: 350, w: 420, h: 14 },
+      { x: 520, y: 250, w: 400, h: 14 },
+      { x: 1060, y: 356, w: 460, h: 14 },
+      { x: 1320, y: 254, w: 430, h: 14 },
+      { x: 1900, y: 330, w: 380, h: 14 }
+    ],
+    ladders: [
+      { x: 300, top: 350, bottom: 452 },
+      { x: 600, top: 250, bottom: 350 },
+      { x: 1140, top: 356, bottom: 452 },
+      { x: 1400, top: 254, bottom: 356 }
+    ],
+    portals: [
+      { x: 44, y: 388, w: 72, h: 64, to: 'hill', tx: 1800, ty: 452, label: '초록버섯의 언덕' },
+      { x: 1650, y: 190, w: 72, h: 64, to: 'star_boss', tx: 120, ty: 452, label: '별이 잠든 제단', danger: true }
+    ],
+    npcs: [],
+    gathers: [
+      { kind: 'herb', x: 320, y: 350 },
+      { kind: 'maple_berry', x: 660, y: 250 },
+      { kind: 'herb', x: 1180, y: 356 },
+      { kind: 'maple_berry', x: 1980, y: 330 },
+      { kind: 'herb', x: 2320, y: 452 }
+    ],
+    spawns: [
+      { type: 'star_sprite', x: 420, y: 350 },
+      { type: 'star_sprite', x: 760, y: 452 },
+      { type: 'crystal_golem', x: 980, y: 452 },
+      { type: 'star_sprite', x: 1150, y: 356 },
+      { type: 'star_sprite', x: 1480, y: 254 },
+      { type: 'crystal_golem', x: 1760, y: 452 },
+      { type: 'star_sprite', x: 2000, y: 330 },
+      { type: 'crystal_golem', x: 2240, y: 452 }
+    ],
+    deco: [
+      { type: 'sign', x: 180, y: 452, text: '← 언덕' },
+      { type: 'sign', x: 1600, y: 254, text: '↑ 별의 제단' },
+      { type: 'lamp', x: 900, y: 452 },
+      { type: 'lamp', x: 1700, y: 452 }
+    ],
+    start: { x: 160, y: 452 },
+    hint: '별빛 정령은 별을 쏘고, 골렘은 단단합니다 · 우측 상단 포탈 = 별의 제단'
+  },
+  star_boss: {
+    id: 'star_boss',
+    name: '별이 잠든 제단',
+    bgArt: 'highland',
+    width: 1500,
+    seed: 31415,
+    groundY: 452,
+    sky: ['#120f2c', '#1d1a3e', '#2f2860'],
+    grass: '#4b5f9a', grassDark: '#333f70', grassHi: '#6f8ac8',
+    soilTop: '#3d3a58', soilBottom: '#1f1d32',
+    hillFar: '#3a3a6e', hillMid: '#2a2850',
+    vine: '#2b2f56', vineHi: '#3f4580',
+    fog: 'rgba(150,160,255,0.24)',
+    ambient: 'spores',
+    night: true,
+    aurora: true,
+    platforms: [
+      { x: 0, y: 452, w: 1500, h: 30, ground: true },
+      { x: 70, y: 330, w: 250, h: 14 },
+      { x: 1180, y: 330, w: 250, h: 14 },
+      { x: 560, y: 244, w: 380, h: 14 }
+    ],
+    ladders: [
+      { x: 250, top: 330, bottom: 452 },
+      { x: 1260, top: 330, bottom: 452 }
+    ],
+    portals: [
+      { x: 36, y: 388, w: 72, h: 64, to: 'highland', tx: 1650, ty: 254, label: '별빛 단풍 고원' }
+    ],
+    npcs: [],
+    spawns: [{ type: 'boss2', x: 1000, y: 452 }],
+    deco: [
+      { type: 'sign', x: 150, y: 452, text: '← 후퇴' }
+    ],
+    start: { x: 120, y: 452 },
+    hint: '보스: 별빛 탄막은 점프, 장판은 위치를 옮겨 피하세요!'
+  }
+};
+
+function expNeedFor(level) {
+  return 25 + level * 20;
+}
+
+const COMBO_MULT = [1, 1.1, 1.5];
+const COMBO_COLOR = ['#ffffff', '#bfe8ff', '#ffd84a'];
+
+class Player {
+  constructor(data) {
+    const d = data || {};
+    this.level = d.level || 1;
+    this.exp = d.exp || 0;
+    this.str = d.str || 4;
+    this.dex = d.dex || 4;
+    this.ap = d.ap || 0;
+    this.hpBonus = d.hpBonus || 0;
+    this.meso = d.meso === undefined ? 200 : d.meso;
+    this.potions = { hp: (d.potions && d.potions.hp) || 5, mp: (d.potions && d.potions.mp) || 3 };
+    this.x = d.x === undefined ? 300 : d.x;
+    this.y = d.y === undefined ? 452 : d.y;
+    this.mapId = d.mapId || 'town';
+
+    /* 장비: 가방(개수) + 착용 슬롯 */
+    this.inv = {};
+    if (d.inv && typeof d.inv === 'object') {
+      for (const k of Object.keys(d.inv)) {
+        if (ITEMS[k] && d.inv[k] > 0) this.inv[k] = Math.floor(d.inv[k]);
+      }
+    }
+    this.equip = { weapon: null, hat: null };
+    if (d.equip && typeof d.equip === 'object') {
+      for (const slot of ['weapon', 'hat']) {
+        const id = d.equip[slot];
+        if (id && ITEMS[id] && ITEMS[id].slot === slot) this.equip[slot] = id;
+      }
+    }
+
+    /* 3단계: 재료 · 요리 · 버프 */
+    this.mats = {};
+    if (d.mats && typeof d.mats === 'object' && !Array.isArray(d.mats)) {
+      for (const k of Object.keys(d.mats)) {
+        const n = Math.floor(Number(d.mats[k]));
+        if (MATERIALS[k] && n > 0) this.mats[k] = n;
+      }
+    }
+    this.foods = {};
+    if (d.foods && typeof d.foods === 'object' && !Array.isArray(d.foods)) {
+      for (const k of Object.keys(d.foods)) {
+        const n = Math.floor(Number(d.foods[k]));
+        if (FOODS[k] && n > 0) this.foods[k] = n;
+      }
+    }
+    this.buffs = [];
+    if (Array.isArray(d.buffs)) {
+      for (const b of d.buffs) {
+        if (!b || typeof b !== 'object' || !BUFF_KIND[b.kind]) continue;
+        const time = Number(b.time) || 0;
+        if (time <= 0) continue;
+        this.buffs.push({
+          kind: b.kind, value: Number(b.value) || 0, time, max: Number(b.max) || time,
+          name: b.name || BUFF_KIND[b.kind].name, color: b.color || BUFF_KIND[b.kind].color
+        });
+      }
+    }
+
+    /* 5단계: 직업 · 장비 강화 · 수집 도감 */
+    this.job = (d.job && typeof JOBS !== 'undefined' && JOBS[d.job]) ? d.job : null;
+    this.enh = {};
+    if (d.enh && typeof d.enh === 'object' && !Array.isArray(d.enh)) {
+      for (const k of Object.keys(d.enh)) {
+        const n = Math.floor(Number(d.enh[k]));
+        if (ITEMS[k] && n > 0) this.enh[k] = Math.min(ENH_MAX, n);
+      }
+    }
+    this.codex = (typeof normalizeDex === 'function') ? normalizeDex(d.codex) : defaultDex();
+    this.jsCd = [0, 0];
+    this.dashT = 0;
+    this.dashHits = null;
+    this.teleFlash = 0;
+    this.castFx = 0;
+
+    this.hp = d.hp === undefined ? this.maxHp : clamp(d.hp, 0, this.maxHp);
+    this.mp = d.mp === undefined ? this.maxMp : clamp(d.mp, 0, this.maxMp);
+    if (this.hp <= 0) this.hp = this.maxHp;
+    this.deaths = d.deaths || 0;
+
+    /* 4단계: 통합 스토리 진행 상태 */
+    this.story = (typeof normalizeStory === 'function') ? normalizeStory(d.story) : null;
+    this.guitarTimer = 0;
+
+    this.vx = 0; this.vy = 0;
+    this.facing = 1;
+    this.onGround = true;
+    this.platform = null;
+    this.climbing = null;
+    this.walkPhase = 0;
+    this.attackTimer = 0;
+    this.attackKind = 'basic';
+    this.attackStep = 1;
+    this.attackCd = 0;
+    this.hitDone = false;
+    this.comboStep = 0;
+    this.comboTimer = 0;
+    this.jumps = 0;
+    this.invuln = 0;
+    this.dropTimer = 0;
+    this.downBuffer = 0;
+    this.dead = false;
+    this.expFlash = 0;
+  }
+
+  get equipAtk() {
+    let n = 0;
+    for (const slot of ['weapon', 'hat']) {
+      const id = this.equip[slot];
+      if (id) n += itemAtk(id) + (ENHANCE.bonus(id, this.enhLevel(id)).atk || 0);
+    }
+    return n;
+  }
+  get equipHp() {
+    let n = 0;
+    for (const slot of ['weapon', 'hat']) {
+      const id = this.equip[slot];
+      if (id) n += itemHp(id) + (ENHANCE.bonus(id, this.enhLevel(id)).hp || 0);
+    }
+    return n;
+  }
+  get buffAtk() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'atk') n += b.value; return n; }
+  get buffHp() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'maxhp') n += b.value; return n; }
+  get buffCrit() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'crit') n += b.value; return n; }
+  get buffDef() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'def') n += b.value; return n; }
+  /* ---------- 5단계: 직업 / 강화 / 도감 ---------- */
+  get jobData() { return (this.job && typeof JOBS !== 'undefined') ? JOBS[this.job] : null; }
+  get jobName() { const j = this.jobData; return j ? j.name : '초보자'; }
+  get jobAtk() { const j = this.jobData; return j ? (j.bonus.atk || 0) : 0; }
+  get jobHp() { const j = this.jobData; return j ? (j.bonus.hp || 0) : 0; }
+  get jobMp() { const j = this.jobData; return j ? (j.bonus.mp || 0) : 0; }
+  get jobCrit() { const j = this.jobData; return j ? (j.bonus.crit || 0) : 0; }
+  enhLevel(id) { return (id && this.enh[id]) || 0; }
+  /** 도감 달성 보상 합산 */
+  dexBonus(kind) {
+    let n = 0;
+    if (typeof DEX_REWARDS === 'undefined') return 0;
+    for (const r of DEX_REWARDS) {
+      if (this.dexCount(r.cat) >= r.need) n += (r.bonus[kind] || 0);
+    }
+    return n;
+  }
+  dexCount(cat) {
+    const m = this.codex && this.codex[cat];
+    return m ? Object.keys(m).filter(k => m[k] > 0).length : 0;
+  }
+  dexTotal() {
+    return (typeof DEX_CATS !== 'undefined' ? DEX_CATS : Object.keys(this.codex || {}))
+      .reduce((n, c) => n + this.dexCount(c), 0);
+  }
+  dexBonusTotal() {
+    const parts = [];
+    const a = this.dexBonus('atk');
+    const h = this.dexBonus('hp');
+    const c = this.dexBonus('crit');
+    if (a) parts.push(`공격력 +${a}`);
+    if (h) parts.push(`최대HP +${h}`);
+    if (c) parts.push(`크리티컬 +${Math.round(c * 100)}%p`);
+    return parts.join(' · ');
+  }
+  get dexAtk() { return this.dexBonus('atk'); }
+  get dexHp() { return this.dexBonus('hp'); }
+  get dexCrit() { return this.dexBonus('crit'); }
+  get maxHp() { return 60 + (this.level - 1) * 14 + this.hpBonus * 12 + this.jobHp + this.dexHp + this.equipHp + this.buffHp; }
+  get maxMp() { return 30 + (this.level - 1) * 6 + this.jobMp; }
+  get atk() { return 6 + this.str * 2 + this.dex * 0.6 + this.jobAtk + this.dexAtk + this.equipAtk + this.buffAtk; }
+  get critChance() { return 0.12 + this.buffCrit + this.jobCrit + this.dexCrit; }
+  get expNeed() { return expNeedFor(this.level); }
+
+  /** 강화 단계별 누적 추가 능력치 */
+  enhBonusOf(id) { return ENHANCE.bonus(id, this.enhLevel(id)); }
+  /** 다음 강화 도전 비용 (최고 강화도면 null) */
+  enhCostOf(id) {
+    const lv = this.enhLevel(id);
+    if (lv >= ENH_MAX) return null;
+    return ENHANCE.steps[lv];
+  }
+  /** 직업 변경 */
+  setJob(jobId) {
+    if (!JOBS[jobId]) return false;
+    const before = this.maxHp;
+    this.job = jobId;
+    this.jsCd = [0, 0];
+    if (this.maxHp > before) this.hp += this.maxHp - before;   // 늘어난 최대HP만큼 회복
+    this.hp = Math.min(this.hp, this.maxHp);
+    return true;
+  }
+
+  /* ---------- 장비 ---------- */
+  itemCount(id) { return this.inv[id] || 0; }
+
+  addItem(id, n) {
+    if (!ITEMS[id]) return;
+    this.inv[id] = (this.inv[id] || 0) + (n || 1);
+  }
+
+  /** 장착/해제 토글. 반환: 'equip' | 'unequip' | null */
+  toggleEquip(id) {
+    const it = ITEMS[id];
+    if (!it || !this.itemCount(id)) return null;
+    const slot = it.slot;
+    if (this.equip[slot] === id) {
+      this.equip[slot] = null;
+      this.hp = Math.min(this.hp, this.maxHp);
+      return 'unequip';
+    }
+    this.equip[slot] = id;
+    return 'equip';
+  }
+
+  /* ---------- 재료 / 요리 ---------- */
+  matCount(id) { return this.mats[id] || 0; }
+  foodCount(id) { return this.foods[id] || 0; }
+
+  addMat(id, n) {
+    if (!MATERIALS[id]) return;
+    this.mats[id] = (this.mats[id] || 0) + (n || 1);
+  }
+
+  addFood(id, n) {
+    if (!FOODS[id]) return;
+    this.foods[id] = (this.foods[id] || 0) + (n || 1);
+  }
+
+  /** 버프 적용: 같은 종류는 더 강한 값/긴 시간으로 갱신 */
+  applyBuff(b, food) {
+    if (!b || !BUFF_KIND[b.kind]) return;
+    const cur = this.buffs.find(x => x.kind === b.kind);
+    const time = Number(b.time) || 0;
+    if (cur) {
+      cur.value = Math.max(cur.value, b.value);
+      cur.time = Math.max(cur.time, time);
+      cur.max = Math.max(cur.max, time);
+      cur.name = food ? food.name : cur.name;
+      cur.color = food ? food.color : cur.color;
+    } else {
+      this.buffs.push({
+        kind: b.kind, value: b.value, time, max: time,
+        name: food ? food.name : BUFF_KIND[b.kind].name,
+        color: food ? food.color : BUFF_KIND[b.kind].color
+      });
+    }
+  }
+
+  tickBuffs(dt) {
+    if (!this.buffs || !this.buffs.length) return false;
+    let expired = false;
+    for (const b of this.buffs) {
+      b.time = Math.max(0, b.time - dt);
+      if (b.time === 0) expired = true;
+    }
+    if (expired) {
+      this.buffs = this.buffs.filter(b => b.time > 0);
+      this.hp = Math.min(this.hp, this.maxHp);
+      this.mp = Math.min(this.mp, this.maxMp);
+      return true;
+    }
+    return false;
+  }
+
+  buffLine() {
+    const parts = [];
+    for (const b of this.buffs) {
+      if (b.kind === 'def') parts.push(`받는 피해 -${Math.round(b.value * 100)}%`);
+      else if (b.kind === 'crit') parts.push(`크리티컬 +${Math.round(b.value * 100)}%p`);
+      else parts.push(`${BUFF_KIND[b.kind].name} +${Math.round(b.value)}`);
+    }
+    return parts.join(' · ');
+  }
+
+  /** 요리 섭취: 회복 + 버프. 반환 true면 성공 */
+  eatFood(id, game) {
+    const f = FOODS[id];
+    if (!f) return false;
+    if (!this.foods[id]) {
+      game.toast('요리가 없습니다', '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    this.foods[id]--;
+    if (this.foods[id] <= 0) delete this.foods[id];
+    if (f.heal) {
+      if (f.heal.hp) {
+        const before = this.hp;
+        this.hp = Math.min(this.maxHp, this.hp + f.heal.hp);
+        game.addFloat(this.x, this.y - 82, `+${Math.round(this.hp - before)} HP`, '#7ef29a', 14);
+      }
+      if (f.heal.mp) {
+        const before = this.mp;
+        this.mp = Math.min(this.maxMp, this.mp + f.heal.mp);
+        game.addFloat(this.x, this.y - 66, `+${Math.round(this.mp - before)} MP`, '#8fc4ff', 13);
+      }
+    }
+    for (const b of (f.buffs || [])) this.applyBuff(b, f);
+    Sound.play('eat');
+    game.addSparkle(this.x, this.y - 46, f.color, 16);
+    game.toast(`${f.name} 섭취 · ${this.buffLine()}`, f.color);
+    return true;
+  }
+
+  update(dt, game) {
+    this.tickBuffs(dt);
+    const map = MAPS[this.mapId];
+    this.attackCd = Math.max(0, this.attackCd - dt);
+    this.attackTimer = Math.max(0, this.attackTimer - dt);
+    this.invuln = Math.max(0, this.invuln - dt);
+    this.teleFlash = Math.max(0, this.teleFlash - dt);
+    this.castFx = Math.max(0, this.castFx - dt);
+    this.dropTimer = Math.max(0, this.dropTimer - dt);
+    this.guitarTimer = Math.max(0, this.guitarTimer - dt);
+    this.downBuffer = Math.max(0, this.downBuffer - dt);
+    if (Input.pressed('down')) this.downBuffer = 0.24;
+    this.expFlash = Math.max(0, this.expFlash - dt);
+    if (this.comboTimer > 0) {
+      this.comboTimer = Math.max(0, this.comboTimer - dt);
+      if (this.comboTimer === 0) this.comboStep = 0;
+    }
+
+    if (this.dead) { this.vx = 0; return; }
+
+    const left = Input.is('left'), right = Input.is('right');
+    const up = Input.is('up'), down = Input.is('down');
+
+    /* ---------- 사다리 ---------- */
+    if (!this.climbing) {
+      const lad = map.ladders.find(l =>
+        Math.abs(this.x - l.x) < 16 && this.y >= l.top - 4 && this.y <= l.bottom + 4);
+      if (lad) {
+        const wantsUp = (up || Input.pressed('up')) && this.y > lad.top + 4;
+        const wantsDown = (down || Input.pressed('down')) && this.y < lad.bottom - 2;
+        if (wantsUp || wantsDown) {
+          this.climbing = lad;
+          this.onGround = false;
+          this.vy = 0; this.vx = 0;
+          this.x = lad.x;
+          this.jumps = 0;
+        }
+      }
+    }
+
+    if (this.climbing) {
+      const lad = this.climbing;
+      this.vx = 0;
+      this.x = lad.x;
+      let climbSpeed = 0;
+      if (up) climbSpeed = -132;
+      if (down) climbSpeed = 132;
+      this.y += climbSpeed * dt;
+      this.walkPhase += Math.abs(climbSpeed) * dt * 0.08;
+      if (this.y <= lad.top) {
+        this.y = lad.top;
+        this.climbing = null;
+        this.onGround = true;
+        this.platform = map.platforms.find(p => Math.abs(p.y - lad.top) < 3 && this.x > p.x && this.x < p.x + p.w) || null;
+        this.jumps = 0;
+      } else if (this.y >= lad.bottom) {
+        this.y = lad.bottom;
+        this.climbing = null;
+        this.onGround = true;
+        this.jumps = 0;
+      }
+      if (Input.pressed('jump')) {
+        this.climbing = null;
+        this.vy = JUMP_V * 0.82;
+        this.onGround = false;
+        this.jumps = 1;
+        Sound.play('jump');
+      }
+      this.facing = left ? -1 : right ? 1 : this.facing;
+      return;
+    }
+
+    /* ---------- 좌우 이동 (돌진 중에는 고정 속도) ---------- */
+    const dir = (right ? 1 : 0) - (left ? 1 : 0);
+    if (this.dashT > 0) {
+      this.dashT = Math.max(0, this.dashT - dt);
+      this.vx = this.facing * 640;
+      if (this.dashT === 0) this.vx *= 0.4;
+    } else if (dir !== 0) {
+      this.vx = approach(this.vx, dir * MOVE_SPEED, ACCEL * dt);
+      this.facing = dir;
+    } else {
+      this.vx = approach(this.vx, 0, FRICTION * dt);
+    }
+    if (Math.abs(this.vx) > 4) this.walkPhase += Math.abs(this.vx) * dt * 0.035;
+
+    /* ---------- 점프 / 2단 점프 ---------- */
+    if (Input.pressed('jump')) {
+      if (this.onGround) {
+        if ((down || this.downBuffer > 0) && this.platform && !this.platform.ground) {
+          this.dropTimer = 0.22;
+          this.downBuffer = 0;
+          this.onGround = false;
+          this.vy = 80;
+          this.y += 4;
+          this.jumps = 1;
+          Sound.play('jump');
+        } else {
+          this.vy = JUMP_V;
+          this.onGround = false;
+          this.platform = null;
+          this.jumps = 1;
+          Sound.play('jump');
+          game.addDust(this.x, this.y, 5);
+        }
+      } else if (this.jumps < 2) {
+        /* 공중에서 한 번 더 — 바람/구름 도트 파티클과 함께 전방 상향 */
+        this.jumps = 2;
+        this.vy = JUMP2_V;
+        if (dir !== 0) this.vx = clamp(this.vx + dir * 120, -MOVE_SPEED * 1.4, MOVE_SPEED * 1.4);
+        Sound.play('jump2');
+        game.addJumpCloud(this.x, this.y - 24, dir || this.facing);
+      }
+    }
+
+    /* ---------- 물리 ---------- */
+    if (!this.onGround) this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+    else this.vy = 0;
+
+    const prevY = this.y;
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+
+    // 지지대 확인
+    if (this.onGround) {
+      const support = map.platforms.find(p =>
+        Math.abs(p.y - this.y) < 2 && this.x + 13 > p.x + 1 && this.x - 13 < p.x + p.w - 1);
+      if (!support) {
+        this.onGround = false;
+        this.platform = null;
+        if (this.jumps === 0) this.jumps = 1;   // 발판에서 걸어 떨어져도 공중 점프 1회는 남김
+      }
+      else this.platform = support;
+    }
+
+    // 착지
+    if (!this.onGround && this.vy >= 0) {
+      let landed = null;
+      for (const p of map.platforms) {
+        if (this.dropTimer > 0 && !p.ground) continue;
+        if (prevY <= p.y + 1 && this.y >= p.y && this.x + 12 > p.x && this.x - 12 < p.x + p.w) {
+          if (!landed || p.y < landed.y) landed = p;
+        }
+      }
+      if (landed) {
+        this.y = landed.y;
+        this.vy = 0;
+        this.onGround = true;
+        this.platform = landed;
+        this.jumps = 0;
+        game.addDust(this.x, this.y, 4);
+        Sound.play('land');
+      }
+    }
+
+    this.x = clamp(this.x, 18, map.width - 18);
+    if (this.y > VIEW_BOTTOM + 80) { this.y = map.groundY; this.vy = 0; }
+
+    /* ---------- 공격 ---------- */
+    if (Input.pressed('attack')) this.attack('basic', game);
+    if (Input.pressed('skill')) this.attack('skill', game);
+    if (this.attackTimer > 0 && !this.hitDone) {
+      const dur = this.attackKind === 'skill' ? 0.34 : (this.attackStep === 3 ? 0.30 : 0.24);
+      if (1 - this.attackTimer / dur > 0.3) {
+        this.hitDone = true;
+        this.strike(game);
+      }
+    }
+
+    /* ---------- 포션 ---------- */
+    if (Input.pressed('hp')) game.usePotion('hp');
+    if (Input.pressed('mp')) game.usePotion('mp');
+
+    /* ---------- 포탈 ---------- */
+    if (up || Input.pressed('up')) {
+      const pt = map.portals.find(p =>
+        this.x > p.x - 12 && this.x < p.x + p.w + 12 &&
+        this.y > p.y - 6 && this.y < p.y + p.h + 12);
+      if (pt && !game.transition) game.enterPortal(pt);
+    }
+  }
+
+  attack(kind, game) {
+    if (this.attackCd > 0 || this.dead) return;
+    if (kind === 'skill') {
+      if (this.mp < 15) {
+        game.toast('MP가 부족합니다', '#8fc4ff');
+        Sound.play('deny');
+        return;
+      }
+      this.mp -= 15;
+      this.attackTimer = 0.34;
+      this.attackCd = 0.78;
+      this.attackKind = 'skill';
+      this.attackStep = 0;
+      this.comboStep = 0;
+      this.comboTimer = 0;
+      Sound.play('skill');
+      game.shake(4);
+    } else {
+      /* 3연타 콤보: 유효 시간(0.4초) 안에 다시 누르면 다음 타격 */
+      if (this.comboTimer > 0 && this.comboStep >= 1 && this.comboStep < 3) this.comboStep++;
+      else this.comboStep = 1;
+      this.comboTimer = COMBO_WINDOW;
+      const step = this.comboStep;
+      this.attackKind = 'basic';
+      this.attackStep = step;
+      this.attackTimer = step === 3 ? 0.30 : 0.24;
+      this.attackCd = step === 3 ? 0.40 : 0.26;
+      if (step === 3) {
+        Sound.play('combo3');
+        game.shake(3.5);
+        game.addFloat(this.x, this.y - 96, '3연타!', '#ffd84a', 16);
+      } else {
+        Sound.play('swing');
+        if (step === 2) game.addSparkle(this.x + this.facing * 40, this.y - 44, '#cfeaff', 4);
+      }
+    }
+    this.hitDone = false;
+  }
+
+  strike(game) {
+    const step = this.attackStep || 1;
+    const range = this.attackKind === 'skill' ? 132 : (step === 3 ? 114 : 94);
+    const box = {
+      x: this.facing > 0 ? this.x + 2 : this.x - range,
+      y: this.y - 74,
+      w: range,
+      h: 70
+    };
+    let hitAny = false;
+    let critAny = false;
+    for (const m of game.monsters) {
+      if (m.state === 'dead') continue;
+      const mb = { x: m.x - m.w / 2, y: m.y - m.h, w: m.w, h: m.h };
+      if (rectOverlap(box, mb)) {
+        const mult = this.attackKind === 'skill' ? 2.1 : COMBO_MULT[step - 1];
+        const base = this.atk * mult;
+        const crit = Math.random() < this.critChance;
+        let dmg = base * rand(0.88, 1.12) * (crit ? 1.7 : 1);
+        dmg = Math.max(1, Math.round(dmg));
+        m.takeDamage(dmg, this.x, this.attackKind, crit, game, {
+          knock: step === 3 ? 2.2 : step === 2 ? 1.25 : 1,
+          step
+        });
+        hitAny = true;
+        if (crit) critAny = true;
+      }
+    }
+    if (hitAny) {
+      /* 3연타 막타·직업 스킬·크리티컬 = 35~45ms 정지 프레임 */
+      const heavy = this.attackKind === 'skill' || step === 3;
+      const ms = critAny ? 45 : heavy ? 40 : 28;
+      const amp = critAny ? 7 : heavy ? 6 : 2.6;
+      game.hitStopFx(ms, amp, critAny);
+    }
+    if (critAny) {
+      const fx = this.x + this.facing * (range * 0.62);
+      game.addEffect({ type: 'impact', x: fx, y: this.y - 46, life: 0.42, maxLife: 0.42, color: '#fff2b0' });
+    }
+    // 이펙트
+    const cx = this.x + this.facing * (range * 0.55);
+    game.addSlashSpark(cx, this.y - 40, this.attackKind, step);
+    if (this.attackKind === 'skill') {
+      game.addEffect({ type: 'wave', x: this.x + this.facing * 62, y: this.y - 40, life: 0.42, maxLife: 0.42, facing: this.facing });
+      game.addEffect({ type: 'ring', x: this.x + this.facing * 46, y: this.y - 4, life: 0.42, maxLife: 0.42 });
+    }
+    if (step === 3) {
+      game.addHitSpark(cx, this.y - 44, true);
+      for (let i = 0; i < 3; i++) {
+        game.addEffect({
+          type: 'slash', x: cx + rand(-10, 10), y: this.y - 44 + rand(-16, 16),
+          life: 0.24, maxLife: 0.24, facing: this.facing, big: true, step: 3
+        });
+      }
+    }
+  }
+
+  takeDamage(dmg, fromX, game) {
+    if (this.invuln > 0 || this.dead) return;
+    dmg = Math.max(1, Math.round(dmg * (1 - clamp(this.buffDef, 0, 0.6))));
+    this.hp -= dmg;
+    this.invuln = 1.15;
+    const dir = fromX < this.x ? 1 : -1;
+    this.vx = dir * 190;
+    this.vy = -260;
+    this.onGround = false;
+    this.jumps = 1;
+    game.addDamage(this.x, this.y - 70, dmg, false, '#ff5a5a');
+    game.shake(7);
+    game.flashRed = 0.22;
+    Sound.play('hurt');
+    if (this.hp <= 0) {
+      this.hp = 0;
+      this.dead = true;
+      Sound.play('die');
+      game.onPlayerDeath();
+    }
+  }
+
+  gainExp(n, game) {
+    this.exp += n;
+    this.expFlash = 0.5;
+    let leveled = false;
+    while (this.exp >= this.expNeed) {
+      this.exp -= this.expNeed;
+      this.level++;
+      this.ap += 5;
+      leveled = true;
+    }
+    if (leveled) {
+      this.hp = this.maxHp;
+      this.mp = this.maxMp;
+      game.onLevelUp();
+    }
+  }
+
+  usePotion(kind, game) {
+    if (this.potions[kind] <= 0) {
+      game.toast(kind === 'hp' ? 'HP 포션이 없습니다' : 'MP 포션이 없습니다', '#ffb3b3');
+      Sound.play('deny');
+      return;
+    }
+    if (kind === 'hp' && this.hp >= this.maxHp) {
+      game.toast('이미 HP가 가득합니다', '#ffd0d0');
+      return;
+    }
+    if (kind === 'mp' && this.mp >= this.maxMp) {
+      game.toast('이미 MP가 가득합니다', '#cfe2ff');
+      return;
+    }
+    this.potions[kind]--;
+    if (kind === 'hp') {
+      this.hp = Math.min(this.maxHp, this.hp + 45);
+      game.addFloat(this.x, this.y - 76, '+45 HP', '#7ef29a', 15);
+    } else {
+      this.mp = Math.min(this.maxMp, this.mp + 22);
+      game.addFloat(this.x, this.y - 76, '+22 MP', '#8fc4ff', 15);
+    }
+    Sound.play('potion');
+    game.addSparkle(this.x, this.y - 34, kind === 'hp' ? '#8ef2a4' : '#8fc4ff');
+  }
+
+  toSave() {
+    const buffs = (this.buffs || []).map(b => ({
+      kind: b.kind, value: b.value, time: Math.round(b.time * 10) / 10, max: b.max, name: b.name, color: b.color
+    }));
+    return {
+      v: 5, level: this.level, exp: this.exp, str: this.str, dex: this.dex,
+      ap: this.ap, hpBonus: this.hpBonus, meso: this.meso, potions: this.potions,
+      inv: this.inv, equip: this.equip, mats: this.mats, foods: this.foods, buffs,
+      story: this.story,
+      job: this.job, enh: this.enh, codex: this.codex,
+      hp: Math.round(this.hp), mp: Math.round(this.mp),
+      mapId: this.mapId, x: Math.round(this.x), y: Math.round(this.y),
+      deaths: this.deaths, muted: Sound.muted
+    };
+  }
+}
+
+let MONSTER_UID = 1;
+
+class Monster {
+  constructor(type, x, y) {
+    const cfg = MONSTER_TYPES[type];
+    this.id = MONSTER_UID++;
+    this.type = type;
+    this.cfg = cfg;
+    this.name = cfg.name;
+    this.isBoss = !!cfg.boss;
+    this.x = x; this.y = y;
+    this.homeX = x;
+    this.w = cfg.w; this.h = cfg.h;
+    this.maxHp = cfg.hp;
+    this.hp = cfg.hp;
+    this.vx = 0; this.vy = 0;
+    this.onGround = true;
+    this.facing = Math.random() < 0.5 ? -1 : 1;
+    this.state = 'walk';
+    this.hurtTimer = 0;
+    this.deadTimer = 0;
+    this.anim = Math.random() * 3;
+    this.hopTimer = rand(0.4, 1.4);
+    this.charge = 0;
+    this.minion = false;
+    this.landK = 0;   // 착지 스쿼시 연출용 (그래픽 전용)
+
+    /* 보스 전용 상태 */
+    this.phase = 'idle';
+    this.phaseTimer = 1.4;
+    this.actionCd = 2.0;
+    this.pose = 'stand';
+    this.pattern = null;
+    this.slamFlash = 0;
+    /* 5단계: 별빛 정령 원거리 사격 / 2차 보스 상태 */
+    this.shotCd = rand(1.2, 2.8);
+    this.b2phase = 'idle';
+    this.b2Timer = 1.6;
+    this.b2Cd = 2.2;
+    this.rage = false;
+    this.hover = Math.random() * 6.28;
+  }
+
+  update(dt, game) {
+    this.anim += dt;
+    if (this.landK > 0) this.landK = Math.max(0, this.landK - dt * 3.4);
+    if (this.state === 'dead') {
+      this.deadTimer += dt;
+      return;
+    }
+    if (this.isBoss) {
+      if (this.type === 'boss2') this.updateBoss2(dt, game);
+      else this.updateBoss(dt, game);
+      return;
+    }
+
+    if (this.hurtTimer > 0) {
+      this.hurtTimer -= dt;
+      this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      this.vx *= 0.9;
+      this.land(game);
+      if (this.hurtTimer <= 0) this.state = 'walk';
+      return;
+    }
+
+    const p = game.player;
+    const dx = p.x - this.x;
+    const dist = Math.abs(dx);
+    const chasing = !p.dead && dist < 230 && Math.abs(p.y - this.y) < 90;
+
+    if (chasing) {
+      this.facing = dx > 0 ? 1 : -1;
+      if (this.type === 'slime') {
+        this.hopTimer -= dt;
+        if (this.onGround && this.hopTimer <= 0) {
+          this.vy = -270;
+          this.vx = this.facing * 90;
+          this.onGround = false;
+          this.hopTimer = rand(0.85, 1.35);
+        }
+        if (this.onGround) this.vx = approach(this.vx, 0, 500 * dt);
+      } else if (this.type === 'pig') {
+        this.charge = Math.min(1, this.charge + dt * 0.8);
+        this.vx = approach(this.vx, this.facing * (this.cfg.speed + 55), 500 * dt);
+      } else if (this.type === 'star_sprite') {
+        /* 별빛 정령 — 일정 거리를 두고 떠다니며 별을 쏀다 */
+        const keep = dist < 150 ? -0.7 : 0.75;
+        this.vx = approach(this.vx, this.facing * this.cfg.speed * keep, 300 * dt);
+        this.shotCd -= dt;
+        if (this.shotCd <= 0 && dist < 430 && Math.abs(p.y - this.y) < 130) {
+          this.shotCd = rand(2.0, 3.1);
+          game.spawnBolt({
+            x: this.x + this.facing * 16, y: this.y - 30,
+            vx: this.facing * this.cfg.ranged.speed,
+            vy: clamp((p.y - 40 - (this.y - 30)) * 0.55, -110, 110),
+            dmg: this.cfg.ranged.dmg, r: 9, color: '#bff2ff', kind: 'star'
+          });
+          Sound.play('bosscast');
+        }
+      } else {
+        this.vx = approach(this.vx, this.facing * this.cfg.speed, 320 * dt);
+      }
+    } else {
+      this.charge = Math.max(0, this.charge - dt);
+      // 배회
+      if (Math.abs(this.x - this.homeX) > 110) this.facing = this.x > this.homeX ? -1 : 1;
+      if (this.onGround && Math.random() < dt * 0.5) this.facing *= -1;
+      if (this.type === 'slime') {
+        this.hopTimer -= dt;
+        if (this.onGround && this.hopTimer <= 0) {
+          this.vy = -230;
+          this.vx = this.facing * 55;
+          this.onGround = false;
+          this.hopTimer = rand(1.2, 2.0);
+        }
+        if (this.onGround) this.vx = approach(this.vx, 0, 500 * dt);
+      } else {
+        this.vx = approach(this.vx, this.facing * this.cfg.speed * 0.55, 260 * dt);
+      }
+    }
+
+    // 절벽 감지
+    if (this.onGround && !chasing) {
+      const map = MAPS[game.player.mapId];
+      const aheadX = this.x + this.facing * (this.w / 2 + 8);
+      const support = map.platforms.find(pl =>
+        Math.abs(pl.y - this.y) < 3 && aheadX > pl.x && aheadX < pl.x + pl.w);
+      if (!support && this.y < map.groundY) this.facing *= -1;
+    }
+
+    this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.land(game);
+    this.x = clamp(this.x, 20, MAPS[game.player.mapId].width - 20);
+  }
+
+  /* ---------------- 보스 AI ---------------- */
+  updateBoss(dt, game) {
+    const p = game.player;
+    const map = MAPS[p.mapId];
+
+    if (this.hurtTimer > 0) this.hurtTimer -= dt;
+    if (this.slamFlash > 0) this.slamFlash = Math.max(0, this.slamFlash - dt);
+
+    const dx = p.x - this.x;
+    const dist = Math.abs(dx);
+    if (!p.dead) this.facing = dx >= 0 ? 1 : -1;
+
+    if (this.phase === 'idle') {
+      this.pose = 'stand';
+      this.vx = approach(this.vx, 0, 700 * dt);
+      if (!p.dead && dist > 130) {
+        this.vx = approach(this.vx, this.facing * this.cfg.speed, 260 * dt);
+      }
+      this.actionCd -= dt;
+      if (this.actionCd <= 0 && !p.dead && !game.transition) {
+        this.chooseBossPattern(game, dist);
+      }
+    } else if (this.phase === 'slam_wind') {
+      this.pose = 'crouch';
+      this.vx = approach(this.vx, 0, 900 * dt);
+      this.phaseTimer -= dt;
+      if (this.phaseTimer <= 0) {
+        this.doSlam(game, false);
+      }
+    } else if (this.phase === 'jump_wind') {
+      this.pose = 'crouch';
+      this.vx = 0;
+      this.phaseTimer -= dt;
+      if (this.phaseTimer <= 0) {
+        this.pose = 'air';
+        this.vy = -830;
+        this.vx = clamp((p.x - this.x) * 1.15, -330, 330);
+        this.onGround = false;
+        Sound.play('bossjump');
+        game.addDust(this.x, this.y, 8);
+        this.phase = 'jump_air';
+      }
+    } else if (this.phase === 'jump_air') {
+      this.pose = 'air';
+      this.vx = approach(this.vx, 0, 120 * dt);
+      // 착지 판정은 아래 물리 처리 뒤에서
+    } else if (this.phase === 'summon_wind') {
+      this.pose = 'cast';
+      this.vx = approach(this.vx, 0, 900 * dt);
+      this.phaseTimer -= dt;
+      if (this.phaseTimer <= 0) this.doSummon(game);
+    }
+
+    const wasAir = !this.onGround;
+    this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.land(game);
+    this.x = clamp(this.x, 70, map.width - 70);
+
+    if (wasAir && this.onGround && this.phase === 'jump_air') {
+      this.doSlam(game, true);
+    }
+  }
+
+  /* ---------------- 2차 보스: 별빛 수호자 아르카 ---------------- */
+  updateBoss2(dt, game) {
+    const p = game.player;
+    const map = MAPS[p.mapId];
+    if (this.hurtTimer > 0) this.hurtTimer -= dt;
+    if (this.slamFlash > 0) this.slamFlash = Math.max(0, this.slamFlash - dt);
+    this.hover += dt;
+    const dx = p.x - this.x;
+    const dist = Math.abs(dx);
+    if (!p.dead) this.facing = dx >= 0 ? 1 : -1;
+
+    /* HP 50% 이하 → 격노: 패턴이 빨라지고 탄 수가 늘어난다 */
+    if (!this.rage && this.hp <= this.maxHp * 0.5) {
+      this.rage = true;
+      this.b2phase = 'idle';
+      this.b2Cd = 0.9;
+      Sound.play('boss2warn');
+      game.addFloat(this.x, this.y - this.h - 26, '별빛이 격해집니다!', '#c8a8ff', 16);
+      game.shake(6);
+    }
+
+    if (this.b2phase === 'idle') {
+      this.pose = 'stand';
+      const want = dist > 300 ? this.facing * this.cfg.speed
+        : dist < 180 ? -this.facing * this.cfg.speed * 0.8 : 0;
+      this.vx = approach(this.vx, want, 260 * dt);
+      this.b2Cd -= dt;
+      if (this.b2Cd <= 0 && !p.dead && !game.transition) this.chooseBoss2Pattern(game, dist);
+    } else if (this.b2phase === 'volley_wind' || this.b2phase === 'zone_wind' || this.b2phase === 'summon_wind') {
+      this.pose = 'cast';
+      this.vx = approach(this.vx, 0, 900 * dt);
+      this.b2Timer -= dt;
+      if (this.b2Timer <= 0) {
+        if (this.b2phase === 'volley_wind') this.doVolley(game);
+        else if (this.b2phase === 'zone_wind') this.doZones(game);
+        else this.doSummon2(game);
+      }
+    }
+
+    this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.land(game);
+    this.x = clamp(this.x, 70, map.width - 70);
+  }
+
+  chooseBoss2Pattern(game, dist) {
+    const minions = game.monsters.filter(m => m !== this && m.minion && m.state !== 'dead').length;
+    const r = Math.random();
+    let pattern;
+    if (minions < 2 && r < 0.2) pattern = 'summon';
+    else if (r < 0.62) pattern = 'volley';
+    else pattern = 'zone';
+    this.pattern = pattern;
+    if (pattern === 'volley') {
+      this.b2phase = 'volley_wind';
+      this.b2Timer = this.rage ? 0.42 : 0.6;
+      Sound.play('boss2warn');
+      game.addFloat(this.x, this.y - this.h - 26, '별빛 탄막!', '#bff2ff', 15);
+    } else if (pattern === 'zone') {
+      this.b2phase = 'zone_wind';
+      this.b2Timer = this.rage ? 0.6 : 0.8;
+      Sound.play('boss2warn');
+      game.addFloat(this.x, this.y - this.h - 26, '별이 떨어집니다!', '#c8a8ff', 15);
+    } else {
+      this.b2phase = 'summon_wind';
+      this.b2Timer = 0.6;
+      Sound.play('boss2cast');
+      game.addFloat(this.x, this.y - this.h - 26, '정령 소환!', '#c8ffb0', 14);
+    }
+  }
+
+  /** 별빛 탄막 — 플레이어를 향해 부채꼴로 별을 날린다 */
+  doVolley(game) {
+    const p = game.player;
+    const n = this.rage ? 5 : 3;
+    const baseY = this.y - this.h * 0.62;
+    const ang0 = Math.atan2((p.y - 42) - baseY, p.x - this.x);
+    for (let i = 0; i < n; i++) {
+      const spread = (i - (n - 1) / 2) * (this.rage ? 0.14 : 0.17);
+      const ang = ang0 + spread;
+      const sp = this.rage ? 390 : 330;
+      game.spawnBolt({
+        x: this.x + Math.cos(ang) * 26, y: baseY,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        dmg: this.cfg.dmg - 6, r: 10, color: '#cfe4ff', kind: 'star'
+      });
+    }
+    Sound.play('boss2cast');
+    game.shake(4);
+    this.b2phase = 'idle';
+    this.b2Cd = this.rage ? rand(1.3, 1.9) : rand(1.9, 2.6);
+  }
+
+  /** 장판 — 플레이어 발밑에 별이 떨어질 자리를 예고한 뒤 폭발 */
+  doZones(game) {
+    const p = game.player;
+    const map = MAPS[p.mapId];
+    const spots = this.rage ? [0, -150, 150, -300, 300] : [0, -130, 130];
+    for (const off of spots) {
+      const x = clamp(p.x + off, 60, map.width - 60);
+      game.spawnZone({
+        x, y: off === 0 ? p.y : map.groundY,
+        r: 60, dmg: this.cfg.dmg + 4, delay: this.rage ? 0.72 : 0.9
+      });
+    }
+    game.addEffect({ type: 'ring', x: this.x, y: this.y - this.h * 0.5, life: 0.5, maxLife: 0.5 });
+    Sound.play('magic');
+    this.b2phase = 'idle';
+    this.b2Cd = rand(2.0, 2.8);
+  }
+
+  doSummon2(game) {
+    const map = MAPS[game.player.mapId];
+    const n = this.rage ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      const x = clamp(this.x + rand(-190, 190), 80, map.width - 80);
+      const m = new Monster('star_sprite', x, 452);
+      m.minion = true;
+      game.monsters.push(m);
+      game.addSparkle(x, 452 - 30, '#cff0ff', 14);
+    }
+    Sound.play('bosscast');
+    this.b2phase = 'idle';
+    this.b2Cd = rand(2.6, 3.4);
+  }
+
+  chooseBossPattern(game, dist) {
+    const r = Math.random();
+    const minions = game.monsters.filter(m => m !== this && m.minion && m.state !== 'dead').length;
+    let pattern;
+    if (dist > 280) pattern = r < 0.65 ? 'jump' : 'slam';
+    else if (minions < 3 && r < 0.26) pattern = 'summon';
+    else pattern = r < 0.62 ? 'slam' : 'jump';
+
+    this.pattern = pattern;
+    if (pattern === 'slam') {
+      this.phase = 'slam_wind';
+      this.phaseTimer = 0.82;
+      this.pose = 'crouch';
+      Sound.play('bosswarn');
+      game.addFloat(this.x, this.y - this.h - 26, '지면 강타!', '#ffb04a', 15);
+    } else if (pattern === 'jump') {
+      this.phase = 'jump_wind';
+      this.phaseTimer = 0.5;
+      this.pose = 'crouch';
+      Sound.play('bosswarn');
+      game.addFloat(this.x, this.y - this.h - 26, '쿵 찍기!', '#ffb04a', 15);
+    } else {
+      this.phase = 'summon_wind';
+      this.phaseTimer = 0.7;
+      this.pose = 'cast';
+      Sound.play('bosscast');
+      game.addFloat(this.x, this.y - this.h - 26, '소환!', '#c8ffb0', 15);
+    }
+  }
+
+  doSlam(game, fromJump) {
+    this.pose = 'slam';
+    this.slamFlash = 0.3;
+    this.phase = 'idle';
+    this.phaseTimer = 0;
+    this.actionCd = rand(1.7, 2.6);
+    Sound.play('quake');
+    game.shake(fromJump ? 14 : 12);
+    game.addDust(this.x, this.y, fromJump ? 18 : 10);
+    game.addBurst(this.x, this.y - 10);
+    game.addEffect({ type: 'slam', x: this.x, y: this.y, life: 0.62, maxLife: 0.62, big: !!fromJump });
+    game.emitShockwave(this.x, this.y, this.cfg.dmg, fromJump);
+  }
+
+  doSummon(game) {
+    this.pose = 'cast';
+    this.phase = 'idle';
+    this.actionCd = rand(2.6, 3.4);
+    const types = ['slime', 'mushroom'];
+    const spots = [-150, 150];
+    for (let i = 0; i < 2; i++) {
+      const t = pick(types);
+      const x = clamp(this.x + spots[i] + rand(-30, 30), 80, MAPS[game.player.mapId].width - 80);
+      const m = new Monster(t, x, 452);
+      m.minion = true;
+      game.monsters.push(m);
+      game.addSparkle(x, 452 - 30, '#b6ffc0', 14);
+    }
+    game.addFloat(this.x, this.y - this.h - 20, '미니언 소환!', '#c8ffb0', 14);
+    Sound.play('bosscast');
+  }
+
+  land(game) {
+    const map = MAPS[game.player.mapId];
+    const wasAir = !this.onGround;
+    if (this.vy >= 0) {
+      const plats = this.isBoss ? map.platforms.filter(p => p.ground) : map.platforms;
+      for (const p of plats) {
+        if (this.y >= p.y && this.y - this.vy * 0.016 <= p.y + 6 &&
+            this.x + this.w / 2 > p.x && this.x - this.w / 2 < p.x + p.w) {
+          if (this.y > p.y && this.y < p.y + Math.max(20, this.vy * 0.02 + 12)) {
+            this.y = p.y;
+            this.vy = 0;
+            this.onGround = true;
+            if (wasAir) this.landK = 1;
+            return;
+          }
+        }
+      }
+    }
+    if (this.y >= map.groundY) {
+      this.y = map.groundY;
+      this.vy = 0;
+      this.onGround = true;
+      if (wasAir) this.landK = 1;
+    }
+    else if (this.y < map.groundY - 2) this.onGround = false;
+  }
+
+  takeDamage(dmg, fromX, kind, crit, game, opts) {
+    if (this.state === 'dead') return;
+    opts = opts || {};
+    const knock = opts.knock || 1;
+    const step = opts.step || 1;
+    this.hp -= dmg;
+    this.state = this.isBoss ? 'walk' : 'hurt';
+    this.hurtTimer = this.isBoss ? 0.12 : 0.26;
+    const kb = (kind === 'skill' ? 220 : 150) * knock;
+    this.vx = (fromX < this.x ? 1 : -1) * kb * (this.isBoss ? 0.18 : 1);
+    if (!this.isBoss) {
+      this.vy = -120 * (step === 3 ? 1.5 : 1);
+      this.onGround = false;
+    }
+    game.addDamage(this.x, this.y - this.h - 14, dmg, crit,
+      crit ? '#ffd84a' : (step === 3 ? '#ffe36a' : '#ff9a1e'));
+    game.addHitSpark(this.x, this.y - this.h / 2, kind === 'skill' || step === 3);
+    if (crit) {
+      game.addEffect({ type: 'critburst', x: this.x, y: this.y - this.h / 2, life: 0.46, maxLife: 0.46, big: true });
+      game.critFlash = Math.max(game.critFlash || 0, 0.14);
+      Sound.play('crit');
+    } else {
+      Sound.play(step === 3 ? 'hit3' : 'hit');
+    }
+    if (this.hp <= 0) {
+      this.hp = 0;
+      this.die(game);
+    }
+  }
+
+  die(game) {
+    this.state = 'dead';
+    this.deadTimer = 0;
+    this.vx = 0;
+    if (this.isBoss) game.onBossKilled(this);
+    else game.onMonsterKilled(this);
+  }
+}
+
+/* ============================================================
+   은동이 — 강아지 파트너 펫
+     · 주인을 부드럽게 따라다니며 포탈·점프에도 합류
+     · 떨어진 메소/전리품/음표 조각을 달려가 자동으로 물어 온다
+     · Q: "멍!" 음파 짖기 — 주변 몬스터를 밀쳐내고 소량 대미지
+   ============================================================ */
+class Pet {
+  constructor() {
+    this.name = '은동이';
+    this.x = 0;
+    this.y = 452;
+    this.vx = 0;
+    this.vy = 0;
+    this.facing = 1;
+    this.onGround = true;
+    this.anim = 0;
+    this.walkPhase = 0;
+    this.state = 'follow';   // 'follow' | 'fetch'
+    this.target = null;
+    this.barkTimer = 0;
+    this.barkCd = 0;
+    this.jumpCd = 0;
+    this.happy = 0;
+    this.ready = false;
+  }
+
+  placeNear(game) {
+    const p = game.player;
+    this.x = clamp(p.x - p.facing * 40, 26, MAPS[p.mapId].width - 26);
+    this.y = p.y;
+    this.vx = 0; this.vy = 0;
+    this.onGround = true;
+    this.state = 'follow';
+    this.target = null;
+    this.ready = true;
+  }
+
+  get barkReady() { return this.barkCd <= 0; }
+
+  update(dt, game) {
+    this.anim += dt;
+    this.barkCd = Math.max(0, this.barkCd - dt);
+    this.barkTimer = Math.max(0, this.barkTimer - dt);
+    this.jumpCd = Math.max(0, this.jumpCd - dt);
+    this.happy = Math.max(0, this.happy - dt);
+
+    const p = game.player;
+    if (!p) return;
+    if (!this.ready) this.placeNear(game);
+    if (p.dead) { this.vx = 0; return; }
+
+    const map = MAPS[p.mapId];
+
+    /* 너무 멀어지면 포탈/계단 등 — 플레이어 옆으로 합류 */
+    if (Math.abs(this.x - p.x) > 560 || Math.abs(this.y - p.y) > 240) {
+      if (game.transition) { this.placeNear(game); return; }
+      const oldX = this.x, oldY = this.y;
+      this.placeNear(game);
+      game.addSparkle(oldX, oldY - 14, '#ffe9a6', 8);
+      game.addSparkle(this.x, this.y - 14, '#ffe9a6', 8);
+    }
+
+    /* 자동 회수 대상 찾기 */
+    if (this.state === 'fetch' && (!this.target || !game.drops.includes(this.target))) {
+      this.target = null;
+      this.state = 'follow';
+    }
+    if (this.state === 'follow') {
+      let best = null, bestD = 300;
+      for (const d of game.drops) {
+        if (d.life <= 0) continue;
+        const dx = d.x - this.x, dy = d.y - this.y;
+        if (Math.abs(dy) > 150) continue;
+        const dist = Math.hypot(dx, dy);
+        if (dist < bestD) { bestD = dist; best = d; }
+      }
+      if (best) { this.target = best; this.state = 'fetch'; }
+    }
+
+    let wantX;
+    let speed = 300;
+    if (this.state === 'fetch' && this.target) {
+      const d = this.target;
+      wantX = d.x;
+      const dx = d.x - this.x, dy = d.y - this.y;
+      if (Math.hypot(dx, dy) < 26) {
+        game.collectByPet(d);
+        this.target = null;
+        this.state = 'follow';
+        this.happy = 0.6;
+        this.facing = dx >= 0 ? 1 : -1;
+        return;
+      }
+      speed = 336;
+      if (dy < -34 && this.onGround && this.jumpCd <= 0 && Math.abs(dx) < 90) {
+        this.vy = -560; this.onGround = false; this.jumpCd = 0.45;
+      }
+    } else {
+      wantX = clamp(p.x - p.facing * 38, 24, map.width - 24);
+      const dx = wantX - this.x;
+      if (Math.abs(dx) < 8) { wantX = this.x; speed = 0; }
+      else if (Math.abs(dx) < 42) speed = 190;
+      if (p.y < this.y - 34 && this.onGround && this.jumpCd <= 0 && Math.abs(p.x - this.x) < 76) {
+        this.vy = -565; this.onGround = false; this.jumpCd = 0.4;
+      }
+    }
+
+    if (speed > 0) {
+      const dx = wantX - this.x;
+      this.facing = dx >= 0 ? 1 : -1;
+      this.vx = approach(this.vx, this.facing * speed, 1500 * dt);
+    } else {
+      this.vx = approach(this.vx, 0, 2200 * dt);
+    }
+    if (Math.abs(this.vx) > 6) this.walkPhase += Math.abs(this.vx) * dt * 0.06;
+
+    /* 물리 */
+    if (!this.onGround) this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+    else this.vy = 0;
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.land(game);
+    this.x = clamp(this.x, 20, map.width - 20);
+    if (this.y > map.groundY + 120) this.placeNear(game);
+  }
+
+  land(game) {
+    const map = MAPS[game.player.mapId];
+    if (this.vy >= 0) {
+      for (const pl of map.platforms) {
+        if (this.y >= pl.y && this.y - this.vy * 0.016 <= pl.y + 6 &&
+            this.x + 8 > pl.x && this.x - 8 < pl.x + pl.w) {
+          if (this.y > pl.y && this.y < pl.y + Math.max(18, this.vy * 0.02 + 12)) {
+            this.y = pl.y;
+            this.vy = 0;
+            this.onGround = true;
+            return;
+          }
+        }
+      }
+    }
+    if (this.y >= map.groundY) {
+      this.y = map.groundY;
+      this.vy = 0;
+      this.onGround = true;
+    } else if (this.y < map.groundY - 2) {
+      this.onGround = false;
+    }
+  }
+
+  /** Q — "멍!" 음파 짖기 */
+  bark(game) {
+    const p = game.player;
+    if (!p || p.dead) return false;
+    if (this.barkCd > 0) {
+      UI.toast(`은동이가 숨을 고르는 중 · ${this.barkCd.toFixed(1)}초`, '#ffd9a0');
+      Sound.play('deny');
+      return false;
+    }
+    if (!this.ready) this.placeNear(game);
+    this.barkCd = 6.5;
+    this.barkTimer = 0.5;
+    this.happy = 0.7;
+    this.facing = p.facing;
+    Sound.play('bark');
+    game.addFloat(this.x, this.y - 62, '멍!', '#ffe9a6', 17);
+    game.addEffect({
+      type: 'bark', x: this.x + this.facing * 8, y: this.y - 16,
+      life: 0.52, maxLife: 0.52, facing: this.facing
+    });
+    const radius = 158;
+    const cy = this.y - 15;
+    let hitAny = false;
+    for (const m of game.monsters) {
+      if (m.state === 'dead') continue;
+      const d = Math.hypot(m.x - this.x, (m.y - m.h / 2) - cy);
+      if (d <= radius) {
+        const dmg = Math.max(1, Math.round(p.atk * 0.55));
+        m.takeDamage(dmg, this.x, 'basic', false, game, { knock: 2.8, step: 1 });
+        if (!m.isBoss) m.vy = Math.min(m.vy, -150);
+        hitAny = true;
+      }
+    }
+    if (hitAny) {
+      Sound.play('barkhit');
+      game.shake(3);
+    }
+    return true;
+  }
+}
+
+class Drop {
+  constructor(kind, x, y, amount, itemId) {
+    this.kind = kind;
+    this.x = x; this.y = y;
+    this.vx = rand(-90, 90);
+    this.vy = rand(-330, -200);
+    this.amount = amount || 0;
+    this.itemId = itemId || null;
+    this.life = 22;
+    this.seed = Math.random() * 6.28;
+    this.grounded = false;
+  }
+  update(dt, game) {
+    this.life -= dt;
+    if (!this.grounded) {
+      this.vy += 1400 * dt;
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      if (this.vy > 0 && this.y >= MAPS[game.player.mapId].groundY) {
+        this.y = MAPS[game.player.mapId].groundY;
+        this.vy = -this.vy * 0.32;
+        this.vx *= 0.6;
+        if (Math.abs(this.vy) < 60) { this.vy = 0; this.grounded = true; }
+      }
+    }
+    const p = game.player;
+    const dx = p.x - this.x, dy = (p.y - 20) - this.y;
+    const d = Math.hypot(dx, dy) || 1;
+    if (d < 115) {
+      this.x += (dx / d) * 260 * dt;
+      this.y += (dy / d) * 260 * dt;
+      this.grounded = true;
+      this.vy = 0;
+    }
+  }
+}

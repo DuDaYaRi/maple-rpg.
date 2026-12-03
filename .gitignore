@@ -1,0 +1,20 @@
+# 의존성 · 빌드 산출물
+node_modules/
+dist/
+build/
+
+# Cloudflare / 배포 비밀값
+.wrangler/
+.dev.vars
+.env
+.env.*
+*.token
+.cloudflare*
+.cloudflare-api-token
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

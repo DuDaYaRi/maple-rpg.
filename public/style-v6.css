@@ -1,0 +1,246 @@
+/* ============================================================
+   6단계 — 생성 원화 · 보스 컷인 · NPC 초상화 · 강화 연출
+   ============================================================ */
+
+/* ---------------- NPC 초상화 ---------------- */
+/* 기존 한 줄짜리 본문을 초상화 + 대사 2단으로 */
+.npc-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9em;
+}
+
+.npc-portrait-col {
+  flex: 0 0 7.4em;
+  width: 7.4em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.npc-portrait-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 0.22em;
+  background:
+    linear-gradient(160deg, #f6e2b6 0%, #d9ac62 45%, #a9762c 100%);
+  border: 0.12em solid #4a2f16;
+  border-radius: 0.35em;
+  box-shadow:
+    inset 0 0 0 0.1em rgba(255, 247, 220, 0.7),
+    0 0.25em 0.5em rgba(60, 34, 8, 0.28);
+}
+
+.npc-portrait-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.3em;
+  box-shadow: inset 0 0 0.55em rgba(70, 36, 6, 0.35);
+  pointer-events: none;
+}
+
+.npc-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.22em;
+  background: #e6d3ac;
+  image-rendering: auto;
+}
+
+/* 초상화 아래 이름 리본 */
+.npc-nameplate {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.16em 0.45em;
+  font-size: 0.62em;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #fff7e2;
+  background: linear-gradient(180deg, #c98a4a, #8a5520);
+  border: 0.1em solid #4a2f16;
+  border-radius: 0.2em;
+  text-shadow: 0 0.08em 0.1em rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+}
+.npc-nameplate.healer { background: linear-gradient(180deg, #6bbf9a, #3a8a68); }
+.npc-nameplate.shop { background: linear-gradient(180deg, #c98a4a, #8a5520); }
+
+.npc-text-col {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 대화창이 조금 더 넓어졌으니 여백 정리 */
+.npc-body .say { margin-top: 0; }
+
+@media (max-width: 780px) {
+  .npc-portrait-col { flex-basis: 5.6em; width: 5.6em; }
+}
+
+/* ---------------- 강화 연출 오버레이 ---------------- */
+.fx-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 9;
+  opacity: 0;
+}
+.fx-overlay.run { opacity: 1; }
+
+/* 성공 — 금빛 섬광 */
+.enh-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 52%, rgba(255, 252, 226, 0.92), rgba(255, 214, 110, 0.42) 38%, rgba(255, 170, 40, 0) 68%);
+  animation: enhFlash 0.85s ease-out forwards;
+}
+@keyframes enhFlash {
+  0% { opacity: 0; transform: scale(0.6); }
+  18% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+/* 성공 — 회전하는 방사 광선 */
+.enh-rays {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 130%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 246, 200, 0.55) 0deg 3deg,
+    rgba(255, 246, 200, 0) 3deg 13deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 34%, transparent 62%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.25) 34%, transparent 62%);
+  animation: enhRays 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes enhRays {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(0deg); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05) rotate(26deg); }
+}
+
+/* 성공 — 하늘로 치솟는 빛기둥 */
+.enh-pillar {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 5.5em;
+  height: 82%;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 238, 160, 0.82) 28%,
+    rgba(255, 214, 96, 0.42) 62%,
+    rgba(255, 200, 60, 0) 100%
+  );
+  filter: blur(2px);
+  animation: enhPillar 1.35s ease-out forwards;
+}
+.enh-pillar::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: 0;
+  width: 5.6em; height: 4.4em;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 250, 214, 0.95), rgba(255, 206, 80, 0.35) 55%, transparent 72%);
+}
+@keyframes enhPillar {
+  0% { opacity: 0; transform: translateX(-50%) scaleY(0.12) scaleX(0.5); }
+  22% { opacity: 1; transform: translateX(-50%) scaleY(1) scaleX(1); }
+  62% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateX(-50%) scaleY(1.08) scaleX(1.5); }
+}
+
+/* 성공 — 튀어오르는 금빛 파편 */
+.enh-sparks { position: absolute; inset: 0; }
+.enh-sparks i {
+  position: absolute;
+  left: 50%;
+  bottom: 26%;
+  width: 0.32em;
+  height: 0.32em;
+  border-radius: 0.06em;
+  background: linear-gradient(180deg, #ffffff, #ffd75e);
+  box-shadow: 0 0 0.4em rgba(255, 222, 120, 0.9);
+  --a: calc(var(--i) * 22.5deg);
+  animation: enhSpark 1.15s cubic-bezier(0.15, 0.75, 0.35, 1) forwards;
+  animation-delay: calc(var(--i) * 12ms);
+}
+@keyframes enhSpark {
+  0% { opacity: 0; transform: translate(-50%, 0) rotate(var(--a)) translateY(0) scale(0.4); }
+  20% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0) rotate(var(--a)) translateY(calc(-5.5em - (var(--i) % 5) * 1.1em)) translateX(calc((var(--i) % 3 - 1) * 1.4em)) scale(1);
+  }
+}
+
+/* 실패 — 부드러운 안심 물결 */
+.enh-soothe {
+  position: absolute;
+  left: 50%; top: 52%;
+  width: 30em; height: 30em;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(190, 245, 214, 0.30), rgba(150, 230, 200, 0.10) 45%, transparent 66%);
+  animation: enhSoothe 1.25s ease-out forwards;
+}
+@keyframes enhSoothe {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.15); }
+}
+
+/* 결과 배지 */
+.enh-badge {
+  position: absolute;
+  left: 50%; top: 40%;
+  transform: translate(-50%, -50%);
+  padding: 0.55em 1.1em;
+  text-align: center;
+  border-radius: 0.4em;
+  animation: enhBadge 1.6s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+  white-space: nowrap;
+}
+.enh-badge b {
+  display: block;
+  font-size: 1.5em;
+  letter-spacing: 0.02em;
+}
+.enh-badge span {
+  display: block;
+  margin-top: 0.15em;
+  font-size: 0.72em;
+  opacity: 0.9;
+}
+.enh-badge.success {
+  color: #fffbe6;
+  background: linear-gradient(180deg, rgba(120, 78, 14, 0.95), rgba(58, 34, 6, 0.95));
+  border: 0.12em solid #ffd75e;
+  box-shadow: 0 0 1.6em rgba(255, 206, 90, 0.75), inset 0 0 0 0.1em rgba(255, 240, 180, 0.5);
+  text-shadow: 0 0.08em 0.25em rgba(120, 60, 0, 0.9);
+}
+.enh-badge.soft {
+  color: #eafff4;
+  background: linear-gradient(180deg, rgba(30, 92, 74, 0.94), rgba(14, 48, 40, 0.94));
+  border: 0.12em solid #9ff0cf;
+  box-shadow: 0 0 1.2em rgba(140, 240, 200, 0.5);
+}
+@keyframes enhBadge {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  16% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  26% { transform: translate(-50%, -50%) scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -58%) scale(1); }
+}

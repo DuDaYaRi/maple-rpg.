@@ -1,0 +1,486 @@
+'use strict';
+
+/* ============================================================
+   단풍 RPG — 공통 상수 / 유틸 / 사운드 / 입력
+   ============================================================ */
+const GAME_W = 960;
+const GAME_H = 540;
+const HUD_H = 66;
+const HUD_Y = GAME_H - HUD_H;      // 474
+const VIEW_BOTTOM = HUD_Y;
+
+const FONT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
+const NUM_FONT = '"Trebuchet MS","Malgun Gothic",sans-serif';
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const approach = (v, target, step) => (v < target ? Math.min(v + step, target) : Math.max(v - step, target));
+const fmt = (n) => String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const rectOverlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+/* ---------- 저장 ---------- */
+const SAVE_KEY = 'maple-rpg-save-v1';
+
+const Save = {
+  VERSION: 5,
+  load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object' || !data.level) return null;
+      return this.migrate(data);
+    } catch (e) { return null; }
+  },
+  /* 예전 세이브(v1: 장비 없음 / v2: 생활·제작 없음)도 기본값 병합으로 안전하게 불러온다 */
+  migrate(data) {
+    const out = Object.assign({}, data);
+    out.v = this.VERSION;
+    if (!out.potions || typeof out.potions !== 'object') out.potions = {};
+    if (!out.inv || typeof out.inv !== 'object' || Array.isArray(out.inv)) out.inv = {};
+    if (!out.equip || typeof out.equip !== 'object' || Array.isArray(out.equip)) {
+      out.equip = { weapon: null, hat: null };
+    } else {
+      out.equip = { weapon: out.equip.weapon || null, hat: out.equip.hat || null };
+    }
+    /* v3: 재료 / 요리 / 버프 */
+    const knownMat = (typeof MATERIALS !== 'undefined') ? MATERIALS : null;
+    if (!out.mats || typeof out.mats !== 'object' || Array.isArray(out.mats)) {
+      out.mats = {};
+    } else {
+      const mats = {};
+      for (const k of Object.keys(out.mats)) {
+        const n = Math.floor(Number(out.mats[k]));
+        if (n > 0 && (!knownMat || knownMat[k])) mats[k] = n;
+      }
+      out.mats = mats;
+    }
+    const knownFood = (typeof FOODS !== 'undefined') ? FOODS : null;
+    if (!out.foods || typeof out.foods !== 'object' || Array.isArray(out.foods)) {
+      out.foods = {};
+    } else {
+      const foods = {};
+      for (const k of Object.keys(out.foods)) {
+        const n = Math.floor(Number(out.foods[k]));
+        if (n > 0 && (!knownFood || knownFood[k])) foods[k] = n;
+      }
+      out.foods = foods;
+    }
+    if (!Array.isArray(out.buffs)) out.buffs = [];
+    else {
+      out.buffs = out.buffs.filter(b => b && typeof b === 'object' && b.kind && isFinite(b.time) && b.time > 0)
+        .map(b => Object.assign({}, b, { value: Number(b.value) || 0, time: Number(b.time) || 0 }));
+    }
+    /* v4: 통합 스토리 진행 상태 (v1~v3 세이브는 기본값으로 병합) */
+    if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story);
+    /* v5: 직업 / 장비 강화 / 수집 도감 (v1~v4 세이브는 기본값으로 병합) */
+    if (typeof JOBS !== 'undefined') out.job = (out.job && JOBS[out.job]) ? out.job : null;
+    else out.job = out.job || null;
+    if (!out.enh || typeof out.enh !== 'object' || Array.isArray(out.enh)) {
+      out.enh = {};
+    } else {
+      const enh = {};
+      for (const k of Object.keys(out.enh)) {
+        const n = Math.floor(Number(out.enh[k]));
+        if (n > 0) enh[k] = Math.min(7, n);
+      }
+      out.enh = enh;
+    }
+    if (typeof normalizeDex === 'function') out.codex = normalizeDex(out.codex);
+    return out;
+  },
+  write(data) {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) { /* private mode */ }
+  },
+  clear() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  }
+};
+
+/* ---------- 사운드 (Web Audio 8-bit) ---------- */
+const Sound = {
+  ctx: null,
+  master: null,
+  muted: false,
+  ready: false,
+
+  init() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.22;
+      this.master.connect(this.ctx.destination);
+      this.ready = true;
+    } catch (e) { this.ready = false; }
+  },
+
+  resume() {
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+
+  tone(opt) {
+    if (!this.ready || this.muted) return;
+    const c = this.ctx;
+    const t0 = c.currentTime + (opt.delay || 0);
+    const dur = opt.dur || 0.12;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = opt.type || 'square';
+    const f0 = opt.f0 || 440;
+    const f1 = opt.f1 === undefined ? f0 : opt.f1;
+    osc.frequency.setValueAtTime(f0, t0);
+    if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+    const vol = (opt.vol === undefined ? 0.5 : opt.vol);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(this.master);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  },
+
+  noise(opt) {
+    if (!this.ready || this.muted) return;
+    const c = this.ctx;
+    const dur = opt.dur || 0.08;
+    const t0 = c.currentTime + (opt.delay || 0);
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const flt = c.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.value = opt.freq || 1200;
+    flt.Q.value = 0.9;
+    const g = c.createGain();
+    g.gain.value = opt.vol === undefined ? 0.35 : opt.vol;
+    src.connect(flt); flt.connect(g); g.connect(this.master);
+    src.start(t0);
+  },
+
+  play(name) {
+    if (!this.ready || this.muted) return;
+    switch (name) {
+      case 'jump':
+        this.tone({ type: 'square', f0: 300, f1: 620, dur: 0.09, vol: 0.25 });
+        break;
+      case 'jump2':
+        this.tone({ type: 'triangle', f0: 480, f1: 940, dur: 0.13, vol: 0.26 });
+        this.tone({ type: 'sine', f0: 720, f1: 1240, dur: 0.11, vol: 0.16, delay: 0.02 });
+        this.noise({ dur: 0.07, vol: 0.12, freq: 2600 });
+        break;
+      case 'land':
+        this.noise({ dur: 0.05, vol: 0.12, freq: 500 });
+        break;
+      case 'swing':
+        this.noise({ dur: 0.09, vol: 0.2, freq: 2400 });
+        this.tone({ type: 'square', f0: 700, f1: 380, dur: 0.07, vol: 0.1 });
+        break;
+      case 'hit':
+        this.noise({ dur: 0.11, vol: 0.4, freq: 900 });
+        this.tone({ type: 'square', f0: 220, f1: 110, dur: 0.09, vol: 0.24 });
+        break;
+      case 'hit3':
+        this.noise({ dur: 0.16, vol: 0.45, freq: 700 });
+        this.tone({ type: 'square', f0: 300, f1: 90, dur: 0.16, vol: 0.3 });
+        this.tone({ type: 'sawtooth', f0: 160, f1: 60, dur: 0.2, vol: 0.2 });
+        break;
+      case 'crit':
+        this.noise({ dur: 0.2, vol: 0.5, freq: 620 });
+        this.tone({ type: 'square', f0: 430, f1: 110, dur: 0.18, vol: 0.3 });
+        this.tone({ type: 'triangle', f0: 1320, f1: 660, dur: 0.16, vol: 0.18, delay: 0.02 });
+        this.tone({ type: 'sine', f0: 1760, dur: 0.1, vol: 0.12, delay: 0.06 });
+        break;
+      case 'combo3':
+        this.tone({ type: 'square', f0: 520, f1: 300, dur: 0.07, vol: 0.2 });
+        this.tone({ type: 'square', f0: 780, f1: 420, dur: 0.1, vol: 0.24, delay: 0.045 });
+        this.noise({ dur: 0.18, vol: 0.32, freq: 1500, delay: 0.05 });
+        break;
+      case 'skill':
+        this.tone({ type: 'sawtooth', f0: 900, f1: 180, dur: 0.26, vol: 0.22 });
+        this.noise({ dur: 0.22, vol: 0.3, freq: 1800 });
+        break;
+      case 'hurt':
+        this.tone({ type: 'sawtooth', f0: 200, f1: 80, dur: 0.18, vol: 0.3 });
+        break;
+      case 'coin':
+        this.tone({ type: 'square', f0: 1050, dur: 0.05, vol: 0.18 });
+        this.tone({ type: 'square', f0: 1560, dur: 0.09, vol: 0.16, delay: 0.05 });
+        break;
+      case 'potion':
+        this.tone({ type: 'sine', f0: 520, f1: 900, dur: 0.14, vol: 0.3 });
+        this.tone({ type: 'sine', f0: 780, f1: 1180, dur: 0.12, vol: 0.2, delay: 0.1 });
+        break;
+      case 'levelup':
+        [523, 659, 784, 1046].forEach((f, i) =>
+          this.tone({ type: 'square', f0: f, dur: 0.16, vol: 0.22, delay: i * 0.09 }));
+        break;
+      case 'portal':
+        this.tone({ type: 'sine', f0: 300, f1: 1200, dur: 0.35, vol: 0.25 });
+        this.tone({ type: 'triangle', f0: 450, f1: 1500, dur: 0.4, vol: 0.15, delay: 0.05 });
+        break;
+      case 'buy':
+        this.tone({ type: 'square', f0: 880, dur: 0.06, vol: 0.2 });
+        this.tone({ type: 'square', f0: 1320, dur: 0.1, vol: 0.18, delay: 0.06 });
+        break;
+      case 'heal':
+        [660, 880, 1100].forEach((f, i) =>
+          this.tone({ type: 'sine', f0: f, dur: 0.2, vol: 0.18, delay: i * 0.07 }));
+        break;
+      case 'select':
+        this.tone({ type: 'square', f0: 720, dur: 0.05, vol: 0.14 });
+        break;
+      case 'deny':
+        this.tone({ type: 'square', f0: 190, f1: 140, dur: 0.14, vol: 0.2 });
+        break;
+      case 'die':
+        this.tone({ type: 'sawtooth', f0: 400, f1: 60, dur: 0.7, vol: 0.28 });
+        break;
+      case 'exp':
+        this.tone({ type: 'square', f0: 1240, dur: 0.04, vol: 0.8 });
+        break;
+      case 'equip':
+        this.tone({ type: 'square', f0: 620, dur: 0.05, vol: 0.2 });
+        this.tone({ type: 'square', f0: 930, dur: 0.07, vol: 0.2, delay: 0.05 });
+        this.tone({ type: 'sine', f0: 1320, dur: 0.1, vol: 0.16, delay: 0.1 });
+        break;
+      case 'quake':
+        this.noise({ dur: 0.32, vol: 0.5, freq: 240 });
+        this.tone({ type: 'sawtooth', f0: 120, f1: 40, dur: 0.34, vol: 0.3 });
+        break;
+      case 'cast':
+        this.noise({ dur: 0.22, vol: 0.26, freq: 1500 });
+        this.tone({ type: 'sine', f0: 520, f1: 260, dur: 0.18, vol: 0.16 });
+        break;
+      case 'splash':
+        this.noise({ dur: 0.2, vol: 0.3, freq: 900 });
+        this.tone({ type: 'sine', f0: 700, f1: 1400, dur: 0.12, vol: 0.14 });
+        break;
+      case 'bite':
+        this.noise({ dur: 0.12, vol: 0.34, freq: 700 });
+        this.tone({ type: 'square', f0: 880, dur: 0.07, vol: 0.22 });
+        this.tone({ type: 'square', f0: 1180, dur: 0.09, vol: 0.2, delay: 0.08 });
+        break;
+      case 'catch':
+        [660, 880, 1320].forEach((f, i) =>
+          this.tone({ type: 'square', f0: f, dur: 0.14, vol: 0.24, delay: i * 0.08 }));
+        this.noise({ dur: 0.18, vol: 0.2, freq: 1800, delay: 0.02 });
+        break;
+      case 'miss':
+        this.tone({ type: 'triangle', f0: 300, f1: 170, dur: 0.24, vol: 0.22 });
+        break;
+      case 'gather':
+        this.noise({ dur: 0.1, vol: 0.18, freq: 2200 });
+        this.tone({ type: 'sine', f0: 620, f1: 980, dur: 0.13, vol: 0.22 });
+        this.tone({ type: 'sine', f0: 990, f1: 1240, dur: 0.1, vol: 0.14, delay: 0.1 });
+        break;
+      case 'craft':
+        this.noise({ dur: 0.09, vol: 0.28, freq: 520 });
+        this.noise({ dur: 0.09, vol: 0.24, freq: 520, delay: 0.14 });
+        [523, 784, 1046].forEach((f, i) =>
+          this.tone({ type: 'square', f0: f, dur: 0.13, vol: 0.2, delay: 0.3 + i * 0.08 }));
+        break;
+      case 'eat':
+        this.noise({ dur: 0.07, vol: 0.16, freq: 420 });
+        this.tone({ type: 'sine', f0: 480, f1: 760, dur: 0.16, vol: 0.22, delay: 0.06 });
+        break;
+      case 'bosswarn':
+        this.tone({ type: 'sawtooth', f0: 180, f1: 240, dur: 0.18, vol: 0.2 });
+        this.tone({ type: 'sawtooth', f0: 140, f1: 200, dur: 0.18, vol: 0.18, delay: 0.2 });
+        break;
+      case 'bossjump':
+        this.tone({ type: 'triangle', f0: 160, f1: 520, dur: 0.22, vol: 0.24 });
+        break;
+      case 'bosscast':
+        this.tone({ type: 'triangle', f0: 420, f1: 880, dur: 0.26, vol: 0.18 });
+        this.tone({ type: 'sine', f0: 660, f1: 1320, dur: 0.26, vol: 0.14, delay: 0.06 });
+        break;
+      case 'bossdie':
+        this.noise({ dur: 0.9, vol: 0.5, freq: 400 });
+        [392, 523, 659, 784, 1046].forEach((f, i) =>
+          this.tone({ type: 'square', f0: f, dur: 0.28, vol: 0.24, delay: i * 0.13 }));
+        break;
+      /* ---------- 4단계: 은동이 · 기타 선율 · 모닥불 ---------- */
+      case 'bark':
+        // "멍!" — 짧게 치솟았다 떨어지는 강아지 울음 + 입김 노이즈
+        this.tone({ type: 'square', f0: 760, f1: 300, dur: 0.11, vol: 0.3 });
+        this.tone({ type: 'triangle', f0: 480, f1: 190, dur: 0.16, vol: 0.22, delay: 0.03 });
+        this.noise({ dur: 0.09, vol: 0.2, freq: 780, delay: 0.01 });
+        break;
+      case 'barkhit':
+        this.noise({ dur: 0.2, vol: 0.26, freq: 1200 });
+        this.tone({ type: 'sine', f0: 620, f1: 240, dur: 0.18, vol: 0.14 });
+        break;
+      case 'guitar': {
+        // 따뜻한 기타 스트럼 (G 메이저 → D) — triangle + 배음으로 어쿠스틱 느낌
+        const chords = [[196.0, 246.94, 293.66, 392.0], [146.83, 220.0, 293.66, 369.99]];
+        chords.forEach((chord, c) => {
+          chord.forEach((f, i) => {
+            const d = c * 0.42 + i * 0.045;
+            this.tone({ type: 'triangle', f0: f, dur: 0.62, vol: 0.2, delay: d });
+            this.tone({ type: 'sine', f0: f * 2, dur: 0.34, vol: 0.06, delay: d });
+            this.tone({ type: 'sine', f0: f * 3, dur: 0.2, vol: 0.03, delay: d });
+          });
+        });
+        this.noise({ dur: 0.06, vol: 0.05, freq: 3200 });
+        break;
+      }
+      case 'guitar2': {
+        // 각성한 선율 — C · G · Am · F 아르페지오
+        const seq = [
+          [261.63, 329.63, 392.0, 523.25],
+          [196.0, 246.94, 293.66, 392.0],
+          [220.0, 261.63, 329.63, 440.0],
+          [174.61, 220.0, 261.63, 349.23]
+        ];
+        seq.forEach((chord, c) => {
+          chord.forEach((f, i) => {
+            const d = c * 0.26 + i * 0.045;
+            this.tone({ type: 'triangle', f0: f, dur: 0.6, vol: 0.18, delay: d });
+            this.tone({ type: 'sine', f0: f * 2, dur: 0.3, vol: 0.06, delay: d });
+          });
+        });
+        break;
+      }
+      case 'campfire':
+        // 장작 타는 소리 + 따뜻한 화음
+        this.noise({ dur: 0.22, vol: 0.14, freq: 420 });
+        this.noise({ dur: 0.1, vol: 0.1, freq: 1500, delay: 0.16 });
+        [261.63, 392.0].forEach((f, i) =>
+          this.tone({ type: 'sine', f0: f, dur: 0.5, vol: 0.12, delay: i * 0.06 }));
+        break;
+      case 'story':
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+          this.tone({ type: 'triangle', f0: f, dur: 0.42, vol: 0.16, delay: i * 0.11 }));
+        break;
+      case 'piece':
+        [880, 1174.66, 1567.98].forEach((f, i) =>
+          this.tone({ type: 'sine', f0: f, dur: 0.26, vol: 0.16, delay: i * 0.07 }));
+        break;
+      /* ---------- 5단계: 전직 · 강화 · 도감 · 별빛 고원 ---------- */
+      case 'job':
+        [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+          this.tone({ type: 'triangle', f0: f, dur: 0.42, vol: 0.2, delay: i * 0.1 }));
+        this.noise({ dur: 0.4, vol: 0.12, freq: 3000, delay: 0.1 });
+        break;
+      case 'enhance':
+        this.noise({ dur: 0.1, vol: 0.3, freq: 700 });
+        this.noise({ dur: 0.08, vol: 0.24, freq: 1400, delay: 0.12 });
+        [784, 1046.5, 1318.5].forEach((f, i) =>
+          this.tone({ type: 'square', f0: f, dur: 0.16, vol: 0.18, delay: 0.24 + i * 0.07 }));
+        break;
+      case 'enhfail':
+        this.noise({ dur: 0.22, vol: 0.26, freq: 520 });
+        this.tone({ type: 'triangle', f0: 300, f1: 150, dur: 0.26, vol: 0.18 });
+        break;
+      case 'dex':
+        [659.25, 880, 1174.66].forEach((f, i) =>
+          this.tone({ type: 'sine', f0: f, dur: 0.22, vol: 0.15, delay: i * 0.06 }));
+        break;
+      case 'dexnew':
+        [880, 1108.73, 1318.5, 1760].forEach((f, i) =>
+          this.tone({ type: 'triangle', f0: f, dur: 0.3, vol: 0.17, delay: i * 0.08 }));
+        break;
+      case 'arrow':
+        this.noise({ dur: 0.06, vol: 0.16, freq: 2600 });
+        this.tone({ type: 'square', f0: 1200, f1: 700, dur: 0.06, vol: 0.1 });
+        break;
+      case 'bow':
+        this.tone({ type: 'triangle', f0: 220, f1: 620, dur: 0.1, vol: 0.18 });
+        this.noise({ dur: 0.08, vol: 0.14, freq: 2100 });
+        break;
+      case 'teleport':
+        this.tone({ type: 'sine', f0: 1200, f1: 320, dur: 0.22, vol: 0.2 });
+        this.tone({ type: 'triangle', f0: 640, f1: 1480, dur: 0.18, vol: 0.12, delay: 0.05 });
+        break;
+      case 'magic':
+        this.tone({ type: 'sawtooth', f0: 260, f1: 900, dur: 0.26, vol: 0.16 });
+        this.tone({ type: 'sine', f0: 720, f1: 220, dur: 0.34, vol: 0.18, delay: 0.12 });
+        this.noise({ dur: 0.3, vol: 0.2, freq: 1300, delay: 0.14 });
+        break;
+      case 'dash':
+        this.noise({ dur: 0.18, vol: 0.26, freq: 1600 });
+        this.tone({ type: 'sawtooth', f0: 520, f1: 180, dur: 0.16, vol: 0.14 });
+        break;
+      case 'starhit':
+        this.noise({ dur: 0.12, vol: 0.24, freq: 1900 });
+        this.tone({ type: 'sine', f0: 1320, f1: 660, dur: 0.14, vol: 0.16 });
+        break;
+      case 'boss2warn':
+        this.tone({ type: 'sawtooth', f0: 220, f1: 300, dur: 0.2, vol: 0.18 });
+        this.tone({ type: 'sine', f0: 880, dur: 0.12, vol: 0.1, delay: 0.14 });
+        break;
+      case 'boss2cast':
+        this.tone({ type: 'triangle', f0: 520, f1: 1040, dur: 0.3, vol: 0.16 });
+        this.tone({ type: 'sine', f0: 1040, f1: 1560, dur: 0.26, vol: 0.1, delay: 0.08 });
+        break;
+      case 'boss2die':
+        this.noise({ dur: 1.0, vol: 0.42, freq: 520 });
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
+          this.tone({ type: 'triangle', f0: f, dur: 0.5, vol: 0.2, delay: i * 0.14 }));
+        break;
+      case 'ending': {
+        const seq = [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5];
+        seq.forEach((f, i) => {
+          this.tone({ type: 'triangle', f0: f, dur: 0.8, vol: 0.18, delay: i * 0.16 });
+          this.tone({ type: 'sine', f0: f / 2, dur: 1.0, vol: 0.09, delay: i * 0.16 });
+        });
+        this.noise({ dur: 0.5, vol: 0.1, freq: 2600, delay: 1.1 });
+        break;
+      }
+    }
+  }
+};
+
+/* ---------- 입력 ---------- */
+const KEYMAP = {
+  ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+  AltLeft: 'jump', AltRight: 'jump', Space: 'jump', KeyC: 'jump',
+  KeyZ: 'attack', ControlLeft: 'attack', ControlRight: 'attack', KeyX: 'attack',
+  KeyA: 'skill', ShiftLeft: 'skill', ShiftRight: 'skill',
+  Digit1: 'hp', Digit2: 'mp', Digit3: 'food',
+  KeyI: 'stats', KeyK: 'craft', KeyF: 'interact', Escape: 'close',
+  KeyQ: 'bark', KeyE: 'melody',
+  KeyR: 'js1', KeyT: 'js2', KeyB: 'dex', KeyJ: 'job',
+  Numpad1: 'hp', Numpad2: 'mp', Numpad3: 'food'
+};
+
+const Input = {
+  down: new Set(),
+  justDown: new Set(),
+  init() {
+    window.addEventListener('keydown', (e) => {
+      const act = KEYMAP[e.code];
+      if (act) {
+        if (['left', 'right', 'up', 'down', 'jump', 'attack', 'skill', 'hp', 'mp', 'food', 'interact', 'bark', 'melody', 'js1', 'js2', 'dex', 'job'].includes(act)) {
+          e.preventDefault();
+        }
+        if (!this.down.has(act)) this.justDown.add(act);
+        this.down.add(act);
+      }
+      if (e.code === 'Space' || e.code === 'Tab') e.preventDefault();
+      Sound.init(); Sound.resume();
+    }, { passive: false });
+
+    window.addEventListener('keyup', (e) => {
+      const act = KEYMAP[e.code];
+      if (act) {
+        this.down.delete(act);
+        if (['left', 'right', 'up', 'down'].includes(act)) e.preventDefault();
+      }
+    });
+
+    window.addEventListener('blur', () => { this.down.clear(); this.justDown.clear(); });
+  },
+  is(act) { return this.down.has(act); },
+  pressed(act) { return this.justDown.has(act); },
+  endFrame() { this.justDown.clear(); },
+  reset() { this.down.clear(); this.justDown.clear(); }
+};
