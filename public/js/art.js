@@ -281,10 +281,12 @@ const SDC = {
   cream: P4('#c9c0a3', '#e6ddc2', '#f7f1dc', '#ffffff'),
   leather: P4('#3a2114', '#5c3720', '#7d4e2c', '#a06c42'),
   wood: P4('#4a3018', '#6d4623', '#8f5f30', '#b88450'),
-  petFur: P4('#9b6843', '#c28a59', '#e6c18c', '#fff0d2'),
-  petFurShade: P4('#795031', '#a36c42', '#ca9862', '#e8c18c'),
+  petFur: P4('#c7a77b', '#e8c79a', '#f7e7c6', '#fff6e2'),
+  petFurShade: P4('#b9976b', '#d4b17e', '#e8c79a', '#f5e2bd'),
   petBrown: P4('#59351e', '#80502b', '#ad713d', '#d29658'),
-  petEar: P4('#663d28', '#905b3b', '#bd8055', '#dfad78'),
+  petEar: P4('#91643b', '#b78957', '#d3a476', '#e8c79a'),
+  petEarInner: P4('#ad6f57', '#d18b6d', '#f2ad8b', '#ffd0aa'),
+  petEyePatch: P4('#b78a5b', '#d0a272', '#e4c294', '#f4dfb8'),
   petShirt: P4('#536078', '#818ba4', '#bbc4d6', '#f1eee0'),
   petStripeRed: P4('#9d3a32', '#d45642', '#f17a5d', '#ffc09a'),
   petStripeGold: P4('#9a6a20', '#d19a2e', '#f2cb4f', '#fff0a4'),
@@ -1453,14 +1455,17 @@ function sd_pet(pet, t) {
   const wag = Math.sin(now * (run ? 15 : 6.2)) * (run ? 2.0 : 1.15);
   const airborne = !pet.onGround;
 
-  /* 꼬리와 먼 쪽 다리 */
-  S.limb(26, 35, 3.0, 19.5, 30.5 + wag, 2.35,
-    (tt, ss) => sdTone(SDC.petBrown, ss * 0.7, 0.2));
-  S.disc(19.5, 30.5 + wag, 3.0, 2.8, (nx, ny) => sdTone(SDC.petFur, nx, ny));
+  /* 위로 둥글게 말린 통통한 꼬리 — 끝만 갈색 */
+  S.limb(26, 35, 3.7, 20.7, 29.0 + wag * 0.45, 3.7,
+    (tt, ss) => sdTone(SDC.petFurShade, ss * 0.7, 0.15));
+  S.limb(20.7, 29.0 + wag * 0.45, 3.7, 18.0, 23.8 + wag, 3.0,
+    (tt, ss) => sdTone(SDC.petFur, ss * 0.7, 0.1));
+  S.disc(18.2, 23.8 + wag, 3.0, 3.0, (nx, ny) => sdTone(SDC.petBrown, nx, ny));
+  S.dot(17.7, 22.7 + wag, '#d29658');
 
   function drawLeg(hipX, phase, near) {
-    const stride = run ? Math.sin(ph + phase) * 2.4 : (airborne ? Math.sin(phase) * 1.2 : 0);
-    const lift = run ? Math.max(0, Math.cos(ph + phase)) * 1.1 : (airborne ? 1.8 : 0);
+    const stride = run ? Math.sin(ph + phase) * 3.2 : (airborne ? Math.sin(phase) * 1.2 : 0);
+    const lift = run ? Math.max(0, Math.cos(ph + phase)) * 1.9 : (airborne ? 1.8 : 0);
     const footX = hipX + stride;
     const footY = 49.3 - lift;
     const fur = near ? SDC.petFur : SDC.petFurShade;
@@ -1501,40 +1506,52 @@ function sd_pet(pet, t) {
   drawLeg(33.2, 0, true);
   drawLeg(46.0, Math.PI, true);
 
-  /* 목 스카프와 금빛 인식표 */
-  S.limb(44.6, 28.0, 2.0, 48.4, 34.2, 2.3, (tt, ss) => sdToneS(SDC.petScarf, ss));
-  S.poly([[44, 30], [48, 31], [50, 35], [47, 37], [44, 34]], (x, y) =>
-    sdTone(SDC.petScarf, (x - 47) / 3, (y - 33) / 3));
-  S.disc(48.1, 36.4, 2.2, 2.6, (nx, ny) => sdTone(SDC.petGold, nx, ny));
-  S.dot(47.5, 35.5, '#fff6c4');
+  /* 옆면에서 볼 아래로 축 처지는 납작한 물방울 귀 */
+  S.poly([[44, headY - 4], [40.5, headY - 3.6], [38.4, headY - 0.4],
+          [38, headY + 4.8], [39.2, headY + 10.4], [42.4, headY + 13.2],
+          [45.2, headY + 10], [46.4, headY + 5], [46, headY]], (x, y) =>
+    sdTone(SDC.petEar, (x - 42) / 4, (y - headY - 3) / 10));
+  S.poly([[59.6, headY - 5], [63.1, headY - 4], [66, headY - 1],
+          [67, headY + 4], [66.1, headY + 10], [63.8, headY + 13.2],
+          [60.8, headY + 10], [59.3, headY + 5], [59, headY]], (x, y) =>
+    sdTone(SDC.petEar, (x - 63) / 4, (y - headY - 3) / 10));
 
-  /* 뒤쪽 늘어진 귀와 머리 */
-  S.disc(43.2, headY + 2.0, 3.7, 7.8, (nx, ny) => sdTone(SDC.petEar, nx, ny));
-  S.limb(43.2, headY - 0.5, 1.1, 43.6, headY + 7.2, 1.1, '#d9a078');
-  S.disc(52.0, headY, 12.1, 12.4, (nx, ny) => sdTone(SDC.petFur, nx, ny));
+  /* 머리 폭을 줄여 몸통·목과 균형을 맞춤 */
+  S.disc(52.0, headY, 10.6, 12.4, (nx, ny) => sdTone(SDC.petFur, nx, ny));
   S.poly([[45, headY - 7], [48, headY - 11], [51, headY - 9], [54, headY - 11],
           [59, headY - 7], [57, headY - 3], [49, headY - 3]], (x, y) =>
     sdTone(SDC.petFur, (x - 52) / 8, (y - headY + 7) / 4));
 
-  /* 가까운 쪽 접힌 귀 */
-  S.disc(61.2, headY + 2.1, 4.1, 8.0, (nx, ny) => sdTone(SDC.petEar, nx, ny));
-  S.limb(61.3, headY - 0.1, 1.25, 61.8, headY + 7.4, 1.15, '#dfab7d');
+  /* 연한 살구색 귀 안쪽 */
+  S.poly([[41.5, headY + 0.4], [43.8, headY + 1.5], [44.1, headY + 6.2],
+          [42.5, headY + 10], [40.7, headY + 7], [40.5, headY + 3]], (x, y) =>
+    sdTone(SDC.petEarInner, (x - 42.3) / 2, (y - headY - 4) / 6));
+  S.poly([[62, headY + 0.2], [64.4, headY + 1.5], [64.9, headY + 6.5],
+          [63.2, headY + 10], [61.2, headY + 7], [60.8, headY + 3]], (x, y) =>
+    sdTone(SDC.petEarInner, (x - 63) / 2, (y - headY - 4) / 6));
 
-  /* 눈가의 연갈색 털 패치와 큰 반짝이는 눈 */
-  S.disc(56.6, headY - 1.2, 4.4, 5.0, (nx, ny) => sdTone(SDC.petFurShade, nx, ny));
-  const eyes = [49.5, 56.4];
+  /* 목 스카프와 금빛 인식표 — 턱 아래에서 가슴까지 보이게 */
+  S.limb(43.4, headY + 10.8, 1.8, 50.5, headY + 13.6, 2.0,
+    (tt, ss) => sdToneS(SDC.petScarf, ss));
+  S.poly([[47, headY + 12], [51, headY + 13], [50, headY + 18],
+          [47.5, headY + 16.5]], (x, y) => sdTone(SDC.petScarf, (x - 49) / 2, (y - headY - 14) / 3));
+  S.disc(49.8, headY + 16.2, 1.9, 2.3, (nx, ny) => sdTone(SDC.petGold, nx, ny));
+  S.dot(49.2, headY + 15.3, '#fff6c4');
+
+  /* 한쪽 눈 크기의 연갈색 패치와 주둥이 쪽으로 모인 눈동자 */
+  S.disc(59.3, headY - 2.0, 2.7, 3.4, (nx, ny) => sdTone(SDC.petEyePatch, nx, ny));
+  const eyes = [53.3, 59.3];
   for (let i = 0; i < eyes.length; i++) {
-    const ex = eyes[i], ey = headY - 1.5;
+    const ex = eyes[i], ey = headY - 2.3;
     if (happy) {
       S.limb(ex - 2.4, ey + 0.6, 0.9, ex, ey - 1.5, 0.9, '#37241d');
       S.limb(ex, ey - 1.5, 0.9, ex + 2.4, ey + 0.6, 0.9, '#37241d');
     } else if (blink) {
       S.limb(ex - 2.2, ey, 0.85, ex + 2.2, ey, 0.85, '#37241d');
     } else {
-      S.disc(ex, ey, 2.45, 3.05, '#fffaf0');
-      S.disc(ex + 0.45, ey + 0.45, 1.55, 2.15, '#35231c');
-      S.disc(ex + 0.15, ey - 0.35, 0.95, 1.05, '#ffffff');
-      S.dot(ex + 1.25, ey + 1.1, '#d8eaff');
+      S.disc(ex + 0.1, ey + 0.1, 2.15, 2.25, '#35231c');
+      S.disc(ex - 0.55, ey - 0.8, 0.9, 0.95, '#fffdf3');
+      S.disc(ex + 0.9, ey + 1.05, 0.58, 0.62, '#ffffff');
     }
   }
 
