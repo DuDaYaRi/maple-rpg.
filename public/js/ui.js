@@ -384,7 +384,16 @@ const UI = {
 
   canCraft(r) {
     const p = this.game.player;
+    if (this.recipeLocked(r)) return false;
     return Object.keys(r.mats).every(id => p.matCount(id) >= r.mats[id]);
+  },
+
+  /** 붕어구이는 2장에서 낚시를 배운 뒤 열린다 — 1장 첫 요리는 버섯 스튜 */
+  recipeLocked(r) {
+    if (!r || r.unlock !== 'ch2') return false;
+    const s = this.game.player.story;
+    if (!s || typeof Story === 'undefined') return false;
+    return !(s.ch >= 2 || Story.isCleared(1));
   },
 
   renderCraft() {
@@ -396,6 +405,7 @@ const UI = {
     for (const grp of RECIPE_GROUPS) {
       html += `<div class="craft-group"><span>${grp.label}</span></div>`;
       for (const r of RECIPES.filter(x => x.group === grp.id)) {
+        const locked = this.recipeLocked(r);
         const can = this.canCraft(r);
         const mats = Object.keys(r.mats).map(id => {
           const have = p.matCount(id), need = r.mats[id];
@@ -404,14 +414,14 @@ const UI = {
         const have = r.out.food ? p.foodCount(r.out.food) : (r.out.item ? p.itemCount(r.out.item) : p.potions[r.out.potion]);
         const haveLabel = r.out.food || r.out.item ? `보유 ${have || 0}` : '';
         html += `
-          <div class="recipe${can ? '' : ' lack'}">
+          <div class="recipe${(can || locked) ? '' : ' lack'}${locked ? ' locked' : ''}">
             <div class="r-icon">${ICON_SVG[r.icon] || ''}</div>
             <div class="r-info">
               <b>${r.name}${haveLabel ? `<i class="r-own">${haveLabel}</i>` : ''}</b>
-              <span class="r-desc">${r.desc}</span>
+              <span class="r-desc">${locked ? '2장에서 낚시를 배우면 만들 수 있습니다.' : r.desc}</span>
               <span class="r-mats">${mats}</span>
             </div>
-            <button data-craft="${r.id}"${can ? '' : ' disabled'}>제작</button>
+            <button data-craft="${r.id}"${can ? '' : ' disabled'}>${locked ? '잠김' : '제작'}</button>
           </div>`;
       }
     }
@@ -606,6 +616,11 @@ const UI = {
     this.renderCampfire();
     this.fireEl.classList.add('show');
     Sound.play('campfire');
+    if (typeof Story !== 'undefined') {
+      const s = this.game.player.story;
+      if (s.ch === 1 && !s.fireRead) this.toast('모닥불에 작은 불씨가 살아났습니다', '#ffe9a6');
+      Story.markCampfireRead();
+    }
   },
 
   renderCampfire() {
@@ -688,8 +703,8 @@ const UI = {
     const s = this.game.player.story;
     if (s.ch !== 1 || s.ending || (s.deliver || 0) >= 1) return null;
     const p = this.game.player;
-    const ids = Object.keys(p.foods).filter(id => FOODS[id] && p.foods[id] > 0);
-    return ids.length ? ids[0] : null;
+    /* 1장 첫 요리 배달 = 버섯 스튜 (붕어는 2장 낚시 재료라 1장 목표에서 제외) */
+    return p.foods.mushroom_stew > 0 ? 'mushroom_stew' : null;
   },
 
   deliverFood(npc) {
@@ -701,7 +716,7 @@ const UI = {
     Sound.play('story');
     this.game.addSparkle(p.x, p.y - 46, '#ffe9a6', 18);
     this.game.addFloat(p.x, p.y - 86, `${FOODS[id].name} 전달`, '#ffe9a6', 15);
-    this.toast(`${npc.name}에게 ${FOODS[id].name}을(를) 전달했습니다`, '#ffe9a6');
+    this.toast('따뜻한 한 접시를 건넸습니다', '#ffe9a6');
     Story.bump('deliver', 1);
     this.refresh();
     this.game.saveGame();
@@ -734,7 +749,7 @@ const UI = {
           </div>
           <div class="npc-text-col">
           ${storyLine ? `<p class="npc-story">"${storyLine}"</p>` : ''}
-          <p class="say">"어서 오게, 초보 모험가! 사냥엔 포션이 필수지."</p>
+          <p class="say">"장부는 내가 맡지. 포션은 넉넉히 챙겨 가게."</p>
           <div class="shop-list">
             <div class="shop-item">
               <div class="ic hp big"></div>
@@ -800,6 +815,7 @@ const UI = {
       if (db) db.addEventListener('click', () => this.deliverFood(npc));
     }
     this.npcEl.classList.add('show');
+    if (typeof Story !== 'undefined') Story.noteNpcTalk(npc.id);
     Sound.play('select');
   },
 
@@ -1491,6 +1507,8 @@ const UI = {
   drawStoryTracker(ctx, g) {
     const s = g.player.story;
     if (!s || typeof Story === 'undefined') return;
+    /* 챕터 시작 리본이 떠 있는 동안은 같은 내용을 두 번 보이지 않게 추적기를 잠시 숨긴다 */
+    if (g.storyBanner && g.storyBanner.style === 'start') return;
     const ch = Story.chapter();
     if (!ch) return;
     const goals = Story.goals(ch, s);
@@ -1827,6 +1845,8 @@ const UI = {
   drawCampfireHint(ctx, cf, cam, t, player) {
     const sx = cf.x - cam.x;
     if (sx < -80 || sx > GAME_W + 80) return;
+    /* 합주 연출 중에는 안내를 숨겨 장면을 가리지 않는다 */
+    if (this.game && this.game.finaleT > 0) return;
     if (!(Math.abs(player.x - cf.x) < 92 && Math.abs(player.y - cf.y) < 50)) return;
     const bob = Math.sin(t * 5) * 3;
     const ty = cf.y - 138 + bob;

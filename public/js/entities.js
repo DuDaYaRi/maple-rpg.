@@ -118,10 +118,11 @@ const BUFF_KIND = {
 
 /* 제작 목록 (요리 3 / 제작 장비 2 / 소모품 2) */
 const RECIPES = [
-  { id: 'grilled_carp', group: 'food', name: '붕어구이', desc: FOODS.grilled_carp.desc,
-    mats: { carp: 2, herb: 1 }, out: { food: 'grilled_carp', n: 1 }, icon: 'dish_fish' },
+  /* 1장 첫 요리 = 버섯 스튜 (사냥·채집 재료). 붕어구이는 2장 낚시를 배운 뒤 열린다. */
   { id: 'mushroom_stew', group: 'food', name: '버섯 스튜', desc: FOODS.mushroom_stew.desc,
     mats: { mush_cap: 2, herb: 1, maple_berry: 1 }, out: { food: 'mushroom_stew', n: 1 }, icon: 'dish_stew' },
+  { id: 'grilled_carp', group: 'food', name: '붕어구이', desc: FOODS.grilled_carp.desc,
+    mats: { carp: 2, herb: 1 }, out: { food: 'grilled_carp', n: 1 }, icon: 'dish_fish', unlock: 'ch2' },
   { id: 'golden_carp_sashimi', group: 'food', name: '황금 잉어 회', desc: FOODS.golden_carp_sashimi.desc,
     mats: { golden_carp: 1, pearl: 1 }, out: { food: 'golden_carp_sashimi', n: 1 }, icon: 'dish_sashimi' },
   { id: 'pearl_sword', group: 'equip', name: '진주 단풍검', desc: '무기 · 공격력 +22, 최대HP +10 (제작 전용)',
@@ -1310,6 +1311,11 @@ class Monster {
     this.b2Cd = 2.2;
     this.rage = false;
     this.hover = Math.random() * 6.28;
+    /* 검수 반영 — 보스 진정/계승 분기: HP 임계값에서 공격을 멈추고 기타 선율(E)을 기다린다 */
+    this.calmReady = false;
+    this.calmed = false;
+    this.calmTimer = 0;
+    this.calmRatio = cfg.boss ? ((typeof Story !== 'undefined' && Story.bossCalm) ? Story.bossCalm(type).ratio : (type === 'boss2' ? 0.15 : 0.2)) : 0;
   }
 
   update(dt, game) {
@@ -1319,7 +1325,27 @@ class Monster {
       this.deadTimer += dt;
       return;
     }
+    /* 진정 대기 — 공격·이동을 멈추고 조용히 앉아 있다 (연주 입력을 기다림) */
+    if (this.state === 'calm') {
+      this.calmTimer = Math.max(0, this.calmTimer - dt);
+      this.vx = approach(this.vx, 0, 900 * dt);
+      this.pose = 'crouch';
+      this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      this.land(game);
+      if (this.calmed && this.calmTimer <= 0) {
+        this.hp = 0;
+        this.die(game);
+      }
+      return;
+    }
     if (this.isBoss) {
+      /* HP 임계값에 닿았는지 매 프레임 확인 — 연주 입력을 기다리는 진정 상태로 */
+      if (!this.calmReady && this.hp <= this.maxHp * this.calmRatio) {
+        this.enterCalm(game);
+        return;
+      }
       if (this.type === 'boss2') this.updateBoss2(dt, game);
       else this.updateBoss(dt, game);
       return;
@@ -1692,9 +1718,15 @@ class Monster {
   takeDamage(dmg, fromX, kind, crit, game, opts) {
     if (this.state === 'dead') return;
     opts = opts || {};
+    /* 검수 반영 — HP 임계값에 닿으면 마지막 타격 대신 기타 선율(E)로 마무리한다 */
+    if (this.isBoss && (this.state === 'calm' || this.calmReady)) return;
     const knock = opts.knock || 1;
     const step = opts.step || 1;
     this.hp -= dmg;
+    if (this.isBoss && !this.calmReady && this.hp <= this.maxHp * this.calmRatio) {
+      this.enterCalm(game);
+      return;
+    }
     this.state = this.isBoss ? 'walk' : 'hurt';
     this.hurtTimer = this.isBoss ? 0.12 : 0.26;
     const kb = (kind === 'skill' ? 220 : 150) * knock;
@@ -1717,6 +1749,28 @@ class Monster {
       this.hp = 0;
       this.die(game);
     }
+  }
+
+  /** 진정 대기 상태로 전환 — 공격 정지 + 안내 + 연주 대기 */
+  enterCalm(game) {
+    if (this.calmReady) return false;
+    this.calmReady = true;
+    this.calmTimer = 0.01;
+    this.state = 'calm';
+    this.pose = 'crouch';
+    this.vx = 0;
+    this.hp = Math.max(1, Math.ceil(this.maxHp * this.calmRatio));
+    if (game) {
+      const meta = (typeof Story !== 'undefined' && Story.bossCalm) ? Story.bossCalm(this.type) : null;
+      const msg = meta ? meta.prompt : '기타 선율로 잠을 청해 보세요';
+      if (typeof UI !== 'undefined') UI.toast(msg, meta ? meta.color : '#ffe06a');
+      if (typeof Sound !== 'undefined') Sound.play('bosswarn');
+      if (typeof game.addFloat === 'function') {
+        game.addFloat(this.x, this.y - this.h - 30, '♪ E', meta ? meta.color : '#ffe06a', 18);
+      }
+      game.hazards = [];   // 보스가 멈추면 지진 파동·장판도 함께 멈춘다
+    }
+    return true;
   }
 
   die(game) {

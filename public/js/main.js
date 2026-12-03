@@ -18,8 +18,12 @@ const Game = {
   melodyCd: 0,
   melodyCdMax: 9.5,
   storyBanner: null,
+  storyBannerNext: null,
   finaleT: 0,
   finaleAcc: 0,
+  finaleStage: 0,
+  finaleSilence: 0,
+  silhouettes: [],
   fish: { state: 'idle', t: 0, waitT: 0, biteT: 0, biteWindow: 0.9, bobX: 0, bobY: 0, result: null, perfect: false },
   camera: { x: 0 },
   time: 0,
@@ -83,7 +87,7 @@ const Game = {
     UI.toast(MAPS[this.player.mapId].hint, '#dcefff');
     if (this.player.story && !this.player.story.ending) {
       const ch = Story.chapter();
-      this.storyBanner = { t: 4.2, max: 4.2, style: 'start', title: `제${ch.n}장 · ${ch.title}`, lines: [ch.hint] };
+      this.storyBanner = { t: 4.2, max: 4.2, style: 'start', title: `제${ch.n}장 · ${Story.ribbon()}`, lines: [ch.hint] };
     }
 
     this.last = performance.now();
@@ -149,6 +153,7 @@ const Game = {
     if (UI.panel === 'stats' && Input.pressed('close')) UI.closePanel();
     if (UI.panel === 'dex' && Input.pressed('close')) UI.closePanel();
     if (UI.panel === 'job' && Input.pressed('close')) UI.closePanel();
+    if (UI.panel === 'campfire' && Input.pressed('close')) UI.closePanel();
     // 요리 섭취는 창이 열려 있어도 가능 (3 키)
     if (Input.pressed('food') && !this.player.dead && this.player.buffs && this.fish.state === 'idle') this.useFood();
 
@@ -159,7 +164,13 @@ const Game = {
     this.melodyCd = Math.max(0, this.melodyCd - dt);
     if (this.storyBanner) {
       this.storyBanner.t -= dt;
-      if (this.storyBanner.t <= 0) this.storyBanner = null;
+      if (this.storyBanner.t <= 0) {
+        this.storyBanner = null;
+        if (this.storyBannerNext) { this.storyBanner = this.storyBannerNext; this.storyBannerNext = null; }
+      }
+    } else if (this.storyBannerNext) {
+      this.storyBanner = this.storyBannerNext;
+      this.storyBannerNext = null;
     }
     this.updateFinale(dt);
     this.shakeT = Math.max(0, this.shakeT - dt);
@@ -563,6 +574,12 @@ const Game = {
     const r = RECIPES.find(x => x.id === recipeId);
     if (!r) return false;
     const p = this.player;
+    /* 1장 첫 요리는 버섯 스튜 — 붕어구이는 2장 낚시 이후 */
+    if (typeof UI !== 'undefined' && UI.recipeLocked && UI.recipeLocked(r)) {
+      UI.toast('2장에서 낚시를 배우면 만들 수 있습니다', '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
     for (const k of Object.keys(r.mats)) {
       if (p.matCount(k) < r.mats[k]) {
         UI.toast('재료가 부족합니다', '#ffb3b3');
@@ -590,7 +607,8 @@ const Game = {
     Sound.play('craft');
     this.addSparkle(p.x, p.y - 50, '#ffe9a6', 20);
     this.addFloat(p.x, p.y - 92, '제작 완료!', '#ffe06a', 16);
-    UI.toast(`제작 완료 — ${label}`, '#ffe9a6');
+    if (r.out.food === 'mushroom_stew') UI.toast('버섯 스튜 완성 · HP 40 회복', '#ffe9a6');
+    else UI.toast(`제작 완료 — ${label}`, '#ffe9a6');
     UI.refresh();
     this.saveGame();
     return true;
@@ -644,6 +662,11 @@ const Game = {
     UI.toast(map.name, '#ffe9a6');
     UI.toast(map.hint, '#dcefff');
     const mapId = MAPS[p.mapId].id;
+    /* 외전 다녀옴 표시 — 엔딩 후 모닥불 내레이션 분기 */
+    if (mapId === 'highland') p.story.highland = true;
+    /* 3-5 — 마을로 돌아오면 수호 단풍나무 1 → 2단계 개화 */
+    if (mapId === 'town' && typeof Story !== 'undefined') Story.onReturnBloom();
+    if (mapId !== 'town') this.silhouettes = [];
     if (mapId === 'boss' || mapId === 'star_boss') {
       this.bossIntro = 2.6;
       /* 4순위 — 보스 등장 컷인 */
@@ -970,6 +993,9 @@ const Game = {
   playMelody() {
     const p = this.player;
     if (p.dead) return false;
+    /* 검수 반영 — HP 임계값에서 멈춘 보스는 마지막 타격이 아니라 연주로 마무리한다 */
+    const calm = this.calmTarget();
+    if (calm) return this.calmBoss(calm);
     if (this.melodyCd > 0) {
       UI.toast(`아직 연주할 수 없습니다 · ${this.melodyCd.toFixed(1)}초`, '#8fc4ff');
       Sound.play('deny');
@@ -1022,24 +1048,176 @@ const Game = {
     return true;
   },
 
-  /* ---------------- 4장: 합주 엔딩 연출 ---------------- */
-  updateFinale(dt) {
-    if (this.finaleT <= 0) return;
-    this.finaleT = Math.max(0, this.finaleT - dt);
-    this.finaleAcc += dt;
-    if (this.finaleAcc >= 0.1) {
-      this.finaleAcc = 0;
-      const cf = MAPS.town.campfire || { x: this.player.x, y: this.player.y };
+  /* ---------------- 3장 · 외전: 보스 진정/계승 (E) ---------------- */
+  /** 현재 맵에서 연주를 기다리는 보스 */
+  calmTarget() {
+    for (const m of this.monsters) {
+      if (m.isBoss && m.calmReady && !m.calmed && m.state === 'calm') return m;
+    }
+    return null;
+  },
+
+  /** 기타 선율로 보스를 진정(킹슬라임) / 계승(아르카)으로 마무리 */
+  calmBoss(m) {
+    if (!m || !m.calmReady || m.calmed) return false;
+    const meta = (typeof Story !== 'undefined') ? Story.bossCalm(m.type) : null;
+    m.calmed = true;
+    m.calmTimer = 0.9;
+    const p = this.player;
+    p.guitarTimer = 1.4;
+    if (typeof Sound !== 'undefined') Sound.play('guitar2');
+    /* 화면이 잠깐 느려지고 음표가 보스를 잠재운다 — bossdie · 큰 흔들림은 쓰지 않는다 */
+    this.hitStopFx(70, 2.4, false);
+    const cy = m.y - m.h / 2;
+    this.addEffect({ type: 'melody', x: m.x, y: cy, life: 1.4, maxLife: 1.4, radius: 120, color: meta ? meta.color : '#ffe06a' });
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
       this.addEffect({
-        type: 'confetti', x: cf.x + rand(-260, 260), y: rand(40, 150),
-        life: rand(2.4, 3.6), maxLife: 3.6,
-        vx: rand(-26, 26), vy: rand(30, 80), spin: rand(0.4, 1.2),
-        color: pick(['#ffb45a', '#8fd8ff', '#c8a8ff', '#ffe06a', '#ff8fa0', '#8fe07a'])
+        type: 'note', x: m.x + Math.cos(a) * 46, y: cy + Math.sin(a) * 30,
+        life: rand(1.0, 1.7), maxLife: 1.7,
+        vx: Math.cos(a) * 14, vy: -30 - rand(0, 24),
+        color: pick(['#ffe06a', '#ffd9a0', '#c8a8ff', '#8fd8ff']), note: i
       });
     }
-    if (this.finaleT === 0) {
-      UI.toast('축제가 끝났습니다 — 자유롭게 모험을 이어 가세요', '#ffe9a6');
+    this.addSparkle(m.x, cy, meta ? meta.color : '#ffe06a', 24);
+    this.saveGame();
+    return true;
+  },
+
+  /* ---------------- 4장: 마을의 합주 연출 ---------------- */
+  /** 4-3 큐시트 — 주민 실루엣 · 박수 · 네 번째 조각 · 2초 정적 */
+  startFinale() {
+    this.finaleT = 9;
+    this.finaleAcc = 0;
+    this.finaleStage = 0;
+    this.finaleMarks = {};
+    this.finaleSilence = 0;
+    const cf = MAPS.town.campfire || { x: this.player.x, y: MAPS.town.groundY };
+    this.silhouettes = [
+      { x: cf.x - 130, y: MAPS.town.groundY, s: 0.86, at: 0.9, k: 0, clap: 0 },
+      { x: cf.x + 96, y: MAPS.town.groundY, s: 1.02, at: 1.4, k: 0, clap: 0 },
+      { x: cf.x + 186, y: MAPS.town.groundY, s: 0.8, at: 1.9, k: 0, clap: 0 }
+    ];
+    this.storyBanner = {
+      t: 2.2, max: 2.2,
+      title: '마을의 합주',
+      lines: ['모닥불 앞에 마을 사람들이 모였습니다.']
+    };
+    if (typeof Sound !== 'undefined') Sound.play('ending');
+  },
+
+  updateFinale(dt) {
+    /* 마을을 떠나면 합주 연출을 접고 완료 배너만 남긴다 */
+    if (this.player.mapId !== 'town' && (this.finaleT > 0 || this.finaleSilence > 0)) {
+      this.finaleT = 0;
+      this.finaleSilence = 0;
+      this.silhouettes = [];
+      if (this.storyBannerPending) { this.storyBanner = this.storyBannerPending; this.storyBannerPending = null; }
+      return;
     }
+    /* 9초 뒤 2초 정적 — 모닥불 타는 소리만 남긴다 */
+    if (this.finaleSilence > 0) {
+      this.finaleSilence = Math.max(0, this.finaleSilence - dt);
+      this.finaleAcc += dt;
+      for (const s of this.silhouettes) s.clap = Math.max(0, s.clap - dt);
+      if (this.finaleSilence === 0) {
+        if (this.storyBannerPending) { this.storyBanner = this.storyBannerPending; this.storyBannerPending = null; }
+        UI.toast('단풍마을의 멜로디가 완성되었습니다', '#ffe9a6');
+      }
+      return;
+    }
+    if (this.finaleT <= 0) {
+      for (const s of this.silhouettes) s.clap = Math.max(0, s.clap - dt);
+      return;
+    }
+    const total = 9;
+    this.finaleT = Math.max(0, this.finaleT - dt);
+    const el = total - this.finaleT;
+    const cf = MAPS.town.campfire || { x: this.player.x, y: MAPS.town.groundY };
+    const p = this.player;
+    this.finaleMarks = this.finaleMarks || {};
+    const at = (t, fn) => {
+      const key = 'm' + Math.round(t * 10);
+      if (el >= t && !this.finaleMarks[key]) { this.finaleMarks[key] = true; fn(); }
+    };
+
+    /* 주민 실루엣이 문간·창가에서 하나둘 나타난다 */
+    for (const s of this.silhouettes) {
+      if (el >= s.at && s.k < 1) {
+        s.k = Math.min(1, s.k + dt / 0.6);
+        if (s.k === 1) this.addSparkle(s.x, s.y - 40, '#ffd9a0', 6);
+      }
+    }
+
+    at(0.5, () => {
+      /* 덕팔 장구 — 둥— 둥— */
+      if (typeof Sound !== 'undefined') Sound.play('janggu');
+      const dx = cf.x + 40;
+      for (let i = 0; i < 3; i++) {
+        const meta = MELODY_PIECES[['ember', 'water', 'lullaby'][i]];
+        this.addEffect({
+          type: 'note', x: dx + rand(-30, 30), y: cf.y - 60 - rand(0, 20),
+          life: 1.8, maxLife: 1.8, vx: rand(-10, 10), vy: -16, color: meta.color, note: i
+        });
+      }
+    });
+    at(1.5, () => {
+      const mari = MAPS.town.npcs.find(n => n.id === 'healer');
+      const fx = mari ? Math.max(mari.x, this.camera.x + 110) : cf.x - 140;
+      this.addFloat(fx, (mari ? mari.y : cf.y) - 104, '라— 라라—', '#ffe9b8', 15);
+    });
+    at(2.2, () => {
+      if (this.pet) this.addFloat(this.pet.x, this.pet.y - 62, '멍—', '#ffd9a0', 14);
+    });
+    at(3.0, () => {
+      const mari = MAPS.town.npcs.find(n => n.id === 'healer');
+      const fx = mari ? Math.max(mari.x, this.camera.x + 120) : cf.x - 140;
+      this.addFloat(fx, (mari ? mari.y : cf.y) - 126, '조금 엇나가도 좋네요.', '#ffe9b8', 13);
+    });
+    at(3.8, () => {
+      /* 주민 손뼉 — 하나, 둘, 셋 (Web Audio 합성) */
+      if (typeof Sound !== 'undefined') Sound.play('applause');
+      for (const s of this.silhouettes) {
+        if (s.k > 0) {
+          s.clap = 3.2;
+          this.addEffect({ type: 'applause', x: s.x, y: s.y - 46, life: 1.4, maxLife: 1.4, color: '#ffe9b8' });
+        }
+      }
+    });
+    at(5.0, () => {
+      /* 네 번째 조각은 모닥불이 아니라 사람들 사이에서 떠오른다 */
+      const mid = this.silhouettes.length
+        ? (this.silhouettes.reduce((a, s) => a + s.x, 0) / this.silhouettes.length)
+        : cf.x;
+      this.addEffect({ type: 'pillar', x: mid, y: MAPS.town.groundY, life: 1.6, maxLife: 1.6, color: '#ffe06a' });
+      this.addFloat(mid, MAPS.town.groundY - 150, '네 번째 조각 · 합주', '#ffe06a', 16);
+      for (let i = 0; i < 10; i++) {
+        this.addEffect({
+          type: 'note', x: mid + rand(-70, 70), y: MAPS.town.groundY - rand(30, 70),
+          life: rand(1.2, 2.0), maxLife: 2.0,
+          vx: rand(-16, 16), vy: -22 - rand(0, 18),
+          color: i % 3 === 0 ? '#ffe06a' : pick(['#ffb45a', '#8fd8ff', '#c8a8ff']), note: i
+        });
+      }
+    });
+    at(6.5, () => {
+      this.addFloat(p.x, p.y - 116, '이제 다 들려요.', '#fff2c8', 15);
+    });
+    at(8.0, () => {
+      /* 음표가 천천히 밤하늘로, 불꽃이 크게 솟는다 — 큰 흔들림 없이 */
+      this.shake(3);
+      for (let i = 0; i < 12; i++) {
+        this.addEffect({
+          type: 'note', x: cf.x + rand(-50, 50), y: cf.y - rand(20, 60),
+          life: rand(1.6, 2.4), maxLife: 2.4,
+          vx: rand(-10, 10), vy: -30 - rand(0, 16),
+          color: pick(['#ffb45a', '#8fd8ff', '#c8a8ff', '#ffe06a']), note: i
+        });
+      }
+      this.addSparkle(cf.x, cf.y - 34, '#ffe9a6', 18);
+    });
+
+    if (this.finaleT === 0) this.finaleSilence = 2.0;
   },
 
   onMonsterKilled(m) {
@@ -1077,27 +1255,50 @@ const Game = {
   /* ---------------- 보스 처치 ---------------- */
   onBossKilled(m) {
     if (m.type === 'boss2') { this.onBoss2Killed(m); return; }
-    this.bossDefeat = 3.2;
-    this.levelFlash = 1.4;
-    this.shake(16);
-    Sound.play('bossdie');
     const storyBoss = (typeof Story !== 'undefined' && this.player.story && this.player.story.ch === 3 && !this.player.story.ending);
-    UI.toast(storyBoss ? '킹슬라임을 진정시켰습니다! 수호 단풍나무가 빛납니다' : '킹슬라임 처치! 버섯 숲에 평화가 찾아왔습니다', '#ffe06a');
-    this.addFloat(m.x, m.y - m.h - 40, storyBoss ? '잠들었습니다…' : 'KING SLIME DOWN!', '#ffe06a', 22);
+    /* 검수 반영 — 연주로 잠재운 경우 bossdie 폭발·큰 흔들림 없이 조용히 */
+    const calm = !!m.calmed;
+    const meta = (typeof Story !== 'undefined') ? Story.bossCalm('boss') : null;
+    this.bossDefeat = calm ? 3.0 : 3.2;
+    this.levelFlash = calm ? 0.8 : 1.4;
+    if (calm) {
+      this.shake(3);
+      Sound.play('guitar2');
+    } else {
+      this.shake(16);
+      Sound.play('bossdie');
+    }
+    UI.toast(calm ? meta.toast
+      : (storyBoss ? '킹슬라임을 진정시켰습니다! 수호 단풍나무가 빛납니다' : '킹슬라임 처치! 버섯 숲에 평화가 찾아왔습니다'),
+    calm ? meta.color : '#ffe06a');
+    this.addFloat(m.x, m.y - m.h - 40, calm ? meta.float : (storyBoss ? '잠들었습니다…' : 'KING SLIME DOWN!'), calm ? meta.color : '#ffe06a', calm ? 20 : 22);
     if (typeof Story !== 'undefined') {
       Story.onBossCalmed();
       if (storyBoss) this.drops.push(new Drop('piece', m.x, m.y - 30, 0, 'lullaby'));
     }
-    // 폭발 연출
-    for (let i = 0; i < 5; i++) {
-      this.addEffect({
-        type: 'levelup', x: m.x + rand(-40, 40), y: m.y + rand(-30, 10),
-        life: 1.2 + i * 0.1, maxLife: 1.2 + i * 0.1
-      });
+    if (calm) {
+      /* 잠든 왕 — 음표가 천천히 감싸고 빛가루만 남는다 */
+      for (let i = 0; i < 18; i++) {
+        this.addEffect({
+          type: 'note', x: m.x + rand(-50, 50), y: m.y - rand(20, 90),
+          life: rand(1.4, 2.4), maxLife: 2.4,
+          vx: rand(-12, 12), vy: -26 - rand(0, 20),
+          color: pick(['#ffe06a', '#c8a8ff', '#8fd8ff']), note: i
+        });
+      }
+      this.addSparkle(m.x, m.y - m.h / 2, '#ffe06a', 22);
+    } else {
+      // 폭발 연출
+      for (let i = 0; i < 5; i++) {
+        this.addEffect({
+          type: 'levelup', x: m.x + rand(-40, 40), y: m.y + rand(-30, 10),
+          life: 1.2 + i * 0.1, maxLife: 1.2 + i * 0.1
+        });
+      }
+      this.addSparkle(m.x, m.y - m.h / 2, '#ffe06a', 46);
+      this.addSparkle(m.x, m.y - m.h / 2, '#ff9a5a', 30);
+      for (let i = 0; i < 4; i++) this.addBurst(m.x + rand(-50, 50), m.y - rand(0, 50));
     }
-    this.addSparkle(m.x, m.y - m.h / 2, '#ffe06a', 46);
-    this.addSparkle(m.x, m.y - m.h / 2, '#ff9a5a', 30);
-    for (let i = 0; i < 4; i++) this.addBurst(m.x + rand(-50, 50), m.y - rand(0, 50));
 
     // 대량 메소
     for (let i = 0; i < 26; i++) {
@@ -1122,22 +1323,44 @@ const Game = {
 
   /* ---------------- 2차 보스: 별빛 수호자 아르카 ---------------- */
   onBoss2Killed(m) {
-    this.bossDefeat = 3.4;
-    this.levelFlash = 1.6;
-    this.shake(18);
-    Sound.play('boss2die');
-    this.recordCodex('bosses', 'boss2');
-    UI.toast('별빛 수호자 아르카를 쓰러뜨렸습니다! 별의 제단이 조용해집니다', '#cfe4ff');
-    this.addFloat(m.x, m.y - m.h - 40, 'STAR GUARDIAN DOWN!', '#cfe4ff', 21);
-    for (let i = 0; i < 6; i++) {
-      this.addEffect({
-        type: 'levelup', x: m.x + rand(-50, 50), y: m.y + rand(-40, 10),
-        life: 1.3 + i * 0.12, maxLife: 1.3 + i * 0.12
-      });
+    /* 검수 반영 — 아르카는 쓰러지는 대신 무기를 거두고 길을 연다(계승) */
+    const calm = !!m.calmed;
+    const meta = (typeof Story !== 'undefined') ? Story.bossCalm('boss2') : null;
+    this.bossDefeat = calm ? 3.2 : 3.4;
+    this.levelFlash = calm ? 0.9 : 1.6;
+    if (calm) {
+      this.shake(3);
+      Sound.play('guitar2');
+    } else {
+      this.shake(18);
+      Sound.play('boss2die');
     }
-    this.addSparkle(m.x, m.y - m.h / 2, '#cfe4ff', 50);
-    this.addSparkle(m.x, m.y - m.h / 2, '#c8a8ff', 34);
-    for (let i = 0; i < 6; i++) this.addBurst(m.x + rand(-60, 60), m.y - rand(0, 70));
+    this.recordCodex('bosses', 'boss2');
+    UI.toast(calm ? meta.toast : '별빛 수호자 아르카를 쓰러뜨렸습니다! 별의 제단이 조용해집니다', calm ? meta.color : '#cfe4ff');
+    this.addFloat(m.x, m.y - m.h - 40, calm ? meta.float : 'STAR GUARDIAN DOWN!', calm ? meta.color : '#cfe4ff', calm ? 20 : 21);
+    if (calm) {
+      /* 제단의 길이 열린다 — 빛기둥과 별가루, 음표 */
+      this.addEffect({ type: 'pillar', x: m.x, y: m.y, life: 2.2, maxLife: 2.2, color: '#cfe4ff' });
+      for (let i = 0; i < 16; i++) {
+        this.addEffect({
+          type: 'note', x: m.x + rand(-60, 60), y: m.y - rand(30, 110),
+          life: rand(1.4, 2.4), maxLife: 2.4,
+          vx: rand(-12, 12), vy: -24 - rand(0, 18),
+          color: i % 2 ? '#cfe4ff' : '#c8a8ff', note: i
+        });
+      }
+      this.addSparkle(m.x, m.y - m.h / 2, '#cfe4ff', 26);
+    } else {
+      for (let i = 0; i < 6; i++) {
+        this.addEffect({
+          type: 'levelup', x: m.x + rand(-50, 50), y: m.y + rand(-40, 10),
+          life: 1.3 + i * 0.12, maxLife: 1.3 + i * 0.12
+        });
+      }
+      this.addSparkle(m.x, m.y - m.h / 2, '#cfe4ff', 50);
+      this.addSparkle(m.x, m.y - m.h / 2, '#c8a8ff', 34);
+      for (let i = 0; i < 6; i++) this.addBurst(m.x + rand(-60, 60), m.y - rand(0, 70));
+    }
 
     for (let i = 0; i < 34; i++) {
       this.drops.push(new Drop('meso', m.x + rand(-50, 50), m.y - 20 - rand(0, 40), randInt(60, 120)));
@@ -1423,6 +1646,11 @@ const Game = {
       Art.campfire(ctx, map.campfire.x, map.campfire.y, cam, this.time, !!this.nearCampfire());
     }
 
+    /* 4-3 — 합주에 모인 주민 실루엣 (배경 쪽, 캐릭터 뒤) */
+    for (const s of this.silhouettes) {
+      if (s.k > 0) Art.silhouette(ctx, s.x - cam.x, s.y, s.s, s.k, this.time, s.clap);
+    }
+
     for (const l of map.ladders) Art.drawLadder(ctx, l, cam, this.time);
 
     for (const d of map.deco) {
@@ -1492,6 +1720,7 @@ const Game = {
         shadow(m.x, m.y, m.w * 0.45);
         Art.drawMonster(ctx, m, this.time, cam.x);
         if (m.state !== 'dead' && m.hp < m.maxHp && !m.isBoss) this.drawMonsterHp(ctx, m, cam);
+        if (m.isBoss && m.calmReady && !m.calmed) this.drawCalmChoice(ctx, m, cam);
       }
     }
 
@@ -1756,6 +1985,32 @@ const Game = {
     ctx.font = `9px ${FONT}`;
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.fillText(m.name, sx, y - 5);
+    ctx.restore();
+  },
+
+  /* 보스가 공격을 멈춘 순간 — "E 기타 선율" 안내를 보스 위에 띄운다 */
+  drawCalmChoice(ctx, m, cam) {
+    if (!m || !m.calmReady || m.calmed) return;
+    const meta = (typeof Story !== 'undefined') ? Story.bossCalm(m.type) : null;
+    const sx = m.x - cam.x;
+    const gy = m.y - m.h - 30;
+    const pulse = 0.5 + 0.5 * Math.sin(this.time * 3.4);
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = `bold 13px ${FONT}`;
+    const label = meta ? meta.guide : '기타 선율(E)로 진정시키세요';
+    const tw = ctx.measureText(label).width;
+    ctx.globalAlpha = 0.72 + pulse * 0.28;
+    ctx.fillStyle = 'rgba(10,14,20,0.82)';
+    ctx.fillRect(sx - tw / 2 - 10, gy - 16, tw + 20, 36);
+    ctx.strokeStyle = meta ? meta.color : '#ffe06a';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(sx - tw / 2 - 10.5, gy - 16.5, tw + 21, 37);
+    ctx.fillStyle = meta ? meta.color : '#ffe06a';
+    ctx.fillText(label, sx, gy);
+    ctx.font = `10px ${FONT}`;
+    ctx.fillStyle = 'rgba(255,240,214,0.7)';
+    ctx.fillText('마지막 타격 대신, 연주', sx, gy + 14);
     ctx.restore();
   }
 };

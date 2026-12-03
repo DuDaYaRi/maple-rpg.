@@ -3697,7 +3697,7 @@ const Art = {
     }
 
     if (b2) {
-      // 황금빛 잎 반짝임 + 떠오르는 빛가루
+      /* 황금빛 잎 반짝임 + 떠오르는 빛가루 */
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 16; i++) {
         const k = (t * 0.28 + i * 0.11) % 1;
@@ -3708,6 +3708,105 @@ const Art = {
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
+    }
+
+    /* 수호 등불 — 프롤로그부터 1개, 3장 클리어 뒤 2개 (개화 단계) */
+    this.treeLantern(ctx, sx - 52, baseY - 130, t, b2, 0);
+    if (b2) this.treeLantern(ctx, sx + 50, baseY - 134, t, true, 1.7);
+    ctx.restore();
+  },
+
+  /** 나뭇가지에 매달린 작은 등불 */
+  treeLantern(ctx, x, y, t, bright, ph) {
+    const sway = Math.sin(t * 0.9 + (ph || 0)) * 2.4;
+    const glow = bright ? 0.9 : 0.55;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(70,46,26,0.85)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 10);
+    ctx.lineTo(x + sway * 0.4, y);
+    ctx.stroke();
+    const lx = x + sway;
+    const gg = ctx.createRadialGradient(lx, y + 6, 1, lx, y + 6, bright ? 30 : 18);
+    gg.addColorStop(0, `rgba(255,226,150,${0.55 * glow})`);
+    gg.addColorStop(1, 'rgba(255,190,90,0)');
+    ctx.fillStyle = gg;
+    ctx.beginPath();
+    ctx.arc(lx, y + 6, bright ? 30 : 18, 0, Math.PI * 2);
+    ctx.fill();
+    pxRect(ctx, lx - 4, y + 1, 8, 10, bright ? '#ffd06a' : '#c08a4a');
+    pxRect(ctx, lx - 2, y + 3, 4, 6, bright ? '#fff2c8' : '#e0b070');
+    pxRect(ctx, lx - 5, y - 2, 10, 3, '#4a3018');
+    pxRect(ctx, lx - 5, y + 11, 10, 2, '#4a3018');
+    ctx.restore();
+  },
+
+  /* 4-3 — 합주에 모인 주민 실루엣 (새 초상화 없이 실루엣만) */
+  silhouette(ctx, sx, baseY, s, k, t, clap) {
+    if (k <= 0) return;
+    const a = clamp(k, 0, 1);
+    const rise = (1 - a) * 10;
+    const y = baseY + rise;
+    const body = 'rgba(34,24,18,0.72)';
+    const rim = 'rgba(255,206,140,0.34)';
+    ctx.save();
+    ctx.globalAlpha = a;
+    /* 그림자 */
+    ctx.fillStyle = 'rgba(20,30,20,0.2)';
+    ctx.beginPath();
+    ctx.ellipse(sx, baseY + 1, 15 * s, 5 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    /* 다리 */
+    pxRect(ctx, sx - 7 * s, y - 22 * s, 6 * s, 22 * s, body);
+    pxRect(ctx, sx + 1 * s, y - 22 * s, 6 * s, 22 * s, body);
+    /* 몸통 */
+    pxRect(ctx, sx - 10 * s, y - 52 * s, 20 * s, 32 * s, body);
+    pxRect(ctx, sx - 13 * s, y - 46 * s, 26 * s, 16 * s, body);
+    /* 머리 */
+    pixelCircle(ctx, sx, y - 60 * s, 8 * s, body, 2);
+    /* 팔 — 박수 중이면 가슴 앞에서 오르내리고, 아니면 어깨에서 자연스럽게 내려온다 */
+    const beat = clap > 0 ? Math.abs(Math.sin(t * 9.5)) : 0;
+    const hy = y - 46 * s - (clap > 0 ? beat * 4 * s : 0);
+    const hx = clap > 0 ? (2 + beat * 5) * s : 13 * s;
+    pxStroke(ctx, sx - 9 * s, y - 46 * s, sx - hx, clap > 0 ? hy : y - 26 * s, Math.max(2.5, 4.6 * s), body);
+    pxStroke(ctx, sx + 9 * s, y - 46 * s, sx + hx, clap > 0 ? hy : y - 26 * s, Math.max(2.5, 4.6 * s), body);
+    if (clap > 0) {
+      /* 손뼉 — 손끝에 작은 반짝임 */
+      ctx.globalAlpha = a * (0.35 + beat * 0.55);
+      pxRect(ctx, sx - hx - 1, hy - 1, 2.5, 2.5, '#ffe9b8');
+      pxRect(ctx, sx + hx - 1, hy - 1, 2.5, 2.5, '#ffe9b8');
+      ctx.globalAlpha = a;
+    }
+    /* 모닥불 쪽 빛을 받는 가장자리 */
+    ctx.strokeStyle = rim;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(sx - 10 * s, y - 52 * s);
+    ctx.lineTo(sx - 10 * s, y - 20 * s);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(sx, y - 60 * s, 8 * s, Math.PI * 0.85, Math.PI * 1.45);
+    ctx.stroke();
+    ctx.restore();
+  },
+
+  /* 박수 연출 — 손 주변으로 퍼지는 짧은 호 */
+  applauseFx(ctx, sx, e, k) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - k) * 0.85;
+    ctx.strokeStyle = e.color || '#ffe9b8';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 3; i++) {
+      const r = 6 + k * 18 + i * 4;
+      ctx.beginPath();
+      ctx.arc(sx, e.y, r, -0.9 + i * 0.2, -0.2 + i * 0.2);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = -Math.PI / 2 + (i - 1.5) * 0.5;
+      const d = 8 + k * 22;
+      pxRect(ctx, sx + Math.cos(a) * d, e.y + Math.sin(a) * d, 2.4, 2.4, e.color || '#ffe9b8');
     }
     ctx.restore();
   },
@@ -4569,6 +4668,7 @@ const Art = {
         break;
       }
       case 'note': this.noteFx(ctx, sx, e, k); break;
+      case 'applause': this.applauseFx(ctx, sx, e, k); break;
       case 'bark': this.barkFx(ctx, sx, e, k); break;
       case 'melody': this.melodyFx(ctx, sx, e, k); break;
       case 'confetti': this.confettiFx(ctx, sx, e, k); break;

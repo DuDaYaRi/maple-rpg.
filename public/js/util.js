@@ -435,6 +435,26 @@ const Sound = {
         this.noise({ dur: 0.5, vol: 0.1, freq: 2600, delay: 1.1 });
         break;
       }
+      /* ---------- 4장: 덕팔 장구 · 주민 박수 (Web Audio 합성) ---------- */
+      case 'janggu': {
+        /* 둥— 둥— : 낮게 울리는 북통 + 가죽 손잡이 */
+        [0, 0.34].forEach((d) => {
+          this.tone({ type: 'triangle', f0: 128, f1: 58, dur: 0.3, vol: 0.26, delay: d });
+          this.noise({ dur: 0.08, vol: 0.16, freq: 300, delay: d });
+        });
+        this.tone({ type: 'sine', f0: 196, f1: 120, dur: 0.22, vol: 0.12, delay: 0.62 });
+        break;
+      }
+      case 'applause': {
+        /* 손뼉 하나 둘 셋 — 대역 여과 노이즈를 엇갈리게 쌓아 박수 소리 */
+        const claps = [0, 0.22, 0.31, 0.45, 0.62, 0.71, 0.86, 1.04];
+        claps.forEach((d, i) => {
+          this.noise({ dur: 0.055, vol: 0.16 + (i % 3) * 0.03, freq: 1500 + (i % 4) * 260, delay: d });
+        });
+        this.noise({ dur: 0.42, vol: 0.1, freq: 2100, delay: 0.2 });
+        this.tone({ type: 'triangle', f0: 523.25, dur: 0.3, vol: 0.07, delay: 0.3 });
+        break;
+      }
     }
   }
 };

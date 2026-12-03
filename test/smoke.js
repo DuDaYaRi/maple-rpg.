@@ -273,19 +273,36 @@ const groundDmg = shockTest(false);
 const airDmg = shockTest(true);
 ok(groundDmg > 0, '지면 강타 파동 → 지상 플레이어 피격', groundDmg);
 ok(airDmg === 0, '지면 강타 파동 → 점프 중이면 회피', airDmg);
-// 보스 처치 보상
+// 보스 진정 보상 — HP 20% 이하에서 마지막 타격 대신 기타 선율(E)
+G.pet = null;   // 은동이 자동 회수가 드롭 검증을 가리지 않게
 G.player.mapId = 'boss';
+G.player.story = sandbox.normalizeStory(null);
 G.buildMonsters();
 const b2 = G.monsters[0];
 G.drops = [];
 const exp0 = G.player.exp, lv0 = G.player.level;
-b2.hp = 1;
-b2.takeDamage(50, b2.x - 20, 'basic', false, G, { step: 3, knock: 2 });
-ok(b2.state === 'dead', '보스 처치');
+b2.hp = b2.maxHp * 0.22;
+b2.takeDamage(9999, b2.x - 20, 'basic', false, G, { step: 3, knock: 2 });
+ok(b2.state === 'calm' && b2.calmReady && b2.hp > 0, 'HP 20% 이하 → 보스 공격 정지 · 조기 처치 불가', [b2.state, b2.hp]);
+ok(sandbox.UI.toasts.some(t => String(t.msg).includes('잠을 청해')), '연주 안내 토스트 표시');
+const hpStop = b2.hp;
+b2.takeDamage(9999, b2.x - 20, 'basic', false, G, { step: 3 });
+ok(b2.hp === hpStop && b2.state === 'calm', '진정 대기 중 추가 타격은 통하지 않음');
+G.player.x = b2.x - 60; G.player.y = 452; G.player.onGround = true;
+G.player.dead = false; G.paused = false; G.player.hp = G.player.maxHp; G.player.invuln = 999;
+sandbox.UI.panel = null;
+G.effects = []; G.melodyCd = 9; G.shakeAmt = 0; G.shakeT = 0;
+const calmed = G.playMelody();
+ok(calmed === true && b2.calmed, 'E 기타 선율 → 진정 분기 (쿨타임 무관)', b2.calmed);
+ok(!G.effects.some(e => e.type === 'levelup'), '진정 연출에는 bossdie 폭발 없음');
+G.player.x = b2.x - 240;   // 드롭 자동 획득 범위 밖
+step(70);
+ok(b2.state === 'dead', '연주 후 조용히 잠듦');
+ok(G.shakeAmt <= 3.5, '큰 화면 흔들림 없이 진정', G.shakeAmt);
 ok(G.drops.some(d => d.kind === 'equip' && d.itemId === 'king_crown'), '킹슬라임 왕관 확정 드롭');
 ok(G.drops.filter(d => d.kind === 'meso').length >= 20, '대량 메소 드롭', G.drops.filter(d => d.kind === 'meso').length);
 ok(G.player.exp > exp0 || G.player.level > lv0, '보스 EXP 획득');
-ok(G.bossDefeat > 0, '처치 축하 연출 트리거');
+ok(G.bossDefeat > 0, '진정 축하 연출 트리거');
 
 /* ---------- 5. 일반 몬스터 장비 드롭 ---------- */
 console.log('\n[5] 장비 드롭 확률 테이블');
@@ -486,7 +503,10 @@ G.player.hp = 10; G.player.invuln = 0;
 ok(G.craft('pearl_sword') === false, '재료 부족(진주 1/2) → 제작 거부');
 ok(G.player.itemCount('pearl_sword') === 0, '실패 시 아이템 생성 없음');
 G.player.mats.pearl = 2;
-ok(G.craft('grilled_carp') === true, '붕어구이 제작');
+G.player.story.ch = 1; G.player.story.cleared = [];
+ok(G.craft('grilled_carp') === false, '1장: 붕어구이는 잠김 (2장 낚시 재료)');
+G.player.story.ch = 2;
+ok(G.craft('grilled_carp') === true, '2장: 붕어구이 제작');
 ok(G.player.foodCount('grilled_carp') === 1, '요리 인벤토리 +1');
 ok(G.player.matCount('carp') === 2 && G.player.matCount('herb') === 7, '재료 차감 (붕어 2 · 약초 1)', [G.player.matCount('carp'), G.player.matCount('herb')]);
 ok(G.craft('mushroom_stew') === true && G.player.foodCount('mushroom_stew') === 1, '버섯 스튜 제작');
@@ -689,15 +709,18 @@ ok(S.greet.healer && S.greet.shop, '마리·덕팔과 인사', S.greet);
 StoryT.onKill('slime'); StoryT.onKill('mushroom'); StoryT.onKill('pig');
 ok(S.hunt === 3, '사냥 3마리 목표', S.hunt);
 
-G.player.mats = { carp: 4, herb: 4 };
-G.craft('grilled_carp');
-ok(G.player.foodCount('grilled_carp') === 1, '첫 요리 제작');
+G.player.mats = { carp: 4, herb: 4, mush_cap: 2, maple_berry: 1 };
+ok(G.craft('grilled_carp') === false, '1장: 붕어구이는 잠김 — 버섯 스튜가 첫 요리');
+G.craft('mushroom_stew');
+ok(G.player.foodCount('mushroom_stew') === 1, '1장 첫 요리 제작 (버섯 스튜)');
+ok(G.player.foodCount('grilled_carp') === 0, '붕어구이는 아직 만들어지지 않음');
 const deliverId = sandbox.UI.deliverFoodId();
-ok(deliverId === 'grilled_carp', '주민에게 배달할 요리 인식', deliverId);
+ok(deliverId === 'mushroom_stew', '주민에게 배달할 요리 = 버섯 스튜', deliverId);
 sandbox.UI.deliverFood(MAPS.town.npcs.find(n => n.id === 'shop'));
 ok(S.cleared.includes(1) && S.pieces.ember === true, '1장 클리어 → 멜로디 조각 「불씨」');
 ok(S.ch === 2, '2장 시작 — 물가에 뜬 첫 번째 음표', S.ch);
 ok(!!G.storyBanner && G.storyBanner.title.includes('1장'), '1장 클리어 배너 표시');
+ok(!!G.storyBannerNext && G.storyBannerNext.title.includes('2장'), '클리어 뒤 2장 리본이 이어짐', G.storyBannerNext && G.storyBannerNext.title);
 
 G.player.mapId = 'town';
 G.buildMonsters();
@@ -728,10 +751,14 @@ ok(S.ch === 3, '3장 — 어둠 속 버섯 숲의 자장가');
 G.player.mapId = 'boss';
 G.buildMonsters();
 G.player.dead = false; sandbox.UI.panel = null; G.paused = false;
-G.player.hp = G.player.maxHp;
+G.player.hp = G.player.maxHp; G.player.invuln = 999;
 const bossT = G.monsters[0];
-bossT.hp = 1;
-bossT.takeDamage(50, bossT.x - 20, 'basic', false, G, { step: 3 });
+bossT.hp = bossT.maxHp * 0.18;
+G.time += 1 / 60; G.update(1 / 60); Input.endFrame();
+ok(bossT.calmReady && bossT.state === 'calm', '킹슬라임 HP 20% 이하 → 진정 대기');
+G.player.x = bossT.x - 40; G.player.y = 452;
+G.playMelody();
+step(70);
 ok(S.cleared.includes(3) && S.ch === 4, '킹슬라임 진정 → 3장 클리어', [S.ch, S.cleared]);
 ok(S.bloom === 2 && S.pieces.lullaby, '수호 단풍나무 2단계 개화 + 자장가', [S.bloom, S.pieces]);
 
@@ -740,6 +767,7 @@ ok(StoryT.pieceCount() === 3, '멜로디 조각 3개', StoryT.pieceCount());
 const fin = StoryT.finale();
 ok(fin === true && S.ending === true && S.pieces.chorus, '모닥불 합주 → 엔딩 + 합주 조각');
 ok(G.finaleT > 0, '엔딩 축제 연출 시작');
+ok(G.silhouettes.length >= 2, '합주에 모일 주민 실루엣 2~3명', G.silhouettes.length);
 ok(StoryT.chapter().n === 4 && StoryT.state().ending, '엔딩 후 자유 플레이 유지');
 const finSave = G.player.toSave();
 ok(finSave.v === 5 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v5 세이브에 스토리 완료 저장');
@@ -1043,12 +1071,20 @@ ok(boss2.rage === true, 'HP 50% 이하 → 격노 상태');
 G.player.mapId = 'star_boss';
 G.buildMonsters();
 const b2k = G.monsters[0];
-b2k.hp = 1;
+G.pet = null;   // 은동이 자동 회수가 드롭 검증을 가리지 않게
+b2k.hp = b2k.maxHp * 0.16;
 G.drops = [];
 G.player.codex.bosses = {};
 G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
-b2k.takeDamage(50, b2k.x - 20, 'basic', false, G, { step: 3 });
-ok(b2k.state === 'dead', '아르카 처치');
+G.player.hp = G.player.maxHp; G.player.invuln = 999;
+G.player.x = b2k.x - 60; G.player.y = 452; G.player.onGround = true;
+b2k.takeDamage(9999, b2k.x - 20, 'basic', false, G, { step: 3 });
+ok(b2k.state === 'calm' && b2k.calmReady, '아르카 HP 15% 이하 → 전투 정지 · E 대기');
+G.playMelody();
+G.player.x = b2k.x - 240;
+step(70);
+ok(b2k.state === 'dead', '아르카 계승 — 무기를 거두고 길을 연다');
+ok(sandbox.UI.toasts.some(t => String(t.msg).includes('무기를 거두')), '계승 토스트 표시');
 ok(G.drops.some(d => d.kind === 'equip' && d.itemId === 'star_crown'), '신규 보상 장비 «별빛 수호자의 관» 확정 드롭');
 ok(G.drops.some(d => d.kind === 'mat' && d.itemId === 'star_shard'), '별빛 조각 드롭');
 ok((G.player.codex.bosses.boss2 || 0) >= 1, '보스 도감 등록');
@@ -1215,6 +1251,104 @@ try {
 } catch (e) { bannerErr = e; }
 ok(!bannerErr, '시네마틱 배너 · 강화 오버레이 렌더 예외 없음', bannerErr && bannerErr.message);
 G.storyBanner = null;
+
+/* ---------- 22. 검수 반영본: 스토리 대본 · 1장 버섯 스튜 · 보스 연주 진정 · 4장 합주 연출 ---------- */
+console.log('\n[22] 검수 반영본 — 대본 문구 · 버섯 스튜 · 연주 진정 · 마을 합주');
+const StoryT2 = sandbox.Story;
+const CH = sandbox.STORY_CHAPTERS;
+
+/* 9-4 시스템 문구표 · 길이 기준 */
+ok(CH.length === 4, '4장 구성 유지');
+ok(CH[0].ribbon === '모닥불' && CH[1].ribbon === '물빛 음표' && CH[2].ribbon === '자장가' && CH[3].ribbon === '합주', '리본 제목 = 검수 확정 (모닥불 · 물빛 음표 · 자장가 · 합주)');
+ok(CH.every(c => c.hint.length <= 38), '챕터 안내 1줄 38자 이내', CH.map(c => c.hint.length));
+ok(CH.every(c => c.clearLine1.length <= 30 && c.clearLine2.length <= 30), '클리어 배너 각 줄 30자 이내', CH.map(c => [c.clearLine1.length, c.clearLine2.length]));
+ok(CH[2].clearLine1 === '킹슬라임이 조용히 잠들었습니다.' && CH[2].clearLine2 === '수호 단풍나무가 황금빛으로 피어납니다.', '3장 배너 = 검수 문구');
+ok(CH[3].clearLine1 === '사람들의 소리가 밤하늘로 퍼집니다.' && CH[3].clearLine2 === '단풍마을의 멜로디가 완성되었습니다.', '4장 배너 = 검수 문구');
+ok(CH[0].title === '모닥불에 불을 붙이며' && CH[1].title === '물가에 뜬 첫 번째 음표', '챕터 제목 = 대본 표제');
+/* 1장 첫 요리 = 버섯 스튜 (붕어구이 제거) */
+ok(CH[0].goals.some(g => g.id === 'deliver' && g.text.includes('버섯 스튜')), '1장 배달 목표가 버섯 스튜')
+;
+ok(!CH[0].npc.shop.includes('붕어'), '1장 덕팔 대사에서 붕어구이 제거');
+ok(CH[0].npc.shop.includes('버섯 스튜'), '1장 덕팔 대사 = 버섯 스튜');
+ok(CH.every(c => (c.npc.healer.length >= 40 && c.npc.healer.length <= 60) && (c.npc.shop.length >= 40 && c.npc.shop.length <= 60)), 'NPC 반응 40~60자', CH.map(c => [c.npc.healer.length, c.npc.shop.length]));
+ok(CH[1].campfire.length >= 60 && CH[1].campfire.length <= 90, '모닥불 내레이션 60~90자 (2장)', CH[1].campfire.length);
+ok(CH[0].campfire.length >= 60 && CH[0].campfire.length <= 90 && CH[0].campfireRepeat.length >= 60 && CH[0].campfireLit.length >= 60, '1-1 모닥불 3종 내레이션 길이');
+
+/* 모닥불 내레이션 — 1장 첫 방문 / 반복 / 불씨 이후 */
+G.player.story = sandbox.normalizeStory(null);
+ok(StoryT2.campfireLine() === CH[0].campfire, '1장 첫 모닥불 = 첫 방문 내레이션');
+StoryT2.markCampfireRead();
+ok(StoryT2.campfireLine() === CH[0].campfireRepeat, '두 번째 방문 = 반복 내레이션');
+G.player.story.pieces.ember = true;
+ok(StoryT2.campfireLine() === CH[0].campfireLit, '불씨를 되찾은 뒤 = 살아난 불씨 내레이션');
+
+/* 에필로그 모닥불 — 시간대 · 고원 4종 분기 */
+G.player.story = sandbox.normalizeStory({ cleared: [1, 2, 3, 4], pieces: { ember: true, water: true, lullaby: true, chorus: true }, guitar: 2, bloom: 2, ending: true });
+const lineBase = StoryT2.campfireLine({ hour: 14, highland: false });
+const lineMorn = StoryT2.campfireLine({ hour: 8 });
+const lineNight = StoryT2.campfireLine({ hour: 23 });
+const lineHigh = StoryT2.campfireLine({ hour: 14, highland: true });
+ok(lineBase.includes('노래하고 있습니다') && lineMorn.includes('아침이 와') && lineNight.includes('밤이 깊어도') && lineHigh.includes('별빛이 모닥불'), '엔딩 후 모닥불 내레이션 4종 분기');
+ok([lineBase, lineMorn, lineNight, lineHigh].every(l => l.length >= 55 && l.length <= 68), '에필로그 내레이션 55~65자대', [lineBase.length, lineMorn.length, lineNight.length, lineHigh.length]);
+G.player.story.highland = true;
+ok(StoryT2.campfireLine({ hour: 14 }) === lineHigh, '고원 다녀온 뒤 = 별빛 내레이션');
+G.player.story.highland = false;
+
+/* 에필로그 NPC — 첫 대사 · 재방문 · 전직/도감 분기 */
+G.player.job = null;
+G.player.story.npcSeen = {};
+ok(StoryT2.npcLine('healer') === '멜로디가 완성되었네요. 마을이 이렇게 포근했던가요?', '에필로그 마리 첫 대사');
+StoryT2.noteNpcTalk('healer');
+ok(StoryT2.npcLine('healer').includes('어떤 노래를'), '에필로그 마리 재방문 대사');
+G.player.job = 'warrior';
+ok(StoryT2.npcLine('healer').includes('다른 길'), '전직 후 마리 대사 분기');
+G.player.job = null;
+G.player.story.npcSeen = {};
+ok(StoryT2.npcLine('shop') === '허허, 이 노래는 오래 들어도 좋구먼!', '에필로그 덕팔 첫 대사');
+StoryT2.noteNpcTalk('shop'); StoryT2.noteNpcTalk('shop');
+ok(StoryT2.npcLine('shop').includes('장부 이제 네가 채워'), '에필로그 덕팔 장부 회수 대사');
+
+/* 수호 단풍나무 — 프롤로그 1개 등불 → 3장 클리어 2단계 개화 */
+G.player.story = sandbox.normalizeStory(null);
+ok(G.player.story.bloom === 1, '프롤로그부터 등불 1개 (bloom=1)');
+G.player.story = sandbox.normalizeStory({ ch: 3, cleared: [1, 2], pieces: { ember: true, water: true }, guitar: 2, bloom: 1 });
+StoryT2.complete(CH[2]);
+ok(G.player.story.bloom === 2 && G.player.story.bloomSeen === false, '3장 클리어 → 2단계 개화 준비');
+sandbox.UI.toasts = [];
+G.player.mapId = 'hill';
+G.doMapSwitch({ to: 'town', tx: 300, ty: 452 });
+ok(G.player.story.bloomSeen === true && sandbox.UI.toasts.some(t => String(t.msg).includes('황금빛')), '마을 복귀 → 황금빛 개화 연출 (1회)');
+ok(StoryT2.onReturnBloom() === false, '개화 연출은 한 번만');
+
+/* 4장 합주 — 주민 실루엣 · 박수 · 네 번째 조각 · 2초 정적 */
+G.player.story = sandbox.normalizeStory({ ch: 4, cleared: [1, 2, 3], pieces: { ember: true, water: true, lullaby: true }, guitar: 2, bloom: 2, bloomSeen: true });
+G.player.mapId = 'town';
+G.buildMonsters();
+G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
+G.player.x = MAPS.town.campfire.x; G.player.y = 452; G.player.onGround = true;
+G.pet = new Pet(); G.pet.placeNear(G);
+G.silhouettes = []; G.finaleMarks = {}; G.finaleSilence = 0; G.finaleT = 0;
+G.shakeAmt = 0; G.shakeT = 0;
+sandbox.UI.toasts = [];
+ok(StoryT2.finale() === true, '3조각 합주 열기');
+ok(G.silhouettes.length >= 2 && G.silhouettes.length <= 3, '주민 실루엣 2~3명 준비', G.silhouettes.length);
+ok(G.shakeAmt <= 3, '합주 시작에 큰 흔들림 없음', G.shakeAmt);
+let sawApplause = false, sawFourth = false, sawMariSong = false;
+for (let i = 0; i < 9 * 60; i++) {
+  G.time += 1 / 60; G.update(1 / 60); Input.endFrame();
+  if (G.effects.some(e => e.type === 'applause')) sawApplause = true;
+  if (G.effects.some(e => e.type === 'float' && String(e.text).includes('네 번째 조각'))) sawFourth = true;
+  if (G.effects.some(e => e.type === 'float' && String(e.text).includes('라—'))) sawMariSong = true;
+}
+ok(G.silhouettes.every(s => s.k > 0), '주민 실루엣이 문간에서 모여든다', G.silhouettes.map(s => Math.round(s.k * 100)));
+ok(sawMariSong, '마리 첫 소절 (라— 라라—)');
+ok(sawApplause, '주민 박수 연출 (Web Audio 합성 사운드와 함께)');
+ok(sawFourth, '네 번째 조각이 사람들 사이에서 떠오름');
+ok(G.shakeAmt <= 3, '합주 내내 큰 흔들림 없음', G.shakeAmt);
+ok(G.finaleSilence > 0, '9초 뒤 2초 정적으로 이어짐', G.finaleSilence);
+for (let i = 0; i < 130; i++) { G.time += 1 / 60; G.update(1 / 60); Input.endFrame(); }
+ok(G.finaleSilence === 0 && G.player.story.ending && sandbox.UI.toasts.some(t => String(t.msg).includes('멜로디가 완성')), '정적 뒤 완성 토스트 · 엔딩 유지');
+ok(!!G.storyBanner && G.storyBanner.style === 'clear' && G.storyBanner.title === '제4장 클리어', '합주가 끝난 뒤 4장 클리어 배너', G.storyBanner && G.storyBanner.title);
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

@@ -281,6 +281,9 @@ html, body {
   border-radius: 0.3em;
 }
 .recipe.lack { opacity: 0.82; background: #ecdcc0; }
+.recipe.locked { opacity: 0.72; background: #e6dcc8; border-style: dashed; }
+.recipe.locked .r-icon { filter: grayscale(0.8); }
+.recipe.locked button { letter-spacing: 0.02em; }
 .r-icon {
   width: 1.9em; height: 1.9em; flex: none;
   display: grid; place-items: center;
