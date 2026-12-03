@@ -70,13 +70,13 @@ sandbox.window.addEventListener = (name, fn) => { (sandbox.__handlers = sandbox.
 sandbox.location = { reload() {} };
 vm.createContext(sandbox);
 
-for (const f of ['util.js', 'story.js', 'art.js', 'entities.js', 'ui.js', 'main.js']) {
+for (const f of ['util.js', 'bgm.js', 'story.js', 'art.js', 'entities.js', 'ui.js', 'main.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sandbox, { filename: f });
 }
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, Sound, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -1349,6 +1349,134 @@ ok(G.finaleSilence > 0, '9초 뒤 2초 정적으로 이어짐', G.finaleSilence)
 for (let i = 0; i < 130; i++) { G.time += 1 / 60; G.update(1 / 60); Input.endFrame(); }
 ok(G.finaleSilence === 0 && G.player.story.ending && sandbox.UI.toasts.some(t => String(t.msg).includes('멜로디가 완성')), '정적 뒤 완성 토스트 · 엔딩 유지');
 ok(!!G.storyBanner && G.storyBanner.style === 'clear' && G.storyBanner.title === '제4장 클리어', '합주가 끝난 뒤 4장 클리어 배너', G.storyBanner && G.storyBanner.title);
+
+/* ---------- 23. BGM 엔진 · 개별 음소거 ---------- */
+console.log('\n[23] BGM — 트랙 작곡 · 전환 규칙 · BGM 토글 · 덕킹');
+const BGMT = sandbox.BGM_TRACKS;
+const BG = sandbox.BGM;
+const TRACK_IDS = ['town', 'field', 'highland', 'boss', 'boss_calm', 'town_warm'];
+ok(TRACK_IDS.every(id => !!BGMT[id]), 'BGM 트랙 6종 정의 (마을 · 사냥터 · 고원 · 보스 · 진정 · 합주 이후)', Object.keys(BGMT));
+ok(Object.keys(BGMT).every(id => BGMT[id].id === id), '트랙 id 일관성');
+ok(BGMT.town.bpm >= 60 && BGMT.town.bpm <= 90 && BGMT.field.bpm >= 100 && BGMT.boss.bpm >= 130, '트랙별 템포 차별화 (마을 74 · 사냥터 118 · 보스 148)', [BGMT.town.bpm, BGMT.field.bpm, BGMT.boss.bpm]);
+const badChord = [];
+const badMel = [];
+for (const id of TRACK_IDS) {
+  const tr = BGMT[id];
+  if (!tr.chords || tr.chords.length !== 8) badChord.push(id + ':bars');
+  for (const c of tr.chords || []) {
+    if (c.length !== 4) badChord.push(id + ':chordSize');
+    for (const n of c) if (n < 24 || n > 96) badChord.push(id + ':range');
+  }
+  for (const m of tr.melody || []) {
+    if (m[0] < 0 || m[0] >= 128) badMel.push(id + ':step');
+    if (m[2] < 48 || m[2] > 92) badMel.push(id + ':pitch');
+    if (m[1] <= 0 || m[1] > 16) badMel.push(id + ':len');
+  }
+}
+ok(badChord.length === 0, '모든 트랙 = 8마디 · 4성부 화음 · 유효 음역', badChord.slice(0, 4));
+ok(badMel.length === 0, '멜로디 스텝/길이/음역 유효', badMel.slice(0, 4));
+ok(TRACK_IDS.every(id => (BGMT[id].melody.length + (BGMT[id].harmony ? BGMT[id].harmony.length : 0)) >= 30), '트랙마다 30음 이상의 오리지널 멜로디', TRACK_IDS.map(id => BGMT[id].melody.length + (BGMT[id].harmony ? BGMT[id].harmony.length : 0)));
+ok(BGMT.town_warm.harmony && BGMT.town_warm.harmony.length === BGMT.town.melody.length, '합주 이후 마을 = 멜로디에 화음 레이어 추가', BGMT.town_warm.harmony && BGMT.town_warm.harmony.length);
+ok(BGMT.boss.melInst === 'lead' && BGMT.town.melInst === 'bell' && BGMT.field.melInst === 'pluck', '트랙별 악기 질감 (오르골 · 어쿠스틱 · 전투 리드)');
+ok(!!BGMT.boss.perc && !!BGMT.field.perc && !BGMT.town.perc && !BGMT.boss_calm.perc, '보스/사냥터는 리듬, 마을/진정은 타악기 없이 서정적');
+
+/* 맵 · 상황 → 트랙 선택 */
+ok(BG.trackFor('town') === 'town', '단풍마을 → town');
+ok(BG.trackFor('hill') === 'field', '초록버섯의 언덕 → field (사냥터)');
+ok(BG.trackFor('field') === 'field', 'field 맵 → field');
+ok(BG.trackFor('highland') === 'highland', '별빛 단풍 고원 → highland');
+ok(BG.trackFor('boss') === 'boss' && BG.trackFor('star_boss') === 'boss', '보스맵 2곳 → boss');
+ok(BG.trackFor('boss', { calm: true }) === 'boss_calm' && BG.trackFor('star_boss', { calm: true }) === 'boss_calm', '진정 대기/클리어 → boss_calm');
+ok(BG.trackFor('town', { warm: true }) === 'town_warm', '4장 합주 이후 마을 → town_warm');
+
+/* Game이 실제 상태에서 트랙을 고르는지 */
+G.player.story = sandbox.normalizeStory(null);
+G.bossPeace = {};
+G.player.mapId = 'hill'; G.buildMonsters();
+step(2);
+ok(G.bgmDesired() === 'field' && BG.track === 'field', '언덕 진입 → 사냥터 BGM으로 전환', [G.bgmDesired(), BG.track]);
+G.player.story = sandbox.normalizeStory({ cleared: [1, 2, 3, 4], pieces: { ember: true, water: true, lullaby: true, chorus: true }, guitar: 2, bloom: 2, ending: true });
+G.player.mapId = 'town';
+ok(G.bgmDesired() === 'town_warm', '엔딩 이후 마을 → 따뜻한 합주 버전');
+G.player.story = sandbox.normalizeStory(null);
+G.player.mapId = 'boss'; G.buildMonsters(); G.bossPeace = {};
+G.player.x = 400; G.player.y = 452; G.player.onGround = true; G.player.dead = false; G.player.paused = false;
+ok(G.bgmDesired() === 'boss', '보스방 진입 → 전투 테마');
+const bBoss = G.monsters[0];
+bBoss.calmReady = true; bBoss.state = 'calm';
+ok(G.bgmDesired() === 'boss_calm', '보스가 기타 선율 진정 대기 → 잔잔한 톤');
+G.calmBoss(bBoss);
+G.monsters = [];   /* 보스가 사라져도 진정 상태 유지 */
+ok(G.bgmDesired() === 'boss_calm', '진정 클리어 후에도 잔잔한 톤 유지');
+G.doMapSwitch({ to: 'boss', tx: 120, ty: 452 });
+ok(G.bgmDesired() === 'boss', '보스방을 다시 들어오면 전투 테마로 복귀');
+G.bossPeace = {};
+
+/* 오디오 없이도 안전 (헤드리스) */
+ok(BG.ready === false && BG.ctx === null, 'AudioContext 미생성 상태(헤드리스)에서도 동작');
+let bgmErr = null;
+try { BG.setTrack('highland'); BG.update(1 / 60); BG.setDuck(0.3); for (let i = 0; i < 10; i++) BG.update(0.05); BG.unlock(); }
+catch (e) { bgmErr = e; }
+ok(!bgmErr, 'BGM.update/setTrack/unlock 예외 없음', bgmErr && bgmErr.message);
+ok(BG.track === 'highland', '오디오가 없어도 논리 트랙은 유지', BG.track);
+ok(BG.duckValue < 0.5 && BG.duckTarget === 0.3, '덕킹 목표로 부드럽게 접근', [BG.duckTarget, Math.round(BG.duckValue * 100) / 100]);
+BG.setDuck(1);
+
+/* 연출 덕킹 값 */
+G.player.mapId = 'town'; G.buildMonsters();
+G.player.guitarTimer = 1.0; G.finaleT = 0; G.finaleSilence = 0; G.cutin = null;
+ok(G.bgmDuckLevel() < 0.5, 'E 기타 선율 중 BGM 볼륨 낮춤', G.bgmDuckLevel());
+G.player.guitarTimer = 0;
+ok(G.bgmDuckLevel() === 1, '연주가 끝나면 원래 볼륨');
+G.finaleT = 9;
+ok(G.bgmDuckLevel() <= 0.15, '4장 합주 중 BGM 최소화', G.bgmDuckLevel());
+G.finaleT = 0; G.finaleSilence = 2;
+ok(G.bgmDuckLevel() === 0, '합주 뒤 2초 정적 = BGM 정지');
+G.finaleSilence = 0;
+G.cutin = { t: 0, dur: 1 };
+ok(G.bgmDuckLevel() < 0.5, '보스 등장 컷인 중 BGM 낮춤');
+G.cutin = null;
+
+/* 탭 백그라운드 정지/재개 */
+BG.onHidden();
+ok(BG.hidden === true, '탭 백그라운드 → BGM 정지 상태');
+BG.onVisible();
+ok(BG.hidden === false, '탭 복귀 → BGM 재개 상태');
+
+/* BGM 개별 온/오프 + 저장 */
+const sfxBefore = sandbox.Sound.muted;
+BG.setMuted(false);
+sandbox.UI.toasts = [];
+G.hudAction('bgm');
+ok(BG.muted === true && sandbox.Sound.muted === sfxBefore, 'BGM 토글은 효과음 설정과 독립', [BG.muted, sandbox.Sound.muted]);
+ok(sandbox.UI.toasts.some(t => String(t.msg).includes('BGM 꺼짐')), 'BGM 끄기 토스트');
+ok(JSON.parse(store['maple-rpg-save-v1']).bgmMuted === true, 'bgmMuted=true 저장', JSON.parse(store['maple-rpg-save-v1']).bgmMuted);
+const reloaded = sandbox.Save.load();
+ok(reloaded.bgmMuted === true, '저장된 bgmMuted 복원', reloaded.bgmMuted);
+G.hudAction('bgm');
+ok(BG.muted === false && JSON.parse(store['maple-rpg-save-v1']).bgmMuted === false, 'BGM 다시 켜기 → false 저장');
+BG.setMuted(true); G.saveGame();
+G.init();   /* 재시작 시뮬레이션 — 저장된 BGM 설정 반영 */
+ok(BG.muted === true, '새 게임 시작 시 저장된 BGM 꺼짐 상태 반영');
+BG.setMuted(false); G.saveGame();
+
+/* 세이브 호환 — v1~v5 문서에는 bgmMuted가 없어도 false */
+const legacy = { v: 5, level: 4, exp: 0, str: 4, dex: 4, meso: 10, hp: 60, mp: 30, mapId: 'town', x: 300, y: 452 };
+ok(sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy))).bgmMuted === false, 'v5 세이브 → bgmMuted 기본값 false');
+const pBgm = new Player(JSON.parse(JSON.stringify(legacy)));
+const bgmSave = pBgm.toSave();
+ok(bgmSave.bgmMuted === false && bgmSave.v === 5, '구 세이브로 만든 플레이어도 bgmMuted 저장');
+
+/* HUD 버튼 배치 */
+G.player.mapId = 'town'; G.buildMonsters(); G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
+G.draw();
+const btnMute = sandbox.UI.rects.find(r => r.action === 'mute');
+const btnBgm = sandbox.UI.rects.find(r => r.action === 'bgm');
+ok(!!btnBgm && btnBgm.w > 0 && btnBgm.y >= 470, 'HUD에 BGM 토글 버튼 존재', btnBgm && [btnBgm.x, btnBgm.y, btnBgm.w]);
+ok(btnBgm && btnMute && btnBgm.x > btnMute.x && btnBgm.x + btnBgm.w <= 960, '음소거 버튼 옆 · HUD 우측 안쪽 배치', [btnMute && btnMute.x, btnBgm && btnBgm.x]);
+ok(sandbox.UI.rects.every((r, i, a) => a.every((o, j) => j <= i || !(r.x < o.x + o.w && r.x + r.w > o.x && r.y < o.y + o.h && r.y + r.h > o.y))), 'HUD 버튼끼리 겹치지 않음');
+const drawnErr = (() => { try { BG.setMuted(true); G.draw(); BG.setMuted(false); G.draw(); return null; } catch (e) { return e; } })();
+ok(!drawnErr, 'BGM 버튼 켜짐/꺼짐 아이콘 렌더 예외 없음', drawnErr && drawnErr.message);
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

@@ -41,6 +41,7 @@ const Game = {
   bossIntro: 0,
   bossDefeat: 0,  saveTimer: 0,
   resetting: false,
+  bossPeace: {},
   last: 0,
   started: false,
 
@@ -52,11 +53,15 @@ const Game = {
     const saved = Save.load();
     this.player = new Player(saved);
     if (saved && saved.muted) Sound.muted = true;
+    if (saved && saved.bgmMuted) BGM.muted = true;
     if (!MAPS[this.player.mapId]) this.player.mapId = 'town';
 
     Input.init();
     Art.preload();
     UI.init(this);
+    /* BGM — 첫 입력/클릭 전까지는 트랙만 정해 두고 AudioContext는 열지 않는다 */
+    BGM.track = this.bgmDesired();
+    BGM.duckValue = 1;
     this.buildMonsters();
     /* 은동이 — 주인 곁에 소환 */
     this.pet = new Pet();
@@ -134,6 +139,8 @@ const Game = {
   },
 
   update(dt) {
+    /* BGM — 맵/상황 트랙 선택 · 연출 덕킹 · 스케줄링 */
+    this.updateBGM(dt);
     // UI 창
     if (Input.pressed('stats') && UI.panel !== 'shop' && UI.panel !== 'healer' && UI.panel !== 'death' && UI.panel !== 'craft') {
       UI.openStats();
@@ -656,6 +663,7 @@ const Game = {
     p.platform = null;
     p.invuln = 0.8;
     this.buildMonsters();
+    if (this.bossPeace) this.bossPeace[pt.to] = false;
     if (this.pet) this.pet.placeNear(this);
     const map = MAPS[p.mapId];
     this.camera.x = clamp(p.x - GAME_W / 2, 0, map.width - GAME_W);
@@ -1060,6 +1068,7 @@ const Game = {
   /** 기타 선율로 보스를 진정(킹슬라임) / 계승(아르카)으로 마무리 */
   calmBoss(m) {
     if (!m || !m.calmReady || m.calmed) return false;
+    if (this.bossPeace) this.bossPeace[m.type === 'boss2' ? 'star_boss' : 'boss'] = true;
     const meta = (typeof Story !== 'undefined') ? Story.bossCalm(m.type) : null;
     m.calmed = true;
     m.calmTimer = 0.9;
@@ -1255,6 +1264,7 @@ const Game = {
   /* ---------------- 보스 처치 ---------------- */
   onBossKilled(m) {
     if (m.type === 'boss2') { this.onBoss2Killed(m); return; }
+    if (this.bossPeace) this.bossPeace.boss = true;
     const storyBoss = (typeof Story !== 'undefined' && this.player.story && this.player.story.ch === 3 && !this.player.story.ending);
     /* 검수 반영 — 연주로 잠재운 경우 bossdie 폭발·큰 흔들림 없이 조용히 */
     const calm = !!m.calmed;
@@ -1324,6 +1334,7 @@ const Game = {
   /* ---------------- 2차 보스: 별빛 수호자 아르카 ---------------- */
   onBoss2Killed(m) {
     /* 검수 반영 — 아르카는 쓰러지는 대신 무기를 거두고 길을 연다(계승) */
+    if (this.bossPeace) this.bossPeace.star_boss = true;
     const calm = !!m.calmed;
     const meta = (typeof Story !== 'undefined') ? Story.bossCalm('boss2') : null;
     this.bossDefeat = calm ? 3.2 : 3.4;
@@ -1436,6 +1447,38 @@ const Game = {
     Save.write(this.player.toSave());
   },
 
+  /* ---------------- BGM ---------------- */
+  /** 현재 맵·상황에 맞는 BGM 트랙 */
+  bgmDesired() {
+    const p = this.player;
+    const mapId = p.mapId;
+    let calm = !!(this.bossPeace && this.bossPeace[mapId]);
+    if (!calm) {
+      for (const m of this.monsters) {
+        if (m.isBoss && (m.calmReady || m.calmed || m.state === 'calm')) { calm = true; break; }
+      }
+    }
+    const st = p.story || {};
+    const warm = !!(st.ending || (st.pieces && st.pieces.chorus));
+    return BGM.trackFor(mapId, { calm, warm });
+  },
+
+  /** 연출이 BGM을 덮지 않도록 낮출 정도 (1 = 원래대로) */
+  bgmDuckLevel() {
+    if (this.finaleSilence > 0) return 0;
+    if (this.finaleT > 0) return 0.12;
+    if (this.cutin) return 0.4;
+    if (this.player && this.player.guitarTimer > 0) return 0.3;
+    return 1;
+  },
+
+  updateBGM(dt) {
+    if (typeof BGM === 'undefined') return;
+    BGM.setTrack(this.bgmDesired());
+    BGM.setDuck(this.bgmDuckLevel());
+    BGM.update(dt);
+  },
+
   /* ---------------- 이펙트 ---------------- */
   addEffect(e) { this.effects.push(e); },
   addDamage(x, y, dmg, crit, color) {
@@ -1510,6 +1553,7 @@ const Game = {
 
   /* ---------------- 클릭 ---------------- */
   onClick(e) {
+    BGM.unlock();
     const rect = this.canvas.getBoundingClientRect();
     const mx = (e.clientX - rect.left) / rect.width * GAME_W;
     const my = (e.clientY - rect.top) / rect.height * GAME_H;
@@ -1559,6 +1603,12 @@ const Game = {
       Sound.init(); Sound.resume();
       if (!Sound.muted) Sound.play('select');
       UI.toast(Sound.muted ? '사운드 꺼짐' : '사운드 켜짐', '#ffe9b8');
+      this.saveGame();
+    } else if (action === 'bgm') {
+      BGM.unlock();
+      const muted = BGM.toggle();
+      if (muted) UI.toast('BGM 꺼짐 · 효과음은 그대로', '#ffe9b8');
+      else UI.toast('BGM 켜짐 · ' + (BGM.TRACKS[BGM.track] || {}).name, '#ffe9b8');
       this.saveGame();
     } else if (action === 'reset') {
       document.getElementById('confirmwin').classList.add('show');

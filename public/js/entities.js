@@ -1265,7 +1265,8 @@ class Player {
       job: this.job, enh: this.enh, codex: this.codex,
       hp: Math.round(this.hp), mp: Math.round(this.mp),
       mapId: this.mapId, x: Math.round(this.x), y: Math.round(this.y),
-      deaths: this.deaths, muted: Sound.muted
+      deaths: this.deaths, muted: Sound.muted,
+      bgmMuted: (typeof BGM !== 'undefined') ? !!BGM.muted : false
     };
   }
 }

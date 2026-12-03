@@ -1068,27 +1068,30 @@ const UI = {
     ctx.fillStyle = 'rgba(255,240,214,0.6)';
     ctx.font = `10px ${FONT}`;
     ctx.fillText(`STR ${p.str} · DEX ${p.dex}`, 700, y0 + 38);
-    ctx.fillStyle = 'rgba(255,240,214,0.42)';
-    ctx.fillText('I 스탯 · B 도감 · J 전직', 700, y0 + 54);
     if (p.ap > 0) {
-      const pulse = 0.6 + 0.4 * Math.sin(g.time * 6);
+      /* AP는 버튼과 겹치지 않게 안내 줄 자리에 표시 */
+      const pulse = 0.65 + 0.35 * Math.sin(g.time * 6);
       ctx.globalAlpha = pulse;
       ctx.fillStyle = '#ffd84a';
       ctx.font = `bold 11px ${FONT}`;
-      ctx.fillText(`AP ${p.ap}`, 826, y0 + 22);
+      ctx.fillText(`AP ${p.ap} · I 스탯`, 700, y0 + 54);
       ctx.globalAlpha = 1;
+    } else {
+      ctx.fillStyle = 'rgba(255,240,214,0.42)';
+      ctx.fillText('I 스탯 · B 도감 · J 전직', 700, y0 + 54);
     }
     ctx.restore();
 
-    // 버튼 (제작 / 도감 / 음소거 / 저장 초기화)
-    this.iconButton(ctx, 788, y0 + 12, 36, 36, 'craft', g);
-    this.iconButton(ctx, 830, y0 + 12, 36, 36, 'dex', g);
-    this.iconButton(ctx, 872, y0 + 12, 36, 36, 'mute', g);
-    this.iconButton(ctx, 914, y0 + 12, 36, 36, 'reset', g);
+    // 버튼 (제작 / 도감 / 효과음 / BGM / 저장 초기화)
+    this.iconButton(ctx, 780, y0 + 14, 32, 32, 'craft', g);
+    this.iconButton(ctx, 816, y0 + 14, 32, 32, 'dex', g);
+    this.iconButton(ctx, 852, y0 + 14, 32, 32, 'mute', g);
+    this.iconButton(ctx, 888, y0 + 14, 32, 32, 'bgm', g);
+    this.iconButton(ctx, 924, y0 + 14, 32, 32, 'reset', g);
 
     // 마우스 오버 툴팁
     if (this.mouse) {
-      const labels = { mute: Sound.muted ? '사운드 켜기' : '사운드 끄기', reset: '저장 초기화', craft: '제작대 · 요리솥 (K)', dex: '수집 도감 (B)', job: '전직 · 직업 변경 (J)', food: '요리 섭취 (3)', 'potion:hp': 'HP 포션 (1)', 'potion:mp': 'MP 포션 (2)', bark: '은동이 멍! (Q)', melody: '기타 선율 (E)', js1: p.jobData ? `${p.jobData.skills[0].name} (R)` : '직업 스킬 (R) · 전직 필요', js2: p.jobData ? `${p.jobData.skills[1].name} (T)` : '직업 스킬 (T) · 전직 필요' };
+      const labels = { mute: Sound.muted ? '효과음 켜기' : '효과음 끄기', bgm: BGM.muted ? 'BGM 켜기' : 'BGM 끄기', reset: '저장 초기화', craft: '제작대 · 요리솥 (K)', dex: '수집 도감 (B)', job: '전직 · 직업 변경 (J)', food: '요리 섭취 (3)', 'potion:hp': 'HP 포션 (1)', 'potion:mp': 'MP 포션 (2)', bark: '은동이 멍! (Q)', melody: '기타 선율 (E)', js1: p.jobData ? `${p.jobData.skills[0].name} (R)` : '직업 스킬 (R) · 전직 필요', js2: p.jobData ? `${p.jobData.skills[1].name} (T)` : '직업 스킬 (T) · 전직 필요' };
       for (const r of this.rects) {
         if (this.mouse.x >= r.x && this.mouse.x <= r.x + r.w && this.mouse.y >= r.y && this.mouse.y <= r.y + r.h) {
           const label = labels[r.action];
@@ -1236,15 +1239,41 @@ const UI = {
   },
 
   iconButton(ctx, x, y, w, h, kind, g) {
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    const on = kind === 'bgm' ? !BGM.muted : (kind === 'mute' ? !Sound.muted : true);
+    ctx.fillStyle = on ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.18)';
     ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = kind === 'mute' && g.player ? 'rgba(226,180,90,0.5)' : 'rgba(226,180,90,0.5)';
+    ctx.strokeStyle = on ? 'rgba(226,180,90,0.5)' : 'rgba(226,180,90,0.28)';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
     ctx.save();
     ctx.translate(x + w / 2, y + h / 2);
     ctx.fillStyle = '#ffe9b8';
-    if (kind === 'mute') {
+    if (kind === 'bgm') {
+      /* 음표 + BGM 라벨 — 토글 상태가 바로 보이게 */
+      ctx.globalAlpha = BGM.muted ? 0.45 : 1;
+      ctx.beginPath();
+      ctx.ellipse(-4.5, 1.5, 4.2, 3, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(-1, -9, 2, 11);
+      ctx.beginPath();
+      ctx.moveTo(1, -9);
+      ctx.quadraticCurveTo(8, -8, 7.4, -2.4);
+      ctx.quadraticCurveTo(6, -5.5, 1, -5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = `bold 7px ${NUM_FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('BGM', 0, 10.5);
+      if (BGM.muted) {
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = '#ff9a7a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-8, -10); ctx.lineTo(8, 8);
+        ctx.stroke();
+      }
+    } else if (kind === 'mute') {
       ctx.beginPath();
       ctx.moveTo(-9, -3); ctx.lineTo(-4, -3); ctx.lineTo(2, -8);
       ctx.lineTo(2, 8); ctx.lineTo(-4, 3); ctx.lineTo(-9, 3);

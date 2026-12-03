@@ -90,6 +90,8 @@ const Save = {
       out.enh = enh;
     }
     if (typeof normalizeDex === 'function') out.codex = normalizeDex(out.codex);
+    /* BGM 개별 온/오프 (v1~v5 세이브는 기본값 false로 병합) */
+    out.bgmMuted = !!data.bgmMuted;
     return out;
   },
   write(data) {
@@ -487,6 +489,8 @@ const Input = {
       }
       if (e.code === 'Space' || e.code === 'Tab') e.preventDefault();
       Sound.init(); Sound.resume();
+      /* 첫 키 입력 제스처에서 BGM(AudioContext)도 함께 연다 */
+      if (typeof BGM !== 'undefined') BGM.unlock();
     }, { passive: false });
 
     window.addEventListener('keyup', (e) => {
