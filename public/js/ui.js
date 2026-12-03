@@ -613,6 +613,7 @@ const UI = {
     this.closePanel();
     this.panel = 'campfire';
     this.game.paused = true;
+    this.beginDialog(this.campfirePages(), () => this.renderCampfire());
     this.renderCampfire();
     this.fireEl.classList.add('show');
     Sound.play('campfire');
@@ -643,7 +644,8 @@ const UI = {
     }).join('');
 
     body.innerHTML = `
-      <p class="say fire-say">"${Story.campfireLine()}"</p>
+      ${this.dialogSayHtml('say fire-say')}
+      ${this.dialogHintHtml()}
       <div class="fire-status">
         <b>제${ch.n}장 · ${ch.title}</b>
         <span>${this.game.player.story.ending ? '합주 완료 · 자유 플레이' : ch.where}</span>
@@ -660,6 +662,23 @@ const UI = {
       if (!btn.addEventListener) return;
       btn.addEventListener('click', () => this.fireAction(btn.dataset.fire));
     });
+    this.bindDialogNext(body);
+  },
+
+  /* 모닥불 내레이션 — Space로 한 장씩 */
+  campfirePages() {
+    if (typeof Story === 'undefined') return null;
+    const s = this.game.player.story;
+    const ch = Story.chapter();
+    const gs = Story.goals(ch, s);
+    const left = gs.filter(g => !g.done).length;
+    return [
+      { kind: 'say', text: `"${Story.campfireLine()}"` },
+      { kind: 'say', text: `제${ch.n}장 · ${ch.title} — ${s.ending ? '합주 완료 · 자유 플레이' : ch.where}` },
+      { kind: 'say', text: left
+        ? `아직 남은 목표가 ${left}개 있습니다. 불 앞에서 숨을 고르고 다시 나서 볼까요.`
+        : '이번 장의 목표를 모두 마쳤습니다. 불꽃이 조용히 흔들립니다.' }
+    ];
   },
 
   fireAction(kind) {
@@ -724,6 +743,68 @@ const UI = {
     return true;
   },
 
+  /* ---------------- 대화 페이지 (Space로 대사 넘기기) ---------------- */
+  dialogPages: null,
+  dialogIdx: 0,
+  dialogRerender: null,
+
+  beginDialog(pages, rerender) {
+    this.dialogPages = (pages && pages.length) ? pages : null;
+    this.dialogIdx = 0;
+    this.dialogRerender = rerender || null;
+  },
+
+  /* 대화 모달이 열려 있고 넘길 대사가 남아 있는가 */
+  dialogOpen() { return !!(this.panel && this.dialogPages && this.dialogPages.length); },
+
+  dialogPage() {
+    if (!this.dialogOpen()) return null;
+    return this.dialogPages[Math.min(this.dialogIdx, this.dialogPages.length - 1)];
+  },
+
+  dialogHasNext() {
+    return this.dialogOpen() && this.dialogIdx < this.dialogPages.length - 1;
+  },
+
+  /* Space → 다음 대사, 마지막 대사면 창 닫기 */
+  dialogNext() {
+    if (!this.dialogOpen()) return false;
+    if (this.dialogHasNext()) {
+      this.dialogIdx++;
+      Sound.play('select');
+      if (this.dialogRerender) this.dialogRerender();
+      return true;
+    }
+    this.dialogPages = null;
+    this.dialogRerender = null;
+    Sound.play('select');
+    this.closePanel();
+    return true;
+  },
+
+  dialogSayHtml(cls) {
+    const page = this.dialogPage();
+    if (!page) return '';
+    const extra = page.kind === 'story' ? ' npc-story' : '';
+    return `<p class="${cls || 'say'} dlg-say${extra}">${page.text}</p>`;
+  },
+
+  dialogHintHtml() {
+    if (!this.dialogOpen()) return '';
+    const n = this.dialogPages.length;
+    const last = this.dialogIdx >= n - 1;
+    return `<div class="dlg-foot">` +
+      `<span class="dlg-count">${this.dialogIdx + 1} / ${n}</span>` +
+      `<span class="dlg-next" data-dlg-next="1">${last ? 'Space · 닫기' : 'Space · 다음 ▼'}</span>` +
+      `</div>`;
+  },
+
+  bindDialogNext(root) {
+    if (!root || !root.querySelector) return;
+    const btn = root.querySelector('[data-dlg-next]');
+    if (btn && btn.addEventListener) btn.addEventListener('click', () => this.dialogNext());
+  },
+
   openNpc(npc) {
     if (this.panel && this.activeNpc === npc) { this.closePanel(); return; }
     this.closePanel();
@@ -732,25 +813,37 @@ const UI = {
     this.game.paused = true;
     if (typeof Story !== 'undefined') Story.greet(npc.id);
     const storyLine = (typeof Story !== 'undefined') ? Story.npcLine(npc.id) : '';
+    const pages = [];
+    if (storyLine) pages.push({ kind: 'story', text: `"${storyLine}"` });
+    if (npc.type === 'shop') {
+      pages.push({ kind: 'say', text: '"장부는 내가 맡지. 포션은 넉넉히 챙겨 가게."' });
+      pages.push({ kind: 'say', text: '"값은 정직하게, 물건은 확실하게. 그게 장사의 도리라네."' });
+    } else {
+      pages.push({ kind: 'say', text: '"지친 모험가님이시군요. 제 기운을 나눠 드릴게요."' });
+      pages.push({ kind: 'say', text: '"HP도 MP도 가득 채워 드릴게요. 여기선 값을 받지 않아요."' });
+    }
+    this.beginDialog(pages, () => this.renderNpc(npc));
+    this.renderNpc(npc);
+    if (this.npcEl && this.npcEl.classList) this.npcEl.classList.add('show');
+    if (typeof Story !== 'undefined') Story.noteNpcTalk(npc.id);
+    Sound.play('select');
+  },
+
+  /* NPC 창 본문 — 대사 페이지가 바뀌면 다시 그린다 */
+  renderNpc(npc) {
+    if (!npc || !this.npcEl) return;
+    const isShop = npc.type === 'shop';
     const deliverId = this.deliverFoodId();
     const deliverBtn = deliverId
       ? `<button class="big-btn deliver-btn" data-deliver="1">${FOODS[deliverId].name} 배달하기</button>`
       : '';
-    if (npc.type === 'shop') {
-      this.npcEl.innerHTML = `
-        <div class="win-title shop-title">
-          <span>상인 덕팔</span>
-          <button class="win-close" data-close="1">✕</button>
-        </div>
-        <div class="win-body npc-body">
-          <div class="npc-portrait-col">
-            <div class="npc-portrait-frame"><img class="npc-portrait" src="${npcPortraitUrl('portrait-deokpal')}" alt="상인 덕팔 초상화"></div>
-            <span class="npc-nameplate shop">상인 덕팔</span>
-          </div>
-          <div class="npc-text-col">
-          ${storyLine ? `<p class="npc-story">"${storyLine}"</p>` : ''}
-          <p class="say">"장부는 내가 맡지. 포션은 넉넉히 챙겨 가게."</p>
-          <div class="shop-list">
+    const sayHtml = this.dialogSayHtml('say');
+    const footHtml = this.dialogHintHtml();
+    const portrait = isShop ? 'portrait-deokpal' : 'portrait-mari';
+    const name = isShop ? '상인 덕팔' : '힐러 마리';
+
+    const body = isShop
+      ? `<div class="shop-list">
             <div class="shop-item">
               <div class="ic hp big"></div>
               <div class="si-info"><b>HP 포션</b><span>HP 45 회복 · 보유 <em id="sh-hp">0</em></span></div>
@@ -767,41 +860,45 @@ const UI = {
             </div>
           </div>
           ${deliverBtn}
-          <div class="my-meso"><span class="coin"></span> 내 메소 <b class="my-meso-v">200</b></div>
-          </div>
-        </div>`;
-      this.npcEl.querySelector('[data-close]').addEventListener('click', () => this.closePanel());
-      this.npcEl.querySelectorAll('[data-buy]').forEach(b => {
-        b.addEventListener('click', () => this.buy(b.dataset.buy, Number(b.dataset.n)));
+          <div class="my-meso"><span class="coin"></span> 내 메소 <b class="my-meso-v">200</b></div>`
+      : `<p class="small">HP와 MP를 가득 회복합니다. (무료)</p>
+          <button class="big-btn" data-heal="1">회복 받기</button>
+          ${deliverBtn}`;
+
+    this.npcEl.innerHTML = `
+      <div class="win-title ${isShop ? 'shop-title' : 'healer-title'}">
+        <span>${name}</span>
+        <button class="win-close" data-close="1">✕</button>
+      </div>
+      <div class="win-body npc-body">
+        <div class="npc-portrait-col">
+          <div class="npc-portrait-frame"><img class="npc-portrait" src="${npcPortraitUrl(portrait)}" alt="${name} 초상화"></div>
+          <span class="npc-nameplate ${isShop ? 'shop' : 'healer'}">${name}</span>
+        </div>
+        <div class="npc-text-col">
+        ${sayHtml}
+        ${footHtml}
+        ${body}
+        </div>
+      </div>`;
+
+    const closeBtn = this.npcEl.querySelector('[data-close]');
+    if (closeBtn && closeBtn.addEventListener) closeBtn.addEventListener('click', () => this.closePanel());
+    if (isShop) {
+      const buys = this.npcEl.querySelectorAll('[data-buy]');
+      if (buys && buys.forEach) buys.forEach(b => {
+        if (b.addEventListener) b.addEventListener('click', () => this.buy(b.dataset.buy, Number(b.dataset.n)));
       });
-      const db = this.npcEl.querySelector('[data-deliver]');
-      if (db) db.addEventListener('click', () => this.deliverFood(npc));
       const pp = this.game.player;
-      document.getElementById('sh-hp').textContent = pp.potions.hp;
-      document.getElementById('sh-mp').textContent = pp.potions.mp;
+      const hpEl = document.getElementById('sh-hp');
+      const mpEl = document.getElementById('sh-mp');
+      if (hpEl) hpEl.textContent = pp.potions.hp;
+      if (mpEl) mpEl.textContent = pp.potions.mp;
       const mEl = this.npcEl.querySelector('.my-meso-v');
       if (mEl) mEl.textContent = fmt(pp.meso);
     } else {
-      this.npcEl.innerHTML = `
-        <div class="win-title healer-title">
-          <span>힐러 마리</span>
-          <button class="win-close" data-close="1">✕</button>
-        </div>
-        <div class="win-body npc-body">
-          <div class="npc-portrait-col">
-            <div class="npc-portrait-frame"><img class="npc-portrait" src="${npcPortraitUrl('portrait-mari')}" alt="힐러 마리 초상화"></div>
-            <span class="npc-nameplate healer">힐러 마리</span>
-          </div>
-          <div class="npc-text-col">
-          ${storyLine ? `<p class="npc-story">"${storyLine}"</p>` : ''}
-          <p class="say">"지친 모험가님이시군요. 제 기운을 나눠 드릴게요."</p>
-          <p class="small">HP와 MP를 가득 회복합니다. (무료)</p>
-          <button class="big-btn" data-heal="1">회복 받기</button>
-          ${deliverBtn}
-          </div>
-        </div>`;
-      this.npcEl.querySelector('[data-close]').addEventListener('click', () => this.closePanel());
-      this.npcEl.querySelector('[data-heal]').addEventListener('click', () => {
+      const healBtn = this.npcEl.querySelector('[data-heal]');
+      if (healBtn && healBtn.addEventListener) healBtn.addEventListener('click', () => {
         const p = this.game.player;
         p.hp = p.maxHp;
         p.mp = p.maxMp;
@@ -811,12 +908,10 @@ const UI = {
         this.toast('힐러 마리가 회복시켜 주었습니다', '#b6ffd2');
         this.closePanel();
       });
-      const db = this.npcEl.querySelector('[data-deliver]');
-      if (db) db.addEventListener('click', () => this.deliverFood(npc));
     }
-    this.npcEl.classList.add('show');
-    if (typeof Story !== 'undefined') Story.noteNpcTalk(npc.id);
-    Sound.play('select');
+    const db = this.npcEl.querySelector('[data-deliver]');
+    if (db && db.addEventListener) db.addEventListener('click', () => this.deliverFood(npc));
+    this.bindDialogNext(this.npcEl);
   },
 
   buy(kind, n) {
@@ -853,6 +948,9 @@ const UI = {
     if (this.panel === 'death') return;
     this.panel = null;
     this.activeNpc = null;
+    this.dialogPages = null;
+    this.dialogIdx = 0;
+    this.dialogRerender = null;
     this.game.paused = false;
     [this.statsEl, this.npcEl, this.craftEl, this.fireEl, this.jobEl, this.dexEl].forEach(el => el && el.classList.remove('show'));
   },

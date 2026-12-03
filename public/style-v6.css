@@ -244,3 +244,29 @@
   78% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -58%) scale(1); }
 }
+
+/* ---------------- 대화 페이지 넘기기 (Space) ---------------- */
+.dlg-say { margin-bottom: 0.35em; }
+.dlg-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 0.8em;
+  font-size: 0.72em;
+  letter-spacing: 0.02em;
+  color: #8a7350;
+}
+.dlg-count { opacity: 0.75; font-variant-numeric: tabular-nums; }
+.dlg-next {
+  cursor: pointer;
+  color: #6b4a18;
+  background: #fff2cf;
+  border: 0.1em solid #e0c48a;
+  border-radius: 0.9em;
+  padding: 0.1em 0.6em;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+.dlg-next:hover { background: #ffe6a8; }
+.dlg-next:active { transform: translateY(0.05em); }
+#firewin .dlg-foot { color: #f0d7a8; }
+#firewin .dlg-next { color: #fff4d6; background: rgba(255, 214, 120, 0.16); border-color: rgba(255, 214, 120, 0.45); }

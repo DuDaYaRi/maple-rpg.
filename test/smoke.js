@@ -1478,5 +1478,80 @@ ok(sandbox.UI.rects.every((r, i, a) => a.every((o, j) => j <= i || !(r.x < o.x +
 const drawnErr = (() => { try { BG.setMuted(true); G.draw(); BG.setMuted(false); G.draw(); return null; } catch (e) { return e; } })();
 ok(!drawnErr, 'BGM 버튼 켜짐/꺼짐 아이콘 렌더 예외 없음', drawnErr && drawnErr.message);
 
+
+/* ---------- 대화 모달: Space 넘기기 · 모달 중 공격/점프 차단 ---------- */
+console.log('\n[대화] NPC · 모닥불 대화 넘기기 (Space)');
+G.player.mapId = 'town'; G.buildMonsters();
+G.player.dead = false; G.paused = false; G.player.story = sandbox.defaultStory();
+sandbox.UI.closePanel();
+const healerNpc = MAPS.town.npcs.find(n => n.type === 'healer');
+G.player.x = healerNpc.x; G.player.y = healerNpc.y;
+G.player.onGround = true; G.player.jumps = 0; G.player.vy = 0;
+
+/* NPC 대화: 페이지 구성 */
+sandbox.UI.openNpc(healerNpc);
+ok(sandbox.UI.dialogOpen() && sandbox.UI.dialogPages.length >= 2, 'NPC 창에 대화 페이지가 열린다', sandbox.UI.dialogPages && sandbox.UI.dialogPages.length);
+ok(sandbox.UI.npcEl.innerHTML.includes('dlg-next') && sandbox.UI.npcEl.innerHTML.includes('1 / '), '대화 페이지 표시 · Space 안내');
+const firstPage = sandbox.UI.dialogPage().text;
+const pageTotal = sandbox.UI.dialogPages.length;
+
+/* Space → 다음 페이지 */
+tap('jump'); step(1);
+ok(sandbox.UI.dialogIdx === 1 && sandbox.UI.dialogPage().text !== firstPage, 'Space 한 번 → 다음 대사로 넘어감');
+ok(!sandbox.UI.npcEl.innerHTML.includes(firstPage), '화면 대사도 새 페이지로 교체');
+
+/* 모달 중 공격 차단 */
+const dummy2 = new Monster('slime', G.player.x + 40, G.player.y);
+dummy2.hp = 500; dummy2.maxHp = 500; G.monsters = [dummy2];
+G.player.attackCd = 0; G.player.attackTimer = 0; G.player.hitDone = false;
+G.player.attackStep = 0; G.player.comboStep = 0;
+const hpBeforeDlg = dummy2.hp;
+tap('attack'); step(1);
+ok(dummy2.hp === hpBeforeDlg, '대화 중 Space/공격 입력 → 몬스터 피해 없음', [hpBeforeDlg, dummy2.hp]);
+ok(G.player.attackTimer === 0 && G.player.attackStep === 0, '대화 중 공격 모션 시작 안 함');
+
+/* 모달 중 점프 차단 */
+const jumpY = G.player.y;
+tap('jump'); step(1);
+ok(G.player.vy === 0 && G.player.jumps === 0 && G.player.y === jumpY, '대화 중 점프 입력 → 캐릭터가 튀지 않음');
+
+/* 마지막 페이지에서 Space → 창 닫힘 */
+let guardDlg = 0;
+while (sandbox.UI.dialogOpen() && guardDlg++ < 12) { tap('jump'); step(1); }
+ok(!sandbox.UI.panel && !sandbox.UI.dialogOpen(), '마지막 대사에서 Space → 대화창 닫힘', sandbox.UI.panel);
+ok(sandbox.UI.dialogIdx === 0, '닫히면 페이지 인덱스 초기화');
+step(1);
+ok(G.player.jumps === 0 && G.player.vy === 0, '닫힌 뒤에도 점프가 튀지 않음 (입력 소비)');
+
+/* 대화 열린 채 Esc → 기존대로 닫힘 */
+sandbox.UI.openNpc(healerNpc);
+tap('close'); step(1);
+ok(!sandbox.UI.panel, 'Esc(close)는 대화창을 그대로 닫는다');
+
+/* 모닥불 내레이션 넘기기 */
+sandbox.UI.closePanel();
+sandbox.UI.openCampfire();
+ok(sandbox.UI.panel === 'campfire' && sandbox.UI.dialogOpen(), '모닥불 창이 내레이션 페이지로 열린다');
+const firePages = sandbox.UI.dialogPages.length;
+ok(firePages >= 2, '모닥불 내레이션이 여러 장', firePages);
+ok(sandbox.UI.dialogHintHtml().includes('dlg-next') && sandbox.document.getElementById('fire-body').innerHTML.includes('dlg-next'), '모닥불 창에 Space 안내 표시');
+let fireGuard = 0;
+while (sandbox.UI.panel === 'campfire' && fireGuard++ < 12) { tap('jump'); step(1); }
+ok(!sandbox.UI.panel, '모닥불 마지막 페이지에서 Space → 닫힘', fireGuard);
+
+/* 상점 창도 동일 */
+sandbox.UI.openNpc(MAPS.town.npcs.find(n => n.type === 'shop'));
+ok(sandbox.UI.dialogOpen(), '상점 창도 대화 페이지로 열린다');
+tap('jump'); step(1);
+ok(sandbox.UI.dialogIdx === 1, '상점 대사도 Space로 넘어감');
+ok(sandbox.UI.npcEl.innerHTML.includes('data-buy'), '페이지를 넘겨도 상점 목록 유지');
+sandbox.UI.closePanel();
+
+/* 페이지 계산: 마지막이면 안내가 닫기로 바뀐다 */
+sandbox.UI.openNpc(healerNpc);
+while (sandbox.UI.dialogHasNext()) { tap('jump'); step(1); }
+ok(sandbox.UI.npcEl.innerHTML.includes('닫기'), '마지막 페이지에서는 Space 안내가 닫기로 표시');
+sandbox.UI.closePanel();
+
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

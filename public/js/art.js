@@ -955,312 +955,469 @@ function sd_npc(npc, t) {
   const gY = 84;
 
   if (npc.type === 'healer') {
-    /* ---------------- 힐러 마리 ---------------- */
-    const HR = SDC.hairMari;
-    const hc = { x: cx + 0.5, y: 26 + bob * 0.8 };
-    const hipY = 60 + bob;
-    const shY = 44 + bob;
+    /* ============================================================
+       힐러 마리 — 초상화(portrait-mari.webp) 기반 재디자인
+         · 밤갈색 웨이브 머리 + 한쪽 낮은 옆 묶음 + 초록 리본
+         · 크림빛 로브 + 세이지 그린 숄(흰 잎 자수) + 초록 리본 장식
+         · 가슴을 가로지르는 가죽 끈 · 허브 주머니 · 유리 약병
+         · 올린 손의 초록 치유 빛 / 지팡이(나뭇가지 크룩)
+       ============================================================ */
+    const HR = P4('#38220f', '#573820', '#7a5232', '#a87c50');
+    const HI = '#c9a173';
+    const skin = P4('#c08a68', '#e6b995', '#f9d8bb', '#fff4e6');
+    const robe = P4('#b4aa93', '#d4cbb4', '#ece5d0', '#fbf7ea');
+    const shawl = P4('#28452f', '#3c6747', '#5c8a63', '#8fba8c');
+    const hc = { x: cx + 0.2, y: 25.5 + bob * 0.8 };
+    const shY = 46 + bob;
+    const hipY = 62 + bob;
     const sway = Math.sin(t * 1.3) * 0.9;
-    const skin = P4('#cf9871', '#eabf9c', '#ffdcc0', '#fff2e4');
 
-    /* 지팡이 (뒤) */
-    const stX = cx + 17, stTop = 26 + bob;
-    S.limb(stX + 1, gY - 1, 1.6, stX + 2, stTop, 1.5, (tt, ss) => sdToneS([SDC.wood[0], SDC.wood[1], '#a8794a', '#c69a62'], ss));
-    // 고리
-    S.disc(stX + 2, stTop - 5, 5.0, 5.0, (nx, ny) => {
+    /* ---- 지팡이 (뒤, 화면 왼쪽) ---- */
+    const stX = cx - 16.6, stTop = 21 + bob;
+    S.limb(stX + 0.8, gY - 2, 1.7, stX + 1.7, stTop + 2, 1.5,
+      (tt, ss) => sdToneS(['#4e3318', '#6f4a28', '#96683c', '#bd9060'], ss));
+    S.disc(stX + 1.8, stTop - 4.2, 5.4, 5.4, (nx, ny) => {
       const d = Math.sqrt(nx * nx + ny * ny);
-      if (d < 0.62) return 'rgba(170,255,200,0.28)';
-      return sdTone(['#7a5a2c', '#a8794a', '#c69a62', '#e2bd8a'], nx, ny);
+      if (d < 0.58) return 'rgba(160,240,190,0.20)';
+      return sdTone(['#4e3318', '#6f4a28', '#96683c', '#bd9060'], nx, ny);
     });
-    S.disc(stX + 2, stTop - 5, 3.1, 3.1, 'rgba(150,255,190,' + (0.5 + 0.2 * Math.sin(t * 3)).toFixed(2) + ')');
-    S.disc(stX + 1.2, stTop - 6, 1.4, 1.4, 'rgba(255,255,240,0.9)');
-    // 잎 장식
-    S.disc(stX - 2.4, stTop - 10.4, 2.4, 1.4, '#6f9e7a');
+    S.disc(stX + 1.8, stTop - 4.2, 2.9, 2.9, 'rgba(150,240,190,' + (0.44 + 0.18 * Math.sin(t * 2.6)).toFixed(2) + ')');
+    S.disc(stX + 0.9, stTop - 5.2, 1.25, 1.25, 'rgba(255,255,240,0.92)');
+    S.disc(stX - 2.6, stTop - 9.8, 2.6, 1.5, '#6f9e7a');
+    S.disc(stX - 3.4, stTop - 8.2, 1.8, 1.1, '#8fc39a');
+    S.disc(stX + 5.0, stTop - 9.0, 2.2, 1.3, '#7fae83');
+    S.dot(stX - 1.0, stTop - 10.4, '#cfe8c8');
 
-    /* 스커트 + 앞치마 */
-    S.poly([[cx - 9.4, hipY - 4], [cx + 9.4, hipY - 4], [cx + 13, gY - 3], [cx - 13, gY - 3]], (x, y) => {
+    /* ---- 신발 ---- */
+    S.poly([[cx - 6.6, gY - 3.4], [cx - 1.2, gY - 3.4], [cx - 1.4, gY - 0.4], [cx - 7.0, gY - 0.4]],
+      (x, y) => sdTone(['#3a2114', '#553317', '#7a4c28', '#9c6a3c'], 0.1, 0.5));
+    S.poly([[cx + 1.2, gY - 3.4], [cx + 6.6, gY - 3.4], [cx + 7.0, gY - 0.4], [cx + 1.4, gY - 0.4]],
+      (x, y) => sdTone(['#3a2114', '#553317', '#7a4c28', '#9c6a3c'], 0.1, 0.5));
+
+    /* ---- 로브 스커트 (크림) ---- */
+    S.poly([[cx - 8.8, hipY - 6], [cx + 8.8, hipY - 6], [cx + 13.0, gY - 1.6], [cx - 13.0, gY - 1.6]], (x, y) => {
       const u = (x - cx) / 13;
-      const v = (y - hipY) / 24;
-      return sdTone(SDC.sage, u * 0.95, (v - 0.4) * 1.1);
-    });
-    S.rect(cx - 13, gY - 4, 26, 1.4, '#2b4a36');
-    // 크림 앞치마
-    S.poly([[cx - 6.6, hipY - 2], [cx + 6.6, hipY - 2], [cx + 8.2, gY - 5], [cx - 8.4, gY - 5]], (x, y) => {
-      const u = (x - cx) / 8.2;
       const v = (y - hipY) / 22;
-      return sdTone(SDC.cream, u * 0.9, (v - 0.3) * 0.9);
+      return sdTone(robe, u * 0.92, (v - 0.42) * 1.05);
     });
-    S.limb(cx, hipY + 1, 0.7, cx, gY - 6, 0.6, 'rgba(120,150,110,0.35)');
-    S.poly([[cx - 6.4, hipY - 2.6], [cx + 6.4, hipY - 2.6], [cx + 6.2, hipY - 0.8], [cx - 6.2, hipY - 0.8]], '#7fae83');
-
-    /* 어깨 뒤 두건(세이지) */
-    S.poly([[cx - 12.6, shY + 0.4], [cx + 12.6, shY + 0.4], [cx + 11, shY - 4.6],
-            [cx + 4, shY - 6.6], [cx - 4.4, shY - 6.2], [cx - 11.4, shY - 4.2]],
-      (x, y) => sdTone(['#2b4a36', '#3b6146', '#4d7a5c', '#6f9e7a'], ((x - cx) / 12) * 0.9, -0.3));
-    /* 상체: 크림 블라우스 */
-    S.poly([[cx - 9.6, shY + 0.4], [cx + 9.6, shY + 0.4], [cx + 9, hipY - 1], [cx - 9, hipY - 1]], (x, y) => {
-      const u = (x - cx) / 9.6;
-      const v = (y - shY) / 16;
-      return sdTone(SDC.cream, u * 0.95, (v - 0.4) * 1.0);
+    // 세로 주름
+    S.limb(cx - 5.0, hipY - 4, 0.7, cx - 6.6, gY - 2.4, 0.7, 'rgba(150,140,116,0.42)');
+    S.limb(cx + 5.2, hipY - 4, 0.7, cx + 6.8, gY - 2.4, 0.7, 'rgba(150,140,116,0.36)');
+    // 앞자락 밝은 면 + 밑단
+    S.poly([[cx - 3.4, hipY - 5], [cx + 3.4, hipY - 5], [cx + 4.6, gY - 2.6], [cx - 4.6, gY - 2.6]], (x, y) => {
+      const u = (x - cx) / 4.6;
+      const v = (y - hipY) / 22;
+      return sdTone(['#d8cfb8', '#e8e1ca', '#f6f1de', '#ffffff'], u * 0.8, (v - 0.4) * 0.9);
     });
-    // 세이지 숄 (어깨 망토)
-    S.poly([[cx - 10.4, shY - 1.4], [cx + 10.4, shY - 1.4], [cx + 9.4, shY + 9],
-            [cx + 2, shY + 12.6], [cx - 4.6, shY + 11.4], [cx - 9.6, shY + 8]], (x, y) => {
-      const u = (x - cx) / 10.4;
-      const v = (y - shY) / 13;
-      return sdTone(SDC.sage, u * 0.9, (v - 0.35) * 1.2);
+    S.rect(cx - 13.0, gY - 2.6, 26.0, 1.1, '#c2b69c');
+
+    /* ---- 상체 (크림 로브) ---- */
+    S.poly([[cx - 8.4, shY + 0.6], [cx + 8.4, shY + 0.6], [cx + 8.8, hipY - 4], [cx - 8.8, hipY - 4]], (x, y) => {
+      const u = (x - cx) / 8.8;
+      const v = (y - shY) / 18;
+      return sdTone(robe, u * 0.9, (v - 0.42) * 1.0);
     });
-    // 숄 깃 + 단추
-    S.limb(cx - 6.6, shY + 0.4, 1.2, cx - 1.4, shY + 9.2, 1.1, '#a8cfa8');
-    S.limb(cx + 6.6, shY + 0.4, 1.2, cx + 1.4, shY + 9.2, 1.1, '#3b6146');
-    S.disc(cx, shY + 9.4, 1.7, 1.7, '#f7f1dc');
-    S.dot(cx - 1, shY + 13.4, '#6f9e7a');
-    // 가슴 허브 주머니 끈
-    S.slabT(cx + 1, shY + 3, 0.62, 0, 19, 1.8, 1.5, (lx) => (lx < 0 ? '#a06c42' : '#6b4324'));
-    S.disc(cx + 7, shY + 16, 3.0, 2.8, (nx, ny) => sdTone([SDC.leather[0], SDC.leather[1], '#8a5a34', '#ac7c4e'], nx, ny));
-    S.dot(cx + 6, shY + 15, '#a8cfa8');
-    S.dot(cx + 8, shY + 17, '#a8cfa8');
+    // 여민 옷깃 (V) — 안쪽 그늘
+    S.poly([[cx - 5.2, shY + 0.4], [cx, shY + 7.6], [cx + 5.2, shY + 0.4], [cx + 3.2, shY - 0.6], [cx - 3.2, shY - 0.6]],
+      (x, y) => sdTone(['#a89e88', '#c4baa2', '#ded6bf', '#f0ead6'], 0, 0.45));
+    S.limb(cx - 5.0, shY + 0.2, 1.0, cx, shY + 7.4, 1.0, '#8fae8a');
+    S.limb(cx + 5.0, shY + 0.2, 1.0, cx, shY + 7.4, 1.0, '#7ea079');
+    // 허리 띠 (세이지)
+    S.rect(cx - 8.6, hipY - 6.2, 17.2, 2.2, shawl[1]);
+    S.rect(cx - 8.6, hipY - 6.2, 17.2, 0.8, shawl[2]);
 
-    /* 팔 */
-    const handF = { x: cx + 13.6 + sway * 0.4, y: hipY - 1 + sway * 0.5 };
-    // 왼팔 (지팡이)
-    S.limb(cx - 9.4, shY + 2, 4.0, cx - 12.6, hipY - 10, 3.3, (tt, ss) => sdToneS(['#c2b99c', '#d8cfb2', '#eee7d2', '#fdfaf0'], ss));
-    S.limb(cx - 12.6, hipY - 10, 3.1, cx - 11.4, hipY + 1, 2.7, (tt, ss) => sdToneS(['#c2b99c', '#d8cfb2', '#eee7d2', '#fdfaf0'], ss));
-    S.disc(cx - 11.4, hipY + 2, 3.2, 3.2, (nx, ny) => sdTone(skin, nx, ny));
-    // 오른팔 (치유 빛)
-    S.limb(cx + 9.4, shY + 2, 4.0, cx + 13.2, hipY - 11, 3.3, (tt, ss) => sdToneS(['#c2b99c', '#d8cfb2', '#eee7d2', '#fdfaf0'], ss));
-    S.limb(cx + 13.2, hipY - 11, 3.1, handF.x, handF.y, 2.7, (tt, ss) => sdToneS(skin, ss));
-    S.disc(handF.x, handF.y + 1.6, 3.2, 3.2, (nx, ny) => sdTone(skin, nx, ny));
-    S.disc(handF.x + 2.2, handF.y - 1.6, 3.8, 3.8, 'rgba(150,255,190,' + (0.2 + 0.16 * Math.sin(t * 2.6)).toFixed(2) + ')');
-    S.dot(handF.x + 2.6, handF.y - 2.6, 'rgba(235,255,240,0.9)');
-    // 소매 끝
-    S.limb(cx - 12.4, hipY - 11.6, 3.2, cx - 12.6, hipY - 9.4, 3.2, '#e8dfc4');
-    S.limb(cx + 13.0, hipY - 12.4, 3.2, cx + 13.2, hipY - 10.2, 3.2, '#e8dfc4');
+    /* ---- 세이지 숄 (어깨 망토 + V) ---- */
+    S.poly([[cx - 12.0, shY - 1.8], [cx + 12.0, shY - 1.8], [cx + 11.6, shY + 5.6],
+            [cx + 7.6, shY + 10.0], [cx + 3.4, shY + 7.0], [cx, shY + 10.8],
+            [cx - 3.4, shY + 7.0], [cx - 7.6, shY + 10.0], [cx - 11.6, shY + 5.6]], (x, y) => {
+      const u = (x - cx) / 12;
+      const v = (y - shY) / 12.6;
+      return sdTone(shawl, u * 0.9, (v - 0.35) * 1.2);
+    });
+    // 숄 테두리 (밝은 실선)
+    S.limb(cx - 11.4, shY + 5.4, 0.8, cx - 7.6, shY + 9.4, 0.8, '#a8cfa8');
+    S.limb(cx + 11.4, shY + 5.4, 0.8, cx + 7.6, shY + 9.4, 0.8, '#a8cfa8');
+    S.limb(cx - 3.2, shY + 7.0, 0.7, cx, shY + 10.4, 0.7, '#8fba8c');
+    S.limb(cx + 3.2, shY + 7.0, 0.7, cx, shY + 10.4, 0.7, '#8fba8c');
+    // 흰 잎 자수 (초상화의 자수 패턴)
+    S.dot(cx - 8.6, shY + 1.6, '#eaf6de'); S.dot(cx - 7.8, shY + 2.4, '#cfe8c4');
+    S.dot(cx + 8.8, shY + 1.4, '#eaf6de'); S.dot(cx + 8.0, shY + 2.2, '#cfe8c4');
+    S.dot(cx - 10.2, shY + 4.2, '#cfe8c4');
+    S.dot(cx - 4.6, shY + 6.4, '#eaf6de'); S.dot(cx + 4.8, shY + 6.2, '#eaf6de');
+    S.dot(cx - 7.6, shY + 7.4, '#cfe8c4');
+    // 어깨 초록 리본 (왼쪽)
+    S.disc(cx - 9.8, shY + 1.2, 2.6, 1.7, (nx, ny) => sdTone(['#3c6747', '#5b9268', '#7fbf84', '#b6e2b0'], nx, ny));
+    S.disc(cx - 6.8, shY + 1.0, 2.2, 1.5, (nx, ny) => sdTone(['#3c6747', '#5b9268', '#7fbf84', '#b6e2b0'], nx, ny));
+    S.dot(cx - 8.3, shY + 1.4, '#a8e0a0');
+    S.limb(cx - 8.4, shY + 2.0, 1.0, cx - 9.0, shY + 6.4, 0.9, '#5b9268');
+    S.limb(cx - 8.0, shY + 2.0, 0.9, cx - 7.0, shY + 5.8, 0.8, '#7fbf84');
 
-    /* 머리 */
-    S.limb(cx, shY - 2.4, 3.0, cx, shY + 2.4, 3.4, (tt, ss) => sdToneS(SDC.skin2, ss));
-    // 뒷머리 + 낮은 묶음
-    S.poly(sdOvalPts(hc.x, hc.y - 1.6, 15.2, 14.2, 30, 0.06), (nx, ny) => sdTone(HR, nx, ny));
-    S.disc(hc.x - 10.4, hc.y + 7.6, 6.0, 5.6, (nx, ny) => sdTone([HR[0], HR[1], '#8a5c36', '#b98a5e'], nx, ny));
-    S.disc(hc.x - 9.6, hc.y + 6.6, 3.6, 3.2, 'rgba(165,115,74,0.45)');
-    // 얼굴
-    S.poly(sdOvalPts(hc.x, hc.y + 0.8, 12.2, 11.0, 30, 0.24), (nx, ny) => sdTone(skin, nx, ny));
-    // 눈
-    const eyeY = hc.y + 2.8;
+    /* ---- 가슴 가죽 끈 + 허브 주머니 ---- */
+    S.limb(cx + 6.8, shY + 0.8, 1.9, cx - 4.6, hipY - 3.0, 1.7,
+      (tt, ss) => sdTone(['#3a2114', '#5c3720', '#7d4e2c', '#a06c42'], ss, 0.1));
+    S.dot(cx + 5.6, shY + 4.4, '#d8b06a');       // 버클
+    // 허브 주머니
+    S.disc(cx - 6.6, hipY - 2.2, 4.6, 3.9, (nx, ny) => sdTone(['#3a2114', '#5c3720', '#7d4e2c', '#a06c42'], nx, ny));
+    S.limb(cx - 9.4, hipY - 4.2, 0.7, cx - 4.0, hipY - 4.4, 0.7, '#c99a5e');
+    S.disc(cx - 7.6, hipY - 4.6, 2.0, 1.3, '#6f9e7a');
+    S.disc(cx - 5.4, hipY - 5.0, 1.8, 1.1, '#8fc39a');
+    S.dot(cx - 7.0, hipY - 5.6, '#cfe8c8');
+    // 유리 약병
+    S.rect(cx - 11.8, hipY - 5.0, 2.6, 4.4, 'rgba(180,235,196,0.9)');
+    S.rect(cx - 11.8, hipY - 5.0, 2.6, 1.2, '#e8fff0');
+    S.rect(cx - 11.6, hipY - 6.4, 2.2, 1.6, '#a06c42');
+
+    /* ---- 팔 ---- */
+    // 오른팔 (화면 왼쪽) — 지팡이를 잡은 손
+    const handS = { x: cx - 13.8 + sway * 0.2, y: hipY - 2.6 };
+    S.limb(cx - 9.0, shY + 2.0, 4.4, cx - 12.4, hipY - 9.0, 3.6,
+      (tt, ss) => sdToneS(robe, ss));
+    S.limb(cx - 12.4, hipY - 9.0, 3.5, handS.x, handS.y - 2.4, 3.0,
+      (tt, ss) => sdToneS(robe, ss));
+    // 소매 초록 리본
+    S.limb(cx - 12.6, hipY - 9.4, 1.0, cx - 12.2, hipY - 7.6, 1.0, '#5b9268');
+    S.dot(cx - 14.6, hipY - 8.4, '#7fbf84');
+    S.disc(handS.x, handS.y, 3.2, 3.2, (nx, ny) => sdTone(skin, nx, ny));
+    S.dot(handS.x + 1.6, handS.y + 1.4, skin[3]);
+    // 왼팔 (화면 오른쪽) — 치유 빛을 올린 손
+    const handF = { x: cx + 15.2 + sway * 0.5, y: hipY - 15.0 + sway * 0.4 };
+    S.limb(cx + 9.0, shY + 2.0, 4.4, cx + 13.4, hipY - 10.4, 3.6,
+      (tt, ss) => sdToneS(robe, ss));
+    S.limb(cx + 13.4, hipY - 10.4, 3.5, handF.x - 0.6, handF.y + 1.6, 3.0,
+      (tt, ss) => sdToneS(skin, ss));
+    // 소매 끝 + 리본
+    S.limb(cx + 13.0, hipY - 11.6, 3.4, cx + 13.6, hipY - 9.4, 3.2, '#ddd4ba');
+    S.limb(cx + 13.2, hipY - 9.6, 1.0, cx + 14.6, hipY - 8.4, 1.0, '#5b9268');
+    S.dot(cx + 12.4, hipY - 8.0, '#7fbf84');
+    // 손 + 손가락
+    S.disc(handF.x, handF.y, 3.1, 3.1, (nx, ny) => sdTone(skin, nx, ny));
+    S.limb(handF.x - 1.0, handF.y - 2.2, 1.0, handF.x - 1.8, handF.y - 5.0, 0.9, skin[2]);
+    S.limb(handF.x + 1.0, handF.y - 2.6, 1.0, handF.x + 1.4, handF.y - 5.4, 0.9, skin[2]);
+    S.dot(handF.x + 2.0, handF.y - 4.6, skin[3]);
+    // 치유 빛 (손끝에서 피어오르는 연녹빛)
+    const glowA = (0.24 + 0.12 * Math.sin(t * 2.6)).toFixed(2);
+    S.disc(handF.x + 1.8, handF.y - 3.4, 3.0, 3.0, 'rgba(150,245,190,' + glowA + ')');
+    S.disc(handF.x + 3.0, handF.y - 6.0, 1.6, 1.6, 'rgba(190,255,215,0.55)');
+    S.dot(handF.x + 1.2, handF.y - 3.6, 'rgba(245,255,248,0.95)');
+    S.dot(handF.x + 3.6, handF.y - 7.6, 'rgba(215,255,228,0.8)');
+    S.dot(handF.x - 0.4, handF.y - 6.4, 'rgba(215,255,228,0.55)');
+
+    /* ---- 목 / 얼굴 ---- */
+    S.limb(cx, shY - 3.2, 2.6, cx, shY + 2.4, 3.0, (tt, ss) => sdToneS(skin, ss));
+    // 뒷머리
+    S.disc(hc.x, hc.y - 0.4, 13.8, 13.2, (nx, ny) => sdTone(HR, nx, ny));
+    // 낮은 옆 묶음 (화면 왼쪽)
+    S.disc(hc.x - 11.0, hc.y + 11.0, 5.2, 4.6, (nx, ny) => sdTone(['#2e1b0c', '#4a2e18', '#6d4628', '#96683c'], nx, ny));
+    S.disc(hc.x - 11.4, hc.y + 12.4, 4.4, 4.0, (nx, ny) => sdTone(['#38220f', '#573820', '#7a5232', '#a87c50'], nx, ny));
+    S.disc(hc.x - 12.2, hc.y + 15.2, 3.4, 3.2, (nx, ny) => sdTone(['#2e1b0c', '#4a2e18', '#6d4628', '#96683c'], nx, ny));
+    S.disc(hc.x - 11.8, hc.y + 18.0, 2.4, 2.4, (nx, ny) => sdTone(['#38220f', '#573820', '#7a5232', '#a87c50'], nx, ny));
+    S.dot(hc.x - 10.6, hc.y + 12.0, 'rgba(201,161,115,0.5)');
+    S.dot(hc.x - 11.8, hc.y + 15.8, 'rgba(201,161,115,0.36)');
+    // 묶음 초록 리본
+    S.disc(hc.x - 9.4, hc.y + 8.4, 2.2, 1.5, '#5b9268');
+    S.disc(hc.x - 12.0, hc.y + 8.2, 1.9, 1.3, '#7fbf84');
+    S.dot(hc.x - 10.8, hc.y + 8.6, '#b6e2b0');
+    // 얼굴 — 평평한 피부 + 가장자리 그늘 (초상화의 밝은 살색)
+    S.poly(sdOvalPts(hc.x, hc.y + 1.8, 10.8, 10.4, 32, 0.22), (x, y) => {
+      const nx = (x - hc.x) / 10.8, ny = (y - (hc.y + 1.8)) / 10.4;
+      if (ny > 0.70 || nx < -0.80 || nx > 0.80) return skin[1];
+      return skin[2];
+    });
+    // 귀
+    S.disc(hc.x - 10.9, hc.y + 3.2, 1.7, 2.3, (nx, ny) => sdTone(skin, nx, ny));
+    S.disc(hc.x + 10.9, hc.y + 3.2, 1.7, 2.3, (nx, ny) => sdTone(skin, nx, ny));
+
+    // 눈 — 밝은 흰자 + 호박빛 갈색 홍채 (초상화의 따뜻한 눈매)
+    const eyeY = hc.y + 4.6;
     for (let e = 0; e < 2; e++) {
-      const ex = hc.x + (e === 0 ? -5.6 : 5.6);
+      const ex = hc.x + (e === 0 ? -5.4 : 5.4);
       if (blinking) {
-        S.limb(ex - 3.2, eyeY + 1.0, 1.0, ex + 3.2, eyeY + 1.0, 1.0, '#4a2c18');
-        S.dot(ex + 3.7, eyeY + 0.6, '#4a2c18');
+        S.limb(ex - 3.0, eyeY + 1.4, 1.0, ex + 3.0, eyeY + 1.2, 1.0, '#3b2415');
+        S.dot(ex + 3.2, eyeY + 0.5, '#3b2415');
+        S.dot(ex - 3.2, eyeY + 0.7, '#3b2415');
+        S.limb(ex - 2.8, eyeY - 4.6, 0.8, ex + 2.6, eyeY - 4.9, 0.8, '#7a5232');
         continue;
       }
-      S.disc(ex, eyeY, 4.0, 4.3, '#4a2c18');
-      S.disc(ex, eyeY, 3.4, 3.7, (nx, ny) => (ny < -0.5 ? '#efe2d6' : '#fffdf8'));
-      S.disc(ex + 0.1, eyeY + 0.4, 2.4, 2.9, (nx, ny) => (nx > 0.45 ? '#5a3b22' : '#7a5230'));
-      S.disc(ex + 0.1, eyeY + 0.5, 1.3, 1.7, '#2a1a10');
-      S.disc(ex - 1.0, eyeY - 1.2, 1.3, 1.4, '#ffffff');
-      S.dot(ex + 1.5, eyeY + 1.8, '#f0e4d4');
-      S.limb(ex - 3.6, eyeY - 3.0, 1.1, ex + 3.6, eyeY - 3.2, 1.1, '#4a2c18');
-      S.limb(ex - 3.0, eyeY - 5.2, 0.8, ex + 2.8, eyeY - 5.6, 0.8, '#6b4628');
+      // 흰자 + 아래 그늘 한 줄
+      S.disc(ex, eyeY, 3.2, 3.5, (nx, ny) => (ny < -0.62 ? '#f6ecdf' : '#fffdf8'));
+      S.limb(ex - 2.7, eyeY + 2.8, 0.6, ex + 2.7, eyeY + 2.6, 0.6, 'rgba(150,104,74,0.38)');
+      // 홍채 (호박빛 갈색) — 눈 중앙에 크게
+      S.disc(ex + 0.15, eyeY - 0.1, 2.4, 3.0, (nx, ny) => (ny < -0.58 ? '#5a3a1e' : (nx > 0.32 ? '#8a5c34' : '#b47e40')));
+      S.disc(ex + 0.15, eyeY, 1.2, 1.7, '#241408');
+      S.disc(ex - 1.0, eyeY - 1.5, 1.2, 1.3, '#ffffff');
+      S.dot(ex + 1.9, eyeY + 2.0, '#f6e8d6');
+      // 윗 속눈썹 + 눈꼬리
+      S.rect(ex - 3.2, Math.round(eyeY) - 3, 6.5, 1, '#2e1c0d');
+      S.dot(ex + 3.4, eyeY - 2.2, '#2e1c0d');
+      S.dot(ex - 3.4, eyeY - 2.2, '#2e1c0d');
+      // 눈썹 (얇은 아치)
+      S.rect(ex - 2.9, Math.round(eyeY) - 5, 5.4, 1, '#96683c');
     }
-    S.disc(hc.x - 9.2, eyeY + 3.8, 2.8, 1.6, 'rgba(240,150,140,0.4)');
-    S.disc(hc.x + 9.2, eyeY + 3.8, 2.8, 1.6, 'rgba(240,150,140,0.4)');
-    S.dot(hc.x + 1.2, eyeY + 4.0, 'rgba(200,140,100,0.8)');
-    S.limb(hc.x - 1.8, eyeY + 6.2, 0.9, hc.x + 1.8, eyeY + 6.0, 0.9, '#b8605a');
-    S.limb(hc.x - 4.4, eyeY + 8.6, 0.8, hc.x + 4.4, eyeY + 8.6, 0.8, 'rgba(215,165,130,0.3)');
-    // 앞머리 (가르마 + 부드러운 웨이브)
+    // 볼터치
+    S.disc(hc.x - 7.4, eyeY + 2.2, 2.2, 1.2, 'rgba(242,158,144,0.30)');
+    S.disc(hc.x + 7.4, eyeY + 2.2, 2.2, 1.2, 'rgba(242,158,144,0.30)');
+    // 코 (점 하나 + 콧방울 그늘)
+    S.dot(hc.x + 1.1, eyeY + 3.4, 'rgba(196,132,102,0.85)');
+    S.dot(hc.x + 0.4, eyeY + 3.4, 'rgba(255,246,234,0.5)');
+    // 입 (부드러운 미소)
+    S.dot(hc.x - 2.4, eyeY + 5.4, '#b8625a');
+    S.dot(hc.x - 1.2, eyeY + 5.9, '#b8625a');
+    S.dot(hc.x + 0.4, eyeY + 6.0, '#b8625a');
+    S.dot(hc.x + 1.8, eyeY + 5.6, '#b8625a');
+    S.dot(hc.x + 2.6, eyeY + 4.9, '#b8625a');
+    S.limb(hc.x - 1.1, eyeY + 6.2, 0.5, hc.x + 1.1, eyeY + 6.1, 0.5, 'rgba(230,172,148,0.6)');
+
+    // 앞머리 — 가르마 + 한쪽으로 흐르는 웨이브
     const by = hc.y;
     S.poly([
-      [hc.x - 14.2, by - 3.0], [hc.x - 13.2, by - 9.6], [hc.x - 8.2, by - 13.4],
-      [hc.x - 0.6, by - 14.2], [hc.x + 7.6, by - 13.2], [hc.x + 13.2, by - 9.2],
-      [hc.x + 14.4, by - 3.4], [hc.x + 12.4, by - 7.2], [hc.x + 9.4, by - 4.6],
-      [hc.x + 6.4, by - 8.6], [hc.x + 2.2, by - 4.2], [hc.x - 1.6, by - 9.0],
-      [hc.x - 5.2, by - 4.6], [hc.x - 8.4, by - 9.0], [hc.x - 11.4, by - 4.8]
+      [hc.x - 13.2, by + 3.4], [hc.x - 12.4, by - 7.4], [hc.x - 7.8, by - 11.8],
+      [hc.x - 0.8, by - 13.0], [hc.x + 6.8, by - 12.2], [hc.x + 12.0, by - 7.8],
+      [hc.x + 13.0, by + 3.0], [hc.x + 11.6, by - 3.8], [hc.x + 8.4, by - 5.8],
+      [hc.x + 4.8, by - 3.0], [hc.x + 0.8, by - 5.6], [hc.x - 3.2, by - 2.6],
+      [hc.x - 6.8, by - 5.4], [hc.x - 10.4, by - 2.8]
     ], (x, y) => {
-      const u = (x - hc.x) / 14;
-      const v = (y - (by - 14)) / 14;
-      return sdTone(HR, u * 0.5, (v - 0.4) * 1.05);
+      const u = (x - hc.x) / 13.2;
+      const v = (y - (by - 13.0)) / 14;
+      return sdTone(HR, u * 0.5, (v - 0.42) * 1.05);
     });
-    S.limb(hc.x - 9.4, by - 9.4, 1.2, hc.x - 5.2, by - 11.4, 1.2, 'rgba(165,115,74,0.65)');
-    S.limb(hc.x - 0.4, by - 12.0, 1.1, hc.x + 5.0, by - 11.4, 1.1, 'rgba(150,100,62,0.35)');
-    // 옆머리 웨이브
-    S.poly([[hc.x - 14.6, by - 3], [hc.x - 16, by + 4.4], [hc.x - 14.2, by + 13],
-            [hc.x - 10.6, by + 13.8], [hc.x - 10.2, by + 3], [hc.x - 11, by - 3]], (x, y) => {
-      const u = (x - (hc.x - 13)) / 3.6;
+    // 머리 결 하이라이트
+    S.limb(hc.x - 9.6, by - 7.8, 1.1, hc.x - 3.0, by - 10.6, 1.0, 'rgba(201,161,115,0.55)');
+    S.limb(hc.x + 0.6, by - 11.2, 1.0, hc.x + 7.2, by - 9.8, 0.9, 'rgba(201,161,115,0.42)');
+    S.limb(hc.x - 7.4, by - 3.8, 0.8, hc.x - 4.2, by - 6.6, 0.7, 'rgba(201,161,115,0.38)');
+    // 옆머리 (얼굴을 감싸는 웨이브)
+    S.poly([[hc.x - 14.0, by - 2.2], [hc.x - 15.2, by + 5.4], [hc.x - 13.6, by + 13.2],
+            [hc.x - 11.0, by + 13.6], [hc.x - 10.9, by + 3.8], [hc.x - 11.6, by - 2.2]], (x, y) => {
+      const u = (x - (hc.x - 13)) / 3.2;
       return sdTone(HR, u * 0.9, -0.3);
     });
-    S.poly([[hc.x + 14, by - 4], [hc.x + 15.8, by + 4], [hc.x + 14.2, by + 12.6],
-            [hc.x + 11, by + 13.4], [hc.x + 10.8, by + 2.6], [hc.x + 11.4, by - 4]], (x, y) => {
-      const u = (x - (hc.x + 13)) / 3.6;
-      return sdTone([HR[0], HR[1], '#7b4d2c', '#b98a5e'], u * 0.9, -0.3);
+    S.poly([[hc.x + 13.4, by - 2.8], [hc.x + 14.6, by + 4.6], [hc.x + 13.2, by + 11.6],
+            [hc.x + 11.4, by + 12.0], [hc.x + 11.2, by + 3.2], [hc.x + 11.8, by - 2.8]], (x, y) => {
+      const u = (x - (hc.x + 13)) / 2.8;
+      return sdTone([HR[1], HR[1], '#8a5c34', '#b98a5e'], u * 0.9, -0.3);
     });
-    // 땋은 머리 (왼쪽 어깨로 흐르는)
-    let bx = hc.x - 12.4, byy = hc.y + 9;
-    for (let i = 0; i < 7; i++) {
-      const w0 = 2.9 - i * 0.12;
-      S.disc(bx - i * 0.35 + sway * 0.3, byy + i * 2.9, w0, 1.9,
-        (nx, ny) => sdTone([HR[0], HR[1], '#8a5c36', '#c09166'], nx, ny));
-      if (i < 6) S.limb(bx - i * 0.35, byy + i * 2.9 + 1.2, 0.7, bx - (i + 1) * 0.35, byy + (i + 1) * 2.9 + 1.0, 0.6, 'rgba(70,40,20,0.5)');
-    }
-    S.disc(bx - 2.4, byy + 20.4, 1.5, 1.5, SDC.cream[2]);
-    S.dot(bx - 2.4, byy + 20.4, '#a8cfa8');
+    S.dot(hc.x - 13.2, by + 6.4, 'rgba(201,161,115,0.45)');
+    S.dot(hc.x + 13.0, by + 5.8, 'rgba(201,161,115,0.42)');
     // 잎 머리핀
-    S.disc(hc.x + 11.2, hc.y - 10.4, 2.6, 1.5, '#6f9e7a');
-    S.dot(hc.x + 10.2, hc.y - 11.0, '#cfe8c8');
+    S.disc(hc.x + 11.0, hc.y - 9.6, 2.6, 1.5, '#6f9e7a');
+    S.dot(hc.x + 10.0, hc.y - 10.2, '#cfe8c8');
+    S.dot(hc.x + 11.4, hc.y - 8.9, '#cfe8c8');
   } else {
-    /* ---------------- 상인 덕팔 ---------------- */
-    const HR = SDC.hairDeok;
-    const hc = { x: cx + 0.5, y: 29 + bob * 0.8 };
-    const hipY = 62 + bob;
-    const shY = 47 + bob;
-    const belly = 1.06 + breath * 0.35;
-    const skin = P4('#c08055', '#e0a878', '#f7cca4', '#ffe8cc');
+    /* ============================================================
+       상인 덕팔 — 초상화(portrait-deokpal.webp) 기반 재디자인
+         · 새까만 곱슬머리 + 이마가 훤한 헤어라인 + 구레나룻 컬
+         · 두꺼운 눈썹 · 큰 콧수염 · 넓은 미소 · 겹 턱
+         · 크림 셔츠(깃 벌어진) + 갈색 가죽 조끼(남색 안감·가죽 끈)
+         · 금화가 담긴 허리 주머니 · 손랜턴 · 통통한 배
+       ============================================================ */
+    const HR = P4('#0d0a07', '#1b1510', '#2b231a', '#463a2c');
+    const skin = P4('#a86a45', '#d0925f', '#eebc93', '#ffe2c6');
+    const shirt = P4('#b4a98c', '#d5cbae', '#efe6cc', '#fffbe9');
+    const vest = P4('#281809', '#432814', '#63401f', '#8a5c30');
+    const lining = '#33405f';
+    const hc = { x: cx + 0.4, y: 26.0 + bob * 0.8 };
+    const shY = 46 + bob;
+    const hipY = 64.5 + bob;
+    const belly = 1.0 + breath * 0.28;
 
-    /* 다리 */
-    S.limb(cx - 6, hipY - 2, 5.4, cx - 6.6, gY - 8, 4.6, (tt, ss) => sdToneS(SDC.pantsB, ss));
-    S.limb(cx - 6.6, gY - 8, 4.6, cx - 6.6, gY - 2, 4.0, (tt, ss) => sdToneS(SDC.bootB, ss));
-    S.poly([[cx - 11.4, gY - 3.4], [cx - 1.8, gY - 3.4], [cx - 2.2, gY - 0.6], [cx - 11.4, gY - 0.6]], (x, y) => sdTone(SDC.bootB, 0.2, 0.4));
-    S.limb(cx + 6, hipY - 2, 5.4, cx + 6.6, gY - 8, 4.6, (tt, ss) => sdToneS(SDC.pants, ss));
-    S.limb(cx + 6.6, gY - 8, 4.6, cx + 6.6, gY - 2, 4.0, (tt, ss) => sdToneS(SDC.boot, ss));
-    S.poly([[cx + 1.8, gY - 3.4], [cx + 11.6, gY - 3.4], [cx + 11.2, gY - 0.6], [cx + 2.2, gY - 0.6]], (x, y) => sdTone(SDC.boot, 0.2, 0.4));
-    S.rect(cx - 11.6, gY - 1.0, 23, 1.0, 'rgba(26,14,6,0.5)');
+    /* ---- 다리 / 장화 (짧고 두툼) ---- */
+    S.limb(cx - 5.2, hipY - 3, 5.8, cx - 5.8, gY - 9, 5.0, (tt, ss) => sdToneS(['#332716', '#4a3a22', '#66512f', '#84703f'], ss));
+    S.limb(cx + 5.2, hipY - 3, 5.8, cx + 5.8, gY - 9, 5.0, (tt, ss) => sdToneS(['#2f2416', '#4a3a22', '#66512f', '#84703f'], ss));
+    S.limb(cx - 5.8, gY - 9, 5.0, cx - 5.8, gY - 3, 4.6, (tt, ss) => sdToneS(SDC.bootB, ss));
+    S.limb(cx + 5.8, gY - 9, 5.0, cx + 5.8, gY - 3, 4.6, (tt, ss) => sdToneS(SDC.boot, ss));
+    S.poly([[cx - 11.4, gY - 3.6], [cx - 1.6, gY - 3.6], [cx - 2.0, gY - 0.4], [cx - 11.6, gY - 0.4]],
+      (x, y) => sdTone(SDC.bootB, 0.2, 0.5));
+    S.poly([[cx + 1.6, gY - 3.6], [cx + 11.6, gY - 3.6], [cx + 11.4, gY - 0.4], [cx + 2.0, gY - 0.4]],
+      (x, y) => sdTone(SDC.boot, 0.2, 0.5));
+    S.rect(cx - 11.6, gY - 1.2, 23.2, 0.9, 'rgba(26,14,6,0.45)');
 
-    /* 배 (셔츠) */
-    S.poly(sdOvalPts(cx, hipY - 8, 13.4, 12.6 * belly, 30, 0.1), (nx, ny) => sdTone([SDC.cream[0], SDC.cream[1], '#fbf6e6', '#ffffff'], nx * 0.95, ny * 0.8));
-    /* 조끼 (가죽) — 몸통 전체를 덮고 가운데 셔츠 V를 위에 얹는다 */
-    S.poly([[cx - 12.8, shY + 0.8], [cx + 12.8, shY + 0.8], [cx + 11.6, hipY + 2.4], [cx - 11.6, hipY + 2.4]], (x, y) => {
-      const u = (x - cx) / 12.8;
-      const v = (y - shY) / 20;
-      return sdTone([SDC.leather[0], SDC.leather[1], '#6f4526', '#92603a'], u * 0.95, (v - 0.45) * 1.1);
+    /* ---- 배 (크림 셔츠) ---- */
+    S.disc(cx, hipY - 7.6, 16.2, 11.2 * belly, (nx, ny) => sdTone(shirt, nx * 0.95, ny * 0.75));
+    // 셔츠 주름 (배 위)
+    S.limb(cx - 10.4, hipY - 10, 0.8, cx - 11.6, hipY - 2, 0.8, 'rgba(150,138,108,0.4)');
+    S.limb(cx + 10.6, hipY - 9, 0.8, cx + 11.8, hipY - 2, 0.8, 'rgba(150,138,108,0.32)');
+
+    /* ---- 가죽 조끼 (양쪽 앞자락 + 남색 안감) ---- */
+    // 왼쪽 앞자락 (가슴 V에서 배 위로 여며짐)
+    S.poly([[cx - 13.8, shY + 0.4], [cx - 5.4, shY + 0.4], [cx - 1.2, hipY - 10],
+            [cx - 2.4, hipY + 0.8], [cx - 14.6, hipY + 0.8]], (x, y) => {
+      const u = (x - (cx - 9)) / 6;
+      const v = (y - shY) / 22;
+      return sdTone(vest, u * 0.95, (v - 0.45) * 1.1);
     });
-    // 조끼 어깨 하이라이트 / 밑단 그늘
-    S.limb(cx - 12, shY + 1.6, 1.2, cx - 2, shY + 1.4, 1.2, 'rgba(170,120,74,0.45)');
-    S.limb(cx + 12, shY + 1.6, 1.2, cx + 2, shY + 1.4, 1.2, 'rgba(170,120,74,0.35)');
-    S.rect(cx - 11.8, hipY - 1.4, 23.6, 1.4, 'rgba(40,22,10,0.5)');
-    /* 가운데 셔츠 V (크림) */
-    S.poly([[cx - 4.4, shY - 0.2], [cx + 4.4, shY - 0.2], [cx + 2.8, hipY - 3],
-            [cx + 1.0, hipY + 1.6], [cx - 1.0, hipY + 1.6], [cx - 2.8, hipY - 3]],
-      (x, y) => {
-        const u = (x - cx) / 4.4;
-        const v = (y - shY) / 18;
-        return sdTone([SDC.cream[0], SDC.cream[1], '#fbf6e6', '#ffffff'], u * 0.9, (v - 0.35) * 0.9);
-      });
-    // 셔츠 단추
-    for (let i = 0; i < 3; i++) S.dot(cx, shY + 6 + i * 6, '#c9c0a3');
-    // 조끼 끈 (V 양옆)
+    // 오른쪽 앞자락
+    S.poly([[cx + 5.4, shY + 0.4], [cx + 13.8, shY + 0.4], [cx + 14.6, hipY + 0.8],
+            [cx + 2.4, hipY + 0.8], [cx + 1.2, hipY - 10]], (x, y) => {
+      const u = (x - (cx + 9)) / 6;
+      const v = (y - shY) / 22;
+      return sdTone(vest, u * 0.95, (v - 0.45) * 1.1);
+    });
+    // 남색 안감 테 (V 안쪽)
+    S.limb(cx - 5.4, shY + 0.6, 1.3, cx - 1.2, hipY - 10, 1.2, lining);
+    S.limb(cx + 5.4, shY + 0.6, 1.3, cx + 1.2, hipY - 10, 1.2, lining);
+    S.limb(cx - 5.0, shY + 1.0, 0.7, cx - 1.6, hipY - 10.4, 0.7, '#4a5c86');
+    S.limb(cx + 5.0, shY + 1.0, 0.7, cx + 1.6, hipY - 10.4, 0.7, '#4a5c86');
+    // 여며진 조끼 앞선 (배 위 세로 박음질)
+    S.limb(cx, hipY - 9.6, 0.8, cx, hipY + 0.8, 0.8, 'rgba(58,32,14,0.55)');
+    // 조끼 어깨 캡 (팔 위를 덮는 어깨선)
+    S.disc(cx - 12.4, shY + 2.2, 4.4, 3.6, (nx, ny) => sdTone(vest, nx * 0.9, ny * 0.8));
+    S.disc(cx + 12.4, shY + 2.2, 4.4, 3.6, (nx, ny) => sdTone(vest, nx * 0.9, ny * 0.8));
+    S.limb(cx - 14.4, shY + 1.4, 1.0, cx - 10.4, shY + 1.2, 1.0, 'rgba(176,124,72,0.5)');
+    S.limb(cx + 14.4, shY + 1.4, 1.0, cx + 10.4, shY + 1.2, 1.0, 'rgba(176,124,72,0.45)');
+    // 조끼 어깨 하이라이트 · 밑단 그늘
+    S.limb(cx - 13, shY + 1.8, 1.3, cx - 6.4, shY + 1.4, 1.2, 'rgba(176,124,72,0.5)');
+    S.limb(cx + 13, shY + 1.8, 1.3, cx + 6.4, shY + 1.4, 1.2, 'rgba(176,124,72,0.42)');
+    S.rect(cx - 14.6, hipY + 0.6, 29.2, 1.2, 'rgba(34,18,8,0.5)');
+    // 가죽 끈 (조끼 앞선 스티치)
     for (let i = 0; i < 4; i++) {
-      S.limb(cx - 6.6, shY + 3.4 + i * 4.6, 0.8, cx - 4.4, shY + 4.6 + i * 4.6, 0.8, '#e4d6b4');
-      S.limb(cx + 6.6, shY + 3.4 + i * 4.6, 0.8, cx + 4.4, shY + 4.6 + i * 4.6, 0.8, '#e4d6b4');
+      const ly = shY + 5.6 + i * 4.4;
+      S.dot(cx - 2.6, ly, '#d8c49e');
+      S.dot(cx + 1.6, ly, '#d8c49e');
     }
-    // 조끼 깃
-    S.poly([[cx - 4.8, shY - 0.4], [cx - 2.4, shY - 0.2], [cx - 2.2, hipY - 2], [cx - 4.2, hipY - 2]], '#8a5a34');
-    S.poly([[cx + 4.8, shY - 0.4], [cx + 2.4, shY - 0.2], [cx + 2.2, hipY - 2], [cx + 4.2, hipY - 2]], '#8a5a34');
-    /* 앞치마 */
-    S.poly([[cx - 8.2, hipY - 5], [cx + 8.2, hipY - 5], [cx + 9.6, gY - 6], [cx - 9.8, gY - 6]], (x, y) => {
-      const u = (x - cx) / 10.4;
-      const v = (y - hipY) / 22;
-      return sdTone(['#8a7f5c', '#b3a97f', '#ded4b2', '#f5efd6'], u * 0.95, (v - 0.3) * 0.9);
-    });
-    S.rect(cx - 9.8, gY - 7, 19.2, 1.4, '#8a7f5c');
-    /* 벨트 + 주머니 */
-    S.rect(cx - 10.4, hipY - 6, 20.8, 3.6, SDC.belt[2]);
-    S.rect(cx - 10.4, hipY - 6, 20.8, 1.3, SDC.belt[3]);
-    S.rect(cx - 10.4, hipY - 3, 20.8, 1.0, SDC.belt[0]);
-    S.disc(cx + 8.2, hipY - 1.6, 4.8, 4.8, (nx, ny) => sdTone([SDC.leather[0], SDC.leather[1], '#8a5a34', '#ac7c4e'], nx, ny));
-    S.disc(cx + 8.2, hipY - 2.4, 2.4, 2.2, 'rgba(240,210,120,0.6)');
-    S.dot(cx + 7.2, hipY - 3.4, '#ffe9a0');
-    S.dot(cx + 9.0, hipY - 2.2, '#ffe9a0');
+    // 셔츠 깃 (벌어진 크림 깃)
+    S.poly([[cx - 5.4, shY + 0.6], [cx - 1.6, shY + 1.2], [cx - 2.4, shY + 6.4], [cx - 6.2, shY + 4.0]],
+      (x, y) => sdTone(['#c4b997', '#e2d8ba', '#f7f0d8', '#fffdf0'], 0, 0.3));
+    S.poly([[cx + 5.4, shY + 0.6], [cx + 1.6, shY + 1.2], [cx + 2.4, shY + 6.4], [cx + 6.2, shY + 4.0]],
+      (x, y) => sdTone(['#c4b997', '#e2d8ba', '#f7f0d8', '#fffdf0'], 0, 0.3));
+    // 벌어진 깃 사이의 가슴 (살색)
+    S.poly([[cx - 2.4, shY + 1.2], [cx + 2.4, shY + 1.2], [cx + 1.4, shY + 6.4], [cx - 1.4, shY + 6.4]],
+      (x, y) => sdTone(['#c08055', '#dfa878', '#f5cba2', '#ffe6c8'], 0, 0.2));
+    // 셔츠 단추 (V 안쪽)
+    S.dot(cx, shY + 7.6, '#a89a74');
+    S.dot(cx, shY + 10.0, '#a89a74');
 
-    /* 팔 */
-    // 왼팔 (랜턴)
-    const handL = { x: cx - 16.2, y: hipY - 2 + breath * 0.4 };
-    S.limb(cx - 12.2, shY + 2, 4.6, cx - 15.2, hipY - 13, 3.7, (tt, ss) => sdToneS(['#b3a98c', '#cfc5a8', '#e8dfc4', '#fbf6e6'], ss));
-    S.limb(cx - 15.2, hipY - 13, 3.5, handL.x, handL.y, 2.9, (tt, ss) => sdToneS(skin, ss));
-    S.disc(handL.x, handL.y + 1.4, 3.5, 3.5, (nx, ny) => sdTone(skin, nx, ny));
+    /* ---- 금화 주머니 (가슴 왼쪽) ---- */
+    S.limb(cx - 10.2, shY + 1.2, 1.5, cx - 8.4, shY + 8.0, 1.4, '#4a2e18');
+    S.disc(cx - 8.6, shY + 11.2, 5.2, 4.4, (nx, ny) => sdTone(['#4a2c18', '#6d4526', '#8f5f34', '#b07f4c'], nx, ny));
+    S.limb(cx - 11.6, shY + 8.4, 2.0, cx - 5.6, shY + 8.0, 2.0, '#3a2114');
+    S.limb(cx - 11.4, shY + 8.2, 0.7, cx - 5.8, shY + 7.8, 0.7, '#d8b06a');
+    // 금화
+    S.disc(cx - 9.6, shY + 8.6, 1.7, 1.4, (nx, ny) => sdTone(SDC.gold, nx, ny));
+    S.disc(cx - 7.8, shY + 8.0, 1.5, 1.2, (nx, ny) => sdTone(SDC.gold, nx, ny));
+    S.dot(cx - 10.0, shY + 8.2, '#fff6b8');
+    S.dot(cx - 8.2, shY + 7.6, '#fff6b8');
+
+    /* ---- 벨트 ---- */
+    S.rect(cx - 14.2, hipY - 1.6, 28.4, 3.0, SDC.belt[1]);
+    S.rect(cx - 14.2, hipY - 1.6, 28.4, 0.9, SDC.belt[2]);
+    S.rect(cx - 14.2, hipY + 0.9, 28.4, 0.7, SDC.belt[0]);
+    S.disc(cx + 4.6, hipY - 0.2, 2.4, 2.0, (nx, ny) => sdTone(SDC.gold, nx, ny));
+    S.rect(cx + 4.2, hipY - 0.9, 1.1, 1.6, '#8f6410');
+
+    /* ---- 팔 ---- */
+    // 오른팔 (화면 왼쪽) — 랜턴을 든 손
+    const handL = { x: cx - 17.0, y: hipY - 8.4 + breath * 0.4 };
+    S.limb(cx - 12.6, shY + 2.6, 3.9, cx - 15.0, hipY - 15.0, 3.3, (tt, ss) => sdToneS(shirt, ss));
+    // 걷어 올린 소매 끝
+    S.limb(cx - 14.6, hipY - 15.6, 3.3, cx - 15.2, hipY - 13.4, 3.2, '#cdc2a0');
+    S.limb(cx - 15.2, hipY - 13.6, 3.0, handL.x, handL.y - 2.6, 2.8, (tt, ss) => sdToneS(skin, ss));
+    S.disc(handL.x, handL.y, 3.2, 3.2, (nx, ny) => sdTone(skin, nx, ny));
     // 랜턴
-    const lx = handL.x - 1.6, ly = handL.y + 9.4;
-    S.limb(handL.x - 0.4, handL.y + 2.4, 0.9, lx + 2, ly - 4.4, 0.8, '#6b4324');
-    S.rect(lx - 2.8, ly - 4.4, 6, 1.8, '#8a6134');
-    S.rect(lx - 3.1, ly - 2.6, 6.6, 5.2, 'rgba(120,90,40,0.4)');
-    S.rect(lx - 2.4, ly - 2.2, 5.4, 4.4, 'rgba(255,214,120,' + (0.6 + 0.22 * Math.sin(t * 4)).toFixed(2) + ')');
-    S.disc(lx + 0.4, ly, 1.7, 2.0, 'rgba(255,250,210,0.95)');
-    S.rect(lx - 2.8, ly + 2.4, 6, 1.6, '#6b4324');
-    S.dot(lx - 1.4, ly - 0.6, 'rgba(255,255,255,0.85)');
-    // 오른팔
-    const handR = { x: cx + 17.0, y: hipY - 4 - breath * 0.3 };
-    S.limb(cx + 12.2, shY + 2, 4.6, cx + 15.6, hipY - 13, 3.7, (tt, ss) => sdToneS(['#b3a98c', '#cfc5a8', '#e8dfc4', '#fbf6e6'], ss));
-    S.limb(cx + 15.6, hipY - 13, 3.5, handR.x, handR.y, 2.9, (tt, ss) => sdToneS(skin, ss));
-    S.disc(handR.x, handR.y + 1.4, 3.5, 3.5, (nx, ny) => sdTone(skin, nx, ny));
-    S.dot(handR.x + 2.2, handR.y - 0.6, skin[3]);
-    // 소매 걷은 부분
-    S.limb(cx - 14.8, hipY - 15, 3.9, cx - 15.1, hipY - 12.4, 3.7, '#d8cfae');
-    S.limb(cx + 15.2, hipY - 15, 3.9, cx + 15.5, hipY - 12.4, 3.7, '#d8cfae');
+    const lx = handL.x - 0.8, ly = handL.y + 8.6;
+    S.limb(handL.x - 0.2, handL.y + 2.6, 0.9, lx + 1.6, ly - 4.2, 0.8, '#6b4324');
+    S.rect(lx - 2.8, ly - 4.2, 6.0, 2.0, '#8a6134');
+    S.rect(lx - 3.2, ly - 2.2, 6.8, 5.4, '#5c3b1c');
+    S.rect(lx - 2.4, ly - 1.8, 5.4, 4.4, 'rgba(255,212,120,' + (0.66 + 0.2 * Math.sin(t * 4)).toFixed(2) + ')');
+    S.disc(lx + 0.4, ly + 0.4, 1.7, 2.1, 'rgba(255,250,214,0.95)');
+    S.rect(lx - 2.8, ly + 3.2, 6.0, 1.6, '#6b4324');
+    S.dot(lx - 1.3, ly - 0.4, 'rgba(255,255,255,0.85)');
+    // 왼팔 (화면 오른쪽) — 허리 옆에서 손을 살짝 든 인사
+    const handR = { x: cx + 17.2, y: hipY - 9.6 + breath * 0.3 };
+    S.limb(cx + 12.6, shY + 2.6, 3.9, cx + 15.2, hipY - 15.0, 3.3, (tt, ss) => sdToneS(shirt, ss));
+    S.limb(cx + 14.8, hipY - 15.6, 3.3, cx + 15.4, hipY - 13.4, 3.2, '#cdc2a0');
+    S.limb(cx + 15.4, hipY - 13.6, 3.0, handR.x, handR.y - 1.6, 2.8, (tt, ss) => sdToneS(skin, ss));
+    S.disc(handR.x, handR.y, 3.2, 3.2, (nx, ny) => sdTone(skin, nx, ny));
+    S.dot(handR.x + 2.0, handR.y - 1.6, skin[3]);
 
-    /* 목 / 얼굴 */
-    S.limb(cx, shY - 2.2, 3.4, cx, shY + 1.4, 4.0, (tt, ss) => sdToneS(skin, ss));
-    // 머리카락 뒤
-    S.poly(sdOvalPts(hc.x, hc.y - 1.4, 15.4, 14.2, 30, 0.08), (nx, ny) => sdTone(HR, nx, ny));
-    // 얼굴 (넓고 볼살)
-    S.poly(sdOvalPts(hc.x, hc.y + 0.8, 12.8, 11.6, 30, 0.16), (nx, ny) => sdTone(skin, nx, ny));
-    S.disc(hc.x - 9.6, hc.y + 4.4, 3.6, 2.8, 'rgba(226,146,120,0.3)');
-    S.disc(hc.x + 9.6, hc.y + 4.4, 3.6, 2.8, 'rgba(226,146,120,0.3)');
+    /* ---- 목 / 얼굴 ---- */
+    S.limb(cx + 0.4, shY - 2.6, 3.6, cx + 0.4, shY + 1.6, 4.4, (tt, ss) => sdToneS(skin, ss));
+    // 뒷머리
+    S.disc(hc.x, hc.y - 0.8, 14.0, 12.8, (nx, ny) => sdTone(HR, nx, ny));
+    // 얼굴 (넓고 볼살 많은)
+    S.poly(sdOvalPts(hc.x, hc.y + 1.8, 13.0, 12.0, 32, 0.08), (x, y) => {
+      const nx = (x - hc.x) / 13.0, ny = (y - (hc.y + 1.8)) / 12.0;
+      if (ny > 0.74 || nx < -0.84 || nx > 0.84) return skin[1];
+      return skin[2];
+    });
+    // 겹 턱
+    S.disc(hc.x, hc.y + 11.8, 7.6, 4.2, (nx, ny) => sdTone(skin, nx * 0.8, ny * 0.9));
+    S.limb(hc.x - 5.2, hc.y + 10.2, 0.8, hc.x + 5.2, hc.y + 10.2, 0.8, 'rgba(168,106,69,0.32)');
+    // 볼
+    S.disc(hc.x - 10.2, hc.y + 5.2, 3.4, 2.8, 'rgba(226,140,110,0.32)');
+    S.disc(hc.x + 10.2, hc.y + 5.2, 3.4, 2.8, 'rgba(226,140,110,0.32)');
     // 귀
-    S.disc(hc.x - 13, hc.y + 2.6, 3.0, 3.4, (nx, ny) => sdTone(skin, nx, ny));
-    S.disc(hc.x + 13, hc.y + 2.6, 3.0, 3.4, (nx, ny) => sdTone(skin, nx, ny));
-    // 눈
-    const eyeY = hc.y + 3.0;
+    S.disc(hc.x - 12.8, hc.y + 3.4, 2.8, 3.2, (nx, ny) => sdTone(skin, nx, ny));
+    S.disc(hc.x + 12.8, hc.y + 3.4, 2.8, 3.2, (nx, ny) => sdTone(skin, nx, ny));
+
+    // 눈 (웃는 눈매의 갈색 눈)
+    const eyeY = hc.y + 3.4;
     for (let e = 0; e < 2; e++) {
-      const ex = hc.x + (e === 0 ? -5.6 : 5.6);
+      const ex = hc.x + (e === 0 ? -6.0 : 6.0);
       if (blinking) {
-        S.limb(ex - 3.2, eyeY + 0.8, 1.1, ex + 3.2, eyeY + 0.8, 1.1, '#2a1a10');
-        S.dot(ex + 3.7, eyeY + 0.4, '#2a1a10');
+        S.limb(ex - 3.0, eyeY + 0.9, 1.1, ex + 3.0, eyeY + 0.7, 1.1, '#2a1a10');
+        S.dot(ex + 3.2, eyeY + 0.1, '#2a1a10');
+        S.limb(ex - 3.4, eyeY - 3.6, 1.3, ex + 3.2, eyeY - 4.0, 1.3, '#1b1510');
         continue;
       }
-      S.disc(ex, eyeY, 3.8, 3.8, '#33241a');
-      S.disc(ex, eyeY, 3.2, 3.2, (nx, ny) => (ny < -0.5 ? '#f0e4d8' : '#fffdf8'));
-      S.disc(ex + 0.1, eyeY + 0.3, 2.2, 2.5, (nx, ny) => (nx > 0.4 ? '#4a3524' : '#6a4c34'));
-      S.disc(ex + 0.1, eyeY + 0.4, 1.2, 1.6, '#221812');
-      S.disc(ex - 0.9, eyeY - 1.0, 1.2, 1.2, '#ffffff');
-      S.limb(ex - 3.4, eyeY - 2.6, 1.2, ex + 3.4, eyeY - 2.8, 1.2, '#2a1a10');
-      // 굵은 눈썹
-      S.limb(ex - 3.6, eyeY - 5.0, 1.2, ex + 3.2, eyeY - 5.6, 1.2, HR[2]);
+      S.disc(ex, eyeY + 0.2, 2.7, 2.7, (nx, ny) => (ny < -0.6 ? '#f0e4d6' : '#fffdf8'));
+      S.limb(ex - 2.2, eyeY + 2.3, 0.6, ex + 2.2, eyeY + 2.1, 0.6, 'rgba(140,86,56,0.4)');
+      S.disc(ex + 0.1, eyeY + 0.3, 1.75, 2.2, (nx, ny) => (ny < -0.55 ? '#7a4a22' : (nx > 0.3 ? '#a06a30' : '#c08a44')));
+      S.disc(ex + 0.1, eyeY + 0.4, 0.9, 1.2, '#241408');
+      S.disc(ex - 0.8, eyeY - 1.0, 1.0, 1.1, '#ffffff');
+      // 위 눈꺼풀 + 굵은 눈썹
+      S.rect(ex - 3.2, Math.round(eyeY) - 3, 6.5, 1, '#2a1a10');
+      S.dot(ex + 3.4, eyeY - 2.2, '#2a1a10');
+      S.rect(ex - 3.2, Math.round(eyeY) - 5, 6.0, 1, '#2b231a');
+      // 웃음 주름
+      S.limb(ex + 3.4, eyeY + 1.2, 0.7, ex + 4.4, eyeY + 2.0, 0.6, 'rgba(168,106,69,0.5)');
     }
-    // 코
-    S.disc(hc.x + 1.4, eyeY + 3.6, 2.8, 2.4, (nx, ny) => sdTone(skin, nx, ny));
-    S.disc(hc.x + 1.4, eyeY + 3.2, 1.4, 1.1, 'rgba(190,120,84,0.55)');
-    // 콧수염
-    S.poly([[hc.x - 7.0, eyeY + 5.0], [hc.x - 1.4, eyeY + 4.6], [hc.x, eyeY + 5.8],
-            [hc.x + 1.4, eyeY + 4.6], [hc.x + 7.0, eyeY + 5.0], [hc.x + 5.4, eyeY + 7.4],
-            [hc.x, eyeY + 7.8], [hc.x - 5.4, eyeY + 7.4]], (x, y) => {
-      const u = (x - hc.x) / 7;
-      return sdTone(['#0e0a07', '#1e1710', '#2e241b', '#4a3c31'], u * 0.5, -0.3);
+    // 코 (크고 둥근 코)
+    S.disc(hc.x + 1.6, eyeY + 3.8, 3.4, 3.0, (nx, ny) => sdTone(skin, nx * 0.8, ny * 0.8));
+    S.disc(hc.x + 1.6, eyeY + 3.4, 1.8, 1.3, 'rgba(196,124,86,0.5)');
+    S.dot(hc.x + 0.4, eyeY + 4.6, 'rgba(150,86,58,0.65)');
+    S.dot(hc.x + 2.8, eyeY + 4.6, 'rgba(150,86,58,0.55)');
+    // 콧수염 (큰 팔자 · 끝이 말린)
+    S.poly([[hc.x - 8.8, eyeY + 4.8], [hc.x - 4.2, eyeY + 4.4], [hc.x, eyeY + 5.4],
+            [hc.x + 4.2, eyeY + 4.4], [hc.x + 8.8, eyeY + 4.8], [hc.x + 8.4, eyeY + 7.4],
+            [hc.x + 4.4, eyeY + 8.2], [hc.x, eyeY + 7.6], [hc.x - 4.4, eyeY + 8.2],
+            [hc.x - 8.4, eyeY + 7.4]], (x, y) => {
+      const u = (x - hc.x) / 8.8;
+      const v = (y - eyeY) / 9;
+      return sdTone(['#0b0805', '#171009', '#2c231a', '#4a3c2e'], u * 0.5, (v - 0.55) * 1.2);
     });
-    // 미소 (입)
-    S.limb(hc.x - 3.0, eyeY + 8.6, 1.1, hc.x + 3.0, eyeY + 8.4, 1.1, '#8a4a40');
-    S.dot(hc.x - 3.4, eyeY + 8.2, '#8a4a40');
-    S.dot(hc.x + 3.4, eyeY + 8.0, '#8a4a40');
-    S.limb(hc.x - 4.8, eyeY + 10.2, 0.8, hc.x + 4.8, eyeY + 10.2, 0.8, 'rgba(200,140,110,0.35)');
-    // 곱슬머리 (앞)
+    // 말린 수염 끝
+    S.limb(hc.x - 7.8, eyeY + 8.0, 1.9, hc.x - 9.2, eyeY + 5.6, 1.4, '#171009');
+    S.limb(hc.x + 7.8, eyeY + 8.0, 1.9, hc.x + 9.2, eyeY + 5.6, 1.4, '#171009');
+    S.limb(hc.x - 5.8, eyeY + 5.2, 0.9, hc.x + 5.8, eyeY + 5.2, 0.9, 'rgba(88,70,52,0.5)');
+    // 입 (크게 웃는 입)
+    S.poly([[hc.x - 2.8, eyeY + 8.2], [hc.x + 2.8, eyeY + 8.2], [hc.x + 2.0, eyeY + 9.6],
+            [hc.x - 2.0, eyeY + 9.6]], (x, y) => sdTone(['#5d211c', '#7d2f26', '#a8433a', '#d07060'], (x - hc.x) / 3, (y - eyeY) / 10));
+    S.rect(hc.x - 1.6, eyeY + 8.2, 3.2, 0.7, '#fff6ec');
+    S.limb(hc.x - 2.4, eyeY + 9.8, 0.8, hc.x + 2.4, eyeY + 9.6, 0.8, '#a8554c');
+
+    // 곱슬머리 (앞) — 이마가 훤한 헤어라인
     const by = hc.y;
     S.poly([
-      [hc.x - 14.4, by - 4.0], [hc.x - 13.4, by - 10.0], [hc.x - 8.4, by - 14.0],
-      [hc.x - 0.6, by - 14.6], [hc.x + 8.0, by - 13.6], [hc.x + 13.6, by - 9.6],
-      [hc.x + 14.6, by - 4.4], [hc.x + 12.4, by - 7.6], [hc.x + 9.6, by - 5.4],
-      [hc.x + 6.2, by - 9.2], [hc.x + 2.2, by - 5.0], [hc.x - 1.8, by - 9.6],
-      [hc.x - 5.4, by - 5.2], [hc.x - 8.6, by - 9.6], [hc.x - 11.6, by - 5.4]
+      [hc.x - 14.2, by + 2.2], [hc.x - 13.4, by - 8.0], [hc.x - 8.4, by - 12.4],
+      [hc.x - 0.6, by - 13.4], [hc.x + 8.0, by - 12.4], [hc.x + 13.6, by - 8.2],
+      [hc.x + 14.4, by + 2.0], [hc.x + 12.8, by - 5.6], [hc.x + 9.6, by - 3.2],
+      [hc.x + 6.4, by - 7.4], [hc.x + 2.0, by - 4.6], [hc.x - 2.4, by - 7.8],
+      [hc.x - 6.4, by - 4.4], [hc.x - 10.0, by - 7.2], [hc.x - 12.6, by - 3.4]
     ], (x, y) => {
-      const u = (x - hc.x) / 14;
-      const v = (y - (by - 14.6)) / 14;
-      return sdTone(HR, u * 0.5, (v - 0.4) * 1.0);
+      const u = (x - hc.x) / 14.2;
+      const v = (y - (by - 13.4)) / 14;
+      return sdTone(HR, u * 0.5, (v - 0.42) * 1.0);
     });
-    // 곱슬 컬
-    S.disc(hc.x - 7.4, hc.y - 8.6, 3.0, 2.0, 'rgba(52,40,30,0.45)');
-    S.disc(hc.x + 4.6, hc.y - 9.8, 2.6, 1.8, 'rgba(52,40,30,0.35)');
-    S.limb(hc.x - 11, hc.y - 10.6, 0.9, hc.x - 4.4, hc.y - 13.4, 0.9, 'rgba(70,52,38,0.5)');
-    S.disc(hc.x - 12.8, hc.y - 1.8, 2.4, 2.8, (nx, ny) => sdTone(HR, nx, ny));
-    S.disc(hc.x + 13.0, hc.y - 1.6, 2.4, 2.8, (nx, ny) => sdTone(HR, nx, ny));
+    // 곱슬 컬 (이마 위 · 관자놀이)
+    S.disc(hc.x - 7.0, by - 8.4, 3.2, 2.2, (nx, ny) => sdTone([HR[1], HR[2], '#3a3024', '#5d5040'], nx, ny));
+    S.disc(hc.x + 3.4, by - 9.6, 3.0, 2.0, (nx, ny) => sdTone([HR[1], HR[2], '#3a3024', '#5d5040'], nx, ny));
+    S.disc(hc.x + 9.8, by - 5.6, 2.6, 2.0, (nx, ny) => sdTone([HR[1], HR[2], '#3a3024', '#5d5040'], nx, ny));
+    S.limb(hc.x - 11.0, by - 10.0, 0.9, hc.x - 4.6, by - 12.2, 0.9, 'rgba(93,80,64,0.45)');
+    // 구레나룻 컬
+    S.disc(hc.x - 13.4, by + 3.6, 2.6, 3.2, (nx, ny) => sdTone(HR, nx, ny));
+    S.disc(hc.x + 13.6, by + 3.4, 2.6, 3.2, (nx, ny) => sdTone(HR, nx, ny));
+    S.disc(hc.x - 13.8, by + 1.0, 2.0, 2.2, (nx, ny) => sdTone([HR[1], HR[2], '#3a3024', '#5d5040'], nx, ny));
+    S.disc(hc.x + 14.0, by + 0.8, 2.0, 2.2, (nx, ny) => sdTone([HR[1], HR[2], '#3a3024', '#5d5040'], nx, ny));
   }
-
   S.outline(SDC.dark, 1, 1);
   S.meta = { cx: cx };
   return S;

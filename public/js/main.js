@@ -141,6 +141,21 @@ const Game = {
   update(dt) {
     /* BGM — 맵/상황 트랙 선택 · 연출 덕킹 · 스케줄링 */
     this.updateBGM(dt);
+
+    /* 대화 모달(NPC · 모닥불)이 열려 있으면 Space는 '대사 넘기기' 전용.
+       점프·공격 입력이 게임으로 새어 나가지 않도록 여기서 먼저 소비한다. */
+    if (UI.dialogOpen()) {
+      if (Input.pressed('attack') || Input.pressed('skill') || Input.pressed('interact')) {
+        Input.justDown.delete('attack'); Input.down.delete('attack');
+        Input.justDown.delete('skill'); Input.down.delete('skill');
+        Input.justDown.delete('interact'); Input.down.delete('interact');
+      }
+      if (Input.pressed('jump')) {
+        Input.justDown.delete('jump');
+        Input.down.delete('jump');
+        UI.dialogNext();
+      }
+    }
     // UI 창
     if (Input.pressed('stats') && UI.panel !== 'shop' && UI.panel !== 'healer' && UI.panel !== 'death' && UI.panel !== 'craft') {
       UI.openStats();
@@ -160,7 +175,7 @@ const Game = {
     if (UI.panel === 'stats' && Input.pressed('close')) UI.closePanel();
     if (UI.panel === 'dex' && Input.pressed('close')) UI.closePanel();
     if (UI.panel === 'job' && Input.pressed('close')) UI.closePanel();
-    if (UI.panel === 'campfire' && Input.pressed('close')) UI.closePanel();
+    if (UI.panel && UI.panel !== 'death' && Input.pressed('close')) UI.closePanel();
     // 요리 섭취는 창이 열려 있어도 가능 (3 키)
     if (Input.pressed('food') && !this.player.dead && this.player.buffs && this.fish.state === 'idle') this.useFood();
 
