@@ -1777,8 +1777,8 @@ const Game = {
         this.drawNameTag(ctx, this.player.x - cam.x, this.player.y);
       } else if (r.kind === 'pet') {
         shadow(this.pet.x, this.pet.y, 10);
-        Art.drawPet(ctx, this.pet.x - cam.x, this.pet.y, this.pet, this.time);
-        this.drawPetTag(ctx, this.pet.x - cam.x, this.pet.y, this.pet);
+        const petDrawOffsetY = Art.drawPet(ctx, this.pet.x - cam.x, this.pet.y, this.pet, this.time) || 0;
+        this.drawPetTag(ctx, this.pet.x - cam.x, this.pet.y + petDrawOffsetY, this.pet);
       } else {
         const m = r.o;
         if (m.state === 'dead' && m.deadTimer > 0.5) continue;
@@ -2005,9 +2005,9 @@ const Game = {
     ctx.font = `bold 10px ${FONT}`;
     const tw = ctx.measureText(pet.name).width;
     ctx.fillStyle = 'rgba(40,24,10,0.5)';
-    ctx.fillRect(sx - tw / 2 - 5, sy - 50, tw + 10, 15);
+    ctx.fillRect(sx - tw / 2 - 5, sy - 60, tw + 10, 14);
     ctx.fillStyle = pet.happy > 0 ? '#ffe9a6' : '#ffd9a0';
-    ctx.fillText(pet.name, sx, sy - 39);
+    ctx.fillText(pet.name, sx, sy - 50);
     ctx.restore();
   },
 
