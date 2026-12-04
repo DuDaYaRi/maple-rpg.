@@ -72,6 +72,13 @@ const PLAYER_SHEET_FRAME_HEIGHT = 186;
 const PLAYER_SHEET_ANCHOR_X = 79.83;
 const PLAYER_SHEET_ANCHOR_Y = 173.22;
 const PLAYER_SHEET_SCALE = 0.5;
+/* 프레임별 검날 중심(셀 좌표, 발밑 기준) — 강화 무기 광채를 검 위에 얹는다 */
+const PLAYER_SHEET_BLADE = [
+  [[14, -58], [13, -58], [14, -60], [13, -59], [15, -55]],
+  [[-16, -70], [-20, -68], [-23, -79], [-23, -75], [-12, -69]],
+  [[-17, -80], [0, -70], [3, -74], [9, -78], [1, -65]],
+  [[11, -51], [-24, -136], [52, -91], [41, -99], [7, -49]]
+];
 
 /* 라테일풍 플레이어 스프라이트 시트 로더 */
 const PlayerSheet = {
@@ -3087,12 +3094,12 @@ const Art = {
       row = 3;
       frame = Math.min(4, Math.floor(progress * 5));
     } else if (!p.onGround) {
+      /* 점프: 1=상승, 2=정점, 3=하강, 4=급강하 (0=도약 웅크리기, 착지 연출용 예약) */
       const vy = p.vy || 0;
       row = 2;
-      if (vy < -360) frame = 0;
-      else if (vy < -80) frame = 1;
-      else if (vy <= 80) frame = 2;
-      else if (vy <= 360) frame = 3;
+      if (vy < -200) frame = 1;
+      else if (vy <= 120) frame = 2;
+      else if (vy <= 560) frame = 3;
       else frame = 4;
     } else if (Math.abs(p.vx || 0) > 24) {
       const cycle = ((p.walkPhase || 0) * 3.2 / (Math.PI * 2)) * 5;
@@ -3125,34 +3132,30 @@ const Art = {
     }
     if (p.invuln > 0) ctx.globalAlpha *= 0.55 + 0.25 * Math.abs(Math.sin(t * 34));
     ctx.scale(p.facing, 1);
+
+    const sheetFrame = this.playerSheetFrame(p, t);
+    const playerSheetImage = sheetFrame ? PlayerSheet.readyImage() : null;
+
+    /* 시트가 준비됬으면 절차적 스프라이트는 만들지 않는다 (매 프레임 비용 절감) */
+    if (playerSheetImage) {
+      this.drawPlayerSheet(ctx, playerSheetImage, sheetFrame, p, t);
+      ctx.restore();
+      return;
+    }
+
     ctx.translate(-SD_ANCHOR_X, -SD_ANCHOR_Y);
 
     const S = sd_player(p, t);
     const m = S.meta;
-    const sheetFrame = this.playerSheetFrame(p, t);
-    const playerSheetImage = sheetFrame ? PlayerSheet.readyImage() : null;
 
     // 스윙 잔상 (몸 뒤)
-    if (!playerSheetImage && m.attacking && m.trailCol) {
+    if (m.attacking && m.trailCol) {
       if (m.step === 3) this.thrustTrail(ctx, m.handX, m.handY, m.eased, m.pr);
       else this.slashTrail(ctx, m.shX + 2, m.shY + 4, m.trailR, m.trailA0, m.trailA1, m.trailCol, m.trailW, m.pr);
     }
 
-    if (playerSheetImage) {
-      ctx.save();
-      ctx.translate(SD_ANCHOR_X, SD_ANCHOR_Y);
-      ctx.scale(PLAYER_SHEET_SCALE, PLAYER_SHEET_SCALE);
-      ctx.translate(-PLAYER_SHEET_ANCHOR_X, -PLAYER_SHEET_ANCHOR_Y);
-      ctx.drawImage(
-        playerSheetImage,
-        sheetFrame.sx, sheetFrame.sy, sheetFrame.sw, sheetFrame.sh,
-        0, 0, PLAYER_SHEET_FRAME_WIDTH, PLAYER_SHEET_FRAME_HEIGHT
-      );
-      ctx.restore();
-    } else {
-      S.outline(SDC.dark, 1, 1);
-      S.blit(ctx, 0, 0);
-    }
+    S.outline(SDC.dark, 1, 1);
+    S.blit(ctx, 0, 0);
 
     // 강화 +5 이상 무기 광채
     const wstId = p.equip && p.equip.weapon;
@@ -3164,21 +3167,49 @@ const Art = {
       const L = (this.weaponStyle(wstId).len || 20) * 1.45;
       const mx = m.handX + vx * L * 0.55;
       const my = m.handY + vy * L * 0.55;
-      const rr = enhLv >= 7 ? 26 : 20;
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      const gr = ctx.createRadialGradient(mx, my, 1, mx, my, rr);
-      gr.addColorStop(0, enhLv >= 7 ? 'rgba(255,244,190,0.5)' : 'rgba(190,220,255,0.42)');
-      gr.addColorStop(0.5, enhLv >= 7 ? 'rgba(255,216,120,0.16)' : 'rgba(150,190,255,0.13)');
-      gr.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.globalAlpha = 0.6 + 0.3 * Math.sin(t * 4.2);
-      ctx.fillStyle = gr;
-      ctx.beginPath();
-      ctx.arc(mx, my, rr, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      this.weaponGlow(ctx, mx, my, enhLv, t);
     }
 
+    ctx.restore();
+  },
+
+  /* ============================================================
+     플레이어 시트 렌더러 — 발밑을 원점으로 셀을 그대로 그린다
+     ============================================================ */
+  drawPlayerSheet(ctx, image, frame, p, t) {
+    ctx.save();
+    ctx.scale(PLAYER_SHEET_SCALE, PLAYER_SHEET_SCALE);
+    ctx.translate(-PLAYER_SHEET_ANCHOR_X, -PLAYER_SHEET_ANCHOR_Y);
+    ctx.drawImage(
+      image,
+      frame.sx, frame.sy, frame.sw, frame.sh,
+      0, 0, PLAYER_SHEET_FRAME_WIDTH, PLAYER_SHEET_FRAME_HEIGHT
+    );
+    ctx.restore();
+
+    // 강화 +5 이상 무기 광채 — 시트 프레임의 검날 위치에 맞춰 준다
+    const wstId = p.equip && p.equip.weapon;
+    const enhLv = (p.enhLevel && wstId) ? p.enhLevel(wstId) : 0;
+    if (enhLv >= 5 && wstId) {
+      const blade = (PLAYER_SHEET_BLADE[frame.row] || [])[frame.frame] || [0, -60];
+      this.weaponGlow(ctx, blade[0] * PLAYER_SHEET_SCALE, blade[1] * PLAYER_SHEET_SCALE, enhLv, t);
+    }
+  },
+
+  /* 강화 단계별 무기 광채 */
+  weaponGlow(ctx, mx, my, enhLv, t) {
+    const rr = enhLv >= 7 ? 26 : 20;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const gr = ctx.createRadialGradient(mx, my, 1, mx, my, rr);
+    gr.addColorStop(0, enhLv >= 7 ? 'rgba(255,244,190,0.5)' : 'rgba(190,220,255,0.42)');
+    gr.addColorStop(0.5, enhLv >= 7 ? 'rgba(255,216,120,0.16)' : 'rgba(150,190,255,0.13)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = 0.6 + 0.3 * Math.sin(t * 4.2);
+    ctx.fillStyle = gr;
+    ctx.beginPath();
+    ctx.arc(mx, my, rr, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   },
 
