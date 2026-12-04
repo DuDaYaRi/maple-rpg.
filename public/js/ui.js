@@ -1734,7 +1734,9 @@ const UI = {
     ctx.lineWidth = 1.6;
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 
-    const title = s.ch === 5 && !s.ch5Complete ? `제5장 · ${ch.title}` : s.ending ? '합주 완료 · 자유 플레이' : `제${ch.n}장 · ${ch.title}`;
+    const title = s.ch === 5
+      ? (s.ch5Complete ? '뱃노래 완료 · 자유 플레이' : `제5장 · ${ch.title}`)
+      : s.ending ? '합주 완료 · 자유 플레이' : `제${ch.n}장 · ${ch.title}`;
     ctx.textAlign = 'left';
     ctx.font = `bold 11px ${FONT}`;
     ctx.fillStyle = '#ffe9b8';
