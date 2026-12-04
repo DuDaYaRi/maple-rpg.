@@ -9,7 +9,7 @@
 | --- | --- | --- | --- | --- |
 | `public/assets/mob-slime-latale-sheet.png` | 초록 슬라임 | 380×63 | 95×63 | 31px |
 | `public/assets/mob-mushroom-latale-sheet.png` | 주황버섯 | 392×97 | 98×97 | 48px |
-| `public/assets/mob-pig-latale-sheet.png` | 리본돼지 | 168×80 → 412×80 | 103×80 | 40px |
+| `public/assets/mob-pig-latale-sheet.png` | 리본돼지 | 412×80 | 103×80 | 40px |
 | `public/assets/mob-star_sprite-latale-sheet.png` | 별빛 정령 | 268×100 | 67×100 | 50px(부유 14px 포함) |
 | `public/assets/mob-crystal_golem-latale-sheet.png` | 수정 골렘 | 556×125 | 139×125 | 62px |
 | `public/assets/mob-mist_crab-latale-sheet.png` | 안개 소라게 | 424×77 | 106×77 | 38px |
