@@ -1,0 +1,19 @@
+{
+  "image": "mob-crystal_golem-latale-sheet.png",
+  "cols": 4,
+  "cellW": 139,
+  "cellH": 125,
+  "anchor": [
+    69.5,
+    121.0
+  ],
+  "lift": 0,
+  "bodySrcMax": 461,
+  "scaleToCell": 0.252,
+  "feetFinal": [
+    121,
+    121,
+    121,
+    121
+  ]
+}

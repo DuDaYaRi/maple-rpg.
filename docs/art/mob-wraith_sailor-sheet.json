@@ -1,0 +1,19 @@
+{
+  "image": "mob-wraith_sailor-latale-sheet.png",
+  "cols": 4,
+  "cellW": 105,
+  "cellH": 132,
+  "anchor": [
+    52.5,
+    117.0
+  ],
+  "lift": 10,
+  "bodySrcMax": 567,
+  "scaleToCell": 0.205,
+  "feetFinal": [
+    117,
+    117,
+    117,
+    117
+  ]
+}

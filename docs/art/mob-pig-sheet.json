@@ -1,0 +1,19 @@
+{
+  "image": "mob-pig-latale-sheet.png",
+  "cols": 4,
+  "cellW": 103,
+  "cellH": 80,
+  "anchor": [
+    51.5,
+    76.0
+  ],
+  "lift": 0,
+  "bodySrcMax": 366,
+  "scaleToCell": 0.197,
+  "feetFinal": [
+    76,
+    76,
+    76,
+    76
+  ]
+}

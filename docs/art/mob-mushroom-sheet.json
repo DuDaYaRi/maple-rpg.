@@ -1,0 +1,19 @@
+{
+  "image": "mob-mushroom-latale-sheet.png",
+  "cols": 4,
+  "cellW": 98,
+  "cellH": 97,
+  "anchor": [
+    49.0,
+    93.0
+  ],
+  "lift": 0,
+  "bodySrcMax": 429,
+  "scaleToCell": 0.196,
+  "feetFinal": [
+    93,
+    93,
+    93,
+    93
+  ]
+}

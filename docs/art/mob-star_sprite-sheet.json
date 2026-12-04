@@ -1,0 +1,19 @@
+{
+  "image": "mob-star_sprite-latale-sheet.png",
+  "cols": 4,
+  "cellW": 67,
+  "cellH": 100,
+  "anchor": [
+    33.5,
+    82.0
+  ],
+  "lift": 14,
+  "bodySrcMax": 549,
+  "scaleToCell": 0.146,
+  "feetFinal": [
+    82,
+    82,
+    82,
+    82
+  ]
+}

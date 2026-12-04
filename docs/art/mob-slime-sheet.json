@@ -1,0 +1,19 @@
+{
+  "image": "mob-slime-latale-sheet.png",
+  "cols": 4,
+  "cellW": 95,
+  "cellH": 63,
+  "anchor": [
+    47.5,
+    59.0
+  ],
+  "lift": 0,
+  "bodySrcMax": 309,
+  "scaleToCell": 0.168,
+  "feetFinal": [
+    59,
+    59,
+    59,
+    59
+  ]
+}

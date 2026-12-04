@@ -1,0 +1,19 @@
+{
+  "image": "mob-boss-latale-sheet.png",
+  "cols": 4,
+  "cellW": 202,
+  "cellH": 189,
+  "anchor": [
+    101.0,
+    185.0
+  ],
+  "lift": 0,
+  "bodySrcMax": 473,
+  "scaleToCell": 0.364,
+  "feetFinal": [
+    185,
+    185,
+    185,
+    185
+  ]
+}

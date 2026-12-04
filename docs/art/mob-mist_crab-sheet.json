@@ -1,0 +1,19 @@
+{
+  "image": "mob-mist_crab-latale-sheet.png",
+  "cols": 4,
+  "cellW": 106,
+  "cellH": 77,
+  "anchor": [
+    53.0,
+    73.0
+  ],
+  "lift": 0,
+  "bodySrcMax": 346,
+  "scaleToCell": 0.197,
+  "feetFinal": [
+    73,
+    73,
+    73,
+    73
+  ]
+}
