@@ -3402,6 +3402,7 @@ sandbox.location.origin = 'https://maple-rpg.kim-eundong.workers.dev';
 sandbox.location.pathname = '/';
 sandbox.location.search = '';
 ok(NetC.wsUrl('AB12') === 'wss://maple-rpg.kim-eundong.workers.dev/ws/room/AB12', '실서버 WebSocket 주소', NetC.wsUrl('AB12'));
+ok(NetC.setName(' 친구<B> ') === '친구 B' && sandbox.localStorage.getItem('maple-rpg-nick') === '친구 B', '닉네임 저장(태그 문자 정리)', NetC.setName('유준'));
 ok(NetC.inviteUrl('AB12') === 'https://maple-rpg.kim-eundong.workers.dev/?room=AB12', '초대 링크(?room=코드)', NetC.inviteUrl('AB12'));
 sandbox.location.search = '?room=ab12&x=1';
 ok(NetC.urlRoomCode() === 'AB12', '초대 링크에서 방 코드를 읽는다');

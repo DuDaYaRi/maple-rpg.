@@ -2017,6 +2017,10 @@ const UI = {
       main.innerHTML = `
         <p class="multi-lead">같은 방 코드로 들어온 친구와 <b>같은 맵</b>에서 함께 사냥하고 보스를 잡습니다.<br>
         최대 ${net.max}명 · 방 코드는 영문·숫자 5자리입니다.</p>
+        <div class="multi-name-row">
+          <label class="multi-name-label">닉네임</label>
+          <input id="multi-name" class="multi-input name" maxlength="12" value="${escapeHtml(net.name)}" autocomplete="off" spellcheck="false">
+        </div>
         <button class="multi-big" data-act="create">방 만들기</button>
         <div class="multi-or"><span>또는</span></div>
         <div class="multi-join-row">
@@ -2039,7 +2043,7 @@ const UI = {
     const me = net.members.get(net.selfId);
     if (me) {
       const mapName = (typeof MAPS !== 'undefined' && MAPS[p ? p.mapId : 'town']) ? MAPS[p.mapId].name : '';
-      rows.push(`<div class="multi-mem me"><b>${escapeHtml(me.name)}</b><span>LV ${p ? p.level : 1} ${escapeHtml(p ? p.jobName : '초보자')} · ${mapName}${isHost ? ' · 방장' : ''}</span></div>`);
+      rows.push(`<div class="multi-mem me"><b>${escapeHtml(net.name || me.name)}</b><span>LV ${p ? p.level : 1} ${escapeHtml(p ? p.jobName : '초보자')} · ${mapName}${isHost ? ' · 방장' : ''}</span></div>`);
     }
     for (const [id, mem] of net.members) {
       if (id === net.selfId) continue;
@@ -2072,6 +2076,11 @@ const UI = {
   multiAction(act, el) {
     const net = (typeof Net !== 'undefined') ? Net : null;
     if (!net || !act) return false;
+    /* 방에 들어가기 전에 닉네임을 읽어 둔다 */
+    if (act === 'create' || act === 'join') {
+      const nick = document.getElementById('multi-name');
+      if (nick && 'value' in nick) net.setName(nick.value);
+    }
     if (act === 'create') {
       if (!net.createRoom()) this.renderMulti();
       return true;

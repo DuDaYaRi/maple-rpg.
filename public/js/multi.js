@@ -18,6 +18,8 @@ const NET_INTERP = 0.12;         // 원격 캐릭터 보간 지연
 const NET_STALE = 6;             // 이 시간 동안 소식이 없으면 퇴장 처리
 const NET_RETRY_MAX = 3;
 const NET_EMOJIS = ['👋', '😂', '👍', '😮', '🔥', '🎉', '❤️', '💀'];
+const NET_NAME_KEY = 'maple-rpg-nick';
+const NET_DEFAULT_NAME = '유준';
 
 /* ============================================================
    RemotePlayer — 남의 캐릭터 하나
@@ -223,6 +225,7 @@ const Net = {
   game: null,
   ws: null,
   code: '',
+  name: NET_DEFAULT_NAME,
   selfId: null,
   hostId: null,
   max: NET_MAX_PLAYERS,
@@ -248,6 +251,7 @@ const Net = {
 
   init(game) {
     this.game = game;
+    this.loadName();
     if (typeof document === 'undefined') return;
     this.chatEl = document.getElementById('chatinput');
     const el = this.chatEl;
@@ -264,6 +268,22 @@ const Net = {
     /* ?room=CODE 초대 링크 — 게임이 뜨면 바로 그 방으로 */
     const auto = this.urlRoomCode();
     if (auto) setTimeout(() => { if (!this.active) this.joinRoom(auto); }, 900);
+  },
+
+  /* ---------------- 닉네임 (방에서 보일 이름) ---------------- */
+  loadName() {
+    try {
+      const v = localStorage.getItem(NET_NAME_KEY);
+      if (v) this.name = String(v).slice(0, 12);
+    } catch (e) { /* private mode */ }
+    return this.name;
+  },
+
+  setName(n) {
+    const v = String(n || '').replace(/[<>&\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 12);
+    this.name = v || NET_DEFAULT_NAME;
+    try { localStorage.setItem(NET_NAME_KEY, this.name); } catch (e) { /* private mode */ }
+    return this.name;
   },
 
   /* ---------------- 코드 / 주소 ---------------- */
@@ -425,7 +445,7 @@ const Net = {
     const g = this.game;
     const p = g && g.player;
     this.send({
-      t: 'join', code: this.code, name: '유준',
+      t: 'join', code: this.code, name: this.name || NET_DEFAULT_NAME,
       lv: p ? p.level : 1,
       job: p ? p.job : null,
       job2: p ? p.job2 : null,
@@ -516,7 +536,7 @@ const Net = {
       this.members.clear();
       const p = game && game.player;
       this.members.set(m.you, {
-        id: m.you, name: '유준', lv: p ? p.level : 1,
+        id: m.you, name: this.name || NET_DEFAULT_NAME, lv: p ? p.level : 1,
         job: p ? p.job : null, job2: p ? p.job2 : null, map: p ? p.mapId : 'town'
       });
       for (const info of (m.members || [])) this.addMember(info);

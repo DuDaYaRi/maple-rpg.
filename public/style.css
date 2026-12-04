@@ -831,6 +831,9 @@ html, body {
   text-shadow: 0 0.1em 0 rgba(255, 255, 255, 0.35);
 }
 .multi-big:hover { background: linear-gradient(180deg, #c6f5d6, #63c191); }
+.multi-name-row { display: flex; align-items: center; gap: 0.4em; margin: 0 0 0.5em; }
+.multi-name-label { font-size: 0.7em; font-weight: 800; color: #7a4a12; white-space: nowrap; }
+.multi-input.name { font-family: inherit; letter-spacing: 0; text-transform: none; font-size: 0.78em; }
 .multi-or { display: flex; align-items: center; gap: 0.5em; margin: 0.6em 0 0.5em; color: #a08a62; font-size: 0.7em; }
 .multi-or::before, .multi-or::after { content: ""; flex: 1; height: 0.1em; background: repeating-linear-gradient(90deg, #c6ab7c 0 0.3em, transparent 0.3em 0.6em); }
 .multi-join-row { display: flex; gap: 0.4em; }
