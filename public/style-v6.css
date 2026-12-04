@@ -2,6 +2,37 @@
    6단계 — 생성 원화 · 보스 컷인 · NPC 초상화 · 강화 연출
    ============================================================ */
 
+/* ---------------- 의뢰 게시판 ---------------- */
+#questwin { width: 43em; }
+.quest-title { background: linear-gradient(180deg, #77958d, #3c6464); }
+.quest-body { max-height: 86vh; overflow-y: auto; padding: 0.55em 0.7em 0.7em; }
+.quest-summary { margin: 0 0 0.5em; padding: 0.42em 0.58em; background: #e9d7b5; border: 0.1em solid #b99a68; border-radius: 0.28em; font-size: 0.76em; color: #604522; }
+.quest-summary b { color: #326e68; }
+.quest-card { position: relative; margin: 0 0 0.45em; padding: 0.55em 6.7em 0.55em 0.62em; background: #f7ebd0; border: 0.1em solid #c5a878; border-radius: 0.35em; box-shadow: inset 0 0 0 0.08em rgba(255,255,255,0.65); }
+.quest-card.active { background: #edf2de; border-color: #8aab83; }
+.quest-card.locked { opacity: 0.74; }
+.quest-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.4em; }
+.quest-card-head small { color: #8c6c3b; font-size: 0.65em; font-weight: 700; }
+.quest-card h3 { margin: 0.12em 0 0.25em; font-size: 0.88em; color: #49351e; }
+.quest-card p { margin: 0.18em 0 0.38em; color: #6e5635; font-size: 0.69em; line-height: 1.45; }
+.quest-status { position: absolute; right: 0.6em; top: 0.62em; color: #65796b; font-size: 0.66em; }
+.quest-card.available .quest-status { color: #3c7d5a; }
+.quest-card.locked .quest-status, .quest-card.full .quest-status { color: #9a6252; }
+.quest-steps { display: grid; gap: 0.08em; margin: 0.2em 0 0.42em; }
+.quest-step { color: #927f61; font-size: 0.66em; }
+.quest-step.current { color: #315f66; font-weight: 700; }
+.quest-step.done { color: #4c925e; }
+.quest-reward { color: #79603a; font-size: 0.65em; }
+.quest-reward b { color: #846024; }
+.quest-action { position: absolute; right: 0.55em; bottom: 0.55em; padding: 0.36em 0.58em; border: 0.12em solid #684b27; border-radius: 0.25em; background: linear-gradient(#e4ba69, #c48a3a); color: #3e2911; font-size: 0.67em; font-weight: 800; cursor: pointer; }
+.quest-action.claim { background: linear-gradient(#9fe0b0, #63ad7d); }
+.quest-action:disabled { filter: grayscale(0.7); cursor: default; opacity: 0.72; }
+
+@media (max-width: 780px) {
+  #questwin { width: 94%; }
+  .quest-card { padding-right: 6.3em; }
+}
+
 /* ---------------- NPC 초상화 ---------------- */
 /* 기존 한 줄짜리 본문을 초상화 + 대사 2단으로 */
 .npc-body {

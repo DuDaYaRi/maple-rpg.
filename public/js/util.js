@@ -25,7 +25,7 @@ const rectOverlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + 
 const SAVE_KEY = 'maple-rpg-save-v1';
 
 const Save = {
-  VERSION: 5,
+  VERSION: 6,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -90,6 +90,8 @@ const Save = {
       out.enh = enh;
     }
     if (typeof normalizeDex === 'function') out.codex = normalizeDex(out.codex);
+    /* v6: 서브 퀘스트 / 5장 진행 기본값 병합 */
+    if (typeof normalizeQuestState === 'function') out.quests = normalizeQuestState(out.quests);
     /* BGM 개별 온/오프 (v1~v5 세이브는 기본값 false로 병합) */
     out.bgmMuted = !!data.bgmMuted;
     return out;
@@ -419,6 +421,14 @@ const Sound = {
         this.tone({ type: 'sawtooth', f0: 220, f1: 300, dur: 0.2, vol: 0.18 });
         this.tone({ type: 'sine', f0: 880, dur: 0.12, vol: 0.1, delay: 0.14 });
         break;
+      case 'boss3warn':
+        this.tone({ type: 'triangle', f0: 164.81, f1: 123.47, dur: 0.34, vol: 0.18 });
+        this.tone({ type: 'sine', f0: 493.88, f1: 369.99, dur: 0.42, vol: 0.1, delay: 0.08 });
+        break;
+      case 'boss3cast':
+        this.tone({ type: 'sine', f0: 392, f1: 783.99, dur: 0.28, vol: 0.16 });
+        this.tone({ type: 'triangle', f0: 587.33, f1: 440, dur: 0.34, vol: 0.12, delay: 0.09 });
+        break;
       case 'boss2cast':
         this.tone({ type: 'triangle', f0: 520, f1: 1040, dur: 0.3, vol: 0.16 });
         this.tone({ type: 'sine', f0: 1040, f1: 1560, dur: 0.26, vol: 0.1, delay: 0.08 });
@@ -468,7 +478,7 @@ const KEYMAP = {
   KeyZ: 'attack', ControlLeft: 'attack', ControlRight: 'attack', KeyX: 'attack',
   KeyA: 'skill', ShiftLeft: 'skill', ShiftRight: 'skill',
   Digit1: 'hp', Digit2: 'mp', Digit3: 'food',
-  KeyI: 'stats', KeyK: 'craft', KeyF: 'interact', Escape: 'close',
+  KeyI: 'stats', KeyK: 'craft', KeyL: 'quest', KeyF: 'interact', Escape: 'close',
   KeyQ: 'bark', KeyE: 'melody',
   KeyR: 'js1', KeyT: 'js2', KeyB: 'dex', KeyJ: 'job',
   Numpad1: 'hp', Numpad2: 'mp', Numpad3: 'food'
@@ -481,7 +491,7 @@ const Input = {
     window.addEventListener('keydown', (e) => {
       const act = KEYMAP[e.code];
       if (act) {
-        if (['left', 'right', 'up', 'down', 'jump', 'attack', 'skill', 'hp', 'mp', 'food', 'interact', 'bark', 'melody', 'js1', 'js2', 'dex', 'job'].includes(act)) {
+        if (['left', 'right', 'up', 'down', 'jump', 'attack', 'skill', 'hp', 'mp', 'food', 'interact', 'bark', 'melody', 'js1', 'js2', 'dex', 'job', 'quest'].includes(act)) {
           e.preventDefault();
         }
         if (!this.down.has(act)) this.justDown.add(act);

@@ -1,17 +1,18 @@
 'use strict';
 
 /* ============================================================
-   단풍 RPG — 4장 통합 스토리 「은동이와 단풍마을의 멜로디」
+   단풍 RPG — 5장 통합 스토리 「은동이와 단풍마을의 멜로디」
      · 모닥불 · 멜로디 조각 · 챕터/목표 진행 상태
      · docs/story-script-reviewed.md (검수 반영본 v2) 대사·연출 반영
-     · 세이브 v4 의 story 필드로 저장된다 (v1~v3 세이브는 자동 병합)
+     · 세이브 v6 의 story 필드로 저장된다 (이전 세이브는 자동 병합)
    ============================================================ */
 
 const MELODY_PIECES = {
   ember: { name: '불씨의 멜로디', short: '불씨', color: '#ffb45a' },
   water: { name: '물빛 음표', short: '물빛', color: '#8fd8ff' },
   lullaby: { name: '버섯 숲의 자장가', short: '자장가', color: '#c8a8ff' },
-  chorus: { name: '마을의 합주', short: '합주', color: '#ffe06a' }
+  chorus: { name: '마을의 합주', short: '합주', color: '#ffe06a' },
+  tide: { name: '조류의 뱃노래', short: '뱃노래', color: '#9bd8df' }
 };
 
 /* 모닥불 내레이션 — 에필로그(엔딩 후) 변형 4종 · 55~65자 */
@@ -125,6 +126,30 @@ const STORY_CHAPTERS = [
     clearTitle: '제4장 클리어',
     clearLine1: '사람들의 소리가 밤하늘로 퍼집니다.',
     clearLine2: '단풍마을의 멜로디가 완성되었습니다.'
+  },
+  {
+    n: 5,
+    title: '안개 너머의 뱃노래',
+    ribbon: '안개 너머의 뱃노래',
+    where: '안개 단풍 해안 · 난파된 해적선',
+    campfire: '바다에서 오래된 악보가 돌아왔습니다. 조가비와 표류물을 모아, 안개 속 선장에게 노래를 들려주세요.',
+    campfireRepeat: '안개 너머에서 뱃노래가 들립니다. 조가비가 모이면 다시 바닷길을 함께 살펴봐요. 은동이도 곁에서 귀를 기울여요.',
+    afterword: '모닥불 곁에 악보를 펴자, 마리와 덕팔이 조용히 자리를 잡았습니다. 은동이는 무릎 사이에 얼굴을 묻었어요.',
+    hint: '해안에 도착해 안개 조가비와 표류 악보를 모아 보세요.',
+    goals: [
+      { id: 'coastVisit', text: '안개 단풍 해안에 도착하기', need: 1, get: (s) => s.coastVisited ? 1 : 0 },
+      { id: 'coastClues', text: '안개 조가비와 표류 악보 단서 3개 모으기', need: 3, get: (s) => s.coastClues || 0 },
+      { id: 'boss3', text: '유령 선장 루카 진정시키기', need: 1, get: (s) => s.boss3 || 0 },
+      { id: 'tidePlayed', text: '모닥불에서 조류의 뱃노래 연주하기', need: 1, get: (s) => s.tidePlayed || 0 }
+    ],
+    npc: {
+      healer: '바다 쪽에서 오래된 노래가 들려요. 조가비와 악보를 찾으면 무슨 일인지 알 수 있을 거예요.',
+      shop: '파도가 밀어 올린 물건은 제 주인을 기억한다네. 표류 악보도 그 선장을 찾고 있을지 몰라.'
+    },
+    piece: 'tide',
+    clearTitle: '제5장 클리어',
+    clearLine1: '모닥불 곁에서 뱃노래가 천천히 이어집니다.',
+    clearLine2: '안개 너머의 기억도 마을의 노래가 되었습니다.'
   }
 ];
 
@@ -145,16 +170,25 @@ const BOSS_CALM = {
     float: '계승',
     guide: '기타 선율(E)로 답하세요',
     color: '#cfe4ff'
+  },
+  boss3: {
+    ratio: 0.15,
+    prompt: '기타 선율로 뱃노래에 답해 보세요',
+    toast: '유령 선장 루카가 닻을 거두었습니다',
+    float: '노래가 닿았습니다',
+    guide: '기타 선율(E)로 루카를 진정시키세요',
+    color: '#9bd8df'
   }
 };
 
 function defaultStory() {
   return {
-    ch: 1, greet: {}, hunt: 0, deliver: 0, fish: 0, play: 0, boss: 0, chorus: 0,
+    ch: 1, greet: {}, hunt: 0, deliver: 0, fish: 0, play: 0, boss: 0, boss3: 0, chorus: 0,
     pieces: {}, cleared: [], guitar: 1, bloom: 1, ending: false,
     rest: 0, played: 0,
     /* 검수 반영본에서 늘어난 진행 표시 (없던 세이브는 기본값) */
-    fireRead: 0, npcSeen: {}, highland: false, bloomSeen: false
+    fireRead: 0, npcSeen: {}, highland: false, bloomSeen: false,
+    coastVisited: false, coastClues: 0, tidePlayed: 0, ch5IntroSeen: false, coastIntroSeen: false, ch5Complete: false, ch5AfterwordSeen: false
   };
 }
 
@@ -162,11 +196,11 @@ function normalizeStory(raw) {
   const out = defaultStory();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   const ch = Math.floor(Number(raw.ch));
-  if (ch >= 1 && ch <= 4) out.ch = ch;
+  if (ch >= 1 && ch <= 5) out.ch = ch;
   if (raw.greet && typeof raw.greet === 'object' && !Array.isArray(raw.greet)) {
     for (const k of Object.keys(raw.greet)) if (raw.greet[k]) out.greet[k] = true;
   }
-  for (const k of ['hunt', 'deliver', 'fish', 'play', 'boss', 'chorus', 'rest', 'played']) {
+  for (const k of ['hunt', 'deliver', 'fish', 'play', 'boss', 'boss3', 'chorus', 'rest', 'played', 'coastClues', 'tidePlayed']) {
     const n = Math.floor(Number(raw[k]));
     if (n > 0) out[k] = n;
   }
@@ -175,12 +209,12 @@ function normalizeStory(raw) {
   }
   if (Array.isArray(raw.cleared)) {
     out.cleared = raw.cleared.map(n => Math.floor(Number(n)))
-      .filter(n => n >= 1 && n <= 4)
+      .filter(n => n >= 1 && n <= 5)
       .filter((n, i, a) => a.indexOf(n) === i)
       .sort((a, b) => a - b);
   }
   const fireRead = Math.floor(Number(raw.fireRead));
-  if (fireRead >= 1 && fireRead <= 4) out.fireRead = fireRead;
+  if (fireRead >= 1 && fireRead <= 5) out.fireRead = fireRead;
   if (raw.npcSeen && typeof raw.npcSeen === 'object' && !Array.isArray(raw.npcSeen)) {
     for (const k of ['healer', 'shop']) {
       const n = Math.floor(Number(raw.npcSeen[k]));
@@ -188,13 +222,20 @@ function normalizeStory(raw) {
     }
   }
   out.highland = !!raw.highland;
+  out.coastVisited = !!raw.coastVisited;
+  out.ch5IntroSeen = !!raw.ch5IntroSeen;
+  out.coastIntroSeen = !!raw.coastIntroSeen;
+  out.ch5Complete = !!raw.ch5Complete || out.cleared.includes(5);
+  out.ch5AfterwordSeen = !!raw.ch5AfterwordSeen;
   out.guitar = Number(raw.guitar) >= 2 ? 2 : 1;
   out.bloom = Number(raw.bloom) >= 2 ? 2 : 1;
   out.bloomSeen = !!raw.bloomSeen || out.bloom >= 2;
-  out.ending = !!raw.ending || out.cleared.includes(4);
+  out.ending = !!raw.ending || out.cleared.includes(4) || out.ch5Complete;
   const maxCleared = out.cleared.length ? out.cleared[out.cleared.length - 1] : 0;
-  out.ch = Math.min(4, Math.max(out.ch, maxCleared + 1));
-  if (out.ending) out.ch = 4;
+  out.ch = Math.min(5, Math.max(out.ch, maxCleared + 1));
+  /* v5 엔딩 세이브는 4장까지 완료한 뒤 5장을 시작하도록 연다. */
+  if (out.ending && !out.ch5Complete) out.ch = 5;
+  if (out.ch5Complete) out.ch = 5;
   return out;
 }
 
@@ -207,7 +248,7 @@ const Story = {
   chapter(n) {
     const s = this.state();
     const num = n || s.ch || 1;
-    return STORY_CHAPTERS[clamp(num, 1, 4) - 1];
+    return STORY_CHAPTERS[clamp(num, 1, 5) - 1];
   },
 
   /** 챕터 시작 리본용 짧은 제목 (14자 이내) */
@@ -225,7 +266,8 @@ const Story = {
     return (chapter || this.chapter()).goals.map(g => {
       let prog = 0;
       try { prog = Number(g.get(st)) || 0; } catch (e) { prog = 0; }
-      const done = st.ending || prog >= g.need;
+      const ch = chapter || this.chapter();
+      const done = (st.ending && ch.n < 5) || (ch.n === 5 && st.ch5Complete) || prog >= g.need;
       return { id: g.id, text: g.text, need: g.need, prog: done ? g.need : Math.min(g.need, prog), done };
     });
   },
@@ -248,7 +290,7 @@ const Story = {
   /** 목표 카운터 증가 (현재 챕터의 목표일 때만) */
   bump(id, n) {
     const s = this.state();
-    if (s.ending) return false;
+    if (s.ending && s.ch < 5) return false;
     const ch = this.chapter();
     if (!ch || !ch.goals.some(g => g.id === id)) return false;
     s[id] = (s[id] || 0) + (n || 1);
@@ -295,8 +337,77 @@ const Story = {
 
   onBossCalmed() {
     const s = this.state();
+    const bossType = arguments.length ? arguments[0] : 'boss';
+    if (bossType === 'boss3' && s.ch === 5 && !s.ch5Complete) {
+      s.boss3 = (s.boss3 || 0) + 1;
+      if (!s.pieces.tide) {
+        s.pieces.tide = true;
+        if (typeof Game !== 'undefined' && Game.player) {
+          Game.addFloat(Game.player.x, Game.player.y - 96, '조류의 뱃노래 조각', MELODY_PIECES.tide.color, 16);
+          Game.addSparkle(Game.player.x, Game.player.y - 52, MELODY_PIECES.tide.color, 22);
+        }
+      }
+      if (typeof Game !== 'undefined') {
+        const scene = {
+          t: 5.2, max: 5.2, style: 'scene', title: '루카의 뱃노래',
+          lines: [
+            '마지막 음이 닿자 루카는 천천히 닻을 내렸습니다. 바람이 잦아들고, 돛 아래 푸른 등불이 다시 켜졌어요.',
+            '루카: 그 노래를 기억하고 있었군요. 이제 안개가 길을 막지 않을 겁니다.'
+          ]
+        };
+        if (Game.storyBanner || Game.storyBannerNext) Game.storyBannerNext = scene;
+        else Game.storyBanner = scene;
+      }
+      this.check();
+      return true;
+    }
     if (s.ch !== 3 || s.ending) return false;
     s.boss = (s.boss || 0) + 1;
+    this.check();
+    return true;
+  },
+
+  onMapVisit(mapId) {
+    const s = this.state();
+    if (s.ch === 5 && mapId === 'coast' && !s.ch5Complete) {
+      s.coastVisited = true;
+      if (!s.coastIntroSeen) {
+        s.coastIntroSeen = true;
+        const banner = {
+          t: 5.2, max: 5.2, style: 'start', title: '안개 단풍 해안',
+          lines: ['안개가 바다와 마을 사이에 낮게 내려앉았습니다. 조가비 곁에서 오래된 악보 한 장이 파도에 흔들립니다.']
+        };
+        if (typeof Game !== 'undefined') {
+          if (Game.storyBanner) Game.storyBannerNext = banner;
+          else Game.storyBanner = banner;
+        }
+      }
+      this.check();
+      return true;
+    }
+    return false;
+  },
+
+  onReturnToTown() {
+    const s = this.state();
+    if (s.ch !== 5 || s.ch5IntroSeen || s.ch5Complete) return false;
+    s.ch5IntroSeen = true;
+    const banner = {
+      t: 5.2, max: 5.2, style: 'start', title: '제5장 · 안개 너머의 뱃노래',
+      lines: ['바다에서 돌아온 악보가 모닥불 곁에 조용히 놓였습니다. 이번 노래는 안개 너머의 누군가를 기다립니다.']
+    };
+    if (typeof Game !== 'undefined') {
+      if (Game.storyBanner) Game.storyBannerNext = banner;
+      else Game.storyBanner = banner;
+      Game.saveGame();
+    }
+    return true;
+  },
+
+  onGather(kind) {
+    const s = this.state();
+    if (s.ch !== 5 || s.ch5Complete || (kind !== 'fog_shell' && kind !== 'drift_score')) return false;
+    s.coastClues = (s.coastClues || 0) + 1;
     this.check();
     return true;
   },
@@ -317,7 +428,7 @@ const Story = {
   /* ---------------- 완료 ---------------- */
   check() {
     const s = this.state();
-    if (s.ending) return false;
+    if (s.ending && (s.ch < 5 || s.ch5Complete)) return false;
     const ch = this.chapter();
     if (!ch) return false;
     const gs = this.goals(ch, s);
@@ -330,12 +441,14 @@ const Story = {
 
   complete(ch) {
     const s = this.state();
-    if (s.cleared.includes(ch.n)) return false;
+    if (s.cleared.includes(ch.n) || (ch.n === 5 && s.ch5Complete)) return false;
     s.cleared.push(ch.n);
     if (ch.piece && MELODY_PIECES[ch.piece]) s.pieces[ch.piece] = true;
     if (ch.n === 2) s.guitar = 2;
     if (ch.n === 3) { s.bloom = 2; s.bloomSeen = false; }
-    if (ch.n === 4) s.ending = true; else s.ch = ch.n + 1;
+    if (ch.n === 4) { s.ending = true; s.ch = 5; }
+    else if (ch.n === 5) { s.ending = true; s.ch5Complete = true; s.ch5AfterwordSeen = false; s.ch = 5; }
+    else s.ch = ch.n + 1;
     s.greet = {}; s.hunt = 0; s.deliver = 0; s.fish = 0; s.play = 0; s.boss = 0; s.chorus = 0;
     s.fireRead = 0;
     if (ch.n !== 4 && s.npcSeen) s.npcSeen = {};
@@ -374,7 +487,23 @@ const Story = {
           title: `제${next.n}장 · ${next.ribbon || next.title}`,
           lines: [next.hint]
         };
-      }      Sound.play('story');
+      }
+      /* 4장 클리어 직후 제5장 프롤로그를 이어 붙인다 (마을 귀환 배너와 중복되지 않게) */
+      if (ch.n === 4) {
+        s.ch5IntroSeen = true;
+        Game.storyBannerNext = {
+          t: 5.2, max: 5.2, style: 'start',
+          title: '제5장 · 안개 너머의 뱃노래',
+          lines: ['바다에서 돌아온 악보가 모닥불 곁에 조용히 놓였습니다. 이번 노래는 안개 너머의 누군가를 기다립니다.']
+        };
+      }
+      if (ch.n === 5) {
+        Game.storyBannerNext = {
+          t: 5.2, max: 5.2, style: 'start', title: '모닥불의 후일담',
+          lines: [ch.afterword]
+        };
+      }
+      Sound.play('story');
       Game.saveGame();
     }
     return true;
@@ -385,6 +514,7 @@ const Story = {
   markCampfireRead() {
     const s = this.state();
     s.fireRead = this.chapter().n;
+    if (s.ch5Complete) s.ch5AfterwordSeen = true;
     return s.fireRead;
   },
 
@@ -392,6 +522,12 @@ const Story = {
   campfireLine(opts) {
     const o = opts || {};
     const s = this.state();
+    if (s.ch === 5 && !s.ch5Complete) {
+      const ch = this.chapter();
+      if (ch.campfireRepeat && s.fireRead === ch.n) return ch.campfireRepeat;
+      return ch.campfire;
+    }
+    if (s.ch === 5 && s.ch5Complete && !s.ch5AfterwordSeen) return this.chapter().afterword || '';
     if (s.ending) {
       if (s.highland || o.highland) return CAMPFIRE_ENDING_LINES.highland;
       const hour = o.hour === undefined ? new Date().getHours() : Number(o.hour);
@@ -420,6 +556,7 @@ const Story = {
     const s = this.state();
     const ch = this.chapter();
     if (!ch) return '';
+    if (s.ch === 5 && !s.ch5Complete) return (ch.npc && ch.npc[npcId]) || '';
     if (s.ending) {
       const set = NPC_ENDING_LINES[npcId];
       if (!set) return '';
@@ -443,6 +580,10 @@ const Story = {
     const s = this.state();
     const pieces = this.pieceIds();
     if (!pieces.length) return false;
+    if (s.ch === 5 && !s.ch5Complete && !s.pieces.tide) {
+      if (typeof UI !== 'undefined') UI.toast('루카의 뱃노래 조각을 먼저 찾아보세요', '#9bd8df');
+      return false;
+    }
     s.played = (s.played || 0) + 1;
     if (typeof Sound !== 'undefined') Sound.play(s.guitar >= 2 ? 'guitar2' : 'guitar');
     if (typeof Game !== 'undefined' && Game.player) {
@@ -457,7 +598,8 @@ const Story = {
       }
       Game.addSparkle(cf.x, cf.y - 30, '#ffe9a6', 16);
     }
-    this.bump('play', 1);
+    if (s.ch === 5 && !s.ch5Complete) this.bump('tidePlayed', 1);
+    else this.bump('play', 1);
     return true;
   },
 

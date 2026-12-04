@@ -29,7 +29,13 @@ const ICON_SVG = {
   mat_pearl: `<svg viewBox="0 0 32 32"><circle cx="16" cy="17" r="10" fill="#a8d8ea"/><circle cx="16" cy="16" r="8.4" fill="#eefcff"/><circle cx="13" cy="13" r="3" fill="#ffffff"/><circle cx="20" cy="20" r="1.6" fill="#d8f4ff"/><path d="M26 6 L27 8.4 L29.4 9.4 L27 10.4 L26 12.8 L25 10.4 L22.6 9.4 L25 8.4 Z" fill="#ffffff"/></svg>`,
   sword_star: `<svg viewBox="0 0 32 32"><g transform="rotate(38 16 16)"><rect x="13" y="1" width="6" height="19" rx="1" fill="#c8d4ff" opacity=".45"/><rect x="14" y="2" width="4" height="18" fill="#f2f8ff"/><rect x="15.6" y="2" width="1.4" height="18" fill="#a8b8e8"/><rect x="10.5" y="19.5" width="11" height="3" rx="1" fill="#6f7ac8"/><rect x="14.2" y="22.2" width="3.6" height="7" rx="1.2" fill="#2b2f5a"/><path d="M16 0.6 L17 3 L19.4 4 L17 5 L16 7.4 L15 5 L12.6 4 L15 3 Z" fill="#ffffff"/></g></svg>`,
   hat_star: `<svg viewBox="0 0 32 32"><path d="M5 23 L5 8 L10.5 14 L16 5 L21.5 14 L27 8 L27 23 Z" fill="#6f7ac8"/><rect x="5" y="21.5" width="22" height="5" rx="1.6" fill="#4a5290"/><circle cx="16" cy="12" r="1.9" fill="#ffffff"/><circle cx="10" cy="18" r="1.4" fill="#cfe4ff"/><circle cx="22" cy="18" r="1.4" fill="#cfe4ff"/><path d="M16 15 L17 17.4 L19.4 18.4 L17 19.4 L16 21.8 L15 19.4 L12.6 18.4 L15 17.4 Z" fill="#ffffff" opacity=".85"/></svg>`,
-  mat_star: `<svg viewBox="0 0 32 32"><path d="M16 3 L19 13 L29 16 L19 19 L16 29 L13 19 L3 16 L13 13 Z" fill="#b6c8ff"/><path d="M16 7 L17.6 14 L24 16 L17.6 18 L16 25 L14.4 18 L8 16 L14.4 14 Z" fill="#e8f0ff"/><circle cx="16" cy="16" r="2" fill="#ffffff"/></svg>`
+  mat_star: `<svg viewBox="0 0 32 32"><path d="M16 3 L19 13 L29 16 L19 19 L16 29 L13 19 L3 16 L13 13 Z" fill="#b6c8ff"/><path d="M16 7 L17.6 14 L24 16 L17.6 18 L16 25 L14.4 18 L8 16 L14.4 14 Z" fill="#e8f0ff"/><circle cx="16" cy="16" r="2" fill="#ffffff"/></svg>`,
+  sword_tide: `<svg viewBox="0 0 32 32"><g transform="rotate(38 16 16)"><rect x="13" y="1" width="6" height="19" rx="1" fill="#78cfd1" opacity=".45"/><rect x="14" y="2" width="4" height="18" fill="#e8ffff"/><rect x="15.5" y="2" width="1.5" height="18" fill="#7bbfca"/><rect x="10" y="19.5" width="12" height="3" fill="#c6aa69"/><rect x="14" y="22.5" width="4" height="7" fill="#425c68"/><path d="M16 3 Q19 7 16 10 Q13 7 16 3" fill="#75d7d7"/></g></svg>`,
+  hat_captain: `<svg viewBox="0 0 32 32"><path d="M4 20 Q16 16 28 20 L25 24 H7 Z" fill="#222f42"/><path d="M8 20 L10 10 Q16 5 22 10 L24 20 Z" fill="#3c5368"/><rect x="8" y="18" width="16" height="3" fill="#b8a46b"/><circle cx="16" cy="15" r="2.4" fill="#bfe7e7"/></svg>`,
+  mat_shell: `<svg viewBox="0 0 32 32"><path d="M5 24 Q7 9 16 7 Q25 9 27 24 Z" fill="#89aaa7"/><path d="M8 23 Q10 13 16 11 Q22 13 24 23" fill="#c6ded4"/><path d="M12 22 L13 13 M16 22 L16 10 M20 22 L19 13" stroke="#6d9492" stroke-width="1.5"/><circle cx="12" cy="18" r="1.2" fill="#f1fff0"/></svg>`,
+  mat_ghost_coin: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#627f9b"/><circle cx="16" cy="16" r="9" fill="#a8c2d2"/><circle cx="16" cy="16" r="6" fill="#738da2"/><path d="M13 12 Q16 9 19 12 L18 17 L14 17 Z M13 20 L16 18 L19 20" fill="none" stroke="#e8f8f6" stroke-width="1.5"/></svg>`,
+  mat_sea_glass: `<svg viewBox="0 0 32 32"><path d="M6 23 L9 9 L20 4 L26 17 L18 27 Z" fill="#56aeb0"/><path d="M9 20 L12 10 L19 7 L23 17 L17 24 Z" fill="#a6e6df"/><path d="M12 11 L19 7 L16 16 Z" fill="#effff0" opacity=".8"/><path d="M17 17 L23 17 L18 24 Z" fill="#5ac4c4"/></svg>`,
+  mat_score: `<svg viewBox="0 0 32 32"><path d="M7 5 L24 7 L26 26 L8 24 Z" fill="#e9d9ad"/><path d="M11 11 Q14 8 17 12 Q20 15 23 11" fill="none" stroke="#75859a" stroke-width="1.4"/><path d="M11 17 L21 18 M11 21 L19 22" stroke="#9a7c54" stroke-width="1.2"/><circle cx="16" cy="13" r="2" fill="#a8c8d0"/></svg>`
 };
 
 /* 생성 초상화 경로 — art.js의 에셋 표를 따른다 (없으면 기본 경로) */
@@ -42,7 +48,7 @@ const UI = {
   game: null,
   rects: [],
   toasts: [],
-  panel: null,       // 'stats' | 'shop' | 'healer' | 'craft' | 'death' | 'campfire'
+  panel: null,       // 'stats' | 'shop' | 'healer' | 'craft' | 'quests' | 'death' | 'campfire'
   mouse: null,
   activeNpc: null,
   statsEl: null,
@@ -52,6 +58,7 @@ const UI = {
   fireEl: null,
   jobEl: null,
   dexEl: null,
+  questsEl: null,
   hintAlpha: 1,
 
   init(game) {
@@ -63,12 +70,14 @@ const UI = {
     this.fireEl = document.getElementById('firewin');
     this.jobEl = document.getElementById('jobwin');
     this.dexEl = document.getElementById('dexwin');
+    this.questsEl = document.getElementById('questwin');
     this.enhFxEl = document.getElementById('enhfx');
     this.buildStats();
     this.buildCraft();
     this.buildCampfire();
     this.buildJob();
     this.buildDex();
+    this.buildQuests();
     document.getElementById('stage').addEventListener('mousedown', (e) => this.game.onClick(e));
     document.getElementById('stage').addEventListener('mousemove', (e) => {
       const r = this.game.canvas.getBoundingClientRect();
@@ -353,6 +362,7 @@ const UI = {
     this.renderEnh();
     if (this.panel === 'craft') this.renderCraft();
     if (this.panel === 'dex') this.renderDex();
+    if (this.panel === 'quests') this.renderQuests();
   },
 
   openStats() {
@@ -595,6 +605,63 @@ const UI = {
     body.innerHTML = html;
   },
 
+  /* ---------------- 의뢰 게시판 ---------------- */
+  buildQuests() {
+    if (!this.questsEl) return;
+    this.questsEl.innerHTML = `
+      <div class="win-title quest-title">
+        <span>의뢰 게시판</span>
+        <button class="win-close" data-close="1">✕</button>
+      </div>
+      <div class="win-body quest-body" id="quest-body"></div>`;
+    const btn = this.questsEl.querySelector('[data-close]');
+    if (btn && btn.addEventListener) btn.addEventListener('click', () => this.closePanel());
+  },
+
+  openQuests() {
+    if (this.panel === 'quests') { this.closePanel(); return; }
+    this.closePanel();
+    this.panel = 'quests';
+    this.game.paused = true;
+    this.renderQuests();
+    if (this.questsEl) this.questsEl.classList.add('show');
+    Sound.play('select');
+  },
+
+  renderQuests() {
+    const body = document.getElementById('quest-body');
+    if (!body || typeof QuestSystem === 'undefined') return;
+    const state = QuestSystem.state();
+    const cards = QUESTS.map(q => {
+      const status = QuestSystem.status(q);
+      const active = state.active.find(a => a.id === q.id);
+      const canClaim = QuestSystem.canClaim(q);
+      const steps = q.steps.map((step, i) => {
+        const done = active && i < active.index;
+        const current = active && i === active.index;
+        const progress = current ? ` (${active.progress}/${step.need})` : '';
+        return `<div class="quest-step${done ? ' done' : current ? ' current' : ''}">${done ? '✓' : current ? '▸' : '○'} ${step.text}${progress}</div>`;
+      }).join('');
+      const rewards = [];
+      if (q.rewards.meso) rewards.push(`메소 ${fmt(q.rewards.meso)}`);
+      if (q.rewards.exp) rewards.push(`경험치 ${fmt(q.rewards.exp)}`);
+      for (const id of Object.keys(q.rewards.mats || {})) rewards.push(`${MATERIALS[id].short} ×${q.rewards.mats[id]}`);
+      for (const id of Object.keys(q.rewards.items || {})) rewards.push(`${ITEMS[id].name} ×${q.rewards.items[id]}`);
+      let button = '';
+      if (canClaim) button = `<button class="quest-action claim" data-claim="${q.id}">보상 받기</button>`;
+      else if (status.id === 'available') button = `<button class="quest-action" data-accept="${q.id}">수락</button>`;
+      else if (status.id === 'locked' || status.id === 'full') button = `<button class="quest-action" disabled>${status.id === 'full' ? '의뢰 3개 진행 중' : '선행 조건 필요'}</button>`;
+      return `<article class="quest-card ${status.id}">
+        <div class="quest-card-head"><div><small>${q.giver} 의뢰${q.repeatable ? ' · 반복' : ''}</small><h3>${q.title}</h3></div><b class="quest-status">${canClaim ? '완료 가능' : status.label}</b></div>
+        <p>${q.desc}</p><div class="quest-steps">${steps}</div>
+        <div class="quest-reward"><b>보상</b> ${rewards.join(' · ')}</div>${button}
+      </article>`;
+    }).join('');
+    body.innerHTML = `<div class="quest-summary">진행 중 <b>${state.active.length}/3</b> · 의뢰를 완료하면 보상을 직접 받을 수 있습니다.</div>${cards}`;
+    body.querySelectorAll('[data-accept]').forEach(b => b.addEventListener('click', () => QuestSystem.accept(b.dataset.accept)));
+    body.querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', () => QuestSystem.claim(b.dataset.claim)));
+  },
+
   /* ---------------- 모닥불 ---------------- */
   buildCampfire() {
     if (!this.fireEl) return;
@@ -648,7 +715,7 @@ const UI = {
       ${this.dialogHintHtml()}
       <div class="fire-status">
         <b>제${ch.n}장 · ${ch.title}</b>
-        <span>${this.game.player.story.ending ? '합주 완료 · 자유 플레이' : ch.where}</span>
+        <span>${s.ch5Complete ? '뱃노래 완료 · 자유 플레이' : s.ch === 5 && s.ending ? '제5장 진행 중' : s.ending ? '합주 완료 · 자유 플레이' : ch.where}</span>
       </div>
       <ul class="fire-goals">${goalsHtml}</ul>
       <div class="fire-pieces">${pieceHtml}</div>
@@ -670,11 +737,19 @@ const UI = {
     if (typeof Story === 'undefined') return null;
     const s = this.game.player.story;
     const ch = Story.chapter();
+    if (s.ch === 5 && s.ch5Complete && !s.ch5AfterwordSeen) {
+      return [
+        { kind: 'say', text: `"${ch.afterword}"` },
+        { kind: 'story', text: '"마리: 내일도 이 노래를 함께 부를 수 있겠네요."' },
+        { kind: 'story', text: '"덕팔: 장구는 내가 맡지. 마지막 박자는 은동이가 정하면 되겠구먼."' },
+        { kind: 'say', text: '"덕팔은 장구를 내려놓고 웃었습니다. 은동이는 불가에 몸을 말았어요."' }
+      ];
+    }
     const gs = Story.goals(ch, s);
     const left = gs.filter(g => !g.done).length;
     return [
       { kind: 'say', text: `"${Story.campfireLine()}"` },
-      { kind: 'say', text: `제${ch.n}장 · ${ch.title} — ${s.ending ? '합주 완료 · 자유 플레이' : ch.where}` },
+      { kind: 'say', text: `제${ch.n}장 · ${ch.title} — ${s.ch === 5 && s.ending ? '5장 진행 중' : s.ending ? '합주 완료 · 자유 플레이' : ch.where}` },
       { kind: 'say', text: left
         ? `아직 남은 목표가 ${left}개 있습니다. 불 앞에서 숨을 고르고 다시 나서 볼까요.`
         : '이번 장의 목표를 모두 마쳤습니다. 불꽃이 조용히 흔들립니다.' }
@@ -710,6 +785,11 @@ const UI = {
         return;
       }
       Story.playAtCampfire();
+      if (s.ch === 5 && s.ch5Complete && !s.ch5AfterwordSeen) {
+        this.dialogPages = this.campfirePages();
+        this.dialogIdx = 0;
+        s.ch5AfterwordSeen = true;
+      }
       this.toast('멜로디 조각을 연주했습니다', '#ffe9a6');
       this.game.saveGame();
       this.renderCampfire();
@@ -811,6 +891,7 @@ const UI = {
     this.panel = npc.type === 'shop' ? 'shop' : 'healer';
     this.activeNpc = npc;
     this.game.paused = true;
+    if (typeof QuestSystem !== 'undefined') QuestSystem.event('talk', npc.id, 1);
     if (typeof Story !== 'undefined') Story.greet(npc.id);
     const storyLine = (typeof Story !== 'undefined') ? Story.npcLine(npc.id) : '';
     const pages = [];
@@ -952,7 +1033,7 @@ const UI = {
     this.dialogIdx = 0;
     this.dialogRerender = null;
     this.game.paused = false;
-    [this.statsEl, this.npcEl, this.craftEl, this.fireEl, this.jobEl, this.dexEl].forEach(el => el && el.classList.remove('show'));
+    [this.statsEl, this.npcEl, this.craftEl, this.fireEl, this.jobEl, this.dexEl, this.questsEl].forEach(el => el && el.classList.remove('show'));
   },
 
   /* ---------------- 토스트 ---------------- */
@@ -1641,7 +1722,8 @@ const UI = {
     const goals = Story.goals(ch, s);
     const bossBar = g.monsters.some(m => m.isBoss && m.state !== 'dead');
     const x = 12, y = bossBar ? 70 : 8, w = 292, lineH = 15;
-    const h = 34 + goals.length * lineH + 22;
+    const questLine = typeof QuestSystem !== 'undefined' ? QuestSystem.trackerSummary() : '';
+    const h = 34 + goals.length * lineH + 22 + (questLine ? 16 : 0);
 
     ctx.save();
     ctx.fillStyle = 'rgba(14,20,28,0.9)';
@@ -1652,7 +1734,7 @@ const UI = {
     ctx.lineWidth = 1.6;
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 
-    const title = s.ending ? '합주 완료 · 자유 플레이' : `제${ch.n}장 · ${ch.title}`;
+    const title = s.ch === 5 && !s.ch5Complete ? `제5장 · ${ch.title}` : s.ending ? '합주 완료 · 자유 플레이' : `제${ch.n}장 · ${ch.title}`;
     ctx.textAlign = 'left';
     ctx.font = `bold 11px ${FONT}`;
     ctx.fillStyle = '#ffe9b8';
@@ -1660,7 +1742,7 @@ const UI = {
     ctx.textAlign = 'right';
     ctx.font = `10px ${NUM_FONT}`;
     ctx.fillStyle = 'rgba(255,233,184,0.55)';
-    ctx.fillText(s.ending ? 'STORY' : `CH ${ch.n}/4`, x + w - 9, y + 15);
+    ctx.fillText(s.ch === 5 && !s.ch5Complete ? 'CH 5/5' : s.ending ? 'STORY' : `CH ${ch.n}/5`, x + w - 9, y + 15);
 
     let gy = y + 34;
     ctx.textAlign = 'left';
@@ -1670,6 +1752,13 @@ const UI = {
       const prog = gl.need > 1 ? ` ${gl.prog}/${gl.need}` : '';
       ctx.fillText(`${gl.done ? '✓' : '▸'} ${gl.text}${prog}`, x + 10, gy);
       gy += lineH;
+    }
+
+    if (questLine) {
+      ctx.font = `10px ${FONT}`;
+      ctx.fillStyle = '#ffd89a';
+      ctx.fillText(questLine, x + 10, gy + 1);
+      gy += 16;
     }
 
     ctx.font = `10px ${FONT}`;
@@ -1693,7 +1782,7 @@ const UI = {
     ctx.fillStyle = 'rgba(255,240,214,0.4)';
     ctx.font = `10px ${FONT}`;
     ctx.textAlign = 'right';
-    ctx.fillText(`${Story.pieceCount()}/4`, x + w - 9, gy + 4);
+    ctx.fillText(`${Story.pieceCount()}/${Object.keys(MELODY_PIECES).length}`, x + w - 9, gy + 4);
     ctx.restore();
   },
 
@@ -1764,6 +1853,31 @@ const UI = {
       return;
     }
 
+    /* 보스 진정 컷신 — 푸른 등불과 두 줄 대사를 담는 넓은 카드 */
+    if (style === 'scene') {
+      const w = 700, h = 94, y = 142;
+      const slide = (1 - clamp(k / 0.2, 0, 1)) * 20;
+      ctx.save();
+      ctx.globalAlpha = clamp(a, 0, 1);
+      const bg = ctx.createLinearGradient(0, y - slide, 0, y + h - slide);
+      bg.addColorStop(0, 'rgba(19,39,54,0.94)');
+      bg.addColorStop(1, 'rgba(11,19,30,0.92)');
+      ctx.fillStyle = bg;
+      ctx.fillRect(cx - w / 2, y - slide, w, h);
+      ctx.strokeStyle = 'rgba(155,216,223,0.78)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(cx - w / 2 + 0.5, y - slide + 0.5, w - 1, h - 1);
+      ctx.textAlign = 'center';
+      ctx.font = `bold 19px ${FONT}`;
+      ctx.fillStyle = '#c4edf0';
+      ctx.fillText(b.title || '', cx, y - slide + 25, w - 36);
+      ctx.font = `12px ${FONT}`;
+      ctx.fillStyle = '#e1ebec';
+      (b.lines || []).slice(0, 2).forEach((ln, i) => ctx.fillText(ln, cx, y - slide + 50 + i * 20, w - 36));
+      ctx.restore();
+      return;
+    }
+
     /* 챕터 시작 — 얇은 리본 */
     if (style === 'start') {
       const w = 520, h = 60, y = 126;
@@ -1783,7 +1897,7 @@ const UI = {
       ctx.fillText(b.title || '', cx, y - slide + 26);
       ctx.font = `12px ${FONT}`;
       ctx.fillStyle = 'rgba(240,226,196,0.85)';
-      ctx.fillText((b.lines || [])[0] || '', cx, y - slide + 46);
+      ctx.fillText((b.lines || [])[0] || '', cx, y - slide + 46, w - 28);
       ctx.restore();
       return;
     }
@@ -1902,6 +2016,29 @@ const UI = {
       ctx.lineTo(cx2 - w / 2 - skew, cy2 + h / 2);
       ctx.closePath();
       ctx.stroke();
+      ctx.restore();
+    }
+
+    /* 루카는 외부 초상화 없이 모자와 등불 실루엣으로 표현한다 */
+    if (!img && c.key === 'cutin-captain') {
+      const sx = GAME_W * 0.34 + slide * 0.38;
+      const sy = GAME_H * 0.57;
+      ctx.save();
+      ctx.globalAlpha = fade * 0.9;
+      const glow = ctx.createRadialGradient(sx - 42, sy + 8, 2, sx - 42, sy + 8, 110);
+      glow.addColorStop(0, 'rgba(126,219,226,0.30)'); glow.addColorStop(1, 'rgba(126,219,226,0)');
+      ctx.fillStyle = glow; ctx.fillRect(sx - 150, sy - 120, 220, 250);
+      ctx.fillStyle = '#172330';
+      ctx.beginPath(); ctx.moveTo(sx - 88, sy + 104); ctx.lineTo(sx - 62, sy - 3); ctx.lineTo(sx - 44, sy - 34);
+      ctx.lineTo(sx - 21, sy - 4); ctx.lineTo(sx + 1, sy + 104); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#263746'; ctx.fillRect(sx - 63, sy - 63, 40, 42);
+      ctx.fillStyle = '#303c4c'; ctx.fillRect(sx - 77, sy - 73, 68, 8);
+      ctx.fillRect(sx - 55, sy - 89, 38, 20);
+      ctx.fillStyle = '#b7dfe0'; ctx.fillRect(sx - 55, sy - 46, 7, 3); ctx.fillRect(sx - 37, sy - 46, 7, 3);
+      ctx.fillStyle = '#8fd8df'; ctx.fillRect(sx - 98, sy + 22, 10, 20);
+      ctx.fillStyle = '#d8fff0'; ctx.fillRect(sx - 96, sy + 18, 6, 5);
+      ctx.strokeStyle = c.color || '#9bd8df'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx - 97, sy + 47); ctx.lineTo(sx - 104, sy + 82); ctx.stroke();
       ctx.restore();
     }
 
