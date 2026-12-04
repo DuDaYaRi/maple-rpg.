@@ -11,6 +11,9 @@ NPC 대기(idle) 스프라이트 시트의 제작 과정과 재생성 방법.
 | `public/assets/npc-shop-latale-sheet.png` | 상인 덕팔. 1행 × 5열(525×169), 셀 105×169 |
 | `docs/art/npc-healer-latale-raw.png` | 마리 원본(ChatGPT 생성, 마젠타 배경, 2172×724) |
 | `docs/art/npc-shop-latale-raw.png` | 덕팔 원본(ChatGPT 생성, 마젠타 배경, 2172×724) |
+| `docs/art/npc-healer-alignment-check.png` | 마리 정렬 검수용 격자·발바닥 기준선 이미지 |
+| `docs/art/npc-shop-alignment-check.png` | 덕팔 정렬 검수용 격자·발바닥 기준선 이미지 |
+| `docs/art/npc-scale-compare.png` | 유준·마리·덕팔을 게임과 같은 0.5배로 나란히 세운 키 검수 이미지 |
 | `tools/slice_npc_sheet.py` | 원본 → 게임용 시트 변환 스크립트 |
 | `tools/preview_npc_scale.py` | 유준·마리·덕팔을 실제 0.5배로 나란히 붙이는 키 검수 스크립트 |
 
