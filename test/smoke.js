@@ -186,7 +186,7 @@ ok(!npcSheetErr && sheetDrawArgs && sheetDrawArgs[0] === fakeNpcImage &&
 ok(Object.keys(SD_NPC_CACHE).length === npcCacheBeforeSheet,
   '시트 경로에서 SD_NPC_CACHE를 생성하지 않는다');
 delete ctx.drawImage;
-ok(Art.npcTagLift(healerSheetNpc) === 8 && Art.npcHintLift(healerSheetNpc) === 18,
+ok(Art.npcTagLift(healerSheetNpc) === 8 && Art.npcHintLift(healerSheetNpc) === 24,
   '시트 이름표·힌트 y 헬퍼가 새 키에 맞는 보정을 반환');
 
 const hintRects = [];
@@ -197,7 +197,7 @@ const hintSpyCtx = {
 };
 sandbox.UI.drawInteractHint(hintSpyCtx, healerSheetNpc, { x: 0 }, 0, { x: 420, y: 452 });
 const sheetHintY = hintRects.length ? hintRects[hintRects.length - 1][1] : null;
-ok(sheetHintY === 452 - 136, 'Space / 클릭 힌트가 시트 높이 헬퍼에 맞춰 18px 더 올라간다', sheetHintY);
+ok(sheetHintY === 452 - 142, 'Space / 클릭 힌트가 시트 높이 헬퍼에 맞춰 24px 더 올라간다', sheetHintY);
 NpcSheet.images.healer = null;
 NpcSheet.failed.healer = false;
 hintRects.length = 0;
