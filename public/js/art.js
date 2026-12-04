@@ -1684,7 +1684,6 @@ const SD_NPC_CACHE = {};
 const Art = {
   scenery: {},
   images: {},
-  npcHintPatchInstalled: false,
 
   assetUrl(key) { return ART_ASSETS[key] || ''; },
 
@@ -1694,37 +1693,19 @@ const Art = {
   },
 
   /* 시트 경로에서 이름표와 상호작용 힌트를 살짝 올린다 */
+  /* 시트 경로에서 이름표와 상호작용 힌트를 올린다
+     — 시트 NPC 머리 꼭대기가 y-84 근처라 이름표는 8px, 힌트는 이름표 위로 18px */
   npcTagLift(npc) {
-    return NpcSheet.readyImage(npc && npc.type) ? 4 : 0;
+    return NpcSheet.readyImage(npc && npc.type) ? 8 : 0;
   },
 
   npcHintLift(npc) {
-    return NpcSheet.readyImage(npc && npc.type) ? 4 : 0;
-  },
-
-  /* ui.js 수정 없이 Art 헬퍼의 시트 높이 보정을 상호작용 힌트에 적용한다 */
-  installNpcHintLift() {
-    if (this.npcHintPatchInstalled || typeof UI === 'undefined' || !UI.drawInteractHint) return;
-    const drawInteractHint = UI.drawInteractHint;
-    const art = this;
-    UI.drawInteractHint = function (ctx, npc, cam, t, player) {
-      const lift = art.npcHintLift(npc);
-      if (!lift) return drawInteractHint.call(this, ctx, npc, cam, t, player);
-      ctx.save();
-      ctx.translate(0, -lift);
-      try {
-        return drawInteractHint.call(this, ctx, npc, cam, t, player);
-      } finally {
-        ctx.restore();
-      }
-    };
-    this.npcHintPatchInstalled = true;
+    return NpcSheet.readyImage(npc && npc.type) ? 18 : 0;
   },
 
   preload() {
     PlayerSheet.load();
     NpcSheet.load();
-    this.installNpcHintLift();
     if (typeof Image === 'undefined') return;
     for (const key of Object.keys(ART_ASSETS)) {
       if (this.images[key]) continue;
@@ -3054,7 +3035,7 @@ const Art = {
     if (sheetImage && sheetConfig) {
       const col = Math.floor(t * 6.5) % 5;
       ctx.save();
-      ctx.translate(sx, npc.y);
+      ctx.translate(Math.round(sx), Math.round(npc.y));
       ctx.scale(0.5, 0.5);
       ctx.translate(-sheetConfig.anchorX, -sheetConfig.anchorY);
       ctx.drawImage(

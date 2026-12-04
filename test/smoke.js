@@ -185,21 +185,25 @@ ok(!npcSheetErr && sheetDrawArgs && sheetDrawArgs[0] === fakeNpcImage &&
   '준비된 NPC 시트가 애니메이션 프레임 drawImage 경로로 그려진다', npcSheetErr && npcSheetErr.message);
 ok(Object.keys(SD_NPC_CACHE).length === npcCacheBeforeSheet,
   '시트 경로에서 SD_NPC_CACHE를 생성하지 않는다');
-ok(Art.npcTagLift(healerSheetNpc) === 4 && Art.npcHintLift(healerSheetNpc) === 4,
-  '시트 이름표·힌트 y 헬퍼가 4px 보정을 반환');
+delete ctx.drawImage;
+ok(Art.npcTagLift(healerSheetNpc) === 8 && Art.npcHintLift(healerSheetNpc) === 18,
+  '시트 이름표·힌트 y 헬퍼가 새 키에 맞는 보정을 반환');
 
-const hintTranslations = [];
+const hintRects = [];
 const hintSpyCtx = {
-  save() {}, restore() {}, translate(x, y) { hintTranslations.push([x, y]); },
-  measureText() { return { width: 42 }; }, fillRect() {}, strokeRect() {},
-  beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, fillText() {}
+  save() {}, restore() {}, translate() {},
+  measureText() { return { width: 42 }; }, fillRect(x, y, w, h) { hintRects.push([x, y, w, h]); },
+  strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, fillText() {}
 };
 sandbox.UI.drawInteractHint(hintSpyCtx, healerSheetNpc, { x: 0 }, 0, { x: 420, y: 452 });
-ok(hintTranslations.some(([x, y]) => x === 0 && y === -4),
-  'Space / 클릭 힌트가 시트 높이 헬퍼에 맞춰 올라간다');
-delete ctx.drawImage;
+const sheetHintY = hintRects.length ? hintRects[hintRects.length - 1][1] : null;
+ok(sheetHintY === 452 - 136, 'Space / 클릭 힌트가 시트 높이 헬퍼에 맞춰 18px 더 올라간다', sheetHintY);
 NpcSheet.images.healer = null;
 NpcSheet.failed.healer = false;
+hintRects.length = 0;
+sandbox.UI.drawInteractHint(hintSpyCtx, healerSheetNpc, { x: 0 }, 0, { x: 420, y: 452 });
+const fallbackHintY = hintRects.length ? hintRects[hintRects.length - 1][1] : null;
+ok(fallbackHintY === 452 - 118, '시트가 없을 때 힌트는 기존 118px 높이를 유지한다', fallbackHintY);
 
 // v1 세이브(장비 필드 없음) 병합
 const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 480,

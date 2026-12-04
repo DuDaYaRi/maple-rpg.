@@ -2141,7 +2141,9 @@ const UI = {
     const near = Math.abs(player.x - npc.x) < 62 && Math.abs(player.y - npc.y) < 40;
     if (!near) return;
     const bob = Math.sin(t * 5) * 3;
-    const ty = npc.y - 118 + bob;
+    /* 새 NPC 시트는 머리·지팡이가 더 높으므로 Art 헬퍼만큼 힌트를 올린다 */
+    const lift = Art.npcHintLift ? Art.npcHintLift(npc) : 0;
+    const ty = npc.y - 118 - lift + bob;
     ctx.save();
     ctx.textAlign = 'center';
     ctx.font = `bold 12px ${FONT}`;
