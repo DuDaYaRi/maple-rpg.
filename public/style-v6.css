@@ -362,3 +362,40 @@
   .shop-sale-row button { padding: 0.28em; font-size: 0.6em; }
   .pet-cos-grid { gap: 0.3em; }
 }
+
+/* ============================================================
+   2단계 — 모닥불 '이야기 다시보기' (프롤로그~제6장 컷신)
+   ============================================================ */
+#firewin .win-body { max-height: 78vh; overflow-y: auto; scrollbar-color: #bb9861 #ead9b8; scrollbar-width: thin; }
+.fire-replay {
+  margin: 0.55em 0 0.25em;
+  padding: 0.5em 0.58em;
+  border: 0.1em solid #aa8042;
+  border-radius: 0.32em;
+  background: linear-gradient(145deg, rgba(255,239,190,0.95), rgba(214,168,91,0.9));
+  color: #4d361b;
+}
+.fire-replay .replay-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.4em, 1fr));
+  gap: 0.34em;
+  margin-top: 0.4em;
+}
+.fire-replay button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12em;
+  padding: 0.4em 0.36em;
+  border: 0.1em solid #a97a3f;
+  border-radius: 0.28em;
+  background: linear-gradient(180deg, #fff8e2, #f0d9a6);
+  color: #4d361b;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.15;
+}
+.fire-replay button b { font-size: 0.72em; }
+.fire-replay button span { color: #7a5a2e; font-size: 0.62em; }
+.fire-replay button:hover { filter: brightness(1.05); }
+.fire-replay button:disabled { opacity: 0.45; filter: grayscale(0.7); cursor: default; }

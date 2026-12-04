@@ -25,7 +25,7 @@ const rectOverlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + 
 const SAVE_KEY = 'maple-rpg-save-v1';
 
 const Save = {
-  VERSION: 8,
+  VERSION: 9,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -111,6 +111,8 @@ const Save = {
       if (!weapon || weapon.slot !== 'weapon' || (weapon.job && weapon.job !== out.job) ||
           (!out.job && weapon.kind !== 'sword')) out.equip.weapon = null;
     }
+    /* v9: 제6장 · 컷신 · 표정 · 칭호 기본값 병합 (5장 완료 세이브는 모닥불에서 6장이 열린다) */
+    if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story);
     return out;
   },
   write(data) {
@@ -370,6 +372,32 @@ const Sound = {
         });
         break;
       }
+      case 'guitar3': {
+        // 남은 악보의 선율 — 제6장 완성 보상 (C · G · Am · F · Em · Dm · G · C)
+        const seq = [
+          [261.63, 329.63, 392.0, 523.25],
+          [196.0, 246.94, 293.66, 392.0],
+          [220.0, 261.63, 329.63, 440.0],
+          [174.61, 220.0, 261.63, 349.23],
+          [164.81, 196.0, 246.94, 329.63],
+          [146.83, 174.61, 220.0, 293.66],
+          [196.0, 246.94, 293.66, 392.0],
+          [261.63, 329.63, 392.0, 523.25]
+        ];
+        seq.forEach((chord, c) => {
+          chord.forEach((f, i) => {
+            const d = c * 0.20 + i * 0.04;
+            this.tone({ type: 'triangle', f0: f, dur: 0.55, vol: 0.17, delay: d });
+            this.tone({ type: 'sine', f0: f * 2, dur: 0.28, vol: 0.055, delay: d });
+          });
+        });
+        this.noise({ dur: 0.4, vol: 0.05, freq: 3000, delay: 1.1 });
+        break;
+      }
+      case 'tick':
+        // 컷신 타자기 — 아주 작은 종이 울림
+        this.tone({ type: 'sine', f0: 1180, f1: 980, dur: 0.025, vol: 0.035 });
+        break;
       case 'campfire':
         // 장작 타는 소리 + 따뜻한 화음
         this.noise({ dur: 0.22, vol: 0.14, freq: 420 });
@@ -518,6 +546,8 @@ const Input = {
       Sound.init(); Sound.resume();
       /* 첫 키 입력 제스처에서 BGM(AudioContext)도 함께 연다 */
       if (typeof BGM !== 'undefined') BGM.unlock();
+      /* 새 게임의 첫 입력에서 프롤로그 컷신을 연다 */
+      if (typeof Game !== 'undefined' && Game.tryPrologue) Game.tryPrologue();
     }, { passive: false });
 
     window.addEventListener('keyup', (e) => {

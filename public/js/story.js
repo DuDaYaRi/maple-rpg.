@@ -12,7 +12,8 @@ const MELODY_PIECES = {
   water: { name: '물빛 음표', short: '물빛', color: '#8fd8ff' },
   lullaby: { name: '버섯 숲의 자장가', short: '자장가', color: '#c8a8ff' },
   chorus: { name: '마을의 합주', short: '합주', color: '#ffe06a' },
-  tide: { name: '조류의 뱃노래', short: '뱃노래', color: '#9bd8df' }
+  tide: { name: '조류의 뱃노래', short: '뱃노래', color: '#9bd8df' },
+  finale: { name: '남은 악보의 선율', short: '남은 악보', color: '#ff9e6a' }
 };
 
 /* 모닥불 내레이션 — 에필로그(엔딩 후) 변형 4종 · 55~65자 */
@@ -150,8 +151,37 @@ const STORY_CHAPTERS = [
     clearTitle: '제5장 클리어',
     clearLine1: '모닥불 곁에서 뱃노래가 천천히 이어집니다.',
     clearLine2: '안개 너머의 기억도 마을의 노래가 되었습니다.'
+  },
+  {
+    n: 6,
+    title: '단풍나무 아래 남은 악보',
+    ribbon: '남은 악보',
+    where: '수호 단풍나무 아래',
+    /* 6-1 · 72자 */
+    campfire: '단풍나무 아래에서 찾은 악보가 모닥불 곁에 펼쳐져 있습니다. 마지막 소절이 비어 있어요. 할아버지의 기억을 모아 채워 봅시다.',
+    hint: '수호 단풍나무 아래에서 오래된 악보를 찾아보세요.',
+    goals: [
+      { id: 'scoreFound', text: '수호 단풍나무 아래에서 악보 찾기', need: 1, get: (s) => s.scoreFound ? 1 : 0 },
+      { id: 'memory', text: '할아버지의 기억 세 조각 모으기', need: 3, get: (s) => Object.keys(s.memorySrc || {}).length },
+      { id: 'finalPlay', text: '모닥불에서 마지막 선율 완성하기', need: 1, get: (s) => s.finalPlay || 0 }
+    ],
+    npc: {
+      healer: '할아버지가 마지막 가을에도 같은 소절만 고치셨어요. 손이 아프다면서도요.',
+      shop: '단풍나무 아래에 뭘 묻고 웃었어. "이건 손자가 찾을 거야"라고 하더군.'
+    },
+    piece: 'finale',
+    clearTitle: '제6장 클리어',
+    clearLine1: '빈 소절이 채워지고, 마을의 노래가 완성되었습니다.',
+    clearLine2: '칭호 「단풍나무 아래의 연주자」를 얻었습니다.'
   }
 ];
+
+/* 제6장 · 할아버지의 기억 세 조각 — 마리 · 덕팔 · 모닥불 */
+const CH6_MEMORIES = {
+  healer: '할아버지는 마지막 가을에도 이 의자에 앉아 같은 소절만 고치셨어요. 손이 아프다면서도, 웃으면서요.',
+  shop: '단풍나무 아래에 뭔가 묻고는 허허 웃더군. "이건 우리 손자가 찾을 거야"라고 했어. 그게 벌써 몇 해 전이야.',
+  campfire: '불꽃이 흔들리며 오래된 화음을 하나 흘립니다. 할아버지가 마지막으로 치던 소절과 닮았습니다.'
+};
 
 /* 보스 진정/계승 분기 문구 — 연주(E)로 마무리할 때 */
 const BOSS_CALM = {
@@ -188,7 +218,10 @@ function defaultStory() {
     rest: 0, played: 0,
     /* 검수 반영본에서 늘어난 진행 표시 (없던 세이브는 기본값) */
     fireRead: 0, npcSeen: {}, highland: false, bloomSeen: false,
-    coastVisited: false, coastClues: 0, tidePlayed: 0, ch5IntroSeen: false, coastIntroSeen: false, ch5Complete: false, ch5AfterwordSeen: false
+    coastVisited: false, coastClues: 0, tidePlayed: 0, ch5IntroSeen: false, coastIntroSeen: false, ch5Complete: false, ch5AfterwordSeen: false,
+    /* 2단계 — 컷신 · 표정 · 제6장 */
+    ch1IntroSeen: false, ch6IntroSeen: false, ch6Started: false, ch6Complete: false,
+    scoreFound: false, memorySrc: {}, finalPlay: 0, title: ''
   };
 }
 
@@ -196,11 +229,12 @@ function normalizeStory(raw) {
   const out = defaultStory();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   const ch = Math.floor(Number(raw.ch));
-  if (ch >= 1 && ch <= 5) out.ch = ch;
+  const maxCh = (raw.ch6Started || raw.ch6Complete) ? 6 : 5;
+  if (ch >= 1 && ch <= maxCh) out.ch = ch;
   if (raw.greet && typeof raw.greet === 'object' && !Array.isArray(raw.greet)) {
     for (const k of Object.keys(raw.greet)) if (raw.greet[k]) out.greet[k] = true;
   }
-  for (const k of ['hunt', 'deliver', 'fish', 'play', 'boss', 'boss3', 'chorus', 'rest', 'played', 'coastClues', 'tidePlayed']) {
+  for (const k of ['hunt', 'deliver', 'fish', 'play', 'boss', 'boss3', 'chorus', 'rest', 'played', 'coastClues', 'tidePlayed', 'finalPlay']) {
     const n = Math.floor(Number(raw[k]));
     if (n > 0) out[k] = n;
   }
@@ -209,7 +243,7 @@ function normalizeStory(raw) {
   }
   if (Array.isArray(raw.cleared)) {
     out.cleared = raw.cleared.map(n => Math.floor(Number(n)))
-      .filter(n => n >= 1 && n <= 5)
+      .filter(n => n >= 1 && n <= 6)
       .filter((n, i, a) => a.indexOf(n) === i)
       .sort((a, b) => a - b);
   }
@@ -227,15 +261,31 @@ function normalizeStory(raw) {
   out.coastIntroSeen = !!raw.coastIntroSeen;
   out.ch5Complete = !!raw.ch5Complete || out.cleared.includes(5);
   out.ch5AfterwordSeen = !!raw.ch5AfterwordSeen;
-  out.guitar = Number(raw.guitar) >= 2 ? 2 : 1;
+  out.guitar = Number(raw.guitar) >= 3 ? 3 : Number(raw.guitar) >= 2 ? 2 : 1;
   out.bloom = Number(raw.bloom) >= 2 ? 2 : 1;
+  /* 제6장 — 5장 이후 에필로그 심화 (없던 세이브는 기본값) */
+  out.ch1IntroSeen = !!raw.ch1IntroSeen;
+  out.ch6Complete = !!raw.ch6Complete;
+  out.ch6Started = !!raw.ch6Started || out.ch6Complete;
+  out.ch6IntroSeen = !!raw.ch6IntroSeen || out.ch6Complete;
+  out.scoreFound = !!raw.scoreFound || out.ch6Complete;
+  out.memorySrc = {};
+  if (raw.memorySrc && typeof raw.memorySrc === 'object' && !Array.isArray(raw.memorySrc)) {
+    for (const k of ['healer', 'shop', 'campfire']) if (raw.memorySrc[k]) out.memorySrc[k] = true;
+  }
+  out.finalPlay = out.ch6Complete ? 1 : (Math.floor(Number(raw.finalPlay)) > 0 ? 1 : 0);
+  out.title = typeof raw.title === 'string' ? raw.title.slice(0, 40) : '';
+  if (out.ch6Complete) out.title = out.title || '단풍나무 아래의 연주자';
   out.bloomSeen = !!raw.bloomSeen || out.bloom >= 2;
   out.ending = !!raw.ending || out.cleared.includes(4) || out.ch5Complete;
   const maxCleared = out.cleared.length ? out.cleared[out.cleared.length - 1] : 0;
-  out.ch = Math.min(5, Math.max(out.ch, maxCleared + 1));
+  const limit = out.ch6Started ? 6 : 5;
+  out.ch = Math.min(limit, Math.max(out.ch, maxCleared + 1));
   /* v5 엔딩 세이브는 4장까지 완료한 뒤 5장을 시작하도록 연다. */
   if (out.ending && !out.ch5Complete) out.ch = 5;
-  if (out.ch5Complete) out.ch = 5;
+  /* 5장까지 마친 세이브는 모닥불에서 제6장 컷신을 본 뒤에 6장이 열린다. */
+  if (out.ch5Complete && !out.ch6Started) out.ch = 5;
+  if (out.ch6Started) out.ch = 6;
   return out;
 }
 
@@ -248,7 +298,12 @@ const Story = {
   chapter(n) {
     const s = this.state();
     const num = n || s.ch || 1;
-    return STORY_CHAPTERS[clamp(num, 1, 5) - 1];
+    return STORY_CHAPTERS[clamp(num, 1, STORY_CHAPTERS.length) - 1];
+  },
+
+  /** 저장된 진행 상태를 즉시 기록 (컷신 분기 등) */
+  save() {
+    if (typeof Game !== 'undefined' && Game.saveGame) Game.saveGame();
   },
 
   /** 챕터 시작 리본용 짧은 제목 (14자 이내) */
@@ -267,7 +322,8 @@ const Story = {
       let prog = 0;
       try { prog = Number(g.get(st)) || 0; } catch (e) { prog = 0; }
       const ch = chapter || this.chapter();
-      const done = (st.ending && ch.n < 5) || (ch.n === 5 && st.ch5Complete) || prog >= g.need;
+      const done = (st.ending && ch.n < 5) || (ch.n === 5 && st.ch5Complete) ||
+        (ch.n === 6 && st.ch6Complete) || prog >= g.need;
       return { id: g.id, text: g.text, need: g.need, prog: done ? g.need : Math.min(g.need, prog), done };
     });
   },
@@ -428,11 +484,13 @@ const Story = {
   /* ---------------- 완료 ---------------- */
   check() {
     const s = this.state();
-    if (s.ending && (s.ch < 5 || s.ch5Complete)) return false;
+    if (s.ch6Complete) return false;
+    if (s.ending && s.ch < 5) return false;
     const ch = this.chapter();
     if (!ch) return false;
     const gs = this.goals(ch, s);
     if (gs.length && gs.every(g => g.done)) {
+      if (ch.n === 6) { this.complete6(); return true; }
       this.complete(ch);
       return true;
     }
@@ -446,8 +504,9 @@ const Story = {
     if (ch.piece && MELODY_PIECES[ch.piece]) s.pieces[ch.piece] = true;
     if (ch.n === 2) s.guitar = 2;
     if (ch.n === 3) { s.bloom = 2; s.bloomSeen = false; }
-    if (ch.n === 4) { s.ending = true; s.ch = 5; }
-    else if (ch.n === 5) { s.ending = true; s.ch5Complete = true; s.ch5AfterwordSeen = false; s.ch = 5; }
+    if (ch.n === 4) { s.ending = true; s.ch = 5; s.ch5IntroSeen = true; }
+    else if (ch.n === 5) { s.ending = true; s.ch5Complete = true; s.ch5AfterwordSeen = false; s.ch6IntroSeen = true; s.ch = 5; }
+    else if (ch.n === 6) { /* 제6장은 complete6()이 전담 */ }
     else s.ch = ch.n + 1;
     s.greet = {}; s.hunt = 0; s.deliver = 0; s.fish = 0; s.play = 0; s.boss = 0; s.chorus = 0;
     s.fireRead = 0;
@@ -479,33 +538,147 @@ const Story = {
         Game.addSparkle(Game.player.x, Game.player.y - 46, piece.color, 26);
         Game.addEffect({ type: 'pillar', x: Game.player.x, y: Game.player.y, life: 1.2, maxLife: 1.2, color: piece.color });
       }
-      /* 클리어 배너가 끝난 뒤 다음 장 리본을 이어서 보여 준다 */
-      const next = ch.n < 4 ? STORY_CHAPTERS[ch.n] : null;
-      if (next) {
-        Game.storyBannerNext = {
-          t: 4.2, max: 4.2, style: 'start',
-          title: `제${next.n}장 · ${next.ribbon || next.title}`,
-          lines: [next.hint]
-        };
-      }
-      /* 4장 클리어 직후 제5장 프롤로그를 이어 붙인다 (마을 귀환 배너와 중복되지 않게) */
-      if (ch.n === 4) {
-        s.ch5IntroSeen = true;
-        Game.storyBannerNext = {
-          t: 5.2, max: 5.2, style: 'start',
-          title: '제5장 · 안개 너머의 뱃노래',
-          lines: ['바다에서 돌아온 악보가 모닥불 곁에 조용히 놓였습니다. 이번 노래는 안개 너머의 누군가를 기다립니다.']
-        };
-      }
-      if (ch.n === 5) {
-        Game.storyBannerNext = {
-          t: 5.2, max: 5.2, style: 'start', title: '모닥불의 후일담',
-          lines: [ch.afterword]
-        };
-      }
+      /* 2단계 — 다음 장 안내는 단순 리본 대신 전용 컷신 대사창으로 이어 간다.
+         클리어 배너가 끝난 뒤 자동으로 큐에서 재생된다. */
+      const nextId = ch.n < 6 ? 'ch' + (ch.n + 1) : null;
+      if (nextId && typeof Cutscene !== 'undefined') Cutscene.queueScene(nextId);
       Sound.play('story');
       Game.saveGame();
     }
+    return true;
+  },
+
+  /* ---------------- 2단계: 제6장 · 에필로그 심화 ---------------- */
+  /** 5장 완료 뒤 모닥불에서 제6장 컷신을 본 다음 호출 */
+  startCh6() {
+    const s = this.state();
+    if (s.ch6Complete) { s.ch = 6; return false; }
+    if (!s.ch5Complete) return false;
+    s.ch6Started = true;
+    s.ch6IntroSeen = true;
+    s.ch = 6;
+    this.save();
+    return true;
+  },
+
+  /** 모닥불 상호작용 때 재생할 컷신이 있는가 (1장 도입 · 5장 이후 6장 도입) */
+  beginCampfireCutscene() {
+    const s = this.state();
+    if (s.ch === 1 && !s.ch1IntroSeen) {
+      s.ch1IntroSeen = true;
+      this.save();
+      return 'ch1';
+    }
+    if (s.ch5Complete && !s.ch6Started && !s.ch6IntroSeen) {
+      s.ch6IntroSeen = true;
+      this.save();
+      return 'ch6';
+    }
+    return null;
+  },
+
+  canFindScore() {
+    const s = this.state();
+    return s.ch === 6 && !s.ch6Complete && !s.scoreFound;
+  },
+
+  /** 수호 단풍나무 아래 상호작용 — 악보 발견 컷신 */
+  findScore() {
+    const s = this.state();
+    if (!this.canFindScore()) return false;
+    if (typeof Cutscene !== 'undefined') {
+      Cutscene.play('discover', { after: () => this.onScoreFoundCh6() });
+    } else {
+      this.onScoreFoundCh6();
+    }
+    this.save();
+    return true;
+  },
+
+  onScoreFoundCh6() {
+    const s = this.state();
+    if (s.scoreFound || s.ch !== 6) return false;
+    s.scoreFound = true;
+    if (typeof Game !== 'undefined' && Game.player) {
+      const gd = MAPS.town.guardian || { x: Game.player.x, y: Game.player.y };
+      Game.addSparkle(gd.x, gd.y - 60, '#ffb45a', 26);
+      Game.addEffect({ type: 'pillar', x: gd.x, y: gd.y, life: 1.2, maxLife: 1.2, color: '#ffd06a' });
+      Game.addFloat(gd.x, gd.y - 120, '오래된 악보', '#ffe9a6', 16);
+    }
+    if (typeof UI !== 'undefined') UI.toast('단풍나무 아래에서 오래된 악보를 찾았습니다', '#ffe9a6');
+    this.check();
+    this.save();
+    return true;
+  },
+
+  /** 제6장 — 마리 · 덕팔 · 모닥불에서 할아버지의 기억을 하나씩 회수 */
+  ch6Memory(source) {
+    const s = this.state();
+    if (s.ch !== 6 || s.ch6Complete || !s.scoreFound) return '';
+    const line = CH6_MEMORIES[source];
+    if (!line) return '';
+    s.memorySrc = s.memorySrc || {};
+    if (s.memorySrc[source]) return '';
+    s.memorySrc[source] = true;
+    const n = Object.keys(s.memorySrc).length;
+    if (typeof UI !== 'undefined') UI.toast(`할아버지의 기억 ${n}/3`, '#ffe9a6');
+    if (typeof Game !== 'undefined' && Game.player) {
+      Game.addSparkle(Game.player.x, Game.player.y - 46, '#ffe9a6', 14);
+    }
+    this.check();
+    this.save();
+    return line;
+  },
+
+  memoryCount() {
+    const s = this.state();
+    return Math.min(3, Object.keys(s.memorySrc || {}).length);
+  },
+
+  canFinale6() {
+    const s = this.state();
+    return s.ch === 6 && !s.ch6Complete && !!s.scoreFound && this.memoryCount() >= 3;
+  },
+
+  /** 모닥불에서 마지막 선율을 완성 — 엔딩 컷신 뒤 complete6() */
+  finale6() {
+    const s = this.state();
+    if (!this.canFinale6()) return false;
+    if (typeof Cutscene !== 'undefined') Cutscene.play('finale', { after: () => this.complete6() });
+    else this.complete6();
+    return true;
+  },
+
+  complete6() {
+    const s = this.state();
+    if (s.ch6Complete) return false;
+    s.ch6Started = true;
+    s.ch6Complete = true;
+    s.ch = 6;
+    s.scoreFound = true;
+    s.finalPlay = 1;
+    s.memorySrc = s.memorySrc || {};
+    s.pieces.finale = true;
+    s.guitar = 3;
+    s.title = s.title || '단풍나무 아래의 연주자';
+    if (!s.cleared.includes(6)) s.cleared.push(6);
+    if (typeof Game !== 'undefined' && Game.player) {
+      Game.chapterFlash = 1.4;
+      Game.shake(4);
+      Game.addSparkle(Game.player.x, Game.player.y - 60, '#ffe06a', 34);
+      Game.addFloat(Game.player.x, Game.player.y - 110, '칭호 · 단풍나무 아래의 연주자', '#ffe06a', 18);
+      for (let i = 0; i < 18; i++) {
+        Game.addEffect({
+          type: 'confetti', x: Game.player.x + rand(-160, 160), y: rand(40, 160),
+          life: rand(2.0, 3.2), maxLife: 3.2,
+          vx: rand(-18, 18), vy: rand(28, 64), spin: rand(0.4, 1.2),
+          color: pick(['#ffb45a', '#ffe06a', '#ff8a6a', '#c8a8ff'])
+        });
+      }
+      Sound.play('ending');
+      Game.saveGame();
+    }
+    if (typeof UI !== 'undefined') UI.toast('칭호 획득 · 단풍나무 아래의 연주자', '#ffe06a');
     return true;
   },
 
@@ -522,6 +695,12 @@ const Story = {
   campfireLine(opts) {
     const o = opts || {};
     const s = this.state();
+    if (s.ch === 6 && s.ch6Complete) {
+      return '악보의 마지막 소절이 채워졌습니다. 은동이가 불가에 누워 꼬리를 흔들고, 마을은 오늘도 조용히 노래합니다.';
+    }
+    if (s.ch === 6) {
+      return this.chapter().campfire;
+    }
     if (s.ch === 5 && !s.ch5Complete) {
       const ch = this.chapter();
       if (ch.campfireRepeat && s.fireRead === ch.n) return ch.campfireRepeat;
@@ -556,6 +735,7 @@ const Story = {
     const s = this.state();
     const ch = this.chapter();
     if (!ch) return '';
+    if (s.ch === 6) return (ch.npc && ch.npc[npcId]) || '';
     if (s.ch === 5 && !s.ch5Complete) return (ch.npc && ch.npc[npcId]) || '';
     if (s.ending) {
       const set = NPC_ENDING_LINES[npcId];
@@ -616,6 +796,17 @@ const Story = {
     return true;
   },
 
+  /** NPC 초상화 표정 — 대화 맥락(장 · 엔딩 · 제6장)에 따라 바뀐다 */
+  npcExpression(npcId) {
+    const s = this.state();
+    if (s.ch6Complete) return npcId === 'shop' ? 'laugh' : 'happy';
+    if (s.ch === 6) return 'base';
+    if (s.ch === 3 || s.ch === 5) return npcId === 'shop' ? 'serious' : 'worry';
+    if (s.ch === 4 && s['ending']) return npcId === 'shop' ? 'laugh' : 'happy';
+    if (s.ending && s.ch5Complete) return npcId === 'shop' ? 'laugh' : 'happy';
+    return 'base';
+  },
+
   /** HUD/추적기용 요약 */
   snapshot() {
     const s = this.state();
@@ -626,7 +817,9 @@ const Story = {
       pieces: this.pieceIds(),
       totalChapters: STORY_CHAPTERS.length,
       cleared: s.cleared.slice(),
-      ending: s.ending
+      ending: s.ending,
+      ch6Complete: !!s.ch6Complete,
+      title: s.title || ''
     };
   }
 };

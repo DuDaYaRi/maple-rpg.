@@ -82,7 +82,19 @@ const ART_ASSETS = {
   'cutin-kingslime': 'assets/cutin-kingslime.webp',
   'cutin-arka': 'assets/cutin-arka.webp',
   'portrait-mari': 'assets/portrait-mari.webp',
-  'portrait-deokpal': 'assets/portrait-deokpal.webp'
+  'portrait-deokpal': 'assets/portrait-deokpal.webp',
+  /* 2단계 — 유준 초상화 · 표정 바리에이션 · 컷신 일러스트 */
+  'portrait-yujun': 'assets/portrait-yujun.webp',
+  'portrait-yujun-happy': 'assets/portrait-yujun-happy.webp',
+  'portrait-yujun-surprise': 'assets/portrait-yujun-surprise.webp',
+  'portrait-yujun-resolve': 'assets/portrait-yujun-resolve.webp',
+  'portrait-mari-happy': 'assets/portrait-mari-happy.webp',
+  'portrait-mari-worry': 'assets/portrait-mari-worry.webp',
+  'portrait-deokpal-laugh': 'assets/portrait-deokpal-laugh.webp',
+  'portrait-deokpal-serious': 'assets/portrait-deokpal-serious.webp',
+  'cutscene-cabin': 'assets/cutscene-cabin.webp',
+  'cutscene-ensemble': 'assets/cutscene-ensemble.webp',
+  'cutscene-score': 'assets/cutscene-score.webp'
 };
 
 const PLAYER_SHEET_CONFIG = {
