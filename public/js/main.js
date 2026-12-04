@@ -693,7 +693,14 @@ const Game = {
   },
 
   /* ---------------- 액션 ---------------- */
-  usePotion(kind) { this.player.usePotion(kind, this); },
+  usePotion(kind) {
+    const used = this.player.usePotion(kind, this);
+    if (used) {
+      UI.refresh();
+      this.saveGame();
+    }
+    return used;
+  },
 
   enterPortal(pt) {
     if (this.transition) return;
@@ -992,7 +999,10 @@ const Game = {
       p.mats[k] -= cost.mats[k];
       if (p.mats[k] <= 0) delete p.mats[k];
     }
-    const success = Math.random() < cost.rate;
+    const hasBoost = p.enhBoost > 0;
+    const successRate = Math.min(0.98, cost.rate + (hasBoost ? 0.08 : 0));
+    if (hasBoost) p.enhBoost--;
+    const success = Math.random() < successRate;
     if (success) {
       p.enh[id] = lv + 1;
       Sound.play('enhance');
@@ -1006,7 +1016,7 @@ const Game = {
       this.shake(5);
       this.levelFlash = Math.max(this.levelFlash, 0.5);
       UI.enhanceFx(true, `+${lv + 1} 강화 성공!`, ITEMS[id].name);
-      UI.toast(`${ITEMS[id].name} +${lv + 1} 강화 성공! (확률 ${Math.round(cost.rate * 100)}%)`, '#ffd84a');
+      UI.toast(`${ITEMS[id].name} +${lv + 1} 강화 성공! (확률 ${Math.round(successRate * 100)}%)`, '#ffd84a');
       if (lv + 1 === ENH_MAX) UI.toast('최고 강화 달성! 무기에서 은은한 광채가 흐릅니다', '#ffe06a');
     } else {
       p.meso += Math.floor(cost.meso / 2);
@@ -1776,6 +1786,7 @@ const Game = {
         if (!artBgOn) Art.house(ctx, d.x, d.y, d.s || 1, cam, this.time);
       }
     }
+    if (map.id === 'town') Art.drawTownBuildings(ctx, map, cam, this.time, this.player.town.lv);
     for (const d of map.deco) {
       if (d.type === 'fence') Art.fence(ctx, d.x, d.y, cam, d.n || 3);
     }
@@ -1817,6 +1828,8 @@ const Game = {
       if (d.type === 'cauldron') Art.cauldron(ctx, d.x, d.y, cam, this.time);
       if (['buoy', 'anchor', 'driftwood', 'lighthouse', 'mast', 'lifeboat'].includes(d.type)) Art.coastProp(ctx, d, cam, this.time);
     }
+
+    if (map.id === 'town') Art.townDecor(ctx, map, cam, this.time, this.player.town.lv);
 
     // 채집 포인트
     for (const g of this.gathers) Art.gatherNode(ctx, g, cam, this.time);
@@ -1871,7 +1884,7 @@ const Game = {
         this.drawNameTag(ctx, this.player.x - cam.x, this.player.y);
       } else if (r.kind === 'pet') {
         shadow(this.pet.x, this.pet.y, 10);
-        const petDrawOffsetY = Art.drawPet(ctx, this.pet.x - cam.x, this.pet.y, this.pet, this.time) || 0;
+        const petDrawOffsetY = Art.drawPet(ctx, this.pet.x - cam.x, this.pet.y, this.pet, this.time, this.player.petCos.equip) || 0;
         this.drawPetTag(ctx, this.pet.x - cam.x, this.pet.y + petDrawOffsetY, this.pet);
       } else {
         const m = r.o;

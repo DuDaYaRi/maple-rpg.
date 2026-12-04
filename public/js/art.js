@@ -141,6 +141,60 @@ const PET_SHEET_CONFIG = {
   }
 };
 
+const TOWN_BUILDINGS = [
+  { id: 'healer', name: '치유사의 오두막', path: 'assets/town-healer-hut.png', x: 470, w: 240, h: 205 },
+  { id: 'shop', name: '덕팔의 잡화점', path: 'assets/town-shop.png', x: 742, w: 302, h: 200 },
+  { id: 'arch', name: '모닥불 광장 아치', path: 'assets/town-arch.png', x: 940, w: 201, h: 190 }
+];
+
+/* 마을 건물 시트 로더 — Image가 없는 스모크 테스트 환경도 안전하다. */
+const TownSheet = {
+  images: { healer: null, shop: null, arch: null },
+  failed: { healer: false, shop: false, arch: false },
+  status: { healer: 'idle', shop: 'idle', arch: 'idle' },
+
+  load() {
+    if (typeof Image === 'undefined') return;
+    for (const building of TOWN_BUILDINGS) {
+      const id = building.id;
+      if (this.images[id] || this.failed[id]) continue;
+      try {
+        const image = new Image();
+        image.decoding = 'async';
+        this.status[id] = 'loading';
+        image.onload = () => { this.status[id] = 'ready'; };
+        image.onerror = () => {
+          this.failed[id] = true;
+          this.status[id] = 'failed';
+          this.images[id] = null;
+        };
+        this.images[id] = image;
+        image.src = building.path;
+      } catch (e) {
+        this.failed[id] = true;
+        this.status[id] = 'failed';
+        this.images[id] = null;
+      }
+    }
+  },
+
+  readyImage(id) {
+    if (!this.images || !Object.prototype.hasOwnProperty.call(this.images, id)) return null;
+    const cached = this.images[id];
+    if (cached && !this.failed[id] && cached.complete && cached.naturalWidth > 0) {
+      this.status[id] = 'ready';
+      return cached;
+    }
+    this.load();
+    const image = this.images[id];
+    if (image && !this.failed[id] && image.complete && image.naturalWidth > 0) {
+      this.status[id] = 'ready';
+      return image;
+    }
+    return null;
+  }
+};
+
 /* 라테일풍 플레이어 스프라이트 시트 로더 */
 const PlayerSheet = {
   path: 'assets/player-latale-sheet.png',
@@ -1837,6 +1891,7 @@ const Art = {
     PlayerSheet.load();
     NpcSheet.load();
     PetSheet.load();
+    TownSheet.load();
     if (typeof Image === 'undefined') return;
     for (const key of Object.keys(ART_ASSETS)) {
       if (this.images[key]) continue;
@@ -3079,6 +3134,142 @@ const Art = {
     // 처마 등롱
     pxRect(ctx, sx - w / 2 + 18, baseY - h + 6, 8, 10, '#e05a3a');
     pxRect(ctx, sx - w / 2 + 18, baseY - h + 4, 8, 2, '#5a3a1a');
+  },
+
+  drawTownBuildingFallback(ctx, building, sx, baseY, t) {
+    const x = sx - building.w / 2;
+    const y = baseY - building.h;
+    try {
+      ctx.save();
+      ctx.globalAlpha = 0.94;
+      ctx.fillStyle = 'rgba(38,54,35,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(sx, baseY + 1, building.w * 0.46, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (building.id === 'healer') {
+        ctx.fillStyle = '#e9d9b5';
+        ctx.fillRect(x + 28, y + 74, building.w - 56, building.h - 74);
+        ctx.fillStyle = '#587a48';
+        ctx.beginPath(); ctx.moveTo(x + 10, y + 78); ctx.lineTo(sx, y + 6); ctx.lineTo(x + building.w - 10, y + 78); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#7c6142'; ctx.fillRect(sx - 18, baseY - 59, 36, 59);
+        ctx.fillStyle = '#ffe29a'; ctx.fillRect(x + 50, baseY - 115, 30, 27);
+        ctx.fillStyle = '#a25838'; ctx.fillRect(x + 36, baseY - 49, 24, 10);
+        ctx.fillStyle = '#77b16d'; ctx.fillRect(x + 39, baseY - 63, 6, 14); ctx.fillRect(x + 50, baseY - 66, 6, 17);
+      } else if (building.id === 'shop') {
+        ctx.fillStyle = '#ead2aa';
+        ctx.fillRect(x + 24, y + 72, building.w - 48, building.h - 72);
+        ctx.fillStyle = '#874834';
+        ctx.beginPath(); ctx.moveTo(x + 7, y + 76); ctx.lineTo(sx, y + 12); ctx.lineTo(x + building.w - 7, y + 76); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f5dfb5'; ctx.fillRect(x + 53, baseY - 118, building.w - 106, 39);
+        ctx.fillStyle = '#b94e40'; ctx.fillRect(x + 49, baseY - 124, building.w - 98, 12);
+        for (let i = 0; i < 5; i++) ctx.fillRect(x + 58 + i * ((building.w - 118) / 4), baseY - 124, 7, 12);
+        ctx.fillStyle = '#704a2c'; ctx.fillRect(sx - 32, baseY - 56, 64, 56);
+        ctx.fillStyle = '#d5a653'; ctx.fillRect(sx - 42, baseY - 62, 84, 8);
+        ctx.fillStyle = '#9d7042'; ctx.fillRect(x + 12, baseY - 39, 25, 39); ctx.fillRect(x + building.w - 39, baseY - 35, 27, 35);
+      } else {
+        ctx.fillStyle = '#68452b';
+        ctx.fillRect(x + 21, y + 54, 23, building.h - 54);
+        ctx.fillRect(x + building.w - 44, y + 54, 23, building.h - 54);
+        ctx.fillRect(x + 12, y + 44, building.w - 24, 24);
+        ctx.fillStyle = '#9b6334';
+        ctx.fillRect(x + 12, y + 44, building.w - 24, 7);
+        ctx.fillStyle = '#d54a3e';
+        ctx.beginPath(); ctx.moveTo(sx, y + 69); ctx.lineTo(sx - 23, y + 44); ctx.lineTo(sx + 23, y + 44); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffd978'; ctx.fillRect(sx - 5, y + 68, 10, 24);
+        ctx.fillStyle = '#ef8b42'; ctx.fillRect(sx - 12, y + 91, 24, 18);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    } catch (e) {
+      try { ctx.restore(); } catch (_) { /* 컨텍스트가 일부만 구현된 테스트 환경 */ }
+    }
+  },
+
+  drawTownBuildings(ctx, map, cam, t, lv) {
+    if (!ctx || !map || map.id !== 'town') return;
+    const baseY = map.groundY + 8;
+    for (const building of TOWN_BUILDINGS) {
+      const sx = building.x - (cam && Number(cam.x) || 0);
+      if (sx + building.w / 2 < 0 || sx - building.w / 2 > GAME_W) continue;
+      let drawn = false;
+      try {
+        const image = TownSheet.readyImage(building.id);
+        if (image) {
+          ctx.drawImage(image, sx - building.w / 2, baseY - building.h, building.w, building.h);
+          drawn = true;
+        }
+      } catch (e) { drawn = false; }
+      if (!drawn) {
+        try { this.drawTownBuildingFallback(ctx, building, sx, baseY, t || 0); } catch (e) { /* 월드 렌더는 계속 */ }
+      }
+    }
+  },
+
+  townDecor(ctx, map, cam, t, lv) {
+    if (!ctx || !map || map.id !== 'town' || Number(lv) < 2) return;
+    const baseY = map.groundY + 8;
+    const sx = (x) => x - (cam && Number(cam.x) || 0);
+    try {
+      ctx.save();
+      if (lv >= 2) {
+        /* 오두막과 가게 사이의 현수막 줄과 단풍 깃발 */
+        pxStroke(ctx, sx(566), baseY - 147, sx(675), baseY - 147, 2, '#74492b');
+        for (let i = 0; i < 6; i++) {
+          const x = sx(575 + i * 19);
+          const y = baseY - 145;
+          ctx.fillStyle = i % 2 ? '#e45a43' : '#f4c75f';
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 12, y + 2); ctx.lineTo(x + 6, y + 18 + (i % 2) * 4); ctx.closePath(); ctx.fill();
+          pxRect(ctx, x + 2, y + 2, 2, 6, '#fff0be');
+        }
+        /* 광장 화분과 등불 */
+        for (const x of [535, 818]) {
+          pxRect(ctx, sx(x) - 12, baseY - 22, 24, 15, '#a85838');
+          pxRect(ctx, sx(x) - 14, baseY - 24, 28, 4, '#d49b58');
+          for (let i = 0; i < 4; i++) {
+            const leafX = sx(x) - 8 + i * 5;
+            pxStroke(ctx, leafX, baseY - 22, leafX + (i - 1.5) * 3, baseY - 39 - (i % 2) * 5, 3, i % 2 ? '#4f9a56' : '#79bd69');
+          }
+        }
+        for (const x of [625, 882]) {
+          const lx = sx(x), ly = baseY - 112 + Math.sin(t * 2 + x) * 2;
+          pxStroke(ctx, lx, ly - 17, lx, ly - 6, 2, '#765033');
+          pxRect(ctx, lx - 6, ly - 6, 12, 15, '#9b4530');
+          pxRect(ctx, lx - 4, ly - 4, 8, 10, '#ffd77c');
+        }
+      }
+      if (lv >= 3) {
+        /* 아치 위 왕실 페넌트 */
+        pxStroke(ctx, sx(895), baseY - 183, sx(985), baseY - 183, 3, '#7b4b2a');
+        for (let i = 0; i < 4; i++) {
+          const x = sx(900 + i * 24);
+          const sway = Math.sin(t * 2.4 + i) * 2;
+          ctx.fillStyle = i % 2 ? '#b63432' : '#f2c75e';
+          ctx.beginPath(); ctx.moveTo(x, baseY - 181); ctx.lineTo(x + 15, baseY - 180); ctx.lineTo(x + 8 + sway, baseY - 160); ctx.closePath(); ctx.fill();
+          pxRect(ctx, x + 5, baseY - 178, 3, 8, '#fff0be');
+        }
+        /* 광장 리본 */
+        pxStroke(ctx, sx(790), baseY - 82, sx(875), baseY - 106, 3, '#d64a43');
+        pxStroke(ctx, sx(875), baseY - 106, sx(958), baseY - 82, 3, '#d64a43');
+        pxStroke(ctx, sx(790), baseY - 78, sx(875), baseY - 102, 1.5, '#ffd981');
+        pxStroke(ctx, sx(875), baseY - 102, sx(958), baseY - 78, 1.5, '#ffd981');
+        /* 결정적인 낙엽 가루와 반짝임 */
+        for (let i = 0; i < 12; i++) {
+          const phase = t * (0.55 + (i % 4) * 0.08) + i * 1.7;
+          const x = sx(510 + (i * 73) % 510) + Math.sin(phase) * 9;
+          const y = baseY - 24 - ((phase * 21 + i * 13) % 128);
+          ctx.globalAlpha = 0.48 + 0.4 * Math.abs(Math.sin(phase * 2));
+          pxRect(ctx, x, y, i % 3 === 0 ? 4 : 3, 3, i % 2 ? '#e3523f' : '#f4bd58');
+          if (i % 4 === 0) {
+            pxRect(ctx, x - 2, y - 3, 2, 2, '#fff1b5');
+            pxRect(ctx, x + 4, y - 1, 2, 2, '#fff1b5');
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    } catch (e) {
+      try { ctx.restore(); } catch (_) { /* 컨텍스트가 일부만 구현된 테스트 환경 */ }
+    }
   },
 
   fence(ctx, x, baseY, cam, n, t) {
@@ -4479,7 +4670,62 @@ const Art = {
      4단계 — 은동이 (강아지 파트너 펫)
      라테일풍 시트와 기존 1px SD 폴백, 발끝 기준점
      ============================================================ */
-  drawPet(ctx, sx, sy, pet, t) {
+  drawPetCosmetics(ctx, equip, t) {
+    if (!ctx || !equip) return;
+    try {
+      const neck = equip.neck;
+      const head = equip.head;
+      const face = equip.face;
+      if (neck === 'maple_scarf') {
+        /* 목 둘레 띠, 앞쪽 매듭, 바람에 날리는 두 자락 */
+        ctx.fillStyle = '#b93631';
+        ctx.beginPath(); ctx.ellipse(104, 56, 17, 6.5, -0.06, 0, Math.PI * 2); ctx.fill();
+        pxRect(ctx, 90, 51, 28, 4, '#e9583d');
+        pxRect(ctx, 101, 57, 7, 7, '#9b2b2d');
+        ctx.fillStyle = '#d84435';
+        ctx.beginPath(); ctx.moveTo(97, 58); ctx.lineTo(89, 59); ctx.lineTo(85, 70); ctx.lineTo(98, 65); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(108, 58); ctx.lineTo(116, 60); ctx.lineTo(123 + Math.sin(t * 5) * 2, 67); ctx.lineTo(108, 64); ctx.closePath(); ctx.fill();
+        pxRect(ctx, 91, 60, 5, 2, '#f59a54');
+      }
+      if (head === 'golden_crown') {
+        /* 세 꼭짓점 금관과 루비 */
+        ctx.fillStyle = '#8d5c1c';
+        ctx.fillRect(91, 13, 29, 5);
+        ctx.fillStyle = '#e7ad32';
+        ctx.beginPath(); ctx.moveTo(92, 14); ctx.lineTo(93, 5); ctx.lineTo(101, 11); ctx.lineTo(105, 3); ctx.lineTo(111, 11); ctx.lineTo(119, 5); ctx.lineTo(119, 15); ctx.closePath(); ctx.fill();
+        pxRect(ctx, 93, 14, 26, 4, '#f5cf62');
+        pxRect(ctx, 104, 9, 4, 4, '#c63238');
+        pxRect(ctx, 105, 9, 2, 2, '#ff8790');
+      }
+      if (face === 'adventurer_goggles') {
+        /* 이마 가죽 밴드와 호박빛 놋쇠 테 두 렌즈 */
+        pxRect(ctx, 94, 26, 29, 5, '#553722');
+        pxRect(ctx, 96, 27, 24, 2, '#a87946');
+        for (const x of [99, 115]) {
+          ctx.fillStyle = '#80542c';
+          ctx.beginPath(); ctx.arc(x, 31, 7.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#d5a344';
+          ctx.beginPath(); ctx.arc(x, 31, 5.3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,174,57,0.42)';
+          ctx.beginPath(); ctx.arc(x, 31, 3.7, 0, Math.PI * 2); ctx.fill();
+          pxRect(ctx, x - 2, 28, 2, 2, 'rgba(255,242,186,0.9)');
+        }
+        pxRect(ctx, 104, 30, 6, 2, '#aa763c');
+      }
+      if (head === 'sprout_hairpin') {
+        /* 작은 줄기와 서로 다른 두 잎 */
+        pxStroke(ctx, 105, 14, 105, 5, 2, '#4a873c');
+        ctx.fillStyle = '#4f9b49';
+        ctx.beginPath(); ctx.moveTo(104, 9); ctx.quadraticCurveTo(92, 2, 95, 0); ctx.quadraticCurveTo(103, 0, 106, 7); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#7acb63';
+        ctx.beginPath(); ctx.moveTo(106, 8); ctx.quadraticCurveTo(110, -2, 117, 1); ctx.quadraticCurveTo(118, 8, 108, 11); ctx.closePath(); ctx.fill();
+        pxStroke(ctx, 100, 5, 104, 8, 1, '#b4e985');
+        pxStroke(ctx, 112, 3, 108, 8, 1, '#d0f39b');
+      }
+    } catch (e) { /* 장식은 실패해도 펫 프레임 렌더를 막지 않는다 */ }
+  },
+
+  drawPet(ctx, sx, sy, pet, t, cosmetics) {
     if (sx < -90 || sx > GAME_W + 90) return 0;
     const sheetConfig = PET_SHEET_CONFIG.eundong;
     const sheetImage = PetSheet.readyImage();
@@ -4498,6 +4744,7 @@ const Art = {
         frame * sheetConfig.cellW, 0, sheetConfig.cellW, sheetConfig.cellH,
         0, 0, sheetConfig.cellW, sheetConfig.cellH
       );
+      this.drawPetCosmetics(ctx, cosmetics, t);
       ctx.restore();
       return 0;
     }
