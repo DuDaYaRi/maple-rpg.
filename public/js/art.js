@@ -3247,11 +3247,15 @@ const Art = {
           ctx.beginPath(); ctx.moveTo(x, baseY - 181); ctx.lineTo(x + 15, baseY - 180); ctx.lineTo(x + 8 + sway, baseY - 160); ctx.closePath(); ctx.fill();
           pxRect(ctx, x + 5, baseY - 178, 3, 8, '#fff0be');
         }
-        /* 광장 리본 */
-        pxStroke(ctx, sx(790), baseY - 82, sx(875), baseY - 106, 3, '#d64a43');
-        pxStroke(ctx, sx(875), baseY - 106, sx(958), baseY - 82, 3, '#d64a43');
-        pxStroke(ctx, sx(790), baseY - 78, sx(875), baseY - 102, 1.5, '#ffd981');
-        pxStroke(ctx, sx(875), baseY - 102, sx(958), baseY - 78, 1.5, '#ffd981');
+        /* 아치 기둥의 축제 리본 (가게 앞을 가로지르지 않게 기둥에만) */
+        for (const x of [872, 1004]) {
+          const bx = sx(x), by = baseY - 166 + Math.sin(t * 2 + x) * 1.5;
+          pxRect(ctx, bx - 3, by - 4, 6, 8, '#d64a43');
+          ctx.fillStyle = '#f2c75e';
+          ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill();
+          pxStroke(ctx, bx - 3, by + 1, bx - 9, by + 9, 2, '#d64a43');
+          pxStroke(ctx, bx + 3, by + 1, bx + 9, by + 9, 2, '#d64a43');
+        }
         /* 결정적인 낙엽 가루와 반짝임 */
         for (let i = 0; i < 12; i++) {
           const phase = t * (0.55 + (i % 4) * 0.08) + i * 1.7;

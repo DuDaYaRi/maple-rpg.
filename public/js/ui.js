@@ -986,7 +986,8 @@ const UI = {
       const can = Market.equipSellable(p, id);
       const unit = Market.equipPrice(p, id);
       const equipped = p.equip[it.slot] === id;
-      equipTotal += can * unit;
+      /* 일괄 판매는 같은 장비를 1개씩 남기므로 표시 금액도 여분만 계산한다 */
+      equipTotal += Math.max(0, can - (equipped ? 0 : 1)) * unit;
       const state = equipped ? '착용 중 · 착용 1개 보호' : can ? `판매 가능 ${can}개` : '1개 보유 · 판매 불가';
       return `<div class="shop-sale-row">
         <div class="sale-name"><b>${ENHANCE.label(id, p.enhLevel(id))}</b><span>${state} · 보유 ${total}개</span></div>
@@ -1040,7 +1041,7 @@ const UI = {
       const action = owned
         ? `<button data-pet-equip="${id}">${equipped ? '해제' : '착용'}</button>`
         : `<button data-pet-buy="${id}"${p.meso < item.price ? ' disabled' : ''}>구매</button>`;
-      return `<article class="pet-cos-card${equipped ? ' equipped' : ''}">
+      return `<article class="pet-cos-card${equipped ? ' equipped' : ''}${owned ? ' owned': ''}">
         <div class="pet-cos-swatch ${id}">${id === 'maple_scarf' ? '🍁' : id === 'golden_crown' ? '♛' : id === 'adventurer_goggles' ? '◉' : '🌱'}</div>
         <b>${item.name}</b><span>${slotNames[item.slot]} · ${fmt(item.price)} 메소</span>
         <em>${equipped ? '착용 중' : owned ? '보유 중' : '미보유'}</em>${action}

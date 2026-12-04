@@ -342,7 +342,8 @@
 .pet-cos-swatch.sprout_hairpin { color: #4c984c; }
 .pet-cos-card > b { font-size: 0.76em; }
 .pet-cos-card > span, .pet-cos-card > em { color: #8a7350; font-size: 0.64em; font-style: normal; }
-.pet-cos-card > em { color: #3f8760; font-weight: 800; }
+.pet-cos-card > em { font-weight: 800; }
+.pet-cos-card.owned > em, .pet-cos-card.equipped > em { color: #3f8760; }
 .pet-cos-card button { width: 100%; padding: 0.35em; font-size: 0.68em; }
 .my-meso { flex: 0 0 auto; }
 .town-upgrade { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.25em 0.55em; margin: 0.55em 0 0.2em; padding: 0.5em 0.58em; border: 0.1em solid #aa8042; border-radius: 0.32em; background: linear-gradient(145deg, rgba(255,239,190,0.95), rgba(214,168,91,0.9)); color: #4d361b; }
