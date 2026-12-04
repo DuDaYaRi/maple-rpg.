@@ -661,7 +661,7 @@ const MAPS = {
       { type: 'fence', x: 1180, y: 452, n: 5 },
       { type: 'fence', x: 1290, y: 452, n: 4 },
       { type: 'sign', x: 1560, y: 452, text: '→ 사냥터' },
-      { type: 'sign', x: 1000, y: 452, text: '단풍마을' },
+      { type: 'sign', x: 1090, y: 452, text: '단풍마을' },
       { type: 'sign', x: 1730, y: 452, text: '낚시터 →' }
     ],
     start: { x: 300, y: 452 },

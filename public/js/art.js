@@ -3213,7 +3213,7 @@ const Art = {
       ctx.save();
       if (lv >= 2) {
         /* 오두막과 가게 사이의 현수막 줄과 단풍 깃발 */
-        pxStroke(ctx, sx(566), baseY - 147, sx(675), baseY - 147, 2, '#74492b');
+        pxStroke(ctx, sx(566), baseY - 147, sx(675), baseY - 147, 3, '#6b4226');
         for (let i = 0; i < 6; i++) {
           const x = sx(575 + i * 19);
           const y = baseY - 145;
