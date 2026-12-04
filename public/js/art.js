@@ -31,7 +31,9 @@ const HIT_ATTR = {
   physical: { core: '#fff6cc', spark: '#ffe9a8', chunk: '#ffd98a', ring: '#fff2c0', flash: '#fffdf2' },
   arrow: { core: '#eafff2', spark: '#a8ffd2', chunk: '#8ef2c0', ring: '#c8ffe8', flash: '#f2fff8' },
   magic: { core: '#f7ecff', spark: '#d8b4ff', chunk: '#b77aff', ring: '#e4ccff', flash: '#fbf4ff' },
-  melody: { core: '#fffbe6', spark: '#ffe06a', chunk: '#ffd06a', ring: '#fff2c0', flash: '#fffdf0' }
+  melody: { core: '#fffbe6', spark: '#ffe06a', chunk: '#ffd06a', ring: '#fff2c0', flash: '#fffdf0' },
+  /* 3-1단계 — 나이트의 성스러운 검기 */
+  holy: { core: '#ffffff', spark: '#fff2c0', chunk: '#ffdf8a', ring: '#fff6d8', flash: '#ffffff' }
 };
 
 function pixelCircle(ctx, cx, cy, r, c, step) {

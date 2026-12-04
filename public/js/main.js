@@ -2019,13 +2019,13 @@ const Game = {
     const kind = attr || 'physical';
     this.addEffect({ type: 'hit', x, y, life: 0.28, maxLife: 0.28, big, attr: kind });
     /* 짧게 겹치는 백색/속성 충격 링 */
-    const ringCol = kind === 'magic' ? '#e4ccff' : kind === 'arrow' ? '#c8ffe8' : kind === 'melody' ? '#fff2c0' : '#ffe7b0';
+    const ringCol = kind === 'magic' ? '#e4ccff' : kind === 'arrow' ? '#c8ffe8' : kind === 'melody' ? '#fff2c0' : kind === 'holy' ? '#fff6d8' : '#ffe7b0';
     this.addEffect({ type: 'shockRing', x, y, life: 0.24, maxLife: 0.24, r: big ? 24 : 15, color: ringCol, thin: true });
   },
   /* 강한 착지·스킬 적중 — 속성 스파크 + 발밑 먼지 */
   addImpact(x, y, attr, big) {
     const kind = attr || 'physical';
-    const cols = kind === 'magic' ? ['#d8b4ff', '#ffffff', '#b77aff'] : kind === 'arrow' ? ['#a8ffd2', '#ffffff', '#8ef2c0'] : ['#ffe9a8', '#fff6d8', '#ffd98a'];
+    const cols = kind === 'magic' ? ['#d8b4ff', '#ffffff', '#b77aff'] : kind === 'arrow' ? ['#a8ffd2', '#ffffff', '#8ef2c0'] : kind === 'holy' ? ['#ffffff', '#fff2c0', '#ffdf8a'] : ['#ffe9a8', '#fff6d8', '#ffd98a'];
     const n = big ? 8 : 5;
     for (let i = 0; i < n; i++) {
       this.addEffect({
