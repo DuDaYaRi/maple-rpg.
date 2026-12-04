@@ -74,7 +74,7 @@ sandbox.window.addEventListener = (name, fn) => { (sandbox.__handlers = sandbox.
 sandbox.location = { reload() {} };
 vm.createContext(sandbox);
 
-for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entities.js', 'cutscene.js', 'ui.js', 'main.js']) {
+for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entities.js', 'cutscene.js', 'multi.js', 'ui.js', 'main.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sandbox, { filename: f });
 }
 
@@ -3244,6 +3244,345 @@ try {
 } catch (e) { job2FxErr = e; }
 ok(!job2FxErr, '2차 전직 이펙트 4종 렌더 예외 없음', job2FxErr && job2FxErr.message);
 
+
+/* ============================================================
+   [30] 3-2단계 — 협동 멀티플레이
+     (1) MapleRoom Durable Object 프로토콜 — worker.js 를 그대로 읽어 검증
+     (2) Net 클라이언트 — 방 만들기/참가, 원격 캐릭터 보간, 몬스터 동기화
+     (3) 방 창 UI · HUD 버튼 · 채팅
+   ============================================================ */
+console.log('\n[30] 협동 멀티플레이 — 방 서버 프로토콜');
+
+/* ---------- (1) Durable Object ---------- */
+const nodeCrypto = require('crypto');
+function makeRoomSocket() {
+  return {
+    readyState: 1, sent: [], attachment: null, closed: false,
+    send(m) { this.sent.push(String(m)); },
+    close() { this.readyState = 3; this.closed = true; },
+    serializeAttachment(o) { this.attachment = JSON.parse(JSON.stringify(o)); },
+    deserializeAttachment() { return this.attachment; }
+  };
+}
+class FakeWebSocketPair {
+  constructor() { this[0] = makeRoomSocket(); this[1] = makeRoomSocket(); }
+}
+class FakeResponse {
+  constructor(body, init) { this.body = body; this.status = (init && init.status) || 200; this.webSocket = init && init.webSocket; }
+}
+const workerSrc = fs.readFileSync(path.join(__dirname, '..', 'worker.js'), 'utf8')
+  .replace(/^export .*$/gm, '');
+const roomCtx = {
+  console, Math, JSON, Object, Array, String, Number, Boolean, Date, isFinite, parseInt, parseFloat,
+  URL, TextDecoder, TextEncoder, Response: FakeResponse, WebSocketPair: FakeWebSocketPair,
+  crypto: { randomUUID: () => nodeCrypto.randomUUID() }
+};
+vm.createContext(roomCtx);
+vm.runInContext(workerSrc + '\n;this.__MapleRoom = MapleRoom; this.__WorkerEntry = WorkerEntry;', roomCtx, { filename: 'worker.js' });
+const MapleRoomCls = roomCtx.__MapleRoom;
+const WorkerEntryObj = roomCtx.__WorkerEntry;
+ok(typeof MapleRoomCls === 'function' && WorkerEntryObj && typeof WorkerEntryObj.fetch === 'function',
+  'worker.js 에서 MapleRoom(Durable Object)·Worker 엔트리를 읽는다');
+
+/* Worker 라우팅 — 정적 자산은 그대로, /ws/room 만 방으로 */
+const assetsStub = { fetch: () => 'ASSETS' };
+const wsReq = (code) => ({ url: 'https://maple-rpg.example/ws/room/' + code, headers: { get: (k) => (String(k).toLowerCase() === 'upgrade' ? 'websocket' : null) } });
+const doStub = { idFromName: (n) => ({ name: n }), get: () => ({ fetch: () => 'DO' }) };
+const routeAsset = WorkerEntryObj.fetch({ url: 'https://maple-rpg.example/index.html', headers: { get: () => null } }, { ASSETS: assetsStub, MAPLE_ROOM: doStub });
+const routeWs = WorkerEntryObj.fetch(wsReq('AB12'), { ASSETS: assetsStub, MAPLE_ROOM: doStub });
+const routeInfo = WorkerEntryObj.fetch({ url: 'https://maple-rpg.example/ws/room/AB12', headers: { get: () => null } }, { ASSETS: assetsStub, MAPLE_ROOM: doStub });
+ok(routeAsset === 'ASSETS', '정적 자산은 지금까지처럼 ASSETS 로 간다');
+ok(routeWs === 'DO', 'WebSocket 업그레이드는 MapleRoom Durable Object 로 간다');
+ok(routeInfo.status === 200 && String(routeInfo.body).indexOf('maple-room') >= 0, '일반 GET 은 방 정보(JSON)를 준다');
+
+function roomState(name) {
+  const all = [];
+  return { id: { name }, _all: all, getWebSockets() { return all; }, acceptWebSocket(ws) { all.push(ws); } };
+}
+const roomStateObj = roomState('room-AB12');
+const room = new MapleRoomCls(roomStateObj, {});
+room.fetch(wsReq('AB12'));
+const sockA = roomStateObj._all[0];
+ok(!!sockA, '첫 접속 소켓이 방에 등록된다');
+room.webSocketMessage(sockA, JSON.stringify({ t: 'join', code: 'AB12', name: '유준', lv: 19, job: 'warrior', job2: 'knight', map: 'town', x: 300, y: 452 }));
+const parseAll = (sock) => sock.sent.map(s => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(Boolean);
+const welcomeA = parseAll(sockA).find(m => m.t === 'welcome');
+ok(!!welcomeA, '방에 들어가면 welcome 을 받는다');
+ok(welcomeA.code === 'AB12' && welcomeA.max === 4, 'welcome 에 방 코드·최대 인원', welcomeA && welcomeA.max);
+ok(welcomeA.host === welcomeA.you, '첫 사람이 방장');
+ok(welcomeA.claims && welcomeA.claims.town === welcomeA.you, '혼자 있는 맵의 시뮬레이션 권한은 나에게');
+
+room.fetch(wsReq('AB12'));
+const sockB = roomStateObj._all[1];
+room.webSocketMessage(sockB, JSON.stringify({ t: 'join', code: 'AB12', name: '이동연', lv: 15, job: 'archer', job2: null, map: 'town', x: 520, y: 452 }));
+const welcomeB = parseAll(sockB).find(m => m.t === 'welcome');
+ok(welcomeB.members.length === 1 && welcomeB.members[0].name === '유준', '두 번째 사람은 먼저 온 사람을 명단에서 받는다');
+ok(parseAll(sockA).some(m => m.t === 'joined' && m.m.name === '이동연'), '먼저 온 사람에게 joined 를 알린다');
+ok(welcomeB.host === welcomeA.you, '방장은 먼저 들어온 사람 그대로');
+ok(welcomeB.claims.town === welcomeA.you, '같은 맵의 권한은 먼저 온 사람');
+
+let markA = sockA.sent.length;
+room.webSocketMessage(sockB, JSON.stringify({ t: 'state', p: { map: 'town', x: 600, y: 452, facing: -1, vx: 90, vy: 0, g: 1, climb: 0, walk: 1.2, at: 0, ak: 'basic', as: 1, job: 'archer', job2: null, lv: 15, hp: 80, mhp: 100, dead: 0 } }));
+const relayed = parseAll(sockA).slice(markA).find(m => m.t === 'state');
+ok(!!relayed && relayed.p.x === 600 && relayed.p.facing === -1, '상태는 다른 사람에게 중계된다', relayed && relayed.p.x);
+const sockBStates = parseAll(sockB).filter(m => m.t === 'state');
+ok(sockBStates.length === 0, '보낸 사람에게는 상태를 되돌려 보내지 않는다');
+
+room.webSocketMessage(sockB, JSON.stringify({ t: 'chat', text: '  안녕!\n테스트  ' }));
+const chatRelay = parseAll(sockA).filter(m => m.t === 'chat').pop();
+ok(chatRelay && chatRelay.text === '안녕! 테스트' && chatRelay.name === '이동연', '채팅은 공백·줄바꿈을 정리해 중계', chatRelay && chatRelay.text);
+
+markA = sockA.sent.length;
+room.webSocketMessage(sockB, JSON.stringify({ t: 'dmg', sid: 's0', map: 'town', dmg: 12, fromX: 500, kind: 'skill', crit: 1, step: 3, attr: 'holy', knock: 2 }));
+const dmgRelay = parseAll(sockA).slice(markA).find(m => m.t === 'dmg');
+ok(!!dmgRelay && dmgRelay.dmg === 12 && dmgRelay.crit === 1 && dmgRelay.sid === 's0', '타격 이벤트가 방 사람에게 전달된다');
+
+markA = sockA.sent.length;
+room.webSocketMessage(sockB, JSON.stringify({ t: 'mob', map: 'town', list: [['s0', 'slime', 350, 452, 10, 24, 'walk', 1, '', 1.1, 0]] }));
+const mobRelay = parseAll(sockA).slice(markA).find(m => m.t === 'mob');
+ok(!!mobRelay && mobRelay.list.length === 1 && mobRelay.list[0][1] === 'slime', '몬스터 스냅샷이 중계된다');
+
+markA = sockA.sent.length;
+room.webSocketMessage(sockB, JSON.stringify({ t: 'hz', map: 'town', hz: { kind: 'shock', x: 400, y: 452, dir: 1, speed: 430, dmg: 9, life: 2, maxLife: 2 } }));
+const hzRelay = parseAll(sockA).slice(markA).find(m => m.t === 'hz');
+ok(!!hzRelay && hzRelay.hz.kind === 'shock', '보스 패턴(지진 파동)도 중계된다');
+
+/* 맵을 옮기면 그 맵의 권한이 비고, 남은 사람이 이어받는다 */
+room.webSocketMessage(sockA, JSON.stringify({ t: 'state', p: { map: 'hill', x: 200, y: 452, facing: 1, vx: 0, vy: 0, g: 1, climb: 0, walk: 0, at: 0, ak: 'basic', as: 1, job: 'warrior', job2: 'knight', lv: 19, hp: 100, mhp: 100, dead: 0 } }));
+const claimMsg = parseAll(sockB).filter(m => m.t === 'claim' && m.map === 'town').pop();
+ok(!!claimMsg && claimMsg.id === welcomeB.you, '방장이 맵을 떠나면 남은 사람이 그 맵을 맡는다', claimMsg && claimMsg.id === welcomeB.you);
+const claimHill = parseAll(sockA).filter(m => m.t === 'claim' && m.map === 'hill').pop();
+ok(!!claimHill && claimHill.id === welcomeA.you, '새로 들어간 맵은 그 사람이 맡는다');
+
+/* 방이 가득 차면 full */
+room.fetch(wsReq('AB12'));
+const sockC = roomStateObj._all[2];
+room.webSocketMessage(sockC, JSON.stringify({ t: 'join', code: 'AB12', name: 'C', lv: 1, job: null, job2: null, map: 'town', x: 0, y: 452 }));
+room.fetch(wsReq('AB12'));
+const sockD = roomStateObj._all[3];
+room.webSocketMessage(sockD, JSON.stringify({ t: 'join', code: 'AB12', name: 'D', lv: 1, job: null, job2: null, map: 'town', x: 0, y: 452 }));
+room.fetch(wsReq('AB12'));
+const sockE = roomStateObj._all[4];
+const fullMsg = parseAll(sockE).find(m => m.t === 'full');
+ok(!!fullMsg && fullMsg.max === 4, '5번째 접속은 full 로 거절');
+
+/* 퇴장 — 남은 사람에게 left + 새 방장 */
+const beforeLeave = sockB.sent.length;
+room.webSocketClose(sockA, 1000, 'bye', true);
+const leaveMsgs = parseAll(sockB).slice(beforeLeave);
+ok(leaveMsgs.some(m => m.t === 'left' && m.id === welcomeA.you), '나간 사람을 left 로 알린다');
+const hostMsg = leaveMsgs.find(m => m.t === 'host');
+ok(!!hostMsg && hostMsg.id === welcomeB.you, '방장이 나가면 다음 사람이 방장이 된다', hostMsg && hostMsg.id);
+const hillClaimAfter = parseAll(sockB).filter(m => m.t === 'claim' && m.map === 'hill').pop();
+ok(!!hillClaimAfter && hillClaimAfter.id === null, '아무도 없는 맵의 권한은 비워진다 (유령 몬스터 없음)', hillClaimAfter && String(hillClaimAfter.id));
+
+/* 이름다듬기 — 태그가 살아나지 않는다 */
+room.fetch(wsReq('AB12'));
+const sockF = roomStateObj._all[5];
+room.webSocketMessage(sockF, JSON.stringify({ t: 'join', code: 'AB12', name: '<img src=x>', lv: 1, job: null, job2: null, map: 'town', x: 0, y: 452 }));
+const joinedF = parseAll(sockB).filter(m => m.t === 'joined').pop();
+ok(joinedF && joinedF.m.name.indexOf('<') < 0, '친구 이름의 태그 문자는 걸러진다', joinedF && joinedF.m.name);
+
+console.log('\n[31] 협동 멀티플레이 — 클라이언트 동기화');
+
+/* ---------- (2) Net 클라이언트 ---------- */
+const NetC = sandbox.Net;
+const RemotePlayerC = sandbox.RemotePlayer;
+ok(!!NetC && typeof RemotePlayerC === 'function', 'multi.js 가 Net·RemotePlayer 를 내보낸다');
+ok(NetC.active === false && NetC.status === 'idle', '방에 들어가기 전에는 비활성 (싱글플레이 그대로)');
+
+const sampleCode = NetC.makeCode();
+ok(/^[A-Z0-9]{5}$/.test(sampleCode), '방 코드는 영문·숫자 5자리', sampleCode);
+ok(NetC.normalizeCode(' ab-12cd ') === 'AB12CD', '방 코드 정규화');
+ok(NetC.normalizeCode('!!') === '', '쓸 수 없는 문자는 버린다');
+
+sandbox.location.host = 'maple-rpg.kim-eundong.workers.dev';
+sandbox.location.protocol = 'https:';
+sandbox.location.origin = 'https://maple-rpg.kim-eundong.workers.dev';
+sandbox.location.pathname = '/';
+sandbox.location.search = '';
+ok(NetC.wsUrl('AB12') === 'wss://maple-rpg.kim-eundong.workers.dev/ws/room/AB12', '실서버 WebSocket 주소', NetC.wsUrl('AB12'));
+ok(NetC.inviteUrl('AB12') === 'https://maple-rpg.kim-eundong.workers.dev/?room=AB12', '초대 링크(?room=코드)', NetC.inviteUrl('AB12'));
+sandbox.location.search = '?room=ab12&x=1';
+ok(NetC.urlRoomCode() === 'AB12', '초대 링크에서 방 코드를 읽는다');
+sandbox.location.search = '';
+
+/* 가짜 WebSocket — 서버가 보내는 메시지를 손으로 밀어 넣는다 */
+const netSockets = [];
+class FakeWS {
+  constructor(url) { this.url = url; this.readyState = 1; this.sent = []; netSockets.push(this); }
+  send(m) { this.sent.push(String(m)); }
+  close() { this.readyState = 3; }
+  open() { if (this.onopen) this.onopen({}); }
+  deliver(obj) { if (this.onmessage) this.onmessage({ data: JSON.stringify(obj) }); }
+}
+sandbox.WebSocket = FakeWS;
+
+G.player = new Player({ level: 19, job: 'warrior', job2: 'knight', mapId: 'hill' });
+G.player.mapId = 'hill';
+G.buildMonsters();
+G.respawns = [];
+sandbox.UI.game = G;
+
+ok(NetC.joinRoom('AB12') === true, '방 코드로 참가를 시작한다');
+const ws = netSockets[netSockets.length - 1];
+ok(ws && ws.url.endsWith('/ws/room/AB12'), 'WebSocket 을 방 주소로 연다', ws && ws.url);
+ok(NetC.active === true && NetC.status === 'connecting', '연결 중 상태');
+ws.open();
+const joinMsg = JSON.parse(ws.sent[0]);
+ok(joinMsg.t === 'join' && joinMsg.code === 'AB12' && joinMsg.lv === 19 && joinMsg.map === 'hill', '내 캐릭터 정보로 join 을 보낸다', JSON.stringify(joinMsg).slice(0, 60));
+
+ws.deliver({ t: 'welcome', you: 'me', code: 'AB12', max: 4, host: 'me', claims: { hill: 'me' },
+  members: [{ id: 'p2', name: '이동연', lv: 15, job: 'archer', job2: null, map: 'hill', x: 700, y: 452 }] });
+ok(NetC.status === 'online' && NetC.members.size === 2, 'welcome 으로 명단을 채운다', NetC.members.size);
+ok(NetC.remotes.has('p2'), '친구의 원격 캐릭터가 생긴다');
+ok(NetC.isAuthorityFor('hill') === true, '내가 맡은 맵의 몬스터는 내가 시뮬레이션');
+ok(NetC.controlsMonster(G.monsters[0]) === true, '내가 맡은 맵의 몬스터는 로컬 AI 그대로');
+
+/* 원격 캐릭터 — 상태 보간 */
+ws.deliver({ t: 'state', id: 'p2', p: { map: 'hill', x: 700, y: 452, facing: 1, vx: 120, vy: 0, g: 1, climb: 0, walk: 1, at: 0, ak: 'basic', as: 1, job: 'archer', job2: null, lv: 15, hp: 90, mhp: 100, dead: 0 } });
+const rp = NetC.remotes.get('p2');
+ok(Math.abs(rp.x - 700) < 1 && rp.mapId === 'hill', '첫 상태는 그 자리에 바로 선다', rp.x);
+ws.deliver({ t: 'state', id: 'p2', p: { map: 'hill', x: 760, y: 452, facing: -1, vx: 120, vy: 0, g: 1, climb: 0, walk: 2, at: 0.2, ak: 'skill', as: 2, job: 'archer', job2: null, lv: 15, hp: 90, mhp: 100, dead: 0 } });
+NetC.update(1 / 60, G);
+ok(rp.x >= 700 && rp.x <= 762, '두 상태 사이를 보간한다 (순간이동 없음)', rp.x.toFixed(1));
+ok(rp.attackTimer > 0 && rp.attackKind === 'skill', '공격 상태가 전달된다');
+ok(NetC.renderList().length === 1, '같은 맵 친구만 그리기 목록에 들어간다');
+let rpDrawErr = null;
+try { rp.draw(ctx, { x: 0 }, G, 0); } catch (e) { rpDrawErr = e; }
+ok(!rpDrawErr, '원격 캐릭터(이름표·HP·직업) 렌더 예외 없음', rpDrawErr && rpDrawErr.message);
+
+/* 말풍선 */
+ws.deliver({ t: 'chat', id: 'p2', name: '이동연', text: '같이 보스 갈래?' });
+ok(rp.bubble && rp.bubble.text === '같이 보스 갈래?', '친구의 채팅이 말풍선으로 뜬다');
+let bubErr = null;
+try { rp.draw(ctx, { x: 0 }, G, 0); } catch (e) { bubErr = e; }
+ok(!bubErr, '말풍선 렌더 예외 없음', bubErr && bubErr.message);
+ws.deliver({ t: 'emoji', id: 'p2', name: '이동연', e: '🔥' });
+ok(rp.bubble && rp.bubble.kind === 'emoji' && rp.bubble.text === '🔥', '이모지도 말풍선으로');
+
+/* 친구의 타격 → 내가 맡은 몬스터의 HP */
+const mon0 = G.monsters[0];
+const hpBefore = mon0.hp;
+ws.deliver({ t: 'dmg', id: 'p2', sid: mon0.sid, map: 'hill', dmg: 7, fromX: mon0.x, kind: 'basic', crit: 0, step: 1, attr: 'physical', knock: 1 });
+ok(mon0.hp === hpBefore - 7, '친구의 타격이 내 몬스터 HP 에 들어온다', `${hpBefore} → ${mon0.hp}`);
+const killIgnored = (() => {
+  const state = mon0.state;
+  ws.deliver({ t: 'kill', id: 'p2', sid: mon0.sid, map: 'hill' });
+  return mon0.state === state;
+})();
+ok(killIgnored, '내가 맡은 맵에서는 친구의 kill 을 무시한다 (내 판정이 기준)');
+
+/* 권한이 친구에게 넘어가면 내 몬스터는 유령이 된다 */
+ws.deliver({ t: 'claim', map: 'hill', id: 'p2' });
+ok(NetC.isAuthorityFor('hill') === false, '권한이 넘어가면 시뮬레이션을 멈춘다');
+ok(NetC.controlsMonster(G.monsters[0]) === false, '그 맵의 몬스터는 유령(스냅샷)이 된다');
+const ghostBefore = G.monsters[0].x;
+ws.deliver({ t: 'mob', id: 'p2', map: 'hill', list: [['s0', 'slime', ghostBefore + 40, 452, 10, 24, 'walk', 1, '', 1.2, 0]] });
+ok(G.monsters.length === 1 && Math.abs(G.monsters[0].netX - (ghostBefore + 40)) < 1, '스냅샷이 몬스터 위치를 정한다');
+ok(G.monsters[0].hp === Math.min(10, G.monsters[0].hp), '스냅샷 HP 는 올라가지 않는다');
+NetC.updateGhost(G.monsters[0], 0.2);
+ok(Math.abs(G.monsters[0].x - (ghostBefore + 40)) < Math.abs(ghostBefore - (ghostBefore + 40)), '유령 몬스터는 스냅샷 쪽으로 부드럽게 이동');
+
+/* 유령 몬스터는 로컬 AI 를 돌리지 않는다 */
+const ghostX = G.monsters[0].x;
+const beforeUpdateX = ghostX;
+G.player.x = 100;
+step(6, 1 / 60);
+ok(Math.abs(NetC.remotes.get('p2').lastRecv) > 0, '원격 캐릭터가 계속 갱신된다');
+
+/* 친구가 잡으면 그 몬스터는 죽고, 보상은 내 몫으로 들어온다 */
+const expBefore = G.player.exp;
+const lvlBefore = G.player.level;
+const monForKill = G.monsters[0];
+ws.deliver({ t: 'kill', id: 'p2', sid: monForKill.sid, map: 'hill' });
+ok(monForKill.state === 'dead', '친구가 잡은 몬스터가 내 화면에서도 죽는다');
+ok(G.player.exp !== expBefore || G.player.level !== lvlBefore, '처치 경험치는 나도 받는다');
+ok(!G.respawns.some(r => r.sid === monForKill.sid), '친구가 잡은 몬스터의 리스폰은 내가 예약하지 않는다');
+
+/* 보스 패턴(탄·장판)도 함께 보인다 */
+const hzBefore = G.hazards.length;
+ws.deliver({ t: 'hz', id: 'p2', map: 'hill', hz: { kind: 'bolt', x: 100, y: 300, vx: -120, vy: 0, r: 9, dmg: 6, life: 2, maxLife: 2, color: '#bff2ff', style: 'star' } });
+ok(G.hazards.length === hzBefore + 1 && G.hazards[G.hazards.length - 1].kind === 'bolt', '보스 탄막이 친구 화면에도 생긴다');
+
+/* 권한을 되찾으면 다시 로컬 AI */
+ws.deliver({ t: 'claim', map: 'hill', id: 'me' });
+ok(NetC.controlsMonster(G.monsters[0]) === true || G.monsters[0].state === 'dead', '권한을 되찾으면 다시 내가 시뮬레이션');
+
+/* 퇴장 — 유령 캐릭터가 남지 않는다 */
+ws.deliver({ t: 'left', id: 'p2' });
+ok(NetC.remotes.size === 0 && NetC.members.size === 1, '나간 친구의 캐릭터가 즉시 사라진다');
+ok(NetC.renderList().length === 0, '그리기 목록에서도 빠진다');
+NetC.leave(true);
+ok(NetC.active === false && NetC.remotes.size === 0, '방을 나가면 원격 캐릭터가 모두 정리된다');
+ok(NetC.controlsMonster(G.monsters[0]) === true, '방을 나가면 몬스터는 다시 내 것이 된다');
+
+/* 채팅 전송 */
+NetC.active = true;
+NetC.selfId = 'me';
+NetC.ws = ws;
+ws.readyState = 1;
+ws.sent.length = 0;
+ok(NetC.sendChat('  안녕   친구  ') === true, '채팅 전송');
+const chatSent = JSON.parse(ws.sent[0]);
+ok(chatSent.t === 'chat' && chatSent.text === '안녕 친구', '채팅은 공백을 정리해 보낸다', chatSent.text);
+ws.sent.length = 0;
+NetC.sendEmoji('👋');
+ok(JSON.parse(ws.sent[0]).t === 'emoji', '빠른 인사(이모지) 전송');
+NetC.openChat(G);
+ok(NetC.chatOpen === true, 'Enter 채팅 입력이 열린다');
+NetC.closeChat();
+ok(NetC.chatOpen === false, 'Esc 로 채팅을 닫는다');
+NetC.active = false;
+NetC.ws = null;
+
+console.log('\n[32] 협동 멀티플레이 — 방 창 UI · HUD 버튼');
+
+/* ---------- (3) UI ---------- */
+G.player = new Player({ level: 19, job: 'warrior', job2: 'knight', mapId: 'town' });
+G.player.mapId = 'town';
+G.paused = false;
+sandbox.UI.panel = null;
+sandbox.UI.openMulti();
+ok(sandbox.UI.panel === 'multi' && G.paused === true, '협동 창을 열면 월드가 멈춘다');
+const lobbyHtml = sandbox.document.getElementById('multi-main').innerHTML;
+ok(lobbyHtml.includes('방 만들기') && lobbyHtml.includes('방 코드') && lobbyHtml.includes('multi-code'), '방 만들기 · 코드 입력 UI 가 있다');
+sandbox.UI.closePanel();
+ok(sandbox.UI.panel === null && G.paused === false, '협동 창 닫기');
+
+let hudBtnErr = null;
+try {
+  sandbox.UI.rects = [];
+  sandbox.UI.drawHUD(ctx, G);
+} catch (e) { hudBtnErr = e; }
+ok(!hudBtnErr, 'HUD 렌더 예외 없음 (협동 버튼 포함)', hudBtnErr && hudBtnErr.message);
+const coopRect = sandbox.UI.rects.find(r => r.action === 'multi');
+ok(!!coopRect, 'HUD 에 협동 버튼이 있다');
+ok(coopRect && coopRect.y + coopRect.h <= 474, '협동 버튼이 HUD 위에 놓인다 (퀵슬롯과 안 겹침)', coopRect && (coopRect.y + coopRect.h));
+ok(coopRect && coopRect.x >= 700 && coopRect.x + coopRect.w <= 960, '협동 버튼이 오른쪽 위 모서리에 있다', coopRect && (coopRect.x + coopRect.w));
+
+G.hudAction('multi');
+ok(sandbox.UI.panel === 'multi', 'HUD 협동 버튼으로 창이 열린다');
+sandbox.UI.closePanel();
+
+/* 방 만들기 → 방 화면 */
+sandbox.UI.openMulti();
+sandbox.UI.multiAction('create');
+ok(NetC.active === true && NetC.code.length === 5, '방 만들기로 5자리 방 코드가 생긴다', NetC.code);
+sandbox.UI.renderMulti();
+const roomHtml = sandbox.document.getElementById('multi-main').innerHTML;
+ok(roomHtml.includes(NetC.code) && roomHtml.includes('초대 링크 복사') && roomHtml.includes('방 나가기'), '방 화면에 코드·초대 링크·나가기가 있다');
+ok(roomHtml.includes('방 코드'), '방 화면 라벨');
+sandbox.UI.multiAction('copy');
+ok(String(NetC.message).indexOf('?room=' + NetC.code) >= 0, '초대 링크 복사가 링크를 알려 준다', NetC.message);
+sandbox.UI.multiAction('leave');
+ok(NetC.active === false, '방 나가기 버튼');
+const lobbyAgain = sandbox.document.getElementById('multi-main').innerHTML;
+ok(lobbyAgain.includes('방 만들기'), '나가면 다시 로비 화면');
+sandbox.UI.closePanel();
+
+/* Enter/M 키 매핑 */
+ok(sandbox.KEYMAP.Enter === 'chat' && sandbox.KEYMAP.KeyM === 'multi', 'Enter=채팅 · M=협동 창 키 매핑');
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

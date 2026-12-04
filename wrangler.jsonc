@@ -1,12 +1,28 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "maple-rpg",
+  "main": "worker.js",
   "compatibility_date": "2025-11-01",
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
   },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "MAPLE_ROOM",
+        "class_name": "MapleRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["MapleRoom"]
+    }
+  ],
   "observability": {
     "enabled": true
   }

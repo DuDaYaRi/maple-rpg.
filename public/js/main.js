@@ -65,6 +65,8 @@ const Game = {
       Cutscene.autoStart = true;
     }
     UI.init(this);
+    /* 3-2단계 — 협동 방 클라이언트 (방에 들어가기 전에는 아무것도 하지 않는다) */
+    if (typeof Net !== 'undefined') Net.init(this);
     /* BGM — 첫 입력/클릭 전까지는 트랙만 정해 두고 AudioContext는 열지 않는다 */
     BGM.track = this.bgmDesired();
     BGM.duckValue = 1;
@@ -120,7 +122,12 @@ const Game = {
 
   buildMonsters() {
     const map = MAPS[this.player.mapId];
-    this.monsters = map.spawns.map(s => new Monster(s.type, s.x, s.y));
+    this.monsters = map.spawns.map((s, i) => {
+      const m = new Monster(s.type, s.x, s.y);
+      /* 3-2단계: 협동 방에서 같은 몬스터를 가리키는 안정적인 id */
+      m.sid = 's' + i;
+      return m;
+    });
     this.drops = [];
     this.hazards = [];
     this.shots = [];
@@ -154,6 +161,10 @@ const Game = {
   update(dt) {
     /* BGM — 맵/상황 트랙 선택 · 연출 덕킹 · 스케줄링 */
     this.updateBGM(dt);
+
+    /* 3-2단계 — 협동 방: 원격 캐릭터 보간·상태 전송·몬스터 스냅샷.
+       방에 들어가지 않았으면 Net.update 는 즉시 돌아온다. */
+    if (typeof Net !== 'undefined') Net.update(dt, this);
 
     /* 2단계 — 전용 컷신이 열려 있으면 월드 대신 대사창만 진행한다 */
     if (typeof Cutscene !== 'undefined') {
@@ -210,6 +221,17 @@ const Game = {
     if (UI.panel && UI.panel !== 'death' && Input.pressed('close')) UI.closePanel();
     // 요리 섭취는 창이 열려 있어도 가능 (3 키)
     if (Input.pressed('food') && !this.player.dead && this.player.buffs && this.fish.state === 'idle') this.useFood();
+
+    /* ---------- 3-2단계: 협동 방 — 채팅(Enter) · 방 창(M) ---------- */
+    if (typeof Net !== 'undefined') {
+      if (Input.pressed('chat') && Net.active && !UI.panel && !Net.chatOpen) {
+        Net.openChat(this);
+      }
+      if (Input.pressed('multi') && !UI.panel) {
+        UI.openMulti();
+        return;
+      }
+    }
 
     const map = MAPS[this.player.mapId];
 
@@ -353,7 +375,10 @@ const Game = {
     if (this.pet) this.pet.update(step, this);
 
     // 몬스터
-    for (const m of this.monsters) m.update(step, this);
+    for (const m of this.monsters) {
+      if (typeof Net !== 'undefined' && !Net.controlsMonster(m)) Net.updateGhost(m, step);
+      else m.update(step, this);
+    }
 
     // 보스 지진 파동 / 별빛 탄막 / 장판
     const pNow = this.player;
@@ -451,7 +476,9 @@ const Game = {
     for (let i = this.respawns.length - 1; i >= 0; i--) {
       const r = this.respawns[i];
       if (this.time >= r.at) {
-        this.monsters.push(new Monster(r.type, r.x, r.y));
+        const nm = new Monster(r.type, r.x, r.y);
+        nm.sid = r.sid || null;
+        this.monsters.push(nm);
         this.respawns.splice(i, 1);
       }
     }
@@ -805,6 +832,7 @@ const Game = {
     p.invuln = 0.8;
     this.buildMonsters();
     if (this.bossPeace) this.bossPeace[pt.to] = false;
+    if (typeof Net !== 'undefined') Net.onMapChange(this);
     if (this.pet) this.pet.placeNear(this);
     const map = MAPS[p.mapId];
     this.camera.x = clamp(p.x - GAME_W / 2, 0, map.width - GAME_W);
@@ -1230,21 +1258,25 @@ const Game = {
   },
   /* 별빛 탄막 같은 적 투사체 */
   spawnBolt(o) {
-    this.hazards.push({
+    const hz = {
       kind: 'bolt', x: o.x, y: o.y, vx: o.vx, vy: o.vy, r: o.r || 9,
       dmg: o.dmg, life: o.life || 3.4, maxLife: o.life || 3.4,
       hit: false, color: o.color || '#bff2ff', style: o.kind || 'star'
-    });
+    };
+    this.hazards.push(hz);
+    if (typeof Net !== 'undefined') Net.shareHazard(hz, this);
   }
 ,
   /* 장판 (예고 후 폭발) — owner: 'boss' | 'player' */
   spawnZone(o) {
     const delay = o.delay || 0.8;
-    this.hazards.push({
+    const hz = {
       kind: 'zone', x: o.x, y: o.y, r: o.r || 60, dmg: o.dmg,
       timer: delay, life: delay + 0.5, maxLife: delay + 0.5,
       hit: false, owner: o.owner || 'boss', color: o.color || (o.magic ? '#c8a8ff' : '#bff2ff')
-    });
+    };
+    this.hazards.push(hz);
+    if (typeof Net !== 'undefined') Net.shareHazard(hz, this);
   },
 
   updateShots(dt) {
@@ -1532,6 +1564,8 @@ const Game = {
     const meta = (typeof Story !== 'undefined') ? Story.bossCalm(m.type) : null;
     m.calmed = true;
     m.calmTimer = 0.9;
+    /* 3-2단계 — 친구 맵의 보스라면 그 맵을 맡은 사람에게 연주를 알린다 */
+    if (typeof Net !== 'undefined' && m.netRemote) Net.shareCalm(m);
     const p = this.player;
     p.guitarTimer = 1.4;
     if (typeof Sound !== 'undefined') Sound.play('guitar2');
@@ -1725,7 +1759,7 @@ const Game = {
       if (p.mp - before >= 1) this.addFloat(p.x, p.y - 92, `+${Math.round(p.mp - before)} MP`, '#8fc4ff', 12);
     }
     this.addBurst(m.x, m.y - m.h / 2);
-    if (!m.minion) this.respawns.push({ type: m.type, x: m.homeX, y: m.y, at: this.time + 6 });
+    if (!m.minion && !this.netGhost(m)) this.respawns.push({ type: m.type, x: m.homeX, y: m.y, at: this.time + 6, sid: m.sid || null });
     // 시체 정리
     m.removeAt = this.time + 0.5;
     setTimeout(() => {
@@ -1918,10 +1952,12 @@ const Game = {
 
   emitShockwave(x, y, dmg, fromJump) {
     for (const dir of [-1, 1]) {
-      this.hazards.push({
+      const hz = {
         kind: 'shock', x: x + dir * 52, y, dir, speed: 430,
         w: 30, h: 20, dmg, life: 2.6, maxLife: 2.6, hit: false
-      });
+      };
+      this.hazards.push(hz);
+      if (typeof Net !== 'undefined') Net.shareHazard(hz, this);
     }
     this.addFloat(x, y - 96, '쿠웅!', fromJump ? '#ffcf6a' : '#ffa04a', 18);
   },
@@ -1973,6 +2009,12 @@ const Game = {
   saveGame() {
     if (!this.player || this.resetting) return;
     Save.write(this.player.toSave());
+  },
+
+  /* ---------------- 3-2단계: 협동 동기화 도우미 ---------------- */
+  /** 남이 시뮬레이션 중인 몬스터(내 화면은 스냅샷을 그리는 유령)인가 */
+  netGhost(m) {
+    return !!(typeof Net !== 'undefined' && Net.active && m && m.netRemote);
   },
 
   /* ---------------- BGM ---------------- */
@@ -2113,6 +2155,8 @@ const Game = {
   /* ---------------- 클릭 ---------------- */
   onClick(e) {
     BGM.unlock();
+    /* 3-2단계 — 채팅 입력창을 누른 것은 게임 클릭이 아니다 */
+    if (e && e.target && e.target.id === 'chatinput') return;
     const rect = this.canvas.getBoundingClientRect();
     const mx = (e.clientX - rect.left) / rect.width * GAME_W;
     const my = (e.clientY - rect.top) / rect.height * GAME_H;
@@ -2212,6 +2256,9 @@ const Game = {
     } else if (action === 'save') {
       if (UI.panel === 'save') UI.closePanel();
       else UI.openSave();
+    } else if (action === 'multi') {
+      if (UI.panel === 'multi') UI.closePanel();
+      else UI.openMulti();
     }
   },
 
@@ -2359,10 +2406,19 @@ const Game = {
     const renderables = [];
     for (const m of this.monsters) renderables.push({ y: m.y, kind: 'm', o: m });
     renderables.push({ y: this.player.y, kind: 'p', o: this.player });
+    /* 3-2단계 — 같은 방 친구의 캐릭터 */
+    if (typeof Net !== 'undefined' && Net.active) {
+      for (const rp of Net.renderList()) {
+        if (rp.mapId !== this.player.mapId) continue;
+        renderables.push({ y: rp.y, kind: 'rp', o: rp });
+      }
+    }
     if (this.pet && this.pet.ready) renderables.push({ y: this.pet.y, kind: 'pet', o: this.pet });
     renderables.sort((a, b) => a.y - b.y);
     for (const r of renderables) {
-      if (r.kind === 'p') {
+      if (r.kind === 'rp') {
+        r.o.draw(ctx, cam, this, this.time);
+      } else if (r.kind === 'p') {
         shadow(this.player.x, this.player.y, 15);
         Art.drawPlayer(ctx, this.player.x - cam.x, this.player.y, this.player, this.time);
         if (this.player.guitarTimer > 0) {

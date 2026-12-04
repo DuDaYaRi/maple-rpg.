@@ -815,3 +815,91 @@ html, body {
   #savewin { width: 92%; }
   .equip-slots { grid-template-columns: 1fr 1fr; }
 }
+
+/* ============================================================
+   3-2단계 — 협동 멀티플레이 창 · 채팅 입력
+   ============================================================ */
+#multiwin { width: 27em; }
+.multi-title { background: linear-gradient(180deg, #5aae86, #2c6a4c); }
+.multi-body { display: block; }
+.multi-lead { margin: 0 0 0.7em; font-size: 0.76em; color: #6b5232; line-height: 1.55; }
+.multi-lead b { color: #2f6d3f; }
+.multi-big {
+  width: 100%; padding: 0.62em 0.7em; font-size: 0.92em; font-weight: 800;
+  border: 0.1em solid #24523a; border-radius: 0.3em; cursor: pointer;
+  background: linear-gradient(180deg, #a9e8c2, #4fae7c); color: #123a25;
+  text-shadow: 0 0.1em 0 rgba(255, 255, 255, 0.35);
+}
+.multi-big:hover { background: linear-gradient(180deg, #c6f5d6, #63c191); }
+.multi-or { display: flex; align-items: center; gap: 0.5em; margin: 0.6em 0 0.5em; color: #a08a62; font-size: 0.7em; }
+.multi-or::before, .multi-or::after { content: ""; flex: 1; height: 0.1em; background: repeating-linear-gradient(90deg, #c6ab7c 0 0.3em, transparent 0.3em 0.6em); }
+.multi-join-row { display: flex; gap: 0.4em; }
+.multi-input {
+  flex: 1; min-width: 0; padding: 0.5em 0.55em; font-size: 0.8em; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  border: 0.09em solid #b79a6a; border-radius: 0.25em;
+  background: #fffdf5; color: #4a3a20;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+.multi-input::placeholder { letter-spacing: 0; text-transform: none; color: #b3a184; font-weight: 500; }
+.multi-btn {
+  padding: 0.5em 0.8em; font-size: 0.78em; font-weight: 800; cursor: pointer;
+  border: 0.1em solid #5b3a10; border-radius: 0.25em;
+  background: linear-gradient(180deg, #ffe9b6, #e2bd78); color: #4a2f0a;
+}
+.multi-btn:hover { background: linear-gradient(180deg, #fff5d2, #f0cf8a); }
+.multi-row { display: flex; gap: 0.4em; margin: 0.45em 0; }
+.multi-row .multi-btn { flex: 1; }
+.multi-room {
+  text-align: center; padding: 0.5em 0.6em 0.55em; margin-bottom: 0.45em;
+  background: linear-gradient(180deg, #f6efdc, #e9dcbd);
+  border: 0.09em solid #c9b083; border-radius: 0.3em;
+}
+.multi-room-label { font-size: 0.66em; font-weight: 800; color: #8a7350; letter-spacing: 0.08em; }
+.multi-code-big {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 1.9em; font-weight: 800; letter-spacing: 0.22em; color: #24523a;
+  text-shadow: 0 0.06em 0 rgba(255, 255, 255, 0.7);
+  line-height: 1.15;
+}
+.multi-room-sub { font-size: 0.72em; color: #6b5232; font-weight: 700; }
+.multi-members { display: flex; flex-direction: column; gap: 0.22em; margin: 0.15em 0 0.5em; }
+.multi-mem {
+  display: flex; align-items: baseline; gap: 0.5em; padding: 0.3em 0.5em;
+  background: #f7efdd; border: 0.07em solid #dcc79c; border-radius: 0.22em;
+  font-size: 0.74em;
+}
+.multi-mem.me { background: #eaf6ec; border-color: #a8d4b2; }
+.multi-mem b { color: #2f5d3d; font-size: 1.02em; }
+.multi-mem span { color: #7d6847; }
+.multi-mem.empty { color: #a08a62; font-style: italic; justify-content: center; }
+.multi-emoji-row { display: flex; gap: 0.3em; justify-content: center; margin: 0.1em 0 0.5em; }
+.multi-emoji {
+  width: 2.1em; height: 2.1em; font-size: 0.95em; line-height: 1; cursor: pointer;
+  border: 0.08em solid #c9b083; border-radius: 0.3em; background: #fdf7e8; padding: 0;
+}
+.multi-emoji:hover { background: #fff2cc; border-color: #b8934a; }
+.multi-hint { margin: 0.2em 0 0.6em; font-size: 0.68em; color: #8a7350; line-height: 1.5; }
+.multi-hint b { color: #2f6d3f; }
+.multi-leave {
+  width: 100%; padding: 0.5em; font-size: 0.8em; font-weight: 800; cursor: pointer;
+  border: 0.1em solid #8a2a1a; border-radius: 0.25em;
+  background: linear-gradient(180deg, #ffd6d0, #e8a89e); color: #5a1a0e;
+}
+.multi-leave:hover { background: linear-gradient(180deg, #ffe2dd, #f0b6ac); }
+.multi-msg { min-height: 1.1em; margin: 0.4em 0 0; font-size: 0.7em; color: #8a7350; }
+.multi-msg.good { color: #2f7a4a; font-weight: 700; }
+.multi-msg.bad { color: #b03a1a; font-weight: 700; }
+
+.chat-input {
+  position: absolute; display: none;
+  left: 50%; bottom: 13.6%; transform: translateX(-50%);
+  width: min(78%, 34em); padding: 0.5em 0.8em;
+  font-size: 0.9em; font-weight: 700;
+  border: 0.12em solid #5b3d14; border-radius: 0.3em;
+  background: rgba(28, 21, 12, 0.94); color: #fff4dd;
+  box-shadow: 0 0.5em 1.2em rgba(0, 0, 0, 0.55);
+  z-index: 7; outline: none;
+}
+.chat-input.show { display: block; }
+.chat-input::placeholder { color: rgba(255, 240, 214, 0.5); font-weight: 500; }
