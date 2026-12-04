@@ -373,20 +373,27 @@ const Cutscene = {
 
   wrap(ctx, text, maxW) {
     const out = [];
-    let cur = '';
-    for (let i = 0; i < text.length; i++) {
-      const ch = text[i];
-      if (ch === '\n') { out.push(cur); cur = ''; continue; }
-      const test = cur + ch;
-      if (ctx.measureText(test).width > maxW && cur.length) {
-        out.push(cur);
-        cur = ch;
-      } else {
-        cur = test;
+    const paras = String(text).split('\n');
+    for (const para of paras) {
+      const words = para.split(' ');
+      let cur = '';
+      for (const w of words) {
+        const test = cur ? cur + ' ' + w : w;
+        if (ctx.measureText(test).width <= maxW) { cur = test; continue; }
+        if (cur) { out.push(cur); cur = ''; }
+        /* 한 단어가 한 줄보다 길면 글자 단위로 나눈다 */
+        let piece = w;
+        while (ctx.measureText(piece).width > maxW && piece.length > 1) {
+          let i = piece.length - 1;
+          while (i > 1 && ctx.measureText(piece.slice(0, i)).width > maxW) i--;
+          out.push(piece.slice(0, i));
+          piece = piece.slice(i);
+        }
+        cur = piece;
       }
+      out.push(cur);
     }
-    if (cur.length || !out.length) out.push(cur);
-    return out;
+    return out.length ? out : [''];
   },
 
   roundRect(ctx, x, y, w, h, r) {
@@ -578,11 +585,7 @@ const Cutscene = {
     ctx.fillStyle = 'rgba(255,236,204,0.58)';
     ctx.fillText(`${a.idx + 1} / ${a.scene.lines.length}`, bx + 24, by + bh - 15);
 
-    /* 좌하단 스킵 힌트 */
-    ctx.font = `10px ${this.wrapFont()}`;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(255,240,214,0.38)';
-    ctx.fillText('클릭 · Space 다음  /  ESC 건너뛰기', 34, GAME_H - 30);
+    /* 좌하단 안내는 생략 — Space 안내와 건너뛰기 버튼으로 충분하다 */
 
     ctx.restore();
   },

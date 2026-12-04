@@ -366,7 +366,7 @@
 /* ============================================================
    2단계 — 모닥불 '이야기 다시보기' (프롤로그~제6장 컷신)
    ============================================================ */
-#firewin .win-body { max-height: 78vh; overflow-y: auto; scrollbar-color: #bb9861 #ead9b8; scrollbar-width: thin; }
+#firewin .win-body { max-height: 40em; overflow-y: auto; scrollbar-color: #bb9861 #ead9b8; scrollbar-width: thin; }
 .fire-replay {
   margin: 0.55em 0 0.25em;
   padding: 0.5em 0.58em;
