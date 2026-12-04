@@ -38,6 +38,13 @@ const ICON_SVG = {
   mat_star: `<svg viewBox="0 0 32 32"><path d="M16 3 L19 13 L29 16 L19 19 L16 29 L13 19 L3 16 L13 13 Z" fill="#b6c8ff"/><path d="M16 7 L17.6 14 L24 16 L17.6 18 L16 25 L14.4 18 L8 16 L14.4 14 Z" fill="#e8f0ff"/><circle cx="16" cy="16" r="2" fill="#ffffff"/></svg>`,
   sword_tide: `<svg viewBox="0 0 32 32"><g transform="rotate(38 16 16)"><rect x="13" y="1" width="6" height="19" rx="1" fill="#78cfd1" opacity=".45"/><rect x="14" y="2" width="4" height="18" fill="#e8ffff"/><rect x="15.5" y="2" width="1.5" height="18" fill="#7bbfca"/><rect x="10" y="19.5" width="12" height="3" fill="#c6aa69"/><rect x="14" y="22.5" width="4" height="7" fill="#425c68"/><path d="M16 3 Q19 7 16 10 Q13 7 16 3" fill="#75d7d7"/></g></svg>`,
   hat_captain: `<svg viewBox="0 0 32 32"><path d="M4 20 Q16 16 28 20 L25 24 H7 Z" fill="#222f42"/><path d="M8 20 L10 10 Q16 5 22 10 L24 20 Z" fill="#3c5368"/><rect x="8" y="18" width="16" height="3" fill="#b8a46b"/><circle cx="16" cy="15" r="2.4" fill="#bfe7e7"/></svg>`,
+  ring_maple: `<svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8" fill="none" stroke="#d9a93a" stroke-width="3.2"/><circle cx="16" cy="19" r="8" fill="none" stroke="#ffe6a0" stroke-width="1" opacity=".8"/><path d="M16 2 L18.6 6 L23 5 L21.5 9.6 L25 12 L20.6 13 L19 17 L16 14 L13 17 L11.4 13 L7 12 L10.5 9.6 L9 5 L13.4 6 Z" fill="#c8402c" stroke="#8e2a1c" stroke-width="0.8"/></svg>`,
+  ring_pearl: `<svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8" fill="none" stroke="#7fa8c8" stroke-width="3.2"/><circle cx="16" cy="19" r="8" fill="none" stroke="#e8fbff" stroke-width="1" opacity=".7"/><circle cx="16" cy="9.5" r="5.4" fill="#a8d8ea"/><circle cx="16" cy="9" r="4.4" fill="#f2feff"/><circle cx="14.2" cy="7.4" r="1.5" fill="#ffffff"/></svg>`,
+  ring_star: `<svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8" fill="none" stroke="#6f7ac8" stroke-width="3.2"/><circle cx="16" cy="19" r="8" fill="none" stroke="#cfd8ff" stroke-width="1" opacity=".8"/><path d="M16 3 L17.6 8 L22.6 9.6 L17.6 11.2 L16 16.2 L14.4 11.2 L9.4 9.6 L14.4 8 Z" fill="#f2f8ff"/><path d="M16 17 L17 19.4 L19.4 20.4 L17 21.4 L16 23.8 L15 21.4 L12.6 20.4 L15 19.4 Z" fill="#ffffff" opacity=".8"/></svg>`,
+  cape_traveler: `<svg viewBox="0 0 32 32"><path d="M11 5 Q16 3 21 5 L25 27 Q16 30 7 27 Z" fill="#6f8f5a"/><path d="M13 6 L16 27 L19 6 Z" fill="#8fb87a" opacity=".7"/><path d="M7 27 Q16 30 25 27" stroke="#3f5a34" stroke-width="1.8" fill="none"/><rect x="13.4" y="3" width="5.2" height="3" rx="1.4" fill="#c9a24a"/></svg>`,
+  cape_guardian: `<svg viewBox="0 0 32 32"><path d="M11 5 Q16 3 21 5 L25 27 Q16 30 7 27 Z" fill="#3f7a5a"/><path d="M16 8 Q20 12 16 22 Q12 12 16 8 Z" fill="#8fe0a8" opacity=".8"/><path d="M7 27 Q16 30 25 27" stroke="#204a34" stroke-width="1.8" fill="none"/><rect x="13.4" y="3" width="5.2" height="3" rx="1.4" fill="#e2c46a"/></svg>`,
+  cape_tide: `<svg viewBox="0 0 32 32"><path d="M11 5 Q16 3 21 5 L25 27 Q16 30 7 27 Z" fill="#2f6a78"/><path d="M9 13 Q16 10 23 13 M9 19 Q16 16 23 19 M9 25 Q16 22 23 25" stroke="#8fe3dc" stroke-width="1.8" fill="none" opacity=".9"/><path d="M7 27 Q16 30 25 27" stroke="#1c4450" stroke-width="1.8" fill="none"/><rect x="13.4" y="3" width="5.2" height="3" rx="1.4" fill="#b8d7ff"/></svg>`,
+  potion_hp: `<svg viewBox="0 0 32 32"><rect x="13" y="3" width="6" height="4" fill="#cfd8e2"/><rect x="11.5" y="2" width="9" height="3" rx="1" fill="#8a94a3"/><rect x="9" y="7" width="14" height="20" rx="5" fill="#b32438"/><rect x="10.5" y="9" width="11" height="16" rx="4" fill="#ff5c6e"/><rect x="12" y="11" width="3.4" height="6" rx="1.6" fill="#ffffff" opacity=".75"/></svg>`,
   mat_shell: `<svg viewBox="0 0 32 32"><path d="M5 24 Q7 9 16 7 Q25 9 27 24 Z" fill="#89aaa7"/><path d="M8 23 Q10 13 16 11 Q22 13 24 23" fill="#c6ded4"/><path d="M12 22 L13 13 M16 22 L16 10 M20 22 L19 13" stroke="#6d9492" stroke-width="1.5"/><circle cx="12" cy="18" r="1.2" fill="#f1fff0"/></svg>`,
   mat_ghost_coin: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#627f9b"/><circle cx="16" cy="16" r="9" fill="#a8c2d2"/><circle cx="16" cy="16" r="6" fill="#738da2"/><path d="M13 12 Q16 9 19 12 L18 17 L14 17 Z M13 20 L16 18 L19 20" fill="none" stroke="#e8f8f6" stroke-width="1.5"/></svg>`,
   mat_sea_glass: `<svg viewBox="0 0 32 32"><path d="M6 23 L9 9 L20 4 L26 17 L18 27 Z" fill="#56aeb0"/><path d="M9 20 L12 10 L19 7 L23 17 L17 24 Z" fill="#a6e6df"/><path d="M12 11 L19 7 L16 16 Z" fill="#effff0" opacity=".8"/><path d="M17 17 L23 17 L18 24 Z" fill="#5ac4c4"/></svg>`,
@@ -71,6 +78,8 @@ const UI = {
   jobEl: null,
   dexEl: null,
   questsEl: null,
+  saveEl: null,
+  pendingImport: null,
   hintAlpha: 1,
 
   init(game) {
@@ -83,6 +92,7 @@ const UI = {
     this.jobEl = document.getElementById('jobwin');
     this.dexEl = document.getElementById('dexwin');
     this.questsEl = document.getElementById('questwin');
+    this.saveEl = document.getElementById('savewin');
     this.enhFxEl = document.getElementById('enhfx');
     this.buildStats();
     this.buildCraft();
@@ -90,6 +100,7 @@ const UI = {
     this.buildJob();
     this.buildDex();
     this.buildQuests();
+    this.buildSave();
     document.getElementById('stage').addEventListener('mousedown', (e) => this.game.onClick(e));
     document.getElementById('stage').addEventListener('mousemove', (e) => {
       const r = this.game.canvas.getBoundingClientRect();
@@ -118,6 +129,8 @@ const UI = {
           <div class="row"><span>MP</span><b id="st-mp">30 / 30</b></div>
           <div class="row"><span>EXP</span><b id="st-exp">0 / 45</b></div>
           <div class="row"><span>공격력</span><b id="st-atk">18</b></div>
+          <div class="row"><span>치명타</span><b id="st-crit">12%</b></div>
+          <div class="row"><span>장신구 옵션</span><b id="st-opt">없음</b></div>
           <div class="row equip-row"><span>장비 보너스</span><b id="st-eq">없음</b></div>
           <div class="row"><span>직업 보너스</span><b id="st-jobbonus">-</b></div>
           <div class="row"><span>칭호</span><b id="st-title">-</b></div>
@@ -131,12 +144,15 @@ const UI = {
           </div>
           <p class="tip">AP는 레벨업마다 5씩 얻습니다.</p>
           <button class="job-open-btn" id="st-jobopen">전직 / 직업 변경 (J)</button>
+          <button class="job-open-btn save-open-btn" id="st-saveopen">세이브 내보내기 / 불러오기</button>
         </div>
         <div class="stat-right">
           <div class="inv-title">장착 장비</div>
           <div class="equip-slots">
             <div class="eq-slot" id="eq-weapon" data-eqslot="weapon"></div>
             <div class="eq-slot" id="eq-hat" data-eqslot="hat"></div>
+            <div class="eq-slot" id="eq-ring" data-eqslot="ring"></div>
+            <div class="eq-slot" id="eq-cape" data-eqslot="cape"></div>
           </div>
           <div class="inv-title inv-title2">인벤토리</div>
           <div class="inv-grid" id="inv-grid"></div>
@@ -156,6 +172,8 @@ const UI = {
     });
     const jobBtn = this.statsEl.querySelector('#st-jobopen');
     if (jobBtn) jobBtn.addEventListener('click', () => this.openJobSelect());
+    const saveBtn = this.statsEl.querySelector('#st-saveopen');
+    if (saveBtn && saveBtn.addEventListener) saveBtn.addEventListener('click', () => this.openSave());
     this.renderInv();
     this.renderEquip();
     this.renderEnh();
@@ -177,10 +195,12 @@ const UI = {
     const parts = [];
     if (it.atk) parts.push(`공격력 +${it.atk}`);
     if (it.hp) parts.push(`최대HP +${it.hp}`);
+    const opt = optText(it.opt);
+    if (opt) parts.push(opt);
     return parts.join(' · ');
   },
 
-  /** 베이스 + 강화 수치를 함께 표시 */
+  /** 베이스 + 강화 수치 + 특수 옵션을 함께 표시 */
   equipStatText(p, id) {
     const it = ITEMS[id];
     if (!it) return '';
@@ -188,25 +208,28 @@ const UI = {
     const parts = [];
     if (it.atk || eb.atk) parts.push(`공격력 +${it.atk + eb.atk}`);
     if (it.hp || eb.hp) parts.push(`최대HP +${it.hp + eb.hp}`);
+    const opt = optText(it.opt);
+    if (opt) parts.push(opt);
     return parts.join(' · ');
   },
 
   renderEquip() {
     const p = this.game.player;
-    for (const slot of ['weapon', 'hat']) {
+    for (const slot of EQUIP_SLOTS) {
       const el = document.getElementById('eq-' + slot);
       if (!el) continue;
-      const label = slot === 'weapon' ? '무기' : '모자';
+      const label = EQUIP_SLOT_LABEL[slot] || slot;
       const id = p.equip[slot];
       if (id && ITEMS[id]) {
         const it = ITEMS[id];
         const lv = p.enhLevel(id);
-        el.className = 'eq-slot filled rare' + it.rare + (lv >= 5 ? ' glow' : '');
+        el.className = 'eq-slot filled rare' + it.rare + (lv >= 5 ? ' glow' : '') + (it.opt ? ' has-opt' : '');
         el.innerHTML = `
           <span class="eq-label">${label}</span>
           <div class="eq-icon-row"><div class="eq-icon">${ICON_SVG[it.icon] || ''}</div>${jobOnlyTag(it.job)}</div>
           <div class="eq-name">${lv ? `<b class="enh-num">+${lv}</b> ` : ''}${it.name}</div>
           <div class="eq-stat">${this.equipStatText(p, id)}</div>
+          ${it.opt ? `<div class="eq-opt">특수 옵션</div>` : ''}
           <span class="eq-off">클릭=해제</span>`;
       } else {
         el.className = 'eq-slot';
@@ -214,7 +237,7 @@ const UI = {
           <span class="eq-label">${label}</span>
           <div class="eq-icon empty">+</div>
           <div class="eq-name dim">비어 있음</div>
-          <div class="eq-stat dim">인벤토리에서 장착</div>`;
+          <div class="eq-stat dim">${slot === 'ring' || slot === 'cape' ? '상점·보스·제작' : '인벤토리에서 장착'}</div>`;
       }
     }
   },
@@ -372,7 +395,21 @@ const UI = {
     if (p.equipHp) bonus.push(`HP +${p.equipHp}`);
     set('st-eq', bonus.length ? bonus.join(' · ') : '없음');
     set('st-job', `${p.jobName} · 유준`);
-    set('st-jobbonus', p.jobData ? p.jobData.bonusText : `Lv.${JOB_LEVEL}부터 전직 가능`);
+    set('st-crit', `${Math.round(p.critChance * 100)}%  ·  피해 ${Math.round(p.critDmgMult * 100)}%`);
+    const opts = p.optTotal;
+    const optParts = [];
+    if (opts.crit) optParts.push(`치명 ${Math.round(opts.crit * 100)}%`);
+    if (opts.critDmg) optParts.push(`치명피해 ${Math.round(opts.critDmg * 100)}%`);
+    if (opts.move) optParts.push(`이속 ${Math.round(opts.move * 100)}%`);
+    if (opts.cdr) optParts.push(`쿨감 ${Math.round(opts.cdr * 100)}%`);
+    if (opts.def) optParts.push(`피해감소 ${Math.round(opts.def * 100)}%`);
+    if (opts.killHp) optParts.push(`처치HP ${opts.killHp}`);
+    if (opts.killMp) optParts.push(`처치MP ${opts.killMp}`);
+    set('st-opt', optParts.length ? optParts.join(' · ') : '없음');
+    const j2 = p.job2Data;
+    set('st-jobbonus', p.jobData
+      ? `${p.jobData.bonusText}${j2 ? `  /  ${j2.passiveText}` : ''}`
+      : `Lv.${JOB_LEVEL}부터 전직 가능`);
     set('st-title', (p.story && p.story.title) ? p.story.title : '-');
     const dexB = p.dexBonusTotal();
     set('st-dexbonus', dexB ? `${dexB} (${p.dexTotal()}종)` : '없음');
@@ -543,23 +580,66 @@ const UI = {
             : `<button class="job-pick" data-job="${id}"${canJob ? '' : ' disabled'}>${p.job ? '이 직업으로 변경' : '전직하기'}</button>`}
         </div>`;
     }).join('');
+
+    /* 3-1단계 — 2차 전직 카드 (1차 직업을 고른 뒤에만) */
+    let secondHtml = '';
+    if (p.job) {
+      const j2id = job2For(p.job);
+      const j2 = j2id ? JOBS2[j2id] : null;
+      if (j2) {
+        const cur = p.job2 === j2.id;
+        const canJob2 = p.level >= JOB2_LEVEL;
+        secondHtml = `
+          <div class="job2-section">
+            <div class="job2-head">
+              <b>2차 전직</b>
+              <span>${canJob2 ? `${p.jobData.name} → ${j2.name}` : `Lv.${JOB2_LEVEL}부터 가능 (현재 Lv.${p.level})`}</span>
+            </div>
+            <div class="job-card job2-card${cur ? ' current' : ''}${canJob2 ? '' : ' locked'}" style="--jc:${j2.color}">
+              <div class="job-head">
+                <div class="job-emblem">${this.jobEmblem(j2.id)}</div>
+                <div class="job-name">${j2.name}</div>
+                <div class="job-tag">${j2.tag}</div>
+              </div>
+              <p class="job-desc">${j2.desc}</p>
+              <div class="job-bonus">패시브 · ${j2.passiveText}</div>
+              <ul class="job-skills">
+                <li><b class="sk-key">${j2.skill.key}</b> <span class="sk-name">${j2.skill.name}</span>
+                  <span class="sk-meta">MP ${j2.skill.mp} · ${j2.skill.cd}초</span><br><em>${j2.skill.desc}</em></li>
+              </ul>
+              ${cur
+                ? '<button class="job-pick" disabled>2차 전직 완료</button>'
+                : `<button class="job-pick" data-job2="${j2.id}"${canJob2 ? '' : ' disabled'}>${canJob2 ? '2차 전직하기' : `Lv.${JOB2_LEVEL} 필요`}</button>`}
+            </div>
+          </div>`;
+      }
+    }
+
     body.innerHTML = `
       <div class="job-top">
         <span class="job-lv">LV ${p.level}</span>
-        <span class="job-cur">현재: <b style="color:${p.job ? p.jobData.color : '#dcefff'}">${p.jobName}</b></span>
+        <span class="job-cur">현재: <b style="color:${p.jobColor}">${p.jobName}</b></span>
         <span class="job-req">${canJob ? '직업을 고르면 외형·무기·스탯에 반영됩니다' : `Lv.${JOB_LEVEL}부터 전직할 수 있습니다`}</span>
       </div>
       <div class="job-cards">${cards}</div>
-      <p class="tip">직업 스킬은 <b>R</b> · <b>T</b> 키로 사용합니다. HUD 슬롯에 쿨타임이 표시되고, 언제든 다시 전직할 수 있습니다.</p>`;
+      ${secondHtml}
+      <p class="tip">직업 스킬은 <b>R</b>·<b>T</b>, 2차 전직 스킬은 <b>Y</b> 키로 사용합니다. HUD 슬롯에 쿨타임이 표시되고, 언제든 다시 전직할 수 있습니다.</p>`;
     body.querySelectorAll('[data-job]').forEach(b => {
       if (!b.addEventListener) return;
       b.addEventListener('click', () => this.game.chooseJob(b.dataset.job));
+    });
+    body.querySelectorAll('[data-job2]').forEach(b => {
+      if (!b.addEventListener) return;
+      b.addEventListener('click', () => this.game.chooseJob2(b.dataset.job2));
     });
   },
 
   jobEmblem(id) {
     if (id === 'warrior') return `<svg viewBox="0 0 40 40"><path d="M8 32 L26 8 L32 8 L32 14 L14 38 Z" fill="#e8eef8"/><rect x="6" y="28" width="10" height="4" rx="2" fill="#c9a24a" transform="rotate(45 11 30)"/><rect x="20" y="6" width="4" height="10" fill="#ffd9a0" opacity=".8"/></svg>`;
     if (id === 'archer') return `<svg viewBox="0 0 40 40"><path d="M10 6 Q34 20 10 34" stroke="#7fe0a0" stroke-width="3" fill="none"/><path d="M10 6 L10 34" stroke="#dcefff" stroke-width="1.4"/><path d="M6 20 L34 20" stroke="#ffe06a" stroke-width="2"/><path d="M34 20 L28 16 L28 24 Z" fill="#ffe06a"/></svg>`;
+    if (id === 'knight') return `<svg viewBox="0 0 40 40"><path d="M9 33 L27 9 L33 9 L33 15 L15 39 Z" fill="#fff4d6"/><rect x="27" y="5" width="8" height="4" rx="1" fill="#ffd06a"/><path d="M20 4 L22 9 L27 11 L22 13 L20 18 L18 13 L13 11 L18 9 Z" fill="#ffe6a0"/><path d="M14 10 L26 34" stroke="#ffd06a" stroke-width="2.4" opacity=".5"/></svg>`;
+    if (id === 'ranger') return `<svg viewBox="0 0 40 40"><path d="M9 5 Q33 20 9 35" stroke="#8cf0b8" stroke-width="3" fill="none"/><path d="M9 6 L9 34" stroke="#eafff2" stroke-width="1.4"/><path d="M7 20 L36 20" stroke="#bfffe0" stroke-width="1.6"/><path d="M36 20 L30 16 L30 24 Z" fill="#bfffe0"/><path d="M18 6 L19 10 L23 11 L19 12 L18 16 L17 12 L13 11 L17 10 Z" fill="#ffffff"/></svg>`;
+    if (id === 'wizard') return `<svg viewBox="0 0 40 40"><path d="M20 3 L23 14 L34 20 L23 26 L20 37 L17 26 L6 20 L17 14 Z" fill="#c8a8ff"/><circle cx="20" cy="20" r="4.6" fill="#ffffff"/><path d="M8 8 L10 12 L14 14 L10 16 L8 20 L6 16 L2 14 L6 12 Z" fill="#e8d8ff"/></svg>`;
     return `<svg viewBox="0 0 40 40"><path d="M20 4 L24 16 L36 20 L24 24 L20 36 L16 24 L4 20 L16 16 Z" fill="#c8a8ff"/><circle cx="20" cy="20" r="4" fill="#ffffff"/></svg>`;
   },
 
@@ -1070,6 +1150,18 @@ const UI = {
         <button data-buy-item="${id}"${p.meso < it.price ? ' disabled' : ''}>구매</button>
       </div>`;
     }).join('');
+    /* 3-1단계 — 장신구 (반지 · 망토) */
+    const accRows = SHOP_ACCESSORIES.filter(id => ITEMS[id] && ITEMS[id].price).map(id => {
+      const it = ITEMS[id];
+      const owned = p.itemCount(id) > 0;
+      const opt = optText(it.opt);
+      return `<div class="shop-item job-weapon-item">
+        <div class="weapon-shop-icon">${ICON_SVG[it.icon] || ''}</div>
+        <div class="si-info"><b>${it.name}</b><span>${EQUIP_SLOT_LABEL[it.slot]}${opt ? ' · ' + opt : ''}${owned ? ' · 보유 중' : ''}</span></div>
+        <div class="si-price">${fmt(it.price)}<em>메소</em></div>
+        <button data-buy-item="${id}"${p.meso < it.price ? ' disabled' : ''}>구매</button>
+      </div>`;
+    }).join('');
     return `<div class="shop-scroll"><div class="shop-list">
       ${row('hp', 'HP 포션', `HP 45 회복 · 보유 ${p.potions.hp}`, 30, 'hp', [1, 5])}
       ${row('mp', 'MP 포션', `MP 22 회복 · 보유 ${p.potions.mp}`, 25, 'mp', [1, 5])}
@@ -1078,6 +1170,8 @@ const UI = {
       ${row('enh_boost', '강화 보조 주문서', `다음 강화 성공률 +8%p · 보유 ${p.enhBoost}장`, 400, 'enh-boost', [1])}
       <h4 class="shop-section-title">직업 전용 무기</h4>
       ${weaponRows}
+      <h4 class="shop-section-title">장신구 · 반지 &amp; 망토</h4>
+      ${accRows}
       </div>${deliverBtn || ''}</div>`;
   },
 
@@ -1217,7 +1311,7 @@ const UI = {
         if (b.addEventListener) b.addEventListener('click', () => this.buy(b.dataset.buy, Number(b.dataset.n)));
       });
       this.npcEl.querySelectorAll('[data-buy-item]').forEach(b => {
-        if (b.addEventListener) b.addEventListener('click', () => this.buyJobWeapon(b.dataset.buyItem));
+        if (b.addEventListener) b.addEventListener('click', () => this.buyShopItem(b.dataset.buyItem));
       });
       this.npcEl.querySelectorAll('[data-sell-equip]').forEach(b => {
         if (b.addEventListener) b.addEventListener('click', () => this.sellShop('equip', b.dataset.sellEquip, b.dataset.n));
@@ -1280,10 +1374,16 @@ const UI = {
     return true;
   },
 
-  buyJobWeapon(id) {
+  buyJobWeapon(id) { return this.buyShopItem(id); },
+
+  /** 상점 아이템 구매 — 직업 전용 무기 + 장신구 */
+  buyShopItem(id) {
     const p = this.game.player;
     const it = ITEMS[id];
-    if (!it || it.slot !== 'weapon' || !it.job || !it.price) return false;
+    if (!it || !it.price) return false;
+    if (it.slot === 'weapon' && it.job) {
+      /* 직업 무기는 기존과 동일하게 취급 */
+    } else if (!['ring', 'cape'].includes(it.slot)) return false;
     if (p.meso < it.price) {
       this.toast('메소가 부족합니다', '#ffb3b3');
       Sound.play('deny');
@@ -1292,7 +1392,7 @@ const UI = {
     p.meso -= it.price;
     p.addItem(id, 1);
     Sound.play('buy');
-    this.toast(`${it.name} 구매 완료 (-${fmt(it.price)} 메소)`, '#ffe6a3');
+    this.toast(`${it.name} 구매 완료 (-${fmt(it.price)} 메소) · I 키로 장착`, '#ffe6a3');
     this.game.saveGame();
     this.refresh();
     return true;
@@ -1367,6 +1467,170 @@ const UI = {
     Sound.play('die');
   },
 
+  /* ============================================================
+     3-1단계 — 세이브 내보내기 / 불러오기 (PC ↔ 모바일 이어하기)
+     ============================================================ */
+  buildSave() {
+    if (!this.saveEl) return;
+    this.saveEl.innerHTML = `
+      <div class="win-title save-title">
+        <span>저장 · 이어하기</span>
+        <button class="win-close" data-close="1">✕</button>
+      </div>
+      <div class="win-body save-body">
+        <div class="save-current" id="save-current">LV 1 · 초보자</div>
+        <p class="save-lead">PC와 아이폰/안드로이드폰에서 같은 모험을 이어서 하려면 <b>세이브 코드</b>를 복사해 다른 기기에 붙여넣으세요.</p>
+        <div class="save-row">
+          <button class="big-btn" id="save-export">세이브 내보내기 (코드 복사)</button>
+        </div>
+        <textarea id="save-code" class="save-code" readonly placeholder="내보내면 여기에 세이브 코드가 나옵니다"></textarea>
+        <div class="save-row"><button id="save-copy">코드 복사</button></div>
+        <div class="save-divider"></div>
+        <label class="save-label" for="save-import">불러올 코드 붙여넣기</label>
+        <textarea id="save-import" class="save-code import" placeholder="MAPLE1.... 로 시작하는 코드를 붙여넣으세요"></textarea>
+        <div class="save-row">
+          <button class="big-btn" id="save-import-btn">세이브 불러오기</button>
+        </div>
+        <p class="save-msg" id="save-msg"></p>
+        <p class="save-warn">불러오면 지금 진행 상황은 사라집니다. 불러오기 전에 확인 창이 한 번 더 뜨고, 확인해야 적용됩니다.</p>
+        <div class="save-divider"></div>
+        <div class="save-row"><button id="save-reset" class="danger">저장 초기화</button></div>
+      </div>`;
+    const on = (sel, fn) => {
+      const el = this.saveEl.querySelector(sel);
+      if (el && el.addEventListener) el.addEventListener('click', fn);
+    };
+    on('[data-close]', () => this.closePanel());
+    on('#save-export', () => this.doSaveExport(true));
+    on('#save-copy', () => this.copySaveCode());
+    on('#save-import-btn', () => this.doSaveImport());
+    on('#save-reset', () => {
+      this.game.paused = true;
+      const w = document.getElementById('confirmwin');
+      if (w) w.classList.add('show');
+    });
+  },
+
+  openSave() {
+    if (this.panel === 'save') { this.closePanel(); return; }
+    this.closePanel();
+    this.panel = 'save';
+    this.game.paused = true;
+    this.renderSave();
+    if (this.saveEl) this.saveEl.classList.add('show');
+    Sound.play('select');
+  },
+
+  renderSave() {
+    const p = this.game.player;
+    if (!p) return;
+    const map = MAPS[p.mapId];
+    const cur = document.getElementById('save-current');
+    if (cur) cur.textContent = `LV ${p.level} · ${p.jobName} · ${map ? map.name : '단풍마을'} · ${fmt(p.meso)} 메소`;
+    const code = this.game.exportCode();
+    const ta = document.getElementById('save-code');
+    if (ta && 'value' in ta) ta.value = code;
+    this.setSaveMsg('');
+  },
+
+  setSaveMsg(msg, good) {
+    const el = document.getElementById('save-msg');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'save-msg' + (msg ? (good ? ' good' : ' bad') : '');
+  },
+
+  /** 내보내기 — 코드를 만들고 (요청 시) 클립보드에 복사 */
+  doSaveExport(copy) {
+    const code = this.game.exportCode();
+    if (!code) {
+      this.setSaveMsg('세이브 코드를 만들지 못했습니다', false);
+      this.toast('세이브 코드를 만들지 못했습니다', '#ffb3b3');
+      Sound.play('deny');
+      return '';
+    }
+    const ta = document.getElementById('save-code');
+    if (ta && 'value' in ta) {
+      ta.value = code;
+      if (ta.focus) ta.focus();
+      if (ta.select) ta.select();
+    }
+    Sound.play('save');
+    this.setSaveMsg(`세이브 코드를 만들었습니다 (${fmt(code.length)}자) — 다른 기기에 붙여넣으세요`, true);
+    this.toast('세이브 코드를 만들었습니다 — 복사해서 옮겨 주세요', '#ffe9a6');
+    if (copy) this.copySaveCode(code);
+    return code;
+  },
+
+  copySaveCode(code) {
+    const ta = document.getElementById('save-code');
+    const text = code || (ta && ta.value) || '';
+    if (!text) {
+      this.setSaveMsg('먼저 세이브를 내보내 주세요', false);
+      Sound.play('deny');
+      return false;
+    }
+    const fallback = () => {
+      if (ta && ta.select) { try { ta.focus(); ta.select(); } catch (e) { /* ignore */ } }
+      let done = false;
+      try { if (document.execCommand) done = document.execCommand('copy'); } catch (e) { done = false; }
+      this.setSaveMsg(done ? '세이브 코드를 복사했습니다' : '코드가 선택되었습니다 — 길게 눌러 복사해 주세요', true);
+      this.toast(done ? '세이브 코드를 복사했습니다' : '코드가 선택되었습니다 — 길게 눌러 복사해 주세요', '#ffe9a6');
+    };
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          this.setSaveMsg('세이브 코드를 복사했습니다', true);
+          this.toast('세이브 코드를 복사했습니다', '#ffe9a6');
+        }).catch(fallback);
+        return true;
+      }
+    } catch (e) { /* fallback */ }
+    fallback();
+    return true;
+  },
+
+  /** 불러오기 — 검증 후 확인 창을 띄운다 (여기서는 덮어쓰지 않음) */
+  doSaveImport() {
+    const ta = document.getElementById('save-import');
+    const code = (ta && ta.value) || '';
+    const res = this.game.decodeCode(code);
+    if (!res || !res.ok) {
+      const msg = (res && res.error) || '세이브 코드를 읽을 수 없습니다';
+      this.setSaveMsg(msg, false);
+      this.toast(msg, '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    this.pendingImport = res.data;
+    const desc = document.getElementById('import-desc');
+    if (desc) desc.textContent = '아래 세이브로 이어서 할까요? 지금 진행 상황을 덮어씁니다.';
+    const sum = document.getElementById('import-summary');
+    if (sum) sum.innerHTML = `<b>LV ${res.summary.level} · ${res.summary.job}</b><span>${res.summary.map} · ${fmt(res.summary.meso)} 메소</span>`;
+    const w = document.getElementById('importwin');
+    if (w) w.classList.add('show');
+    Sound.play('select');
+    return true;
+  },
+
+  confirmImport() {
+    const w = document.getElementById('importwin');
+    if (w) w.classList.remove('show');
+    if (!this.pendingImport) return false;
+    const data = this.pendingImport;
+    this.pendingImport = null;
+    Sound.play('load');
+    this.setSaveMsg('세이브를 불러옵니다...', true);
+    return this.game.applySaveData(data);
+  },
+
+  cancelImport() {
+    this.pendingImport = null;
+    const w = document.getElementById('importwin');
+    if (w) w.classList.remove('show');
+    this.setSaveMsg('불러오기를 취소했습니다', false);
+  },
+
   closePanel() {
     if (this.panel === 'death') return;
     this.panel = null;
@@ -1375,7 +1639,7 @@ const UI = {
     this.dialogIdx = 0;
     this.dialogRerender = null;
     this.game.paused = false;
-    [this.statsEl, this.npcEl, this.craftEl, this.fireEl, this.jobEl, this.dexEl, this.questsEl].forEach(el => el && el.classList.remove('show'));
+    [this.statsEl, this.npcEl, this.craftEl, this.fireEl, this.jobEl, this.dexEl, this.questsEl, this.saveEl].forEach(el => el && el.classList.remove('show'));
   },
 
   /* ---------------- 토스트 ---------------- */
@@ -1499,12 +1763,11 @@ const UI = {
     ctx.fillText('유준', 74, y0 + 24);
     ctx.fillStyle = '#d8b87c';
     ctx.font = `11px ${FONT}`;
-    const jd = p.jobData;
-    ctx.fillStyle = jd ? jd.color : '#d8b87c';
+    ctx.fillStyle = p.jobColor;
     ctx.fillText(p.jobName + (p.job ? '' : `  ·  Lv.${JOB_LEVEL} 전직 가능`), 74, y0 + 40);
     ctx.fillStyle = 'rgba(255,255,255,0.35)';
     ctx.font = `10px ${FONT}`;
-    ctx.fillText(p.job ? jd.tag : '단풍 RPG', 74, y0 + 55);
+    ctx.fillText(p.jobTag, 74, y0 + 55);
     ctx.restore();
 
     // HP / MP / EXP
@@ -1516,20 +1779,21 @@ const UI = {
     this.bar(ctx, 150, y0 + 44, 198, 10, expRatio, '#c99a16', '#ffe066',
       'EXP', `${Math.round(expRatio * 100)}%`);
 
-    // 퀵슬롯 (1/2/3 · Q 은동이 · E 기타 선율)
+    // 퀵슬롯 (1/2/3 · Q 은동이 · E 기타 선율 · R/T/Y 직업 스킬)
+    const CW = 40;
     const slot = (sx, kind, key, count, cd) => {
       ctx.fillStyle = '#0f0a06';
-      ctx.fillRect(sx, y0 + 10, 42, 42);
+      ctx.fillRect(sx, y0 + 10, CW, CW);
       ctx.strokeStyle = g.quickslotHover === key ? '#ffe08a' : 'rgba(226,180,90,0.55)';
       ctx.lineWidth = 2;
-      ctx.strokeRect(sx + 1, y0 + 11, 40, 40);
+      ctx.strokeRect(sx + 1, y0 + 11, CW - 2, CW - 2);
       ctx.save();
       ctx.globalAlpha = (cd && cd.locked) ? 0.32 : (count === '' ? 1 : (count > 0 ? 1 : 0.3));
-      if (kind === 'food') this.foodIcon(ctx, sx + 8, y0 + 17, 1.3);
-      else if (kind === 'bark') this.pawIcon(ctx, sx + 11, y0 + 16, 1.4);
-      else if (kind === 'melody') this.guitarIcon(ctx, sx + 8, y0 + 14, 1.45);
-      else if (kind === 'js') this.skillIcon(ctx, sx + 21, y0 + 31, 1.0, cd && cd.skill ? cd.skill : 'charge');
-      else this.potionIcon(ctx, sx + 7, y0 + 15, 1.4, kind);
+      if (kind === 'food') this.foodIcon(ctx, sx + 7, y0 + 17, 1.25);
+      else if (kind === 'bark') this.pawIcon(ctx, sx + 10, y0 + 16, 1.35);
+      else if (kind === 'melody') this.guitarIcon(ctx, sx + 7, y0 + 14, 1.4);
+      else if (kind === 'js') this.skillIcon(ctx, sx + CW / 2, y0 + 30, 0.98, cd && cd.skill ? cd.skill : 'charge');
+      else this.potionIcon(ctx, sx + 6, y0 + 15, 1.35, kind);
       ctx.restore();
       ctx.fillStyle = kind === 'melody' ? '#8fd8ff' : kind === 'bark' ? '#ffd9a0' : (kind === 'js' && cd && cd.color) ? cd.color : '#e2b45a';
       ctx.font = `bold 10px ${NUM_FONT}`;
@@ -1539,80 +1803,82 @@ const UI = {
         ctx.fillStyle = '#fff4dd';
         ctx.font = `bold 11px ${NUM_FONT}`;
         ctx.textAlign = 'right';
-        ctx.fillText(String(count), sx + 38, y0 + 48);
+        ctx.fillText(String(count), sx + CW - 3, y0 + 47);
       }
       if (cd && cd.left > 0) {
         const r = clamp(cd.left / cd.max, 0, 1);
         ctx.fillStyle = 'rgba(6,10,16,0.66)';
-        ctx.fillRect(sx + 2, y0 + 12, 38, Math.round(38 * r));
+        ctx.fillRect(sx + 2, y0 + 12, CW - 4, Math.round((CW - 4) * r));
         ctx.fillStyle = '#ffe9a6';
         ctx.font = `bold 11px ${NUM_FONT}`;
         ctx.textAlign = 'center';
-        ctx.fillText(cd.left.toFixed(1), sx + 21, y0 + 36);
+        ctx.fillText(cd.left.toFixed(1), sx + CW / 2, y0 + 35);
       }
-      this.rects.push({ x: sx, y: y0 + 10, w: 42, h: 42, action: kind === 'food' ? 'food' : (kind === 'bark' || kind === 'melody') ? kind : (kind === 'js' ? (cd && cd.action ? cd.action : 'js') : 'potion:' + kind) });
+      this.rects.push({ x: sx, y: y0 + 10, w: CW, h: CW, action: kind === 'food' ? 'food' : (kind === 'bark' || kind === 'melody') ? kind : (kind === 'js' ? (cd && cd.action ? cd.action : 'js') : 'potion:' + kind) });
     };
     const foodTotal = Object.keys(p.foods).reduce((n, id) => n + (p.foods[id] || 0), 0);
     slot(348, 'hp', '1', p.potions.hp);
-    slot(390, 'mp', '2', p.potions.mp);
-    slot(432, 'food', '3', foodTotal);
-    slot(474, 'bark', 'Q', '', g.pet ? { left: g.pet.barkCd, max: 6.5 } : null);
-    slot(516, 'melody', 'E', '', { left: g.melodyCd || 0, max: g.melodyCdMax || 9 });
-    /* 5단계: 직업 스킬 슬롯 (R · T) */
-    const jobSkills = p.jobData ? p.jobData.skills : null;
-    const lockedSkill = [{ name: '전직 필요', mp: 0 }];
-    const sk0 = jobSkills ? jobSkills[0] : lockedSkill[0];
-    const sk1 = jobSkills ? jobSkills[1] : lockedSkill[0];
-    slot(558, 'js', jobSkills ? 'R' : 'R', '', { left: p.jsCd[0], max: sk0.cd || 1, skill: sk0.id || 'charge', color: p.jobData ? p.jobData.color : '#6b6b6b', action: 'js1', locked: !jobSkills });
-    slot(600, 'js', jobSkills ? 'T' : 'T', '', { left: p.jsCd[1], max: sk1.cd || 1, skill: sk1.id || 'whirl', color: p.jobData ? p.jobData.color : '#6b6b6b', action: 'js2', locked: !jobSkills });
+    slot(388, 'mp', '2', p.potions.mp);
+    slot(428, 'food', '3', foodTotal);
+    slot(468, 'bark', 'Q', '', g.pet ? { left: g.pet.barkCd, max: 6.5 } : null);
+    slot(508, 'melody', 'E', '', { left: g.melodyCd || 0, max: g.melodyCdMax || 9 });
+    /* 5단계 · 3-1단계: 직업 스킬 슬롯 (R · T · Y) */
+    const jobSkills = p.skillList;
+    const lockedSkill = { name: '전직 필요', mp: 0, id: 'charge', cd: 1 };
+    const sk0 = jobSkills[0] || lockedSkill;
+    const sk1 = jobSkills[1] || lockedSkill;
+    const sk2 = jobSkills[2] || null;
+    slot(548, 'js', 'R', '', { left: p.jsCd[0], max: sk0.cd || 1, skill: sk0.id || 'charge', color: p.jobColor, action: 'js1', locked: !jobSkills.length });
+    slot(588, 'js', 'T', '', { left: p.jsCd[1], max: sk1.cd || 1, skill: sk1.id || 'whirl', color: p.jobColor, action: 'js2', locked: !jobSkills.length });
+    slot(628, 'js', 'Y', '', { left: p.jsCd[2], max: (sk2 && sk2.cd) || 1, skill: (sk2 && sk2.id) || 'judgment', color: sk2 ? (sk2.color || p.jobColor) : '#6b6b6b', action: 'js3', locked: !sk2 });
 
     // 메소
     ctx.save();
-    const cx = 664, cy = y0 + 28;
+    const cx = 676, cy = y0 + 22;
     ctx.fillStyle = '#f7d34a';
-    ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#8a6a12'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#fff0a8'; ctx.fillRect(cx - 2, cy - 4, 2, 8);
     ctx.fillStyle = '#c99a17'; ctx.fillRect(cx + 1, cy - 3, 2, 6);
     ctx.fillStyle = '#ffe9a6';
-    ctx.font = `bold 13px ${NUM_FONT}`;
+    ctx.font = `bold 12px ${NUM_FONT}`;
     ctx.textAlign = 'left';
-    ctx.fillText(fmt(p.meso), cx + 16, cy + 5);
+    ctx.fillText(fmt(p.meso), cx + 13, cy + 4);
     ctx.restore();
 
-    // 능력치 요약
+    // 능력치 요약 (좁은 자리 — 메소 아래 두 줄)
     ctx.save();
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255,240,214,0.9)';
-    ctx.font = `bold 12px ${FONT}`;
-    ctx.fillText(`공격력 ${Math.round(p.atk)}`, 700, y0 + 22);
-    ctx.fillStyle = 'rgba(255,240,214,0.6)';
-    ctx.font = `10px ${FONT}`;
-    ctx.fillText(`STR ${p.str} · DEX ${p.dex}`, 700, y0 + 38);
+    ctx.font = `bold 10px ${FONT}`;
+    ctx.fillText(`공격력 ${Math.round(p.atk)} · 치명 ${Math.round(p.critChance * 100)}%`, 670, y0 + 42);
     if (p.ap > 0) {
-      /* AP는 버튼과 겹치지 않게 안내 줄 자리에 표시 */
       const pulse = 0.65 + 0.35 * Math.sin(g.time * 6);
       ctx.globalAlpha = pulse;
       ctx.fillStyle = '#ffd84a';
-      ctx.font = `bold 11px ${FONT}`;
-      ctx.fillText(`AP ${p.ap} · I 스탯`, 700, y0 + 54);
+      ctx.font = `bold 10px ${FONT}`;
+      ctx.fillText(`AP ${p.ap} · I 스탯`, 670, y0 + 56);
       ctx.globalAlpha = 1;
     } else {
-      ctx.fillStyle = 'rgba(255,240,214,0.42)';
-      ctx.fillText('I 스탯 · B 도감 · J 전직', 700, y0 + 54);
+      ctx.fillStyle = 'rgba(255,240,214,0.45)';
+      ctx.font = `10px ${FONT}`;
+      ctx.fillText(p.job2 ? `${p.job2Data.name} · J 전직` : 'I 스탯 · J 전직', 670, y0 + 56);
     }
     ctx.restore();
 
-    // 버튼 (제작 / 도감 / 효과음 / BGM / 저장 초기화)
+    // 버튼 (제작 / 도감 / 저장·이어하기 / 효과음 / BGM)
     this.iconButton(ctx, 780, y0 + 14, 32, 32, 'craft', g);
     this.iconButton(ctx, 816, y0 + 14, 32, 32, 'dex', g);
-    this.iconButton(ctx, 852, y0 + 14, 32, 32, 'mute', g);
-    this.iconButton(ctx, 888, y0 + 14, 32, 32, 'bgm', g);
-    this.iconButton(ctx, 924, y0 + 14, 32, 32, 'reset', g);
+    this.iconButton(ctx, 852, y0 + 14, 32, 32, 'save', g);
+    this.iconButton(ctx, 888, y0 + 14, 32, 32, 'mute', g);
+    this.iconButton(ctx, 924, y0 + 14, 32, 32, 'bgm', g);
 
     // 마우스 오버 툴팁
     if (this.mouse) {
-      const labels = { mute: Sound.muted ? '효과음 켜기' : '효과음 끄기', bgm: BGM.muted ? 'BGM 켜기' : 'BGM 끄기', reset: '저장 초기화', craft: '제작대 · 요리솥 (K)', dex: '수집 도감 (B)', job: '전직 · 직업 변경 (J)', food: '요리 섭취 (3)', 'potion:hp': 'HP 포션 (1)', 'potion:mp': 'MP 포션 (2)', bark: '은동이 멍! (Q)', melody: '기타 선율 (E)', js1: p.jobData ? `${p.jobData.skills[0].name} (R)` : '직업 스킬 (R) · 전직 필요', js2: p.jobData ? `${p.jobData.skills[1].name} (T)` : '직업 스킬 (T) · 전직 필요' };
+      const labels = { mute: Sound.muted ? '효과음 켜기' : '효과음 끄기', bgm: BGM.muted ? 'BGM 켜기' : 'BGM 끄기', save: '저장 · 이어하기 (내보내기/불러오기)', reset: '저장 초기화', craft: '제작대 · 요리솥 (K)', dex: '수집 도감 (B)', job: '전직 · 직업 변경 (J)', food: '요리 섭취 (3)', 'potion:hp': 'HP 포션 (1)', 'potion:mp': 'MP 포션 (2)', bark: '은동이 멍! (Q)', melody: '기타 선율 (E)',
+        js1: p.skillList[0] ? `${p.skillList[0].name} (R)` : '직업 스킬 (R) · 전직 필요',
+        js2: p.skillList[1] ? `${p.skillList[1].name} (T)` : '직업 스킬 (T) · 전직 필요',
+        js3: p.skillList[2] ? `${p.skillList[2].name} (Y)` : `2차 전직 스킬 (Y) · Lv.${JOB2_LEVEL}` };
       for (const r of this.rects) {
         if (this.mouse.x >= r.x && this.mouse.x <= r.x + r.w && this.mouse.y >= r.y && this.mouse.y <= r.y + r.h) {
           const label = labels[r.action];
@@ -1707,6 +1973,57 @@ const UI = {
       ctx.strokeStyle = 'rgba(200,168,255,0.85)';
       ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.stroke();
+    } else if (id === 'judgment') {
+      // 심판의 일격 — 내려꽂힌 빛의 검 + 십자 후광
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      const hg = ctx.createLinearGradient(0, -12, 0, 12);
+      hg.addColorStop(0, 'rgba(255,246,216,0)');
+      hg.addColorStop(0.5, '#fff6d8');
+      hg.addColorStop(1, 'rgba(255,214,120,0.2)');
+      ctx.fillStyle = hg;
+      ctx.fillRect(-1.8, -13, 3.6, 22);
+      ctx.beginPath();
+      ctx.moveTo(0, 11); ctx.lineTo(-3.4, 5); ctx.lineTo(3.4, 5); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#ffe6a0';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-9, -1); ctx.lineTo(9, -1); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, -8, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (id === 'arrow_rain') {
+      // 애로우 레인 — 위에서 내리는 화살 세 발
+      for (let i = 0; i < 3; i++) {
+        const x = -7 + i * 7, y = -9 + (i % 2) * 4;
+        ctx.strokeStyle = i === 1 ? '#ffffff' : '#bfffe0';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 14); ctx.stroke();
+        ctx.fillStyle = i === 1 ? '#ffffff' : '#bfffe0';
+        ctx.beginPath();
+        ctx.moveTo(x, y + 17); ctx.lineTo(x - 2.6, y + 12); ctx.lineTo(x + 2.6, y + 12);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(191,255,224,0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, 11, 0.2, Math.PI - 0.2); ctx.stroke();
+    } else if (id === 'meteor') {
+      // 별빛 유성 — 꼬리를 끄는 별
+      ctx.save();
+      ctx.rotate(0.5);
+      const tg = ctx.createLinearGradient(-12, -12, 6, 6);
+      tg.addColorStop(0, 'rgba(216,196,255,0)');
+      tg.addColorStop(1, '#f0e6ff');
+      ctx.fillStyle = tg;
+      ctx.beginPath();
+      ctx.moveTo(-12, -4); ctx.lineTo(6, 2); ctx.lineTo(-10, 2); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      const mg = ctx.createRadialGradient(2, -2, 1, 2, -2, 9);
+      mg.addColorStop(0, '#ffffff');
+      mg.addColorStop(0.5, '#d8c4ff');
+      mg.addColorStop(1, 'rgba(160,120,240,0)');
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.arc(2, -2, 9, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   },
@@ -1832,6 +2149,20 @@ const UI = {
       ctx.fillRect(-9, 5, 18, 3.4);
       ctx.fillRect(-5, 5, 3.4, 5);
       ctx.fillRect(2, 5, 3.4, 5);
+    } else if (kind === 'save') {
+      // 저장 · 이어하기 — 디스크 + 위아래 교환 화살표
+      ctx.fillStyle = '#ffe9b8';
+      ctx.fillRect(-8, -9, 16, 18);
+      ctx.fillStyle = '#8a6a2a';
+      ctx.fillRect(-4.5, -9, 9, 5);
+      ctx.fillRect(-5.5, 1, 11, 8);
+      ctx.fillStyle = '#2a1d12';
+      ctx.fillRect(-1.5, -8, 3, 3);
+      ctx.fillStyle = '#ffe9b8';
+      ctx.beginPath();
+      ctx.moveTo(-9, -12); ctx.lineTo(-6, -15); ctx.lineTo(-6, -13.2); ctx.lineTo(-2, -13.2);
+      ctx.lineTo(-2, -10.8); ctx.lineTo(-6, -10.8); ctx.lineTo(-6, -9);
+      ctx.closePath(); ctx.fill();
     } else {
       // 저장 초기화 (원형 화살표)
       ctx.strokeStyle = '#ffe9b8'; ctx.lineWidth = 2;

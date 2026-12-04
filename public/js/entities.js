@@ -114,8 +114,72 @@ const ITEMS = {
   mage_starlight_staff: {
     name: '별빛 대스태프', slot: 'weapon', atk: 30, hp: 0, rare: 2, job: 'mage', kind: 'staff',
     icon: 'staff_star', price: 6500, desc: '별빛 수정이 박힌 대스태프. 원소가 길게 흐른다.'
+  },
+  /* ---------- 3-1단계: 장신구 (반지 · 망토) ----------
+     opt = 특수 옵션. 실제 전투·이동·쿨타임에 반영된다.
+       crit(치명타 확률 +%p) · critDmg(치명타 피해 +%) · move(이동속도 +%)
+       cdr(스킬 쿨타임 -%) · killHp/ killMp(처치 시 회복) · def(받는 피해 -%) */
+  ring_maple: {
+    name: '단풍 반지', slot: 'ring', atk: 2, hp: 0, rare: 1, icon: 'ring_maple', price: 1800,
+    opt: { crit: 0.04, critDmg: 0.10 },
+    desc: '단풍잎을 얇게 벼려 상감한 반지. 손끝이 조금 더 날카로워진다.'
+  },
+  ring_pearl: {
+    name: '진주 반지', slot: 'ring', atk: 3, hp: 20, rare: 2, icon: 'ring_pearl', craftOnly: true,
+    opt: { crit: 0.06, critDmg: 0.20, killMp: 6 },
+    desc: '진주를 물려 만든 반지. 숨을 고를 때 마력이 따라온다.'
+  },
+  ring_star: {
+    name: '별빛 반지', slot: 'ring', atk: 5, hp: 25, rare: 2, icon: 'ring_star',
+    opt: { crit: 0.09, critDmg: 0.25 },
+    desc: '별이 잠든 제단의 빛을 담은 반지. 치명타가 별처럼 터진다.'
+  },
+  cape_traveler: {
+    name: '여행자의 망토', slot: 'cape', atk: 0, hp: 15, rare: 1, icon: 'cape_traveler', price: 1400,
+    opt: { move: 0.08 },
+    desc: '바람을 등지는 가벼운 망토. 걸음이 한결 가볍다.'
+  },
+  cape_guardian: {
+    name: '수호자의 망토', slot: 'cape', atk: 1, hp: 60, rare: 2, icon: 'cape_guardian',
+    opt: { def: 0.06, killHp: 15 },
+    desc: '킹슬라임의 숲을 지키던 수호자의 망토. 쓰러뜨린 적의 기운으로 상처가 아문다.'
+  },
+  cape_tide: {
+    name: '조류의 망토', slot: 'cape', atk: 2, hp: 30, rare: 2, icon: 'cape_tide', craftOnly: true,
+    opt: { cdr: 0.10, killMp: 8 },
+    desc: '밀물과 썰물의 결을 수놓은 망토. 쏟아내는 기술이 조금 더 빨리 돌아온다.'
   }
 };
+
+/* 장비 슬롯 — 무기 · 모자 · 반지 · 망토 */
+const EQUIP_SLOTS = ['weapon', 'hat', 'ring', 'cape'];
+const EQUIP_SLOT_LABEL = { weapon: '무기', hat: '모자', ring: '반지', cape: '망토' };
+/* 특수 옵션 표시 이름 */
+const OPT_KIND = {
+  crit: { name: '치명타 확률', kind: 'pCT' },
+  critDmg: { name: '치명타 피해', kind: 'pCT' },
+  move: { name: '이동속도', kind: 'pCT' },
+  cdr: { name: '스킬 쿨타임', kind: 'cdr' },
+  def: { name: '받는 피해', kind: 'def' },
+  killHp: { name: '처치 시 HP', kind: 'flat' },
+  killMp: { name: '처치 시 MP', kind: 'flat' }
+};
+
+/** 특수 옵션 한 줄 표기 — 툴팁·카드 공통 */
+function optText(opt) {
+  if (!opt) return '';
+  const parts = [];
+  for (const k of Object.keys(OPT_KIND)) {
+    const v = Number(opt[k]) || 0;
+    if (!v) continue;
+    const meta = OPT_KIND[k];
+    if (meta.kind === 'pCT') parts.push(`${meta.name} +${Math.round(v * 100)}%`);
+    else if (meta.kind === 'cdr') parts.push(`${meta.name} -${Math.round(v * 100)}%`);
+    else if (meta.kind === 'def') parts.push(`${meta.name} -${Math.round(v * 100)}%`);
+    else parts.push(`${meta.name} +${Math.round(v)}`);
+  }
+  return parts.join(' · ');
+}
 
 /* ---------------- 3단계: 재료 · 요리 · 제작 ---------------- */
 const MATERIALS = {
@@ -277,6 +341,10 @@ const RECIPES = [
     mats: { pearl: 2, golden_carp: 2, maple_berry: 3 }, out: { item: 'pearl_sword' }, icon: 'sword_pearl' },
   { id: 'guardian_hat', group: 'equip', name: '단풍 수호자 모자', desc: '모자 · 공격력 +4, 최대HP +55 (제작 전용)',
     mats: { pearl: 1, rainbow_trout: 2, herb: 5 }, out: { item: 'guardian_hat' }, icon: 'hat_guardian' },
+  { id: 'ring_pearl', group: 'equip', name: '진주 반지', desc: '반지 · 치명타 +6%, 치명타 피해 +20%, 처치 시 MP +6 (제작 전용)',
+    mats: { pearl: 2, star_shard: 2, maple_berry: 4 }, out: { item: 'ring_pearl' }, icon: 'ring_pearl' },
+  { id: 'cape_tide', group: 'equip', name: '조류의 망토', desc: '망토 · 스킬 쿨타임 -10%, 처치 시 MP +8 (제작 전용)',
+    mats: { sea_glass: 4, fog_shell: 3, ghost_coin: 2 }, out: { item: 'cape_tide' }, icon: 'cape_tide' },
   { id: 'red_potion', group: 'consumable', name: '빨간 포션 ×3', desc: 'HP 포션 3개',
     mats: { herb: 2, slime_gel: 1 }, out: { potion: 'hp', n: 3 }, icon: 'potion_hp' },
   { id: 'blue_potion', group: 'consumable', name: '파란 포션 ×3', desc: 'MP 포션 3개',
@@ -454,6 +522,57 @@ const JOBS = {
 };
 
 const JOB_IDS = ['warrior', 'archer', 'mage'];
+
+/* ============================================================
+   3-1단계 — 2차 전직 (Lv.15)
+     1차 직업을 이어받아 이름·패시브·전용 스킬(Y)을 얻는다.
+   ============================================================ */
+const JOB2_LEVEL = 15;
+
+const JOBS2 = {
+  knight: {
+    id: 'knight', base: 'warrior', name: '나이트', tag: '성기사 · 수호', color: '#ffd06a',
+    icon: 'job2_knight',
+    desc: '검에 성스러운 빛을 두르는 기사. 맞으면서 버티고, 내리치는 한 방으로 전장을 정리합니다.',
+    passive: { hp: 120, atk: 8, def: 0.12 },
+    passiveText: '최대HP +120 · 공격력 +8 · 받는 피해 -12%',
+    skill: {
+      id: 'judgment', name: '심판의 일격', key: 'Y', mp: 30, cd: 11, color: '#ffe6a0',
+      desc: '성스러운 빛의 검을 내리쳐 전방을 정화합니다. 적중하면 HP를 회복합니다.'
+    }
+  },
+  ranger: {
+    id: 'ranger', base: 'archer', name: '레인저', tag: '사냥 · 폭풍', color: '#8cf0b8',
+    icon: 'job2_ranger',
+    desc: '바람을 읽고 화살을 쏟아 내는 사냥꾼. 발이 빠르고, 치명타가 연달아 터집니다.',
+    passive: { atk: 6, crit: 0.12, move: 0.12 },
+    passiveText: '공격력 +6 · 치명타 +12%p · 이동속도 +12%',
+    skill: {
+      id: 'arrow_rain', name: '애로우 레인', key: 'Y', mp: 28, cd: 10, color: '#bfffe0',
+      desc: '전방 하늘에서 화살비를 쏟아 내 넓은 범위를 덮칩니다.'
+    }
+  },
+  wizard: {
+    id: 'wizard', base: 'mage', name: '위자드', tag: '별빛 · 유성', color: '#c8a8ff',
+    icon: 'job2_wizard',
+    desc: '별자리를 손끝에 끌어내리는 마법사. 마력이 빨리 돌아오고 유성이 하늘에서 떨어집니다.',
+    passive: { atk: 10, mpRegen: 1.3, cdr: 0.2 },
+    passiveText: '공격력 +10 · MP 회복 +1.3/초 · 스킬 쿨타임 -20%',
+    skill: {
+      id: 'meteor', name: '별빛 유성', key: 'Y', mp: 34, cd: 12, color: '#d8c4ff',
+      desc: '별빛 유성을 떨어뜨려 착지점에 거대한 폭발을 일으킵니다.'
+    }
+  }
+};
+
+const JOB2_IDS = ['knight', 'ranger', 'wizard'];
+/** 1차 직업 id → 2차 전직 id */
+function job2For(jobId) {
+  const found = JOB2_IDS.find(id => JOBS2[id].base === jobId);
+  return found || null;
+}
+/** 상점에서 파는 장신구 */
+const SHOP_ACCESSORIES = ['ring_maple', 'cape_traveler'];
 
 /* ============================================================
    5단계 — 장비 강화 (+1 ~ +7)
@@ -995,9 +1114,9 @@ class Player {
         if (ITEMS[k] && d.inv[k] > 0) this.inv[k] = Math.floor(d.inv[k]);
       }
     }
-    this.equip = { weapon: null, hat: null };
+    this.equip = { weapon: null, hat: null, ring: null, cape: null };
     if (d.equip && typeof d.equip === 'object') {
-      for (const slot of ['weapon', 'hat']) {
+      for (const slot of EQUIP_SLOTS) {
         const id = d.equip[slot];
         if (id && ITEMS[id] && ITEMS[id].slot === slot) this.equip[slot] = id;
       }
@@ -1033,6 +1152,8 @@ class Player {
 
     /* 5단계: 직업 · 장비 강화 · 수집 도감 */
     this.job = (d.job && typeof JOBS !== 'undefined' && JOBS[d.job]) ? d.job : null;
+    /* 3-1단계: 2차 전직 — 1차 직업과 짝이 맞을 때만 */
+    this.job2 = (this.job && d.job2 && typeof JOBS2 !== 'undefined' && JOBS2[d.job2] && JOBS2[d.job2].base === this.job) ? d.job2 : null;
     this.enh = {};
     if (d.enh && typeof d.enh === 'object' && !Array.isArray(d.enh)) {
       for (const k of Object.keys(d.enh)) {
@@ -1042,7 +1163,7 @@ class Player {
     }
     this.enhBoost = Math.max(0, Math.min(999, Math.floor(Number(d.enhBoost) || 0)));
     this.codex = (typeof normalizeDex === 'function') ? normalizeDex(d.codex) : defaultDex();
-    this.jsCd = [0, 0];
+    this.jsCd = [0, 0, 0];
     this.dashT = 0;
     this.dashHits = null;
     this.teleFlash = 0;
@@ -1083,7 +1204,7 @@ class Player {
 
   get equipAtk() {
     let n = 0;
-    for (const slot of ['weapon', 'hat']) {
+    for (const slot of EQUIP_SLOTS) {
       const id = this.equip[slot];
       if (id) n += itemAtk(id) + (ENHANCE.bonus(id, this.enhLevel(id)).atk || 0);
     }
@@ -1091,24 +1212,67 @@ class Player {
   }
   get equipHp() {
     let n = 0;
-    for (const slot of ['weapon', 'hat']) {
+    for (const slot of EQUIP_SLOTS) {
       const id = this.equip[slot];
       if (id) n += itemHp(id) + (ENHANCE.bonus(id, this.enhLevel(id)).hp || 0);
     }
     return n;
   }
+  /* ---------- 3-1단계: 장신구 특수 옵션 합계 ---------- */
+  /** 착용한 장비의 특수 옵션을 종류별로 더한다 */
+  get optTotal() {
+    const total = { atk: 0, hp: 0, crit: 0, critDmg: 0, move: 0, cdr: 0, def: 0, killHp: 0, killMp: 0 };
+    for (const slot of EQUIP_SLOTS) {
+      const id = this.equip[slot];
+      const it = id ? ITEMS[id] : null;
+      if (!it || !it.opt) continue;
+      for (const k of Object.keys(it.opt)) {
+        if (k in total) total[k] += Number(it.opt[k]) || 0;
+      }
+    }
+    return total;
+  }
+  /** 처치 시 회복량 */
+  killRecover() { const o = this.optTotal; return { hp: o.killHp, mp: o.killMp }; }
   get buffAtk() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'atk') n += b.value; return n; }
   get buffHp() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'maxhp') n += b.value; return n; }
   get buffCrit() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'crit') n += b.value; return n; }
   get buffDef() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'def') n += b.value; return n; }
   /* ---------- 5단계: 직업 / 강화 / 도감 ---------- */
   get jobData() { return (this.job && typeof JOBS !== 'undefined') ? JOBS[this.job] : null; }
-  get jobName() { const j = this.jobData; return j ? j.name : '초보자'; }
+  get job2Data() { return (this.job2 && typeof JOBS2 !== 'undefined') ? JOBS2[this.job2] : null; }
+  get jobName() { const j2 = this.job2Data; if (j2) return j2.name; const j = this.jobData; return j ? j.name : '초보자'; }
+  get jobColor() { const j2 = this.job2Data; if (j2) return j2.color; const j = this.jobData; return j ? j.color : '#d8b87c'; }
+  get jobTag() { const j2 = this.job2Data; if (j2) return j2.tag; const j = this.jobData; return j ? j.tag : '단풍 RPG'; }
+  /** 지금 쓸 수 있는 스킬 (1차 2개 + 2차 1개) — HUD 슬롯 R·T·Y */
+  get skillList() {
+    const base = this.jobData ? this.jobData.skills.slice() : [];
+    const j2 = this.job2Data;
+    return j2 ? base.concat([j2.skill]) : base;
+  }
   get attackStyle() { return this.job === 'archer' ? 'bow' : this.job === 'mage' ? 'staff' : 'sword'; }
   get jobAtk() { const j = this.jobData; return j ? (j.bonus.atk || 0) : 0; }
   get jobHp() { const j = this.jobData; return j ? (j.bonus.hp || 0) : 0; }
   get jobMp() { const j = this.jobData; return j ? (j.bonus.mp || 0) : 0; }
   get jobCrit() { const j = this.jobData; return j ? (j.bonus.crit || 0) : 0; }
+  /* 2차 전직 패시브 */
+  get job2Passive() { const j2 = this.job2Data; return (j2 && j2.passive) ? j2.passive : {}; }
+  get job2Atk() { return this.job2Passive.atk || 0; }
+  get job2Hp() { return this.job2Passive.hp || 0; }
+  get job2Crit() { return this.job2Passive.crit || 0; }
+  get job2Def() { return this.job2Passive.def || 0; }
+  get job2Cdr() { return this.job2Passive.cdr || 0; }
+  get job2MpRegen() { return this.job2Passive.mpRegen || 0; }
+  /** 이동속도 배율 (장신구 + 2차 패시브) */
+  get moveSpeed() { return MOVE_SPEED * (1 + this.optTotal.move + (this.job2Passive.move || 0)); }
+  /** 스킬 쿨타임 배율 (1 = 그대로) */
+  get cdrMult() { return clamp(1 - (this.optTotal.cdr + this.job2Cdr), 0.4, 1); }
+  /** 크리티컬 피해 배율 */
+  get critDmgMult() { return 1.7 + this.optTotal.critDmg; }
+  /** 1초당 MP 자연 회복 */
+  get mpRegen() { return 0.5 + this.job2MpRegen; }
+  /** 받는 피해 감소율 (버프 · 2차 패시브 · 장신구) */
+  get damageReduction() { return clamp(this.buffDef + this.job2Def + this.optTotal.def, 0, 0.65); }
   enhLevel(id) { return (id && this.enh[id]) || 0; }
   /** 도감 달성 보상 합산 */
   dexBonus(kind) {
@@ -1140,10 +1304,10 @@ class Player {
   get dexAtk() { return this.dexBonus('atk'); }
   get dexHp() { return this.dexBonus('hp'); }
   get dexCrit() { return this.dexBonus('crit'); }
-  get maxHp() { return 60 + (this.level - 1) * 14 + this.hpBonus * 12 + this.jobHp + this.dexHp + this.equipHp + this.buffHp; }
+  get maxHp() { return 60 + (this.level - 1) * 14 + this.hpBonus * 12 + this.jobHp + this.job2Hp + this.dexHp + this.equipHp + this.buffHp + this.optTotal.hp; }
   get maxMp() { return 30 + (this.level - 1) * 6 + this.jobMp; }
-  get atk() { return 6 + this.str * 2 + this.dex * 0.6 + this.jobAtk + this.dexAtk + this.equipAtk + this.buffAtk; }
-  get critChance() { return 0.12 + this.buffCrit + this.jobCrit + this.dexCrit; }
+  get atk() { return 6 + this.str * 2 + this.dex * 0.6 + this.jobAtk + this.job2Atk + this.dexAtk + this.equipAtk + this.buffAtk + this.optTotal.atk; }
+  get critChance() { return clamp(0.12 + this.buffCrit + this.jobCrit + this.job2Crit + this.dexCrit + this.optTotal.crit, 0, 0.85); }
   get expNeed() { return expNeedFor(this.level); }
 
   /** 강화 단계별 누적 추가 능력치 */
@@ -1154,13 +1318,27 @@ class Player {
     if (lv >= ENH_MAX) return null;
     return ENHANCE.steps[lv];
   }
-  /** 직업 변경 */
+  /** 직업 변경 — 1차 직업이 바뀌면 2차 전직은 해제한다 */
   setJob(jobId) {
     if (!JOBS[jobId]) return false;
     const before = this.maxHp;
+    const baseChanged = this.job !== jobId;
     this.job = jobId;
-    this.jsCd = [0, 0];
+    if (baseChanged) this.job2 = null;
+    this.jsCd = [0, 0, 0];
     if (this.maxHp > before) this.hp += this.maxHp - before;   // 늘어난 최대HP만큼 회복
+    this.hp = Math.min(this.hp, this.maxHp);
+    return true;
+  }
+
+  /** 2차 전직 — 1차 직업의 다음 단계만, Lv.15 이상 */
+  setJob2(job2Id) {
+    const j2 = (typeof JOBS2 !== 'undefined') ? JOBS2[job2Id] : null;
+    if (!j2 || !this.job || j2.base !== this.job) return false;
+    const before = this.maxHp;
+    this.job2 = job2Id;
+    this.jsCd = [0, 0, 0];
+    if (this.maxHp > before) this.hp += this.maxHp - before;
     this.hp = Math.min(this.hp, this.maxHp);
     return true;
   }
@@ -1362,7 +1540,7 @@ class Player {
       this.vx = this.facing * 640;
       if (this.dashT === 0) this.vx *= 0.4;
     } else if (dir !== 0) {
-      this.vx = approach(this.vx, dir * MOVE_SPEED, ACCEL * dt);
+      this.vx = approach(this.vx, dir * this.moveSpeed, ACCEL * dt);
       this.facing = dir;
     } else {
       this.vx = approach(this.vx, 0, FRICTION * dt);
@@ -1392,7 +1570,7 @@ class Player {
         /* 공중에서 한 번 더 — 바람/구름 도트 파티클과 함께 전방 상향 */
         this.jumps = 2;
         this.vy = JUMP2_V;
-        if (dir !== 0) this.vx = clamp(this.vx + dir * 120, -MOVE_SPEED * 1.4, MOVE_SPEED * 1.4);
+        if (dir !== 0) this.vx = clamp(this.vx + dir * 120, -this.moveSpeed * 1.4, this.moveSpeed * 1.4);
         Sound.play('jump2');
         game.addJumpCloud(this.x, this.y - 24, dir || this.facing);
       }
@@ -1512,7 +1690,7 @@ class Player {
       game.shots.push({
         kind: 'arrow', attackKind: 'basic', x: this.x + this.facing * 22, y: this.y - 40,
         vx: this.facing * 860, vy: 0, life: 0.55, pierce: 0, hits: new Set(), facing: this.facing,
-        step, dmg: this.atk * COMBO_MULT[step - 1] * 0.9, critChance: this.critChance, big: step === 3, attr: 'arrow'
+        step, dmg: this.atk * COMBO_MULT[step - 1] * 0.9, critChance: this.critChance, critMult: this.critDmgMult, big: step === 3, attr: 'arrow'
       });
       Sound.play('bow');
       return;
@@ -1521,7 +1699,7 @@ class Player {
       game.shots.push({
         kind: 'bolt', attackKind: 'basic', x: this.x + this.facing * 24, y: this.y - 44,
         vx: this.facing * 620, vy: 0, life: 0.85, hits: new Set(), facing: this.facing,
-        step, dmg: this.atk * COMBO_MULT[step - 1] * 1.05, critChance: this.critChance, big: step === 3, attr: 'magic'
+        step, dmg: this.atk * COMBO_MULT[step - 1] * 1.05, critChance: this.critChance, critMult: this.critDmgMult, big: step === 3, attr: 'magic'
       });
       Sound.play('magic');
       return;
@@ -1542,7 +1720,7 @@ class Player {
         const mult = this.attackKind === 'skill' ? 2.1 : COMBO_MULT[step - 1];
         const base = this.atk * mult;
         const crit = Math.random() < this.critChance;
-        let dmg = base * rand(0.88, 1.12) * (crit ? 1.7 : 1);
+        let dmg = base * rand(0.88, 1.12) * (crit ? this.critDmgMult : 1);
         dmg = Math.max(1, Math.round(dmg));
         m.takeDamage(dmg, this.x, this.attackKind, crit, game, {
           knock: step === 3 ? 2.2 : step === 2 ? 1.25 : 1,
@@ -1583,7 +1761,7 @@ class Player {
 
   takeDamage(dmg, fromX, game) {
     if (this.invuln > 0 || this.dead) return;
-    dmg = Math.max(1, Math.round(dmg * (1 - clamp(this.buffDef, 0, 0.6))));
+    dmg = Math.max(1, Math.round(dmg * (1 - this.damageReduction)));
     this.hp -= dmg;
     this.invuln = 1.15;
     const dir = fromX < this.x ? 1 : -1;
@@ -1654,11 +1832,11 @@ class Player {
       kind: b.kind, value: b.value, time: Math.round(b.time * 10) / 10, max: b.max, name: b.name, color: b.color
     }));
     return {
-      v: (typeof Save !== 'undefined' ? Save.VERSION : 9), level: this.level, exp: this.exp, str: this.str, dex: this.dex,
+      v: (typeof Save !== 'undefined' ? Save.VERSION : 10), level: this.level, exp: this.exp, str: this.str, dex: this.dex,
       ap: this.ap, hpBonus: this.hpBonus, meso: this.meso, potions: this.potions,
       inv: this.inv, equip: this.equip, mats: this.mats, foods: this.foods, buffs,
       story: this.story, quests: this.quests,
-      job: this.job, enh: this.enh, enhBoost: this.enhBoost, codex: this.codex,
+      job: this.job, job2: this.job2, enh: this.enh, enhBoost: this.enhBoost, codex: this.codex,
       town: normalizeTown(this.town), petCos: normalizePetCos(this.petCos),
       hp: Math.round(this.hp), mp: Math.round(this.mp),
       mapId: this.mapId, x: Math.round(this.x), y: Math.round(this.y),

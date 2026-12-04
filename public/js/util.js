@@ -23,9 +23,10 @@ const rectOverlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + 
 
 /* ---------- 저장 ---------- */
 const SAVE_KEY = 'maple-rpg-save-v1';
+const SAVE_CODE_PREFIX = 'MAPLE1';
 
 const Save = {
-  VERSION: 9,
+  VERSION: 10,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -43,9 +44,15 @@ const Save = {
     out.potions.hp_big = Math.max(0, Math.min(999, Math.floor(Number(out.potions.hp_big) || 0)));
     if (!out.inv || typeof out.inv !== 'object' || Array.isArray(out.inv)) out.inv = {};
     if (!out.equip || typeof out.equip !== 'object' || Array.isArray(out.equip)) {
-      out.equip = { weapon: null, hat: null };
+      out.equip = { weapon: null, hat: null, ring: null, cape: null };
     } else {
-      out.equip = { weapon: out.equip.weapon || null, hat: out.equip.hat || null };
+      /* v10: 반지·망토 슬롯 추가 — 슬롯에 맞지 않는 값은 비운다 */
+      const src = out.equip;
+      out.equip = { weapon: null, hat: null, ring: null, cape: null };
+      for (const slot of ['weapon', 'hat', 'ring', 'cape']) {
+        const id = src[slot];
+        if (id && typeof ITEMS !== 'undefined' && ITEMS[id] && ITEMS[id].slot === slot) out.equip[slot] = id;
+      }
     }
     /* v3: 재료 / 요리 / 버프 */
     const knownMat = (typeof MATERIALS !== 'undefined') ? MATERIALS : null;
@@ -113,7 +120,79 @@ const Save = {
     }
     /* v9: 제6장 · 컷신 · 표정 · 칭호 기본값 병합 (5장 완료 세이브는 모닥불에서 6장이 열린다) */
     if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story);
+    /* v10: 2차 전직(job2) — 1차 직업과 짝이 맞을 때만 유지 */
+    if (typeof JOBS2 !== 'undefined') {
+      out.job2 = (out.job2 && JOBS2[out.job2] && JOBS2[out.job2].base === out.job) ? out.job2 : null;
+    } else out.job2 = out.job2 || null;
     return out;
+  },
+
+  /* ---------- 세이브 코드 (PC ↔ 모바일 이어하기) ---------- */
+  /** 짧은 체크섬 — 잘린 코드·붙여넣기 사고를 알아챈다 */
+  checksum(str) {
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = (((h * 33) ^ str.charCodeAt(i)) >>> 0);
+    return h.toString(36);
+  },
+  /** 세이브 객체 → 코드 문자열 (MAPLE1.<base64>.<체크섬>) */
+  encode(data) {
+    try {
+      const json = JSON.stringify(data);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 4096) {
+        bin += String.fromCharCode.apply(null, Array.prototype.slice.call(bytes.subarray(i, i + 4096)));
+      }
+      const b64 = btoa(bin);
+      return SAVE_CODE_PREFIX + '.' + b64 + '.' + this.checksum(b64);
+    } catch (e) { return ''; }
+  },
+  /** 코드 문자열 → { ok, data, player, summary } 또는 { ok:false, error } */
+  decode(code) {
+    if (typeof code !== 'string' || !code.trim()) return { ok: false, error: '코드가 비어 있습니다' };
+    const raw = code.trim().replace(/\s+/g, '');
+    const parts = raw.split('.');
+    if (parts.length !== 3 || parts[0] !== SAVE_CODE_PREFIX) {
+      return { ok: false, error: '단풍 RPG 세이브 코드가 아닙니다' };
+    }
+    if (this.checksum(parts[1]) !== parts[2].toLowerCase()) {
+      return { ok: false, error: '코드가 손상되었습니다 — 처음부터 끝까지 다시 복사해 주세요' };
+    }
+    let data = null;
+    try {
+      const bin = atob(parts[1]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      data = JSON.parse(new TextDecoder().decode(bytes));
+    } catch (e) {
+      return { ok: false, error: '세이브 코드를 읽을 수 없습니다' };
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return { ok: false, error: '세이브 데이터가 올바르지 않습니다' };
+    const level = Number(data.level);
+    if (!isFinite(level) || level < 1 || level > 999) return { ok: false, error: '레벨 정보가 올바르지 않습니다' };
+    if (data.exp !== undefined && !isFinite(Number(data.exp))) return { ok: false, error: '경험치 정보가 올바르지 않습니다' };
+    let migrated;
+    try {
+      migrated = this.migrate(Object.assign({}, data));
+    } catch (e) {
+      return { ok: false, error: '세이브를 변환하지 못했습니다' };
+    }
+    let player = null;
+    try {
+      if (typeof Player === 'function') player = new Player(migrated);
+    } catch (e) {
+      return { ok: false, error: '세이브를 불러오지 못했습니다' };
+    }
+    const mapMeta = (typeof MAPS !== 'undefined' && MAPS[migrated.mapId]) ? MAPS[migrated.mapId] : null;
+    return {
+      ok: true, data: migrated, player,
+      summary: {
+        level: migrated.level,
+        job: player ? player.jobName : '',
+        map: mapMeta ? mapMeta.name : '단풍마을',
+        meso: Number(migrated.meso) || 0
+      }
+    };
   },
   write(data) {
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) { /* private mode */ }
@@ -512,6 +591,43 @@ const Sound = {
         this.tone({ type: 'triangle', f0: 523.25, dur: 0.3, vol: 0.07, delay: 0.3 });
         break;
       }
+      /* ---------- 3-1단계: 2차 전직 스킬 · 세이브 공유 ---------- */
+      case 'holy': {
+        /* 성스러운 종소리 → 내리치는 검 */
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+          this.tone({ type: 'sine', f0: f, dur: 0.9, vol: 0.16, delay: i * 0.05 }));
+        this.tone({ type: 'square', f0: 260, f1: 90, dur: 0.5, vol: 0.2, delay: 0.18 });
+        this.noise({ dur: 0.5, vol: 0.3, freq: 700, delay: 0.2 });
+        this.tone({ type: 'triangle', f0: 1568, dur: 0.6, vol: 0.1, delay: 0.34 });
+        break;
+      }
+      case 'rain': {
+        /* 화살비 — 위에서 흩날리는 촉 */
+        for (let i = 0; i < 8; i++) {
+          this.tone({ type: 'triangle', f0: 1400 - i * 90, f1: 620, dur: 0.1, vol: 0.1, delay: i * 0.07 });
+          this.noise({ dur: 0.07, vol: 0.13, freq: 2600 - i * 110, delay: i * 0.07 + 0.02 });
+        }
+        this.tone({ type: 'square', f0: 320, f1: 160, dur: 0.4, vol: 0.16, delay: 0.1 });
+        break;
+      }
+      case 'meteor': {
+        /* 낙하하는 유성 — 내려오는 휘파람 + 폭발 */
+        this.tone({ type: 'sawtooth', f0: 1500, f1: 220, dur: 0.5, vol: 0.16 });
+        this.noise({ dur: 0.5, vol: 0.16, freq: 3200 });
+        this.tone({ type: 'square', f0: 180, f1: 60, dur: 0.55, vol: 0.26, delay: 0.36 });
+        this.noise({ dur: 0.7, vol: 0.42, freq: 520, delay: 0.36 });
+        [1046.5, 783.99, 523.25].forEach((f, i) =>
+          this.tone({ type: 'sine', f0: f, dur: 0.7, vol: 0.1, delay: 0.4 + i * 0.05 }));
+        break;
+      }
+      case 'save':
+        this.tone({ type: 'sine', f0: 880, dur: 0.1, vol: 0.16 });
+        this.tone({ type: 'sine', f0: 1320, dur: 0.14, vol: 0.13, delay: 0.07 });
+        break;
+      case 'load':
+        [659.25, 987.77, 1318.5].forEach((f, i) =>
+          this.tone({ type: 'triangle', f0: f, dur: 0.2, vol: 0.15, delay: i * 0.07 }));
+        break;
     }
   }
 };
@@ -525,7 +641,7 @@ const KEYMAP = {
   Digit1: 'hp', Digit2: 'mp', Digit3: 'food',
   KeyI: 'stats', KeyK: 'craft', KeyL: 'quest', KeyF: 'interact', Escape: 'close',
   KeyQ: 'bark', KeyE: 'melody',
-  KeyR: 'js1', KeyT: 'js2', KeyB: 'dex', KeyJ: 'job',
+  KeyR: 'js1', KeyT: 'js2', KeyY: 'js3', KeyB: 'dex', KeyJ: 'job',
   Numpad1: 'hp', Numpad2: 'mp', Numpad3: 'food'
 };
 
@@ -536,7 +652,7 @@ const Input = {
     window.addEventListener('keydown', (e) => {
       const act = KEYMAP[e.code];
       if (act) {
-        if (['left', 'right', 'up', 'down', 'jump', 'attack', 'skill', 'hp', 'mp', 'food', 'interact', 'bark', 'melody', 'js1', 'js2', 'dex', 'job', 'quest'].includes(act)) {
+        if (['left', 'right', 'up', 'down', 'jump', 'attack', 'skill', 'hp', 'mp', 'food', 'interact', 'bark', 'melody', 'js1', 'js2', 'js3', 'dex', 'job', 'quest'].includes(act)) {
           e.preventDefault();
         }
         if (!this.down.has(act)) this.justDown.add(act);
