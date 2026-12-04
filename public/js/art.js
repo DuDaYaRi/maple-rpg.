@@ -6008,31 +6008,41 @@ const Art = {
   magicCircleFx(ctx, sx, e, k) {
     const col = e.color || '#c8a8ff';
     const R = (e.r || 62) * (0.9 + 0.1 * Math.sin(k * 7));
-    const a = Math.max(0, 1 - k) * 0.9;
+    const a = Math.max(0, 1 - k) * 0.95;
     ctx.save();
     ctx.translate(sx, e.y);
     ctx.scale(1, 0.44);
     ctx.globalCompositeOperation = 'lighter';
+    /* 바닥을 살짝 물들이는 보랏빛 원판 — 밝은 잔디 위에서도 윤곽이 산다 */
+    const disc = ctx.createRadialGradient(0, 0, 2, 0, 0, R);
+    disc.addColorStop(0, rgbaOf(col, 0.22 * a));
+    disc.addColorStop(0.72, rgbaOf(col, 0.1 * a));
+    disc.addColorStop(1, rgbaOf(col, 0));
+    ctx.fillStyle = disc;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = col;
     ctx.globalAlpha = a;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 3.6;
     for (const rr of [R, R * 0.74]) {
       ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke();
     }
+    ctx.globalAlpha = a * 0.8;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.46, 0, Math.PI * 2); ctx.stroke();
     /* 룬 문자 (회전) */
     ctx.rotate(k * 1.1 + (e.spin || 0));
     for (let i = 0; i < 12; i++) {
       const ang = (i / 12) * Math.PI * 2;
       ctx.save();
       ctx.rotate(ang);
-      ctx.globalAlpha = a * (i % 3 === 0 ? 0.95 : 0.6);
-      pxRect(ctx, R * 0.8, -1.4, R * 0.15, 2.8, i % 2 ? '#ffffff' : col);
-      if (i % 4 === 0) pxRect(ctx, R * 0.88, -4.4, 2.2, 8.8, col);
+      ctx.globalAlpha = a * (i % 3 === 0 ? 1 : 0.72);
+      pxRect(ctx, R * 0.79, -1.7, R * 0.17, 3.4, i % 2 ? '#ffffff' : col);
+      if (i % 4 === 0) pxRect(ctx, R * 0.87, -5.6, 2.8, 11.2, col);
       ctx.restore();
     }
     /* 안쪽 육망성 */
-    ctx.globalAlpha = a * 0.85;
-    ctx.lineWidth = 1.6;
+    ctx.globalAlpha = a * 0.9;
+    ctx.lineWidth = 2;
     for (let t2 = 0; t2 < 2; t2++) {
       ctx.beginPath();
       for (let i = 0; i < 3; i++) {
@@ -6044,7 +6054,7 @@ const Art = {
       ctx.stroke();
     }
     const g = ctx.createRadialGradient(0, 0, 1, 0, 0, R * 0.5);
-    g.addColorStop(0, rgbaOf(col, 0.38 * (1 - k)));
+    g.addColorStop(0, rgbaOf('#ffffff', 0.32 * (1 - k)));
     g.addColorStop(1, rgbaOf(col, 0));
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(0, 0, R * 0.5, 0, Math.PI * 2); ctx.fill();
