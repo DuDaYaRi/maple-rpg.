@@ -6,23 +6,29 @@
 
 | 파일 | 설명 |
 | --- | --- |
-| `public/assets/player-latale-sheet.png` | 게임에 실제로 쓰는 시트. 5열 × 4행(850×744), 셀 170×186 |
-| `docs/art/player-latale-raw.webp` | ChatGPT가 만든 원본(마젠타 배경, 1254×1254) |
-| `docs/art/player-latale-alignment-check.png` | 정렬 검수용 격자·기준선 이미지 |
+| `public/assets/player-latale-sheet.png` | 게임에 실제로 쓰는 시트(전사·초보자). 5열 × 4행(850×744), 셀 170×186, 기준점 (79.83, 173.22) |
+| `public/assets/player-latale-archer-sheet.png` | 궁수 시트. 5열 × 4행(850×744), 셀 170×186, 기준점 (72.84, 175.29) |
+| `public/assets/player-latale-mage-sheet.png` | 마법사 시트. 5열 × 4행(1070×744), 셀 **214**×186, 기준점 (73.70, 175.22) |
+| `docs/art/player-latale-raw.webp` · `player-latale-archer-raw.png` · `player-latale-mage-raw.png` | ChatGPT가 만든 원본(마젠타 배경) |
+| `docs/art/player-latale-*-alignment-check.png` | 정렬 검수용 격자·기준선 이미지 |
 | `tools/slice_sheet.py` | 원본 → 게임용 시트 변환 스크립트 |
 
 ## 시트 사양
 
 - 5열(idle / run / jump / attack 4행) × 4행
-- 셀 170×186, 캐릭터 몸 높이 약 168px (게임에서는 0.5배로 그려 약 84px)
-- 기준점 `anchor = (79.83, 173.22)` — 셀 좌표에서 발밑 중앙
+- 셀 170×186(마법사만 214×186), 캐릭터 몸 높이 약 168px (게임에서는 0.5배로 그려 약 84px)
+- 기준점 — 시트마다 다르다(`PLAYER_SHEET_CONFIG`): 전사 (79.83, 173.22) / 궁수 (72.84, 175.29) / 마법사 (73.70, 175.22)
 - 오른쪽을 바라보는 방향으로 제작(왼쪽은 `ctx.scale(-1, 1)`로 반전)
+- 마법사 셀 폭을 214로 둔 이유: 공격 행 에너지볼트가 오른쪽으로 길게 뻗어 170으로 압축하면 캐릭터가 가로로 찌그러진다. 세로 배율(186/타일 높이)은 세 시트가 같아 캐릭터 키는 동일하다.
 
 ## 만드는 순서
 
 1. ChatGPT(`6 Luna · Max`) 이미지 생성으로 마젠타(#FF00FF) 단색 배경의 4행 × 5열
    스프라이트 시트를 만든다. 프롬프트에 캐릭터 특징(청록 모험가 모자 + 빨간 단풍잎,
-   초록 튜닉, 크림 칼라, 남색 바지, 갈색 부츠, 은색 롱소드)과 행별 동작을 적는다.
+   초록 튜닉, 크림 칼라, 남색 바지, 갈색 부츠)과 행별 동작을 적는다. 무기는 직업별로
+   은색 롱소드 / 나무 장궁 / 별빛 수정 스태프.
+   궁수·마법사 시트는 기존 시트에서 잘라 낸 idle 프레임을 기준 이미지로 첨부하면
+   같은 캐릭터로 나온다(공격 행에 시위 당김→화살 발사 / 볼트 생성→발사).
 2. 받은 원본을 `docs/art/player-latale-raw.webp`로 보관한다.
 3. 변환:
 
@@ -64,8 +70,9 @@ python3 tools/slice_sheet.py docs/art/player-latale-raw.webp \
 
 ## 현재 구현 상태와 알려진 한계
 
-- 렌더러: `Art.drawPlayer`가 `PlayerSheet.readyImage()`가 있으면 시트를, 없으면(로딩 전·실패)
-  기존 절차적 도트를 그린다. 시트 경로에서는 `sd_player()`를 아예 호출하지 않는다(매 프레임 비용 절감).
+- 렌더러: `Art.drawPlayer`가 직업에 맞는 시트(`PlayerSheet.forJob`)를 쓰고, 없으면 기본 시트,
+  그것도 없으면(로딩 전·실패) 기존 절차적 도트를 그린다. 시트 경로에서는 `sd_player()`를
+  아예 호출하지 않는다(매 프레임 비용 절감).
 - idle 행은 발바닥(부츠 바닥)을 같은 선에 맞춰 흔들림을 없앴고, 나머지 행은 머리(모자) 기준으로
   맞춰 크기·위치가 프레임마다 튀지 않게 했다.
 - 이름표는 시트일 때 12px 위로 올린다(`Art.playerTagLift()`).

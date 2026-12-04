@@ -44,7 +44,7 @@ const MONSTER_TYPES = {
 /* ---------------- 장비 아이템 ---------------- */
 const ITEMS = {
   wood_sword: {
-    name: '수련자의 목검', slot: 'weapon', atk: 7, hp: 0, rare: 0, icon: 'sword_wood',
+    name: '수련자의 목검', slot: 'weapon', atk: 7, hp: 0, rare: 0, kind: 'sword', icon: 'sword_wood',
     desc: '초보 수련생이 쓰는 나무 검. 가볍고 다루기 쉽다.'
   },
   maple_hat: {
@@ -52,7 +52,7 @@ const ITEMS = {
     desc: '단풍잎을 엮어 만든 모자. 왠지 기분이 좋아진다.'
   },
   steel_sword: {
-    name: '강철 롱소드', slot: 'weapon', atk: 16, hp: 0, rare: 1, icon: 'sword_steel',
+    name: '강철 롱소드', slot: 'weapon', atk: 16, hp: 0, rare: 1, kind: 'sword', icon: 'sword_steel',
     desc: '길고 묵직한 강철 검. 사거리가 한 뼘 더 길다.'
   },
   mush_hat: {
@@ -60,7 +60,7 @@ const ITEMS = {
     desc: '버섯 갓으로 만든 푹신한 모자. 머리가 편하다.'
   },
   flame_sword: {
-    name: '작열의 대검', slot: 'weapon', atk: 30, hp: 10, rare: 2, icon: 'sword_flame',
+    name: '작열의 대검', slot: 'weapon', atk: 30, hp: 10, rare: 2, kind: 'sword', icon: 'sword_flame',
     desc: '불꽃이 타오르는 거대한 검. 보스의 심장에서 나왔다.'
   },
   king_crown: {
@@ -68,7 +68,7 @@ const ITEMS = {
     desc: '킹슬라임이 쓰고 있던 왕관. 착용자를 왕으로 만든다.'
   },
   pearl_sword: {
-    name: '진주 단풍검', slot: 'weapon', atk: 22, hp: 10, rare: 2, icon: 'sword_pearl', craftOnly: true,
+    name: '진주 단풍검', slot: 'weapon', atk: 22, hp: 10, rare: 2, kind: 'sword', icon: 'sword_pearl', craftOnly: true,
     desc: '빛나는 진주를 벼려 만든 검. 강철 롱소드보다 단단하고 날카롭다.'
   },
   guardian_hat: {
@@ -76,7 +76,7 @@ const ITEMS = {
     desc: '단풍잎과 진주로 엮은 수호자의 모자. 지키는 자에게 힘을 준다.'
   },
   starlight_sword: {
-    name: '별빛 대검', slot: 'weapon', atk: 40, hp: 15, rare: 2, icon: 'sword_star',
+    name: '별빛 대검', slot: 'weapon', atk: 40, hp: 15, rare: 2, kind: 'sword', icon: 'sword_star',
     desc: '별빛 수호자의 심장에서 벼려진 대검. 밤하늘의 빛이 날을 따라 흐른다.'
   },
   star_crown: {
@@ -84,12 +84,36 @@ const ITEMS = {
     desc: '별이 잠든 제단의 수호자가 쓰던 관. 쓴 사람을 별빛으로 감싼다.'
   },
   tide_sword: {
-    name: '조류의 커틀릿', slot: 'weapon', atk: 34, hp: 10, rare: 2, icon: 'sword_tide',
+    name: '조류의 커틀릿', slot: 'weapon', atk: 34, hp: 10, rare: 2, kind: 'sword', icon: 'sword_tide',
     desc: '밀물과 썰물의 빛을 품은 검. 안개 속에서도 길을 가리킨다.'
   },
   captain_hat: {
     name: '유령 선장의 모자', slot: 'hat', atk: 9, hp: 80, rare: 2, icon: 'hat_captain',
     desc: '오래된 항해의 기억이 남은 모자. 선장은 이제 노래를 지킨다.'
+  },
+  archer_hunter_bow: {
+    name: '사냥꾼의 단궁', slot: 'weapon', atk: 9, hp: 0, rare: 0, job: 'archer', kind: 'bow',
+    icon: 'bow_hunter', price: 900, desc: '초보 궁수가 쓰는 짧은 활. 가볍고 시위가 부드럽다.'
+  },
+  archer_wind_bow: {
+    name: '바람의 장궁', slot: 'weapon', atk: 18, hp: 0, rare: 1, job: 'archer', kind: 'bow',
+    icon: 'bow_wind', price: 2600, desc: '바람을 타고 화살이 더 멀리 날아간다.'
+  },
+  archer_star_bow: {
+    name: '별빛 활', slot: 'weapon', atk: 28, hp: 0, rare: 2, job: 'archer', kind: 'bow',
+    icon: 'bow_star', price: 6500, desc: '별빛을 시위에 걸어 쏘는 활. 밤하늘의 빛이 화살을 감싼다.'
+  },
+  mage_apprentice_staff: {
+    name: '수련자의 지팡이', slot: 'weapon', atk: 8, hp: 0, rare: 0, job: 'mage', kind: 'staff',
+    icon: 'staff_train', price: 800, desc: '수련 마법사가 처음 쥐는 나무 지팡이.'
+  },
+  mage_maple_wand: {
+    name: '단풍 마법봉', slot: 'weapon', atk: 17, hp: 0, rare: 1, job: 'mage', kind: 'staff',
+    icon: 'staff_maple', price: 2400, desc: '단풍잎 문양이 새겨진 마법봉. 불꽃 같은 빛이 맺힌다.'
+  },
+  mage_starlight_staff: {
+    name: '별빛 대스태프', slot: 'weapon', atk: 30, hp: 0, rare: 2, job: 'mage', kind: 'staff',
+    icon: 'staff_star', price: 6500, desc: '별빛 수정이 박힌 대스태프. 원소가 길게 흐른다.'
   }
 };
 
@@ -1080,6 +1104,7 @@ class Player {
   /* ---------- 5단계: 직업 / 강화 / 도감 ---------- */
   get jobData() { return (this.job && typeof JOBS !== 'undefined') ? JOBS[this.job] : null; }
   get jobName() { const j = this.jobData; return j ? j.name : '초보자'; }
+  get attackStyle() { return this.job === 'archer' ? 'bow' : this.job === 'mage' ? 'staff' : 'sword'; }
   get jobAtk() { const j = this.jobData; return j ? (j.bonus.atk || 0) : 0; }
   get jobHp() { const j = this.jobData; return j ? (j.bonus.hp || 0) : 0; }
   get jobMp() { const j = this.jobData; return j ? (j.bonus.mp || 0) : 0; }
@@ -1143,6 +1168,11 @@ class Player {
   /* ---------- 장비 ---------- */
   itemCount(id) { return this.inv[id] || 0; }
 
+  canEquip(id) {
+    const it = ITEMS[id];
+    return !!it && (!it.job || it.job === this.job);
+  }
+
   addItem(id, n) {
     if (!ITEMS[id]) return;
     this.inv[id] = (this.inv[id] || 0) + (n || 1);
@@ -1158,6 +1188,7 @@ class Player {
       this.hp = Math.min(this.hp, this.maxHp);
       return 'unequip';
     }
+    if (!this.canEquip(id)) return null;
     this.equip[slot] = id;
     return 'equip';
   }
@@ -1461,12 +1492,14 @@ class Player {
       this.attackStep = step;
       this.attackTimer = step === 3 ? 0.30 : 0.24;
       this.attackCd = step === 3 ? 0.40 : 0.26;
+      /* 원거리 직업은 발사음(bow·magic)이 strike에서 나므로 근접 스윙음은 검일 때만 */
+      const meleeSwing = this.attackStyle === 'sword';
       if (step === 3) {
-        Sound.play('combo3');
+        if (meleeSwing) Sound.play('combo3');
         game.shake(3.5);
         game.addFloat(this.x, this.y - 96, '3연타!', '#ffd84a', 16);
       } else {
-        Sound.play('swing');
+        if (meleeSwing) Sound.play('swing');
         if (step === 2) game.addSparkle(this.x + this.facing * 40, this.y - 44, '#cfeaff', 4);
       }
     }
@@ -1475,6 +1508,24 @@ class Player {
 
   strike(game) {
     const step = this.attackStep || 1;
+    if (this.attackKind === 'basic' && this.attackStyle === 'bow') {
+      game.shots.push({
+        kind: 'arrow', attackKind: 'basic', x: this.x + this.facing * 22, y: this.y - 40,
+        vx: this.facing * 860, vy: 0, life: 0.55, pierce: 0, hits: new Set(), facing: this.facing,
+        step, dmg: this.atk * COMBO_MULT[step - 1] * 0.9, critChance: this.critChance, big: step === 3
+      });
+      Sound.play('bow');
+      return;
+    }
+    if (this.attackKind === 'basic' && this.attackStyle === 'staff') {
+      game.shots.push({
+        kind: 'bolt', attackKind: 'basic', x: this.x + this.facing * 24, y: this.y - 44,
+        vx: this.facing * 620, vy: 0, life: 0.85, hits: new Set(), facing: this.facing,
+        step, dmg: this.atk * COMBO_MULT[step - 1] * 1.05, critChance: this.critChance, big: step === 3
+      });
+      Sound.play('magic');
+      return;
+    }
     const range = this.attackKind === 'skill' ? 132 : (step === 3 ? 114 : 94);
     const box = {
       x: this.facing > 0 ? this.x + 2 : this.x - range,
@@ -1603,7 +1654,7 @@ class Player {
       kind: b.kind, value: b.value, time: Math.round(b.time * 10) / 10, max: b.max, name: b.name, color: b.color
     }));
     return {
-      v: 7, level: this.level, exp: this.exp, str: this.str, dex: this.dex,
+      v: 8, level: this.level, exp: this.exp, str: this.str, dex: this.dex,
       ap: this.ap, hpBonus: this.hpBonus, meso: this.meso, potions: this.potions,
       inv: this.inv, equip: this.equip, mats: this.mats, foods: this.foods, buffs,
       story: this.story, quests: this.quests,

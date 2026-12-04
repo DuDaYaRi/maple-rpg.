@@ -924,15 +924,28 @@ const Game = {
       s.life -= dt;
       s.x += s.vx * dt;
       s.y += s.vy * dt;
+      const basicShot = s.attackKind === 'basic';
+      if (!(s.hits instanceof Set)) s.hits = new Set();
       for (const m of this.monsters) {
         if (m.state === 'dead' || s.hits.has(m.id)) continue;
         if (rectOverlap({ x: s.x - 10, y: s.y - 20, w: 20, h: 40 },
           { x: m.x - m.w / 2, y: m.y - m.h, w: m.w, h: m.h })) {
           s.hits.add(m.id);
-          m.takeDamage(Math.max(1, Math.round(s.dmg * rand(0.92, 1.08))), s.x, 'skill', false, this,
-            { knock: s.big ? 2.2 : 1.1, step: s.big ? 3 : 2 });
-          this.addHitSpark(m.x, m.y - m.h / 2, !!s.big);
-          Sound.play('arrow');
+          const step = s.step || (s.big ? 3 : 2);
+          const crit = basicShot && Math.random() < (s.critChance || 0);
+          const variance = basicShot ? rand(0.9, 1.1) : rand(0.92, 1.08);
+          const bigMultiplier = basicShot && s.big ? 1.5 : 1;
+          const dmg = Math.max(1, Math.round(s.dmg * variance * bigMultiplier));
+          m.takeDamage(dmg, s.x, basicShot ? 'basic' : 'skill', crit, this,
+            { knock: step === 3 ? 2.2 : step === 2 ? 1.25 : 1, step });
+          if (s.kind === 'bolt') {
+            this.addEffect({ type: 'magicburst', x: m.x, y: m.y - m.h / 2, life: 0.42, maxLife: 0.42, big: !!s.big });
+            Sound.play('magic');
+          } else {
+            this.addHitSpark(m.x, m.y - m.h / 2, !!s.big);
+            Sound.play('arrow');
+          }
+          if (basicShot) this.hitStopFx(crit ? 45 : s.big ? 40 : 26, crit ? 7 : s.big ? 6 : 2.6, crit);
           if (s.pierce > 0) s.pierce--; else s.life = 0;
           break;
         }
@@ -953,6 +966,11 @@ const Game = {
     const first = !p.job;
     const changed = p.job !== jobId;
     p.setJob(jobId);
+    const starterWeapons = { warrior: 'wood_sword', archer: 'archer_hunter_bow', mage: 'mage_apprentice_staff' };
+    const starterId = starterWeapons[jobId];
+    const receivedStarter = !p.itemCount(starterId);
+    if (receivedStarter) p.addItem(starterId, 1);
+    if (!p.equip.weapon || !p.canEquip(p.equip.weapon)) p.equip.weapon = starterId;
     if (changed) {
       Sound.play('job');
       this.addEffect({ type: 'levelup', x: p.x, y: p.y, life: 1.4, maxLife: 1.4 });
@@ -962,6 +980,7 @@ const Game = {
         ? `${JOBS[jobId].name}(으)로 전직했습니다! R · T 직업 스킬을 사용해 보세요`
         : `${JOBS[jobId].name}(으)로 직업을 바꿨습니다`, '#ffe9a6');
     }
+    if (receivedStarter) UI.toast(`${ITEMS[starterId].name}을(를) 받았습니다`, '#ffe9a6');
     UI.closePanel();
     this.saveGame();
     return true;
