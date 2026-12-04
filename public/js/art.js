@@ -232,6 +232,9 @@ const MobSheet = {
 
   readyImage(type) {
     if (!MOB_SHEET_CONFIG[type]) return null;
+    /* 몬스터는 매 프레임 수십 번 호출되므로 준비된 이미지는 바로 돌려준다. */
+    const cached = this.images[type];
+    if (cached && !this.failed[type] && cached.complete && cached.naturalWidth > 0) return cached;
     this.load();
     const image = this.images[type];
     return image && !this.failed[type] && image.complete && image.naturalWidth > 0 ? image : null;
@@ -3464,6 +3467,33 @@ const Art = {
   /* ============================================================
      몬스터
      ============================================================ */
+  /* 격노·진정 색조는 시트 사본(오프스크린)에만 입혀 배경·지형이 물들지 않게 한다. */
+  mobTintedImage(type, frame, tint) {
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    const cache = this._mobTint || (this._mobTint = {});
+    const key = type + '|' + frame + '|' + tint;
+    if (cache[key]) return cache[key];
+    const cfg = MOB_SHEET_CONFIG[type];
+    const img = MobSheet.images[type];
+    if (!cfg || !img || !img.complete) return null;
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = cfg.cellW;
+      cv.height = cfg.cellH;
+      const g = cv.getContext('2d');
+      if (!g) return null;
+      g.drawImage(img, frame * cfg.cellW, 0, cfg.cellW, cfg.cellH, 0, 0, cfg.cellW, cfg.cellH);
+      g.globalCompositeOperation = 'source-atop';
+      g.globalAlpha = tint === 'calm' ? 0.3 : 0.22;
+      g.fillStyle = tint === 'calm' ? '#58f0de' : '#ff4638';
+      g.fillRect(0, 0, cfg.cellW, cfg.cellH);
+      cache[key] = cv;
+      return cv;
+    } catch (e) {
+      return null;
+    }
+  },
+
   drawMonsterSheet(ctx, m, t, camX, image) {
     const cfg = MOB_SHEET_CONFIG[m.type];
     if (!cfg || !image) return false;
@@ -3475,6 +3505,8 @@ const Art = {
     const dy = Math.round(-cfg.anchorY * 0.5);
     const dw = cfg.cellW * 0.5;
     const dh = cfg.cellH * 0.5;
+    const tint = m.isBoss ? (calm ? 'calm' : (m.rage ? 'rage' : null)) : null;
+    const tinted = tint ? this.mobTintedImage(m.type, frame, tint) : null;
 
     ctx.save();
     ctx.translate(Math.round(m.x - (camX || 0)), Math.round(m.y));
@@ -3491,28 +3523,23 @@ const Art = {
     const land = clamp(m.landK || 0, 0, 1);
     if (land > 0) ctx.scale(1 + land * 0.06, 1 - land * 0.1);
 
-    /* 격노와 진정의 기운은 시트 뒤 광채와 시트 위의 색막으로 표현한다. */
-    if (m.isBoss && (calm || m.rage)) {
+    /* 격노와 진정의 기운은 몸 뒤 광채로 표현한다(시트 사본의 색조는 따로 입힌다). */
+    if (tint) {
       ctx.save();
       ctx.globalAlpha *= calm
         ? 0.2 + 0.08 * Math.sin(t * 3.4)
         : 0.17 + 0.1 * Math.sin(t * 8);
       ctx.fillStyle = calm ? 'rgba(72,235,218,0.46)' : 'rgba(255,66,52,0.5)';
       ctx.beginPath();
-      ctx.ellipse(0, dy + dh * 0.55, dw * 0.58, dh * 0.42, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, dy + dh * 0.55, dw * 0.62, dh * 0.45, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
-    ctx.drawImage(image, sx, 0, cfg.cellW, cfg.cellH, dx, dy, dw, dh);
-
-    if (m.isBoss && (calm || m.rage)) {
-      ctx.save();
-      ctx.globalAlpha *= calm ? (m.calmed ? 0.17 : 0.11) : 0.1;
-      ctx.globalCompositeOperation = 'source-atop';
-      ctx.fillStyle = calm ? 'rgba(70,238,220,0.55)' : 'rgba(255,60,48,0.5)';
-      ctx.fillRect(dx, dy, dw, dh);
-      ctx.restore();
+    if (tinted) {
+      ctx.drawImage(tinted, 0, 0, cfg.cellW, cfg.cellH, dx, dy, dw, dh);
+    } else {
+      ctx.drawImage(image, sx, 0, cfg.cellW, cfg.cellH, dx, dy, dw, dh);
     }
 
     ctx.restore();
