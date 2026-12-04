@@ -1692,7 +1692,6 @@ const Art = {
     return PlayerSheet.readyImage() ? 12 : 0;
   },
 
-  /* 시트 경로에서 이름표와 상호작용 힌트를 살짝 올린다 */
   /* 시트 경로에서 이름표와 상호작용 힌트를 올린다
      — 시트 NPC 머리 꼭대기가 y-84 근처라 이름표는 8px, 힌트는 이름표 위로 24px */
   npcTagLift(npc) {
