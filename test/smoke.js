@@ -76,7 +76,7 @@ for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entiti
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, NpcSheet, NPC_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -90,6 +90,9 @@ const Input = sandbox.Input;
 const MAPS = sandbox.MAPS;
 const ITEMS = sandbox.ITEMS;
 const Art = sandbox.Art;
+const NpcSheet = sandbox.NpcSheet;
+const NPC_SHEET_CONFIG = sandbox.NPC_SHEET_CONFIG;
+const SD_NPC_CACHE = sandbox.SD_NPC_CACHE;
 const Player = sandbox.Player;
 const Monster = sandbox.Monster;
 const MONSTER_TYPES = sandbox.MONSTER_TYPES;
@@ -146,6 +149,57 @@ ok(!playerSheetRenderErr, '시트 렌더러가 예외 없이 프레임을 그린
 let playerSheetFallbackErr = null;
 try { Art.drawPlayer(ctx, 10, 10, renderPlayer, 0.2); } catch (e) { playerSheetFallbackErr = e; }
 ok(!playerSheetFallbackErr, 'Image 미정의·시트 미로드 상태에서도 기존 플레이어 렌더러로 폴백', playerSheetFallbackErr && playerSheetFallbackErr.message);
+
+/* ---------- 0.2 NPC 시트 / 절차적 폴백 ---------- */
+console.log('\n[0.2] NPC 시트 / 절차적 폴백');
+const healerSheetNpc = { id: 'healer', name: '힐러 마리', x: 420, y: 452, type: 'healer' };
+let npcNoImageErr = null, npcNoImageHealer = null, npcNoImageShop = null;
+try {
+  NpcSheet.load();
+  npcNoImageHealer = NpcSheet.readyImage('healer');
+  npcNoImageShop = NpcSheet.readyImage('shop');
+} catch (e) { npcNoImageErr = e; }
+ok(!npcNoImageErr && npcNoImageHealer === null && npcNoImageShop === null,
+  'Image가 없는 환경에서 NpcSheet 로더가 안전하게 건너뛴다', npcNoImageErr && npcNoImageErr.message);
+ok(NPC_SHEET_CONFIG.healer.path === 'assets/npc-healer-latale-sheet.png' &&
+  NPC_SHEET_CONFIG.healer.cellW === 94 && NPC_SHEET_CONFIG.healer.cellH === 173 &&
+  NPC_SHEET_CONFIG.shop.path === 'assets/npc-shop-latale-sheet.png' &&
+  NPC_SHEET_CONFIG.shop.cellW === 105 && NPC_SHEET_CONFIG.shop.cellH === 169,
+  '마리·덕팔 시트 경로와 셀 규격 등록');
+let npcFallbackErr = null;
+try { Art.drawNpc(ctx, healerSheetNpc, { x: 0 }, 0.31); } catch (e) { npcFallbackErr = e; }
+ok(!npcFallbackErr, 'NPC 시트 미로드 상태에서 절차적 SD 렌더러로 폴백', npcFallbackErr && npcFallbackErr.message);
+ok(Art.npcTagLift(healerSheetNpc) === 0 && Art.npcHintLift(healerSheetNpc) === 0,
+  '폴백 이름표·힌트 y 헬퍼가 기본 높이를 반환');
+
+const fakeNpcImage = { complete: true, naturalWidth: 470, naturalHeight: 173 };
+NpcSheet.images.healer = fakeNpcImage;
+NpcSheet.failed.healer = false;
+const npcCacheBeforeSheet = Object.keys(SD_NPC_CACHE).length;
+let sheetDrawArgs = null;
+ctx.drawImage = (...args) => { sheetDrawArgs = args; };
+let npcSheetErr = null;
+try { Art.drawNpc(ctx, healerSheetNpc, { x: 0 }, 0.5); } catch (e) { npcSheetErr = e; }
+ok(!npcSheetErr && sheetDrawArgs && sheetDrawArgs[0] === fakeNpcImage &&
+  sheetDrawArgs[1] === 282 && sheetDrawArgs[3] === 94,
+  '준비된 NPC 시트가 애니메이션 프레임 drawImage 경로로 그려진다', npcSheetErr && npcSheetErr.message);
+ok(Object.keys(SD_NPC_CACHE).length === npcCacheBeforeSheet,
+  '시트 경로에서 SD_NPC_CACHE를 생성하지 않는다');
+ok(Art.npcTagLift(healerSheetNpc) === 4 && Art.npcHintLift(healerSheetNpc) === 4,
+  '시트 이름표·힌트 y 헬퍼가 4px 보정을 반환');
+
+const hintTranslations = [];
+const hintSpyCtx = {
+  save() {}, restore() {}, translate(x, y) { hintTranslations.push([x, y]); },
+  measureText() { return { width: 42 }; }, fillRect() {}, strokeRect() {},
+  beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, fillText() {}
+};
+sandbox.UI.drawInteractHint(hintSpyCtx, healerSheetNpc, { x: 0 }, 0, { x: 420, y: 452 });
+ok(hintTranslations.some(([x, y]) => x === 0 && y === -4),
+  'Space / 클릭 힌트가 시트 높이 헬퍼에 맞춰 올라간다');
+delete ctx.drawImage;
+NpcSheet.images.healer = null;
+NpcSheet.failed.healer = false;
 
 // v1 세이브(장비 필드 없음) 병합
 const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 480,
