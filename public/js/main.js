@@ -2107,6 +2107,7 @@ const Game = {
 
   drawNameTag(ctx, sx, sy) {
     const p = this.player;
+    const lift = Art.playerTagLift();
     ctx.save();
     ctx.textAlign = 'center';
     ctx.font = `bold 11px ${FONT}`;
@@ -2114,17 +2115,17 @@ const Game = {
     const tag = p.job ? p.jobName : '';
     const tw = ctx.measureText(name).width;
     ctx.fillStyle = 'rgba(18,26,38,0.55)';
-    ctx.fillRect(sx - tw / 2 - 5, sy - 96, tw + 10, 16);
+    ctx.fillRect(sx - tw / 2 - 5, sy - 96 - lift, tw + 10, 16);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(name, sx, sy - 84);
+    ctx.fillText(name, sx, sy - 84 - lift);
     if (tag) {
       const j = p.jobData;
       ctx.font = `bold 9px ${FONT}`;
       const jw = ctx.measureText(tag).width + 8;
       ctx.fillStyle = 'rgba(18,26,38,0.6)';
-      ctx.fillRect(sx - jw / 2, sy - 111, jw, 14);
+      ctx.fillRect(sx - jw / 2, sy - 111 - lift, jw, 14);
       ctx.fillStyle = j ? j.color : '#ffe9a6';
-      ctx.fillText(tag, sx, sy - 100);
+      ctx.fillText(tag, sx, sy - 100 - lift);
     }
     ctx.restore();
   },

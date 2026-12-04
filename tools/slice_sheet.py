@@ -126,6 +126,31 @@ for n_ in norm:
 out = sheet.resize((OUT_W * COLS, OUT_H * ROWS), Image.LANCZOS)
 out.save(OUT_PNG)
 
+# ---- idle 행 발바닥 정렬: 몸통이 흔들려도 발은 땅에 붙어 있도록 ----
+arr = np.array(out)
+CW, CH = OUT_W, OUT_H
+Rc, Gc, Bc, Ac = arr[:, :, 0].astype(int), arr[:, :, 1].astype(int), arr[:, :, 2].astype(int), arr[:, :, 3].astype(int)
+boot = (Ac > 150) & (Rc > 55) & (Rc < 170) & (Gc > 30) & (Gc < 115) & (Bc < 95) & (Rc > Gc) & (Gc >= Bc) & ((Rc - Bc) > 30)
+bottoms = []
+for c in range(COLS):
+    ys_, _ = np.where(boot[0:CH, c * CW:(c + 1) * CW])
+    bottoms.append(int(ys_.max()) if len(ys_) else None)
+valid = [b for b in bottoms if b is not None]
+if valid:
+    target = int(np.median(valid))
+    fixed = out.copy()
+    for c, b in enumerate(bottoms):
+        if b is None or b == target:
+            continue
+        dy = target - b
+        cell = out.crop((c * CW, 0, (c + 1) * CW, CH))
+        blank = Image.new('RGBA', (CW, CH), (0, 0, 0, 0))
+        blank.alpha_composite(cell, (0, dy))
+        fixed.paste(blank, (c * CW, 0))
+    fixed.save(OUT_PNG)
+    out = fixed
+    print('idle 발바닥 정렬 보정 bottoms', bottoms, '-> target', target)
+
 prev = out.copy()
 d = ImageDraw.Draw(prev)
 for r in range(ROWS + 1):

@@ -1643,6 +1643,11 @@ const Art = {
 
   assetUrl(key) { return ART_ASSETS[key] || ''; },
 
+  /* 이름표·체력바 높이 보정 — 시트 캐릭터는 모자끝이 기존 도트보다 살짝 높다 */
+  playerTagLift() {
+    return PlayerSheet.readyImage() ? 12 : 0;
+  },
+
   preload() {
     PlayerSheet.load();
     if (typeof Image === 'undefined') return;
