@@ -1492,12 +1492,14 @@ class Player {
       this.attackStep = step;
       this.attackTimer = step === 3 ? 0.30 : 0.24;
       this.attackCd = step === 3 ? 0.40 : 0.26;
+      /* 원거리 직업은 발사음(bow·magic)이 strike에서 나므로 근접 스윙음은 검일 때만 */
+      const meleeSwing = this.attackStyle === 'sword';
       if (step === 3) {
-        Sound.play('combo3');
+        if (meleeSwing) Sound.play('combo3');
         game.shake(3.5);
         game.addFloat(this.x, this.y - 96, '3연타!', '#ffd84a', 16);
       } else {
-        Sound.play('swing');
+        if (meleeSwing) Sound.play('swing');
         if (step === 2) game.addSparkle(this.x + this.facing * 40, this.y - 44, '#cfeaff', 4);
       }
     }
