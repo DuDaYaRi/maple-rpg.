@@ -25,7 +25,7 @@ const rectOverlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + 
 const SAVE_KEY = 'maple-rpg-save-v1';
 
 const Save = {
-  VERSION: 6,
+  VERSION: 7,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -40,6 +40,7 @@ const Save = {
     const out = Object.assign({}, data);
     out.v = this.VERSION;
     if (!out.potions || typeof out.potions !== 'object') out.potions = {};
+    out.potions.hp_big = Math.max(0, Math.min(999, Math.floor(Number(out.potions.hp_big) || 0)));
     if (!out.inv || typeof out.inv !== 'object' || Array.isArray(out.inv)) out.inv = {};
     if (!out.equip || typeof out.equip !== 'object' || Array.isArray(out.equip)) {
       out.equip = { weapon: null, hat: null };
@@ -92,6 +93,10 @@ const Save = {
     if (typeof normalizeDex === 'function') out.codex = normalizeDex(out.codex);
     /* v6: 서브 퀘스트 / 5장 진행 기본값 병합 */
     if (typeof normalizeQuestState === 'function') out.quests = normalizeQuestState(out.quests);
+    /* v7: 마을 업그레이드·은동이 꾸미기·강화 보조 주문서 */
+    out.town = typeof normalizeTown === 'function' ? normalizeTown(out.town) : { lv: 1 };
+    out.petCos = typeof normalizePetCos === 'function' ? normalizePetCos(out.petCos) : { owned: [], equip: { head: null, face: null, neck: null } };
+    out.enhBoost = Math.max(0, Math.min(999, Math.floor(Number(out.enhBoost) || 0)));
     /* BGM 개별 온/오프 (v1~v5 세이브는 기본값 false로 병합) */
     out.bgmMuted = !!data.bgmMuted;
     return out;

@@ -301,3 +301,63 @@
 .dlg-next:active { transform: translateY(0.05em); }
 #firewin .dlg-foot { color: #f0d7a8; }
 #firewin .dlg-next { color: #fff4d6; background: rgba(255, 214, 120, 0.16); border-color: rgba(255, 214, 120, 0.45); }
+
+/* ---------------- 단풍마을 가꾸기 · 덕팔 상점 ---------------- */
+.shop-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3em; margin: 0.15em 0 0.55em; }
+.shop-tabs button, .shop-bulk button, .shop-sale-row button, .pet-cos-card button, .town-upgrade button {
+  border: 0.1em solid #64451d; border-radius: 0.25em; color: #513719;
+  background: linear-gradient(180deg, #fff0c6, #dfb66a); font-weight: 800; cursor: pointer;
+}
+.shop-tabs button { padding: 0.42em 0.5em; font-size: 0.78em; }
+.shop-tabs button.active { color: #fff6df; background: linear-gradient(180deg, #9f6b32, #71441f); border-color: #4b2d14; }
+.shop-tabs button:hover, .shop-bulk button:hover, .shop-sale-row button:hover, .pet-cos-card button:hover, .town-upgrade button:hover { filter: brightness(1.05); }
+.shop-tabs button:disabled, .shop-bulk button:disabled, .shop-sale-row button:disabled, .pet-cos-card button:disabled, .town-upgrade button:disabled { opacity: 0.5; filter: grayscale(0.6); cursor: default; }
+.shop-scroll { max-height: min(43vh, 25em); overflow-y: auto; padding: 0.1em 0.2em 0.35em 0; scrollbar-color: #bb9861 #ead9b8; scrollbar-width: thin; }
+.shop-scroll .shop-list { padding: 0.1em; }
+.shop-item .si-info { min-width: 0; }
+.shop-item button { flex: 0 0 auto; }
+.shop-item button:disabled { opacity: 0.5; filter: grayscale(0.6); cursor: default; }
+.shop-item .ic.scroll, .shop-item .ic.enh-boost { display: grid; place-items: center; flex: 0 0 2.3em; height: 2.3em; border-radius: 0.35em; color: #fff4d1; font-size: 0.7em; font-weight: 900; background: linear-gradient(145deg, #7657a0, #41346d); }
+.shop-item .ic.scroll::before { content: '📜'; }
+.shop-item .ic.enh-boost::before { content: '+'; font-size: 1.5em; }
+.shop-bulk { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35em; margin: 0.2em 0 0.48em; }
+.shop-bulk button { padding: 0.42em 0.35em; font-size: 0.72em; }
+.shop-bulk em { display: block; margin-top: 0.12em; font-style: normal; color: #8b5a12; font-size: 0.88em; }
+.shop-sale-group { margin: 0 0 0.45em; }
+.shop-sale-group h4 { margin: 0 0 0.22em; padding: 0.18em 0.38em; color: #70512b; background: #f2e4c5; border-left: 0.25em solid #bd8f4b; font-size: 0.72em; }
+.shop-sale-row { display: flex; align-items: center; gap: 0.3em; margin: 0.16em 0; padding: 0.32em; border: 0.08em solid #d0b682; border-radius: 0.25em; background: rgba(255, 248, 226, 0.82); }
+.sale-name { display: flex; flex: 1 1 auto; min-width: 0; flex-direction: column; gap: 0.1em; color: #49331c; }
+.sale-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75em; }
+.sale-name span { color: #8c7554; font-size: 0.62em; }
+.shop-sale-row > em { flex: 0 0 auto; color: #886019; font-size: 0.64em; font-style: normal; font-weight: 800; }
+.shop-sale-row button { flex: 0 0 auto; padding: 0.3em 0.36em; font-size: 0.64em; }
+.shop-empty { margin: 0.25em 0; padding: 0.45em; color: #987d59; font-size: 0.7em; text-align: center; }
+.pet-cos-scroll { max-height: min(43vh, 25em); }
+.pet-cos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45em; }
+.pet-cos-card { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 0.22em; padding: 0.48em 0.32em; border: 0.1em solid #c3a16a; border-radius: 0.35em; background: linear-gradient(160deg, #fff7dc, #efdbb0); color: #553b1e; text-align: center; }
+.pet-cos-card.equipped { border-color: #62a56d; box-shadow: inset 0 0 0 0.1em rgba(113, 184, 119, 0.35); }
+.pet-cos-swatch { display: grid; place-items: center; width: 2.7em; height: 2.25em; border-radius: 0.4em; background: radial-gradient(circle, #fffef2, #d6bd88); color: #b74b38; font-size: 1.2em; }
+.pet-cos-swatch.golden_crown { color: #c48b1c; }
+.pet-cos-swatch.adventurer_goggles { color: #8b5b2a; }
+.pet-cos-swatch.sprout_hairpin { color: #4c984c; }
+.pet-cos-card > b { font-size: 0.76em; }
+.pet-cos-card > span, .pet-cos-card > em { color: #8a7350; font-size: 0.64em; font-style: normal; }
+.pet-cos-card > em { color: #3f8760; font-weight: 800; }
+.pet-cos-card button { width: 100%; padding: 0.35em; font-size: 0.68em; }
+.my-meso { flex: 0 0 auto; }
+.town-upgrade { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.25em 0.55em; margin: 0.55em 0 0.2em; padding: 0.5em 0.58em; border: 0.1em solid #aa8042; border-radius: 0.32em; background: linear-gradient(145deg, rgba(255,239,190,0.95), rgba(214,168,91,0.9)); color: #4d361b; }
+.town-upgrade-head { display: flex; flex-direction: column; gap: 0.12em; }
+.town-upgrade-head small { color: #8b622c; font-size: 0.65em; font-weight: 800; }
+.town-upgrade-head b { font-size: 0.78em; }
+.town-upgrade p { grid-column: 1; margin: 0.12em 0 0; color: #72552e; font-size: 0.66em; line-height: 1.4; }
+.town-upgrade p span { color: #4c7853; font-weight: 700; }
+.town-upgrade button, .town-max { grid-column: 2; grid-row: 1 / span 2; padding: 0.48em 0.68em; font-size: 0.72em; }
+.town-max { color: #3c8153; font-weight: 900; }
+.enh-boost-note { margin: 0.18em 0 0.35em; padding: 0.3em 0.42em; border-radius: 0.22em; background: #f6e8bd; color: #825b20; font-size: 0.7em; font-weight: 800; }
+
+@media (max-width: 780px) {
+  .shop-sale-row { gap: 0.22em; padding: 0.28em; }
+  .shop-sale-row > em { font-size: 0.58em; }
+  .shop-sale-row button { padding: 0.28em; font-size: 0.6em; }
+  .pet-cos-grid { gap: 0.3em; }
+}

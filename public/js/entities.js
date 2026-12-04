@@ -137,6 +137,109 @@ const BUFF_KIND = {
   crit: { name: '크리티컬', color: '#ffd84a' }
 };
 
+/* 마을 모닥불 업그레이드. cost는 해당 단계로 올라갈 때 지불한다. */
+const TOWN_UPGRADES = {
+  1: { lv: 1, name: '기본 모닥불', cost: 0 },
+  2: { lv: 2, name: '온기 어린 모닥불', cost: 1500,
+    benefit: '휴식 시 공격력 +6 · 120초' },
+  3: { lv: 3, name: '빛나는 모닥불 광장', cost: 4000,
+    benefit: '휴식 시 공격력 +10 · 최대HP +40 · 180초' }
+};
+
+function normalizeTown(raw) {
+  const value = raw && typeof raw === 'object' && !Array.isArray(raw) ? Number(raw.lv) : 1;
+  const lv = Number.isFinite(value) ? Math.max(1, Math.min(3, Math.floor(value))) : 1;
+  return { lv };
+}
+
+const Town = {
+  level(p) { return normalizeTown(p && p.town).lv; },
+  next(p) {
+    const lv = this.level(p);
+    return lv < 3 ? TOWN_UPGRADES[lv + 1] : null;
+  },
+  canUpgrade(p) {
+    const next = this.next(p);
+    return !!(p && next && Number(p.meso) >= next.cost);
+  },
+  upgrade(p) {
+    const next = this.next(p);
+    if (!p || !next || Number(p.meso) < next.cost) return false;
+    p.meso -= next.cost;
+    p.town = { lv: next.lv };
+    return true;
+  },
+  restBuff(levelOrPlayer) {
+    const lv = typeof levelOrPlayer === 'number'
+      ? normalizeTown({ lv: levelOrPlayer }).lv : this.level(levelOrPlayer);
+    if (lv === 2) return [{ kind: 'atk', value: 6, time: 120, name: '모닥불의 온기', color: '#ffb45a' }];
+    if (lv === 3) return [
+      { kind: 'atk', value: 10, time: 180, name: '모닥불의 온기', color: '#ffb45a' },
+      { kind: 'maxhp', value: 40, time: 180, name: '모닥불의 온기', color: '#7ef29a' }
+    ];
+    return [];
+  }
+};
+
+/* 은동이 꾸미기 아이템 — 가격은 상점 구매 비용(메소). */
+const PET_SLOTS = ['head', 'face', 'neck'];
+const PET_COSMETICS = {
+  maple_scarf: { id: 'maple_scarf', name: '단풍 스카프', slot: 'neck', price: 450 },
+  golden_crown: { id: 'golden_crown', name: '황금 왕관', slot: 'head', price: 1200 },
+  adventurer_goggles: { id: 'adventurer_goggles', name: '모험가 고글', slot: 'face', price: 750 },
+  sprout_hairpin: { id: 'sprout_hairpin', name: '새싹 머리핀', slot: 'head', price: 300 }
+};
+
+function normalizePetCos(raw) {
+  const out = { owned: [], equip: { head: null, face: null, neck: null } };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  if (Array.isArray(raw.owned)) {
+    for (const id of raw.owned) {
+      if (PET_COSMETICS[id] && !out.owned.includes(id)) out.owned.push(id);
+    }
+  }
+  const src = raw.equip && typeof raw.equip === 'object' && !Array.isArray(raw.equip) ? raw.equip : {};
+  for (const slot of PET_SLOTS) {
+    const id = src[slot];
+    if (PET_COSMETICS[id] && PET_COSMETICS[id].slot === slot && out.owned.includes(id)) out.equip[slot] = id;
+  }
+  return out;
+}
+
+const PetCos = {
+  normalize: normalizePetCos,
+  buy(p, id) {
+    const item = PET_COSMETICS[id];
+    if (!p || !item) return false;
+    p.petCos = normalizePetCos(p.petCos);
+    if (p.petCos.owned.includes(id) || Number(p.meso) < item.price) return false;
+    p.meso -= item.price;
+    p.petCos.owned.push(id);
+    return true;
+  },
+  equip(p, id) {
+    const item = PET_COSMETICS[id];
+    if (!p || !item) return false;
+    p.petCos = normalizePetCos(p.petCos);
+    if (!p.petCos.owned.includes(id)) return false;
+    if (p.petCos.equip[item.slot] === id) {
+      p.petCos.equip[item.slot] = null;
+      return 'unequip';
+    }
+    p.petCos.equip[item.slot] = id;
+    return 'equip';
+  },
+  unequip(p, slotOrId) {
+    if (!p) return false;
+    p.petCos = normalizePetCos(p.petCos);
+    const item = PET_COSMETICS[slotOrId];
+    const slot = item ? item.slot : slotOrId;
+    if (!PET_SLOTS.includes(slot) || !p.petCos.equip[slot]) return false;
+    p.petCos.equip[slot] = null;
+    return true;
+  }
+};
+
 /* 제작 목록 (요리 3 / 제작 장비 2 / 소모품 2) */
 const RECIPES = [
   /* 1장 첫 요리 = 버섯 스튜 (사냥·채집 재료). 붕어구이는 2장 낚시를 배운 뒤 열린다. */
@@ -155,6 +258,122 @@ const RECIPES = [
   { id: 'blue_potion', group: 'consumable', name: '파란 포션 ×3', desc: 'MP 포션 3개',
     mats: { maple_berry: 2, ribbon: 1 }, out: { potion: 'mp', n: 3 }, icon: 'potion_mp' }
 ];
+
+/* 덕팔 상점 판매가. 장비 가격은 희귀도와 강화 단계로 계산한다. */
+const EQUIP_SELL = { 0: 80, 1: 260, 2: 700 };
+const MAT_SELL = {
+  herb: 5, maple_berry: 6, slime_gel: 4, mush_cap: 6, ribbon: 7,
+  carp: 8, rainbow_trout: 14, golden_carp: 40, pearl: 60, star_shard: 45,
+  fog_shell: 12, ghost_coin: 15, sea_glass: 10, drift_score: 80
+};
+const FOOD_SELL = { grilled_carp: 40, mushroom_stew: 50, golden_carp_sashimi: 140 };
+/* '전리품 일괄'이 건드리는 몬스터 전리품 — 강화·제작 재료와 채집/낚시 재료는 개별 판매로만 */
+const LOOT_MATS = ['slime_gel', 'mush_cap', 'ribbon', 'fog_shell', 'ghost_coin'];
+
+const Market = {
+  equipPrice(p, id) {
+    const item = ITEMS[id];
+    if (!item) return 0;
+    return (EQUIP_SELL[item.rare] || 0) + Math.max(0, Number(p && p.enh && p.enh[id]) || 0) * 40;
+  },
+  equipSellable(p, id) {
+    const item = ITEMS[id];
+    if (!p || !item) return 0;
+    const total = Math.max(0, Math.floor(Number(p.inv && p.inv[id]) || 0));
+    const equipped = !!(p.equip && p.equip[item.slot] === id);
+    return Math.max(0, total - (equipped ? 1 : 0));
+  },
+  reservedMat(p, id) {
+    if (!p || !id) return 0;
+    const state = p.quests && typeof p.quests === 'object' ? p.quests : { active: [] };
+    const active = Array.isArray(state.active) ? state.active : [];
+    const reserved = {};
+    const reserveRecipe = (recipe, times) => {
+      if (!recipe || !recipe.mats || times <= 0) return;
+      for (const matId of Object.keys(recipe.mats)) reserved[matId] = (reserved[matId] || 0) + recipe.mats[matId] * times;
+    };
+    for (const entry of active) {
+      const quest = typeof QUESTS !== 'undefined' && QUESTS.find(q => q.id === entry.id);
+      if (!quest) continue;
+      const index = Math.max(0, Math.min(quest.steps.length - 1, Math.floor(Number(entry.index) || 0)));
+      const step = quest.steps[index];
+      if (!step) continue;
+      const left = Math.max(0, step.need - (Math.floor(Number(entry.progress) || 0)));
+      if (step.kind === 'gather' && left > 0) reserved[step.target] = (reserved[step.target] || 0) + left;
+      if (step.kind === 'craft' && left > 0) {
+        let recipe = typeof RECIPES !== 'undefined' && RECIPES.find(r => r.id === step.target);
+        if (step.target === 'any' && typeof RECIPES !== 'undefined') {
+          const available = (candidate) => Object.keys(candidate.mats || {}).every(matId =>
+            (Number(p.mats && p.mats[matId]) || 0) - (reserved[matId] || 0) >= candidate.mats[matId] * left);
+          recipe = RECIPES.find(available) || RECIPES[0];
+        }
+        reserveRecipe(recipe, left);
+      }
+    }
+    return reserved[id] || 0;
+  },
+  matSellable(p, id) {
+    return p && MATERIALS[id]
+      ? Math.max(0, Math.floor(Number(p.mats && p.mats[id]) || 0) - this.reservedMat(p, id)) : 0;
+  },
+  foodSellable(p, id) {
+    return p && FOODS[id] ? Math.max(0, Math.floor(Number(p.foods && p.foods[id]) || 0)) : 0;
+  },
+  sellEquip(p, id, n) {
+    const available = this.equipSellable(p, id);
+    const count = n === undefined || n === Infinity ? available : Math.min(available, Math.max(0, Math.floor(Number(n) || 0)));
+    if (!count) return 0;
+    const unitPrice = this.equipPrice(p, id);
+    p.inv[id] -= count;
+    if (p.inv[id] <= 0) {
+      delete p.inv[id];
+      if (p.enh) delete p.enh[id];
+    }
+    const earned = count * unitPrice;
+    p.meso = (Number(p.meso) || 0) + earned;
+    return earned;
+  },
+  sellMat(p, id, n) {
+    if (!p || !MAT_SELL[id]) return 0;
+    const available = this.matSellable(p, id);
+    const count = n === undefined || n === Infinity ? available : Math.min(available, Math.max(0, Math.floor(Number(n) || 0)));
+    if (!count) return 0;
+    p.mats[id] -= count;
+    if (p.mats[id] <= 0) delete p.mats[id];
+    const earned = count * MAT_SELL[id];
+    p.meso = (Number(p.meso) || 0) + earned;
+    return earned;
+  },
+  sellFood(p, id, n) {
+    if (!p || !FOOD_SELL[id]) return 0;
+    const available = this.foodSellable(p, id);
+    const count = n === undefined || n === Infinity ? available : Math.min(available, Math.max(0, Math.floor(Number(n) || 0)));
+    if (!count) return 0;
+    p.foods[id] -= count;
+    if (p.foods[id] <= 0) delete p.foods[id];
+    const earned = count * FOOD_SELL[id];
+    p.meso = (Number(p.meso) || 0) + earned;
+    return earned;
+  },
+  /* '중복 장비 일괄' — 같은 장비를 1개씩은 남기고 여분만 판매한다 */
+  bulkEquip(p) {
+    let total = 0;
+    if (!p || !p.inv) return total;
+    for (const id of Object.keys(p.inv)) {
+      if (!ITEMS[id]) continue;
+      const spare = Math.max(0, this.equipSellable(p, id) - (p.equip && p.equip[ITEMS[id].slot] === id ? 0 : 1));
+      if (spare > 0) total += this.sellEquip(p, id, spare);
+    }
+    return total;
+  },
+  /* '전리품 일괄' — 몬스터 전리품만. 의뢰 보호 수량은 남긴다. */
+  bulkLoot(p) {
+    let total = 0;
+    if (!p) return total;
+    for (const id of LOOT_MATS) total += this.sellMat(p, id, Infinity);
+    return total;
+  }
+};
 
 const RECIPE_GROUPS = [
   { id: 'food', label: '전투 버프 요리' },
@@ -736,7 +955,11 @@ class Player {
     this.ap = d.ap || 0;
     this.hpBonus = d.hpBonus || 0;
     this.meso = d.meso === undefined ? 200 : d.meso;
-    this.potions = { hp: (d.potions && d.potions.hp) || 5, mp: (d.potions && d.potions.mp) || 3 };
+    this.potions = {
+      hp: (d.potions && d.potions.hp) || 5,
+      mp: (d.potions && d.potions.mp) || 3,
+      hp_big: Math.max(0, Math.floor(Number(d.potions && d.potions.hp_big) || 0))
+    };
     this.x = d.x === undefined ? 300 : d.x;
     this.y = d.y === undefined ? 452 : d.y;
     this.mapId = d.mapId || 'town';
@@ -793,6 +1016,7 @@ class Player {
         if (ITEMS[k] && n > 0) this.enh[k] = Math.min(ENH_MAX, n);
       }
     }
+    this.enhBoost = Math.max(0, Math.min(999, Math.floor(Number(d.enhBoost) || 0)));
     this.codex = (typeof normalizeDex === 'function') ? normalizeDex(d.codex) : defaultDex();
     this.jsCd = [0, 0];
     this.dashT = 0;
@@ -808,6 +1032,8 @@ class Player {
     /* 4단계: 통합 스토리 진행 상태 */
     this.story = (typeof normalizeStory === 'function') ? normalizeStory(d.story) : null;
     this.quests = (typeof normalizeQuestState === 'function') ? normalizeQuestState(d.quests) : { active: [], completed: {} };
+    this.town = normalizeTown(d.town);
+    this.petCos = normalizePetCos(d.petCos);
     this.guitarTimer = 0;
 
     this.vx = 0; this.vy = 0;
@@ -959,13 +1185,13 @@ class Player {
       cur.value = Math.max(cur.value, b.value);
       cur.time = Math.max(cur.time, time);
       cur.max = Math.max(cur.max, time);
-      cur.name = food ? food.name : cur.name;
-      cur.color = food ? food.color : cur.color;
+      cur.name = food ? food.name : (b.name || cur.name);
+      cur.color = food ? food.color : (b.color || cur.color);
     } else {
       this.buffs.push({
         kind: b.kind, value: b.value, time, max: time,
-        name: food ? food.name : BUFF_KIND[b.kind].name,
-        color: food ? food.color : BUFF_KIND[b.kind].color
+        name: food ? food.name : (b.name || BUFF_KIND[b.kind].name),
+        color: food ? food.color : (b.color || BUFF_KIND[b.kind].color)
       });
     }
   }
@@ -1344,29 +1570,32 @@ class Player {
   }
 
   usePotion(kind, game) {
-    if (this.potions[kind] <= 0) {
-      game.toast(kind === 'hp' ? 'HP 포션이 없습니다' : 'MP 포션이 없습니다', '#ffb3b3');
+    if (!['hp', 'mp', 'hp_big'].includes(kind)) return false;
+    if ((Number(this.potions[kind]) || 0) <= 0) {
+      game.toast(kind === 'mp' ? 'MP 포션이 없습니다' : kind === 'hp_big' ? '고급 회복약이 없습니다' : 'HP 포션이 없습니다', '#ffb3b3');
       Sound.play('deny');
-      return;
+      return false;
     }
-    if (kind === 'hp' && this.hp >= this.maxHp) {
+    if ((kind === 'hp' || kind === 'hp_big') && this.hp >= this.maxHp) {
       game.toast('이미 HP가 가득합니다', '#ffd0d0');
-      return;
+      return false;
     }
     if (kind === 'mp' && this.mp >= this.maxMp) {
       game.toast('이미 MP가 가득합니다', '#cfe2ff');
-      return;
+      return false;
     }
     this.potions[kind]--;
-    if (kind === 'hp') {
-      this.hp = Math.min(this.maxHp, this.hp + 45);
-      game.addFloat(this.x, this.y - 76, '+45 HP', '#7ef29a', 15);
+    if (kind === 'hp' || kind === 'hp_big') {
+      const amount = kind === 'hp_big' ? 120 : 45;
+      this.hp = Math.min(this.maxHp, this.hp + amount);
+      game.addFloat(this.x, this.y - 76, `+${amount} HP`, '#7ef29a', 15);
     } else {
       this.mp = Math.min(this.maxMp, this.mp + 22);
       game.addFloat(this.x, this.y - 76, '+22 MP', '#8fc4ff', 15);
     }
     Sound.play('potion');
-    game.addSparkle(this.x, this.y - 34, kind === 'hp' ? '#8ef2a4' : '#8fc4ff');
+    game.addSparkle(this.x, this.y - 34, kind === 'mp' ? '#8fc4ff' : '#8ef2a4');
+    return true;
   }
 
   toSave() {
@@ -1374,11 +1603,12 @@ class Player {
       kind: b.kind, value: b.value, time: Math.round(b.time * 10) / 10, max: b.max, name: b.name, color: b.color
     }));
     return {
-      v: 6, level: this.level, exp: this.exp, str: this.str, dex: this.dex,
+      v: 7, level: this.level, exp: this.exp, str: this.str, dex: this.dex,
       ap: this.ap, hpBonus: this.hpBonus, meso: this.meso, potions: this.potions,
       inv: this.inv, equip: this.equip, mats: this.mats, foods: this.foods, buffs,
       story: this.story, quests: this.quests,
-      job: this.job, enh: this.enh, codex: this.codex,
+      job: this.job, enh: this.enh, enhBoost: this.enhBoost, codex: this.codex,
+      town: normalizeTown(this.town), petCos: normalizePetCos(this.petCos),
       hp: Math.round(this.hp), mp: Math.round(this.mp),
       mapId: this.mapId, x: Math.round(this.x), y: Math.round(this.y),
       deaths: this.deaths, muted: Sound.muted,
