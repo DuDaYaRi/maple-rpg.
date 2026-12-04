@@ -2219,7 +2219,7 @@ class Pet {
     Sound.play('bark');
     game.addFloat(this.x, this.y - 62, '멍!', '#ffe9a6', 17);
     game.addEffect({
-      type: 'bark', x: this.x + this.facing * 8, y: this.y - 16,
+      type: 'bark', x: this.x + this.facing * 8, y: this.y - Art.petBarkLift(),
       life: 0.52, maxLife: 0.52, facing: this.facing
     });
     const radius = 158;
