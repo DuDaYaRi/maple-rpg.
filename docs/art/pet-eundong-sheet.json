@@ -1,0 +1,30 @@
+{
+  "image": "pet-eundong-latale-sheet.png",
+  "cols": 4,
+  "cellW": 140,
+  "cellH": 100,
+  "anchor": [
+    70.04,
+    95.0
+  ],
+  "bodySrcMedian": 412.5,
+  "scaleToCell": 0.223,
+  "feetFinal": [
+    95,
+    95,
+    95,
+    95
+  ],
+  "topFinal": [
+    4,
+    4,
+    6,
+    4
+  ],
+  "feetX": [
+    69.81,
+    70.26,
+    70.37,
+    69.67
+  ]
+}
