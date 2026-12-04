@@ -318,7 +318,7 @@
 .shop-item button { flex: 0 0 auto; }
 .shop-item button:disabled { opacity: 0.5; filter: grayscale(0.6); cursor: default; }
 .shop-item .ic.scroll, .shop-item .ic.enh-boost { display: grid; place-items: center; flex: 0 0 2.3em; height: 2.3em; border-radius: 0.35em; color: #fff4d1; font-size: 0.7em; font-weight: 900; background: linear-gradient(145deg, #7657a0, #41346d); }
-.shop-item .ic.scroll::before { content: '卷'; }
+.shop-item .ic.scroll::before { content: '📜'; }
 .shop-item .ic.enh-boost::before { content: '+'; font-size: 1.5em; }
 .shop-bulk { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35em; margin: 0.2em 0 0.48em; }
 .shop-bulk button { padding: 0.42em 0.35em; font-size: 0.72em; }

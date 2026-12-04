@@ -1018,7 +1018,7 @@ const UI = {
         <button data-sell-food="${id}" data-n="all"${count < 1 ? ' disabled' : ''}>전부</button>
       </div>`;
     }).join('');
-    const lootTotal = matIds.reduce((sum, id) => sum + Market.matSellable(p, id) * MAT_SELL[id], 0);
+    const lootTotal = LOOT_MATS.reduce((sum, id) => sum + Market.matSellable(p, id) * MAT_SELL[id], 0);
     return `<div class="shop-bulk">
       <button data-bulk-sell="equip"${equipTotal ? '' : ' disabled'}>중복 장비 일괄 <em>+${fmt(equipTotal)} 메소</em></button>
       <button data-bulk-sell="loot"${lootTotal ? '' : ' disabled'}>전리품 일괄 <em>+${fmt(lootTotal)} 메소</em></button>

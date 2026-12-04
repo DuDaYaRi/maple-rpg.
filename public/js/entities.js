@@ -267,6 +267,8 @@ const MAT_SELL = {
   fog_shell: 12, ghost_coin: 15, sea_glass: 10, drift_score: 80
 };
 const FOOD_SELL = { grilled_carp: 40, mushroom_stew: 50, golden_carp_sashimi: 140 };
+/* '전리품 일괄'이 건드리는 몬스터 전리품 — 강화·제작 재료와 채집/낚시 재료는 개별 판매로만 */
+const LOOT_MATS = ['slime_gel', 'mush_cap', 'ribbon', 'fog_shell', 'ghost_coin'];
 
 const Market = {
   equipPrice(p, id) {
@@ -353,16 +355,22 @@ const Market = {
     p.meso = (Number(p.meso) || 0) + earned;
     return earned;
   },
+  /* '중복 장비 일괄' — 같은 장비를 1개씩은 남기고 여분만 판매한다 */
   bulkEquip(p) {
     let total = 0;
     if (!p || !p.inv) return total;
-    for (const id of Object.keys(p.inv)) total += this.sellEquip(p, id, Infinity);
+    for (const id of Object.keys(p.inv)) {
+      if (!ITEMS[id]) continue;
+      const spare = Math.max(0, this.equipSellable(p, id) - (p.equip && p.equip[ITEMS[id].slot] === id ? 0 : 1));
+      if (spare > 0) total += this.sellEquip(p, id, spare);
+    }
     return total;
   },
+  /* '전리품 일괄' — 몬스터 전리품만. 의뢰 보호 수량은 남긴다. */
   bulkLoot(p) {
     let total = 0;
     if (!p) return total;
-    for (const id of Object.keys(MAT_SELL)) total += this.sellMat(p, id, Infinity);
+    for (const id of LOOT_MATS) total += this.sellMat(p, id, Infinity);
     return total;
   }
 };

@@ -2236,12 +2236,20 @@ const bulkEquipPlayer = new Player({
   meso: 0, inv: { wood_sword: 3, maple_hat: 2 }, equip: { weapon: 'wood_sword', hat: null },
   enh: { maple_hat: 1 }, mats: {}, foods: {}
 });
-ok(Market.bulkEquip(bulkEquipPlayer) === 400 && bulkEquipPlayer.inv.wood_sword === 1 &&
-  bulkEquipPlayer.inv.maple_hat === undefined && bulkEquipPlayer.enh.maple_hat === undefined,
-  '중복 장비 일괄 판매에서 착용품 1개 보호와 강화 정보 정리');
-const bulkLootPlayer = new Player({ meso: 0, mats: { herb: 4, sea_glass: 2, drift_score: 1 }, foods: {} });
-ok(Market.bulkLoot(bulkLootPlayer) === 120 && !Object.keys(bulkLootPlayer.mats).length,
-  '전리품 일괄 판매와 메소 합계');
+/* 중복 장비 일괄은 같은 장비를 1개씩 남긴다: 목검 3개 중 여분 2 판매(80x2), 모자 2개 중 1 판매(120) */
+ok(Market.bulkEquip(bulkEquipPlayer) === 280 && bulkEquipPlayer.inv.wood_sword === 1 &&
+  bulkEquipPlayer.inv.maple_hat === 1 && bulkEquipPlayer.enh.maple_hat === 1,
+  '중복 장비 일괄 판매가 같은 장비 1개와 착용품을 남기고 강화 정보 유지');
+const bulkLootPlayer = new Player({ meso: 0, mats: { herb: 4, sea_glass: 2, drift_score: 1, slime_gel: 3, mush_cap: 2 }, foods: {} });
+ok(Market.bulkLoot(bulkLootPlayer) === 24 && bulkLootPlayer.mats.herb === 4 &&
+  bulkLootPlayer.mats.sea_glass === 2 && bulkLootPlayer.mats.drift_score === 1 &&
+  bulkLootPlayer.mats.slime_gel === undefined && bulkLootPlayer.mats.mush_cap === undefined,
+  '전리품 일괄은 몬스터 전리품만 팔고 강화·채집·낚시 재료는 남김');
+const lootReservePlayer = new Player({ mats: { fog_shell: 4 }, quests: {
+  active: [{ id: 'coast_survey', index: 2, progress: 0 }], completed: {}
+} });
+ok(Market.bulkLoot(lootReservePlayer) === 24 && lootReservePlayer.mats.fog_shell === 2,
+  '전리품 일괄도 의뢰 보호 수량은 남김');
 const foodSalePlayer = new Player({ meso: 0, foods: { mushroom_stew: 2 }, mats: {} });
 ok(Market.sellFood(foodSalePlayer, 'mushroom_stew', 1) === 50 && foodSalePlayer.foodCount('mushroom_stew') === 1,
   '요리 한 개 개별 판매와 남은 수량');

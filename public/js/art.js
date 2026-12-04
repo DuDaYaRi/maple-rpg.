@@ -4698,19 +4698,19 @@ const Art = {
         pxRect(ctx, 105, 9, 2, 2, '#ff8790');
       }
       if (face === 'adventurer_goggles') {
-        /* 이마 가죽 밴드와 호박빛 놋쇠 테 두 렌즈 */
-        pxRect(ctx, 94, 26, 29, 5, '#553722');
-        pxRect(ctx, 96, 27, 24, 2, '#a87946');
+        /* 이마에 올린 가죽 밴드와 호박빛 놋쇠 테 두 렌즈 — 눈은 가리지 않는다 */
+        pxRect(ctx, 94, 18, 29, 5, '#553722');
+        pxRect(ctx, 96, 19, 24, 2, '#a87946');
         for (const x of [99, 115]) {
           ctx.fillStyle = '#80542c';
-          ctx.beginPath(); ctx.arc(x, 31, 7.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x, 23, 6.8, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#d5a344';
-          ctx.beginPath(); ctx.arc(x, 31, 5.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x, 23, 5.0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = 'rgba(255,174,57,0.42)';
-          ctx.beginPath(); ctx.arc(x, 31, 3.7, 0, Math.PI * 2); ctx.fill();
-          pxRect(ctx, x - 2, 28, 2, 2, 'rgba(255,242,186,0.9)');
+          ctx.beginPath(); ctx.arc(x, 23, 3.5, 0, Math.PI * 2); ctx.fill();
+          pxRect(ctx, x - 2, 20, 2, 2, 'rgba(255,242,186,0.9)');
         }
-        pxRect(ctx, 104, 30, 6, 2, '#aa763c');
+        pxRect(ctx, 104, 22, 6, 2, '#aa763c');
       }
       if (head === 'sprout_hairpin') {
         /* 작은 줄기와 서로 다른 두 잎 */
