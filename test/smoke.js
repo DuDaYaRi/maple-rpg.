@@ -76,7 +76,7 @@ for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entiti
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, NpcSheet, NPC_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -92,6 +92,8 @@ const ITEMS = sandbox.ITEMS;
 const Art = sandbox.Art;
 const NpcSheet = sandbox.NpcSheet;
 const NPC_SHEET_CONFIG = sandbox.NPC_SHEET_CONFIG;
+const PetSheet = sandbox.PetSheet;
+const PET_SHEET_CONFIG = sandbox.PET_SHEET_CONFIG;
 const MobSheet = sandbox.MobSheet;
 const MOB_SHEET_CONFIG = sandbox.MOB_SHEET_CONFIG;
 const SD_NPC_CACHE = sandbox.SD_NPC_CACHE;
@@ -206,6 +208,158 @@ hintRects.length = 0;
 sandbox.UI.drawInteractHint(hintSpyCtx, healerSheetNpc, { x: 0 }, 0, { x: 420, y: 452 });
 const fallbackHintY = hintRects.length ? hintRects[hintRects.length - 1][1] : null;
 ok(fallbackHintY === 452 - 118, '시트가 없을 때 힌트는 기존 118px 높이를 유지한다', fallbackHintY);
+
+/* ---------- 0.25 은동이 펫 시트 / 절차적 폴백 ---------- */
+console.log('\n[0.25] 은동이 펫 시트 / 절차적 폴백');
+ok(PET_SHEET_CONFIG.eundong.path === 'assets/pet-eundong-latale-sheet.png' &&
+  PET_SHEET_CONFIG.eundong.cellW === 140 && PET_SHEET_CONFIG.eundong.cellH === 100 &&
+  PET_SHEET_CONFIG.eundong.anchorX === 70.04 && PET_SHEET_CONFIG.eundong.anchorY === 95.00 &&
+  PET_SHEET_CONFIG.eundong.frames === 4,
+  '은동이 시트 경로·셀 크기·발밑 기준점·프레임 수 등록');
+
+let petNoImageErr = null, petNoImageResult = 'unset';
+try {
+  PetSheet.load();
+  petNoImageResult = PetSheet.readyImage();
+} catch (e) { petNoImageErr = e; }
+ok(!petNoImageErr && petNoImageResult === null,
+  'Image가 없는 환경에서 PetSheet.load()/readyImage()가 안전하게 폴백', petNoImageErr && petNoImageErr.message);
+ok(Art.petTagLift() === 0 && Art.petBarkLift() === 16,
+  '펫 시트 폴백 이름표·짖기 파동 보정은 0·16px');
+
+const petTagRects = [], petTagTexts = [];
+const petTagSpyCtx = {
+  save() {}, restore() {}, measureText() { return { width: 30 }; },
+  fillRect(...args) { petTagRects.push(args); },
+  fillText(...args) { petTagTexts.push(args); }
+};
+const smokePet = { name: '은동이', happy: 0 };
+G.drawPetTag(petTagSpyCtx, 100, 200, smokePet);
+ok(petTagRects[0][1] === 140 && petTagTexts[0][2] === 150,
+  '폴백 이름표의 배경과 글자는 기존 위치를 유지');
+
+let sdPetCalls = 0, sdPetOutlines = 0, sdPetBlits = 0;
+const originalSdPet = sandbox.sd_pet;
+sandbox.sd_pet = () => {
+  sdPetCalls++;
+  return {
+    meta: { offsetY: 3 },
+    outline() { sdPetOutlines++; },
+    blit() { sdPetBlits++; }
+  };
+};
+let petFallbackErr = null, petFallbackOffset = null;
+try {
+  petFallbackOffset = Art.drawPet(ctx, 10.4, 20.6,
+    { vx: 0, state: 'follow', facing: 1 }, 0.2);
+} catch (e) { petFallbackErr = e; }
+ok(!petFallbackErr && petFallbackOffset === 3 && sdPetCalls === 1 && sdPetOutlines === 1 && sdPetBlits === 1,
+  '로드 전 drawPet은 절차적 sd_pet·outline 폴백을 그린다', petFallbackErr && petFallbackErr.message);
+
+function smokeBarkY() {
+  const pet = new sandbox.Pet();
+  pet.x = 100; pet.y = 200; pet.ready = true;
+  let wave = null;
+  pet.bark({
+    player: { dead: false, facing: 1, atk: 0 }, monsters: [],
+    addFloat() {}, addEffect(effect) { wave = effect; }, shake() {}
+  });
+  return wave && wave.y;
+}
+ok(smokeBarkY() === 184, '펫 시트 폴백의 Q 파동이 발밑에서 16px 위에 생성된다');
+
+const requestedPetImages = [];
+sandbox.Image = class FakePetImage {
+  constructor() {
+    this.complete = false;
+    this.naturalWidth = 0;
+    this.naturalHeight = 0;
+    this.decoding = '';
+    requestedPetImages.push(this);
+  }
+  set src(value) { this._src = value; }
+  get src() { return this._src; }
+};
+PetSheet.load();
+const failedPetImage = PetSheet.image;
+ok(requestedPetImages.length === 1 && failedPetImage &&
+  failedPetImage.src === PET_SHEET_CONFIG.eundong.path && PetSheet.readyImage() === null,
+  'PetSheet가 경로의 이미지를 한 번 요청하고 로드 중에는 반환하지 않는다');
+failedPetImage.onerror();
+const callsBeforePetFailure = sdPetCalls;
+let petFailedFallbackErr = null;
+try { Art.drawPet(ctx, 10, 20, { vx: 0, state: 'follow', facing: 1 }, 0.3); }
+catch (e) { petFailedFallbackErr = e; }
+ok(!petFailedFallbackErr && PetSheet.failed && PetSheet.image === null && sdPetCalls === callsBeforePetFailure + 1,
+  '시트 로드 실패 시 drawPet이 절차적 sd_pet으로 폴백', petFailedFallbackErr && petFailedFallbackErr.message);
+
+PetSheet.failed = false;
+PetSheet.image = null;
+PetSheet.load();
+const readyPetImage = PetSheet.image;
+readyPetImage.complete = true;
+ok(PetSheet.readyImage() === null,
+  'naturalWidth가 0인 완료 이미지도 준비된 시트로 취급하지 않는다');
+readyPetImage.naturalWidth = 560;
+readyPetImage.naturalHeight = 100;
+const requestedPetImageCount = requestedPetImages.length;
+ok(PetSheet.readyImage() === readyPetImage && PetSheet.readyImage() === readyPetImage &&
+  requestedPetImages.length === requestedPetImageCount,
+  '준비된 PetSheet 이미지를 매 프레임 재사용한다');
+ok(Art.petTagLift() === 6 && Art.petBarkLift() === 26,
+  '펫 시트 이름표·짖기 파동 보정은 6·26px');
+petTagRects.length = 0; petTagTexts.length = 0;
+G.drawPetTag(petTagSpyCtx, 100, 200, smokePet);
+ok(petTagRects[0][1] === 134 && petTagTexts[0][2] === 144,
+  '시트 이름표의 배경과 글자를 함께 6px 올린다');
+ok(smokeBarkY() === 174, '펫 시트 사용 시 Q 파동이 발밑에서 26px 위에 생성된다');
+
+const petTranslations = [], petScales = [];
+let petDrawArgs = null;
+const petCacheBeforeSheet = Object.keys(SD_NPC_CACHE).length;
+const petOutlinesBeforeSheet = sdPetOutlines;
+ctx.translate = (x, y) => { petTranslations.push([x, y]); };
+ctx.scale = (x, y) => { petScales.push([x, y]); };
+ctx.drawImage = (...args) => { petDrawArgs = args; };
+let petSheetRenderErr = null, petSheetOffset = null;
+try {
+  petSheetOffset = Art.drawPet(ctx, 100.4, 200.6,
+    { vx: 0, state: 'follow', facing: -1 }, 0.34);
+} catch (e) { petSheetRenderErr = e; }
+const petCfg = PET_SHEET_CONFIG.eundong;
+ok(!petSheetRenderErr && petSheetOffset === 0 && petDrawArgs && petDrawArgs[0] === readyPetImage &&
+  petDrawArgs[1] === 2 * petCfg.cellW && petDrawArgs[2] === 0 &&
+  petDrawArgs[3] === petCfg.cellW && petDrawArgs[4] === petCfg.cellH &&
+  petDrawArgs[5] === 0 && petDrawArgs[6] === 0 &&
+  petDrawArgs[7] === petCfg.cellW && petDrawArgs[8] === petCfg.cellH,
+  '준비된 펫 시트가 0.5배·발밑 기준점으로 프레임을 그린다', petSheetRenderErr && petSheetRenderErr.message);
+ok(petTranslations.some(([x, y]) => x === 100 && y === 201) &&
+  petTranslations.some(([x, y]) => x === -petCfg.anchorX && y === -petCfg.anchorY) &&
+  petScales.some(([x, y]) => x === 0.5 && y === 0.5) &&
+  petScales.some(([x, y]) => x === -1 && y === 1),
+  '시트 좌표를 정수 픽셀로 반올림하고 facing 반전 기준점을 유지');
+
+function petFrameX(pet, t) {
+  petDrawArgs = null;
+  Art.drawPet(ctx, 100, 200, Object.assign({ vx: 0, state: 'follow', facing: 1 }, pet), t);
+  return petDrawArgs && petDrawArgs[1];
+}
+const idleFrames = [petFrameX({}, 0), petFrameX({}, 0.34)];
+const trotFrames = [0, 0.12, 0.23, 0.34].map(t => petFrameX({ vx: 23 }, t));
+const fetchFrame = petFrameX({ vx: 0, state: 'fetch' }, 0.12);
+ok(idleFrames[0] === 0 && idleFrames[1] === 2 * petCfg.cellW,
+  '서 있을 때 3fps로 0·2번 프레임을 번갈아 그린다', idleFrames);
+ok(trotFrames.every((x, i) => x === i * petCfg.cellW) && fetchFrame === petCfg.cellW,
+  '이동·fetch 상태에서 9fps 4프레임 트로트를 그린다', [trotFrames, fetchFrame]);
+ok(sdPetCalls === callsBeforePetFailure + 1 &&
+  sdPetOutlines === petOutlinesBeforeSheet &&
+  Object.keys(SD_NPC_CACHE).length === petCacheBeforeSheet,
+  '시트 경로에서 sd_pet·outline 호출과 절차 캐시 경로를 건너뛴다');
+delete ctx.translate;
+delete ctx.scale;
+delete ctx.drawImage;
+sandbox.sd_pet = originalSdPet;
+sandbox.Image = undefined;
 
 /* ---------- 0.3 몬스터·보스 시트 / 폴백 ---------- */
 console.log('\n[0.3] 몬스터·보스 시트 / 폴백');

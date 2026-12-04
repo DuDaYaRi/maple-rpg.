@@ -2094,14 +2094,15 @@ const Game = {
   },
 
   drawPetTag(ctx, sx, sy, pet) {
+    const lift = Art.petTagLift();
     ctx.save();
     ctx.textAlign = 'center';
     ctx.font = `bold 10px ${FONT}`;
     const tw = ctx.measureText(pet.name).width;
     ctx.fillStyle = 'rgba(40,24,10,0.5)';
-    ctx.fillRect(sx - tw / 2 - 5, sy - 60, tw + 10, 14);
+    ctx.fillRect(sx - tw / 2 - 5, sy - 60 - lift, tw + 10, 14);
     ctx.fillStyle = pet.happy > 0 ? '#ffe9a6' : '#ffd9a0';
-    ctx.fillText(pet.name, sx, sy - 50);
+    ctx.fillText(pet.name, sx, sy - 50 - lift);
     ctx.restore();
   },
 

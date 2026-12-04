@@ -134,6 +134,13 @@ const MOB_SHEET_CONFIG = {
   }
 };
 
+const PET_SHEET_CONFIG = {
+  eundong: {
+    path: 'assets/pet-eundong-latale-sheet.png',
+    cellW: 140, cellH: 100, anchorX: 70.04, anchorY: 95.00, frames: 4
+  }
+};
+
 /* 라테일풍 플레이어 스프라이트 시트 로더 */
 const PlayerSheet = {
   path: 'assets/player-latale-sheet.png',
@@ -196,6 +203,37 @@ const NpcSheet = {
     this.load();
     const image = this.images[type];
     return image && !this.failed[type] && image.complete && image.naturalWidth > 0 ? image : null;
+  }
+};
+
+/* 라테일풍 은동이 스프라이트 시트 로더 */
+const PetSheet = {
+  image: null,
+  failed: false,
+
+  load() {
+    if (typeof Image === 'undefined' || this.image || this.failed) return;
+    try {
+      const image = new Image();
+      image.decoding = 'async';
+      image.onerror = () => {
+        this.failed = true;
+        this.image = null;
+      };
+      this.image = image;
+      image.src = PET_SHEET_CONFIG.eundong.path;
+    } catch (e) {
+      this.failed = true;
+      this.image = null;
+    }
+  },
+
+  readyImage() {
+    const cached = this.image;
+    if (cached && !this.failed && cached.complete && cached.naturalWidth > 0) return cached;
+    this.load();
+    const image = this.image;
+    return image && !this.failed && image.complete && image.naturalWidth > 0 ? image : null;
   }
 };
 
@@ -1787,9 +1825,18 @@ const Art = {
     return NpcSheet.readyImage(npc && npc.type) ? 24 : 0;
   },
 
+  petTagLift() {
+    return PetSheet.readyImage() ? 6 : 0;
+  },
+
+  petBarkLift() {
+    return PetSheet.readyImage() ? 26 : 16;
+  },
+
   preload() {
     PlayerSheet.load();
     NpcSheet.load();
+    PetSheet.load();
     if (typeof Image === 'undefined') return;
     for (const key of Object.keys(ART_ASSETS)) {
       if (this.images[key]) continue;
@@ -4430,10 +4477,31 @@ const Art = {
 
   /* ============================================================
      4단계 — 은동이 (강아지 파트너 펫)
-     플레이어·NPC와 같은 1px SD 래스터와 발끝 기준점
+     라테일풍 시트와 기존 1px SD 폴백, 발끝 기준점
      ============================================================ */
   drawPet(ctx, sx, sy, pet, t) {
     if (sx < -90 || sx > GAME_W + 90) return 0;
+    const sheetConfig = PET_SHEET_CONFIG.eundong;
+    const sheetImage = PetSheet.readyImage();
+    if (sheetImage && sheetConfig) {
+      const trotting = Math.abs(pet.vx || 0) > 22 || pet.state === 'fetch';
+      const frame = trotting
+        ? Math.floor(t * 9) % sheetConfig.frames
+        : Math.floor(t * 3) % 2 * 2;
+      ctx.save();
+      ctx.translate(Math.round(sx), Math.round(sy));
+      ctx.scale(0.5, 0.5);
+      if (pet.facing < 0) ctx.scale(-1, 1);
+      ctx.translate(-sheetConfig.anchorX, -sheetConfig.anchorY);
+      ctx.drawImage(
+        sheetImage,
+        frame * sheetConfig.cellW, 0, sheetConfig.cellW, sheetConfig.cellH,
+        0, 0, sheetConfig.cellW, sheetConfig.cellH
+      );
+      ctx.restore();
+      return 0;
+    }
+
     const S = sd_pet(pet, t);
     ctx.save();
     ctx.translate(Math.round(sx), Math.round(sy + S.meta.offsetY));
