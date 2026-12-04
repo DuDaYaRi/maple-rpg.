@@ -89,6 +89,7 @@ const G = sandbox.Game;
 const Input = sandbox.Input;
 const MAPS = sandbox.MAPS;
 const ITEMS = sandbox.ITEMS;
+const Art = sandbox.Art;
 const Player = sandbox.Player;
 const Monster = sandbox.Monster;
 const MONSTER_TYPES = sandbox.MONSTER_TYPES;
@@ -116,6 +117,35 @@ function tap(act) { press(act); }
 console.log('\n[0] 초기화 / 저장 마이그레이션');
 sandbox.__handlers.load();
 ok(!!G.player && G.player.level === 1, 'Game.init 후 플레이어 생성', G.player && G.player.level);
+
+/* ---------- 0.1 플레이어 시트 프레임 / 미로드 폴백 ---------- */
+console.log('\n[0.1] 플레이어 시트 프레임 / 미로드 폴백');
+const renderPlayer = {
+  onGround: true, vx: 0, vy: 0, walkPhase: 0,
+  attackTimer: 0, attackStep: 1, attackKind: 'basic',
+  climbing: false, facing: 1, dead: false, invuln: 0,
+  job: 'warrior', equip: {}, guitarTimer: 0,
+  enhLevel() { return 0; }
+};
+const renderFrame = (changes, t) => Art.playerSheetFrame(Object.assign({}, renderPlayer, changes), t || 0);
+const PLAYER_SHEET_W = 850, PLAYER_SHEET_H = 744;
+ok(renderFrame({ attackTimer: 0.12 }).row === 3, '공격 진행도는 공격 시트 행을 선택');
+ok(renderFrame({ onGround: false, vy: -500 }).row === 2, '공중 상태는 점프 시트 행을 선택');
+ok(renderFrame({ onGround: true, vx: 25, walkPhase: 0.8 }).row === 1, '이동 속도 초과 시 달리기 시트 행을 선택');
+ok(renderFrame({ onGround: true, vx: 0 }, 1.2).row === 0, '정지 상태는 대기 시트 행을 선택');
+ok(renderFrame({ onGround: false, vy: -400 }).frame === 1, '빠른 상승은 점프 상승 프레임');
+ok(renderFrame({ onGround: false, vy: 0 }).frame === 2, '정점 부근은 점프 정점 프레임');
+ok(renderFrame({ onGround: false, vy: 800 }).frame === 4, '급강하는 점프 급강하 프레임');
+ok(renderFrame({ attackTimer: 0.01, attackStep: 3 }).frame === 4, '공격 막바지는 마지막 프레임');
+let playerSheetRenderErr = null;
+try {
+  const fakeImage = { width: PLAYER_SHEET_W, height: PLAYER_SHEET_H };
+  Art.drawPlayerSheet(ctx, fakeImage, Art.playerSheetFrame(renderPlayer, 0.5), renderPlayer, 0.5);
+} catch (e) { playerSheetRenderErr = e; }
+ok(!playerSheetRenderErr, '시트 렌더러가 예외 없이 프레임을 그린다', playerSheetRenderErr && playerSheetRenderErr.message);
+let playerSheetFallbackErr = null;
+try { Art.drawPlayer(ctx, 10, 10, renderPlayer, 0.2); } catch (e) { playerSheetFallbackErr = e; }
+ok(!playerSheetFallbackErr, 'Image 미정의·시트 미로드 상태에서도 기존 플레이어 렌더러로 폴백', playerSheetFallbackErr && playerSheetFallbackErr.message);
 
 // v1 세이브(장비 필드 없음) 병합
 const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 480,
