@@ -349,13 +349,27 @@ const Game = {
           hz.hit = true;
           this.addEffect({ type: 'burst', x: hz.x, y: hz.y - 24, life: 0.55, maxLife: 0.55, color: hz.color, r: hz.r });
           this.addSparkle(hz.x, hz.y - 24, hz.color || '#cfe4ff', 16);
+          if (hz.owner === 'player') {
+            /* 원소 마법 폭발 — 마법진 + 빛기둥 + 다중 충격 링 + 파편 */
+            this.addEffect({ type: 'magicCircle', x: hz.x, y: hz.y - 8, life: 0.6, maxLife: 0.6, r: hz.r * 0.72, color: hz.color });
+            this.addEffect({ type: 'pillar', x: hz.x, y: hz.y, life: 0.8, maxLife: 0.8, color: hz.color });
+            this.addEffect({ type: 'shockRing', x: hz.x, y: hz.y - 4, life: 0.5, maxLife: 0.5, r: hz.r * 0.8, color: hz.color });
+            this.addEffect({ type: 'shockRing', x: hz.x, y: hz.y - 4, life: 0.55, maxLife: 0.55, r: hz.r * 1.1, color: '#e4ccff', delay: 0.06 });
+            for (let i = 0; i < 12; i++) {
+              this.addEffect({
+                type: 'spark', x: hz.x + rand(-hz.r * 0.4, hz.r * 0.4), y: hz.y - rand(8, 60),
+                vx: rand(-120, 120), vy: rand(-260, -80),
+                life: rand(0.3, 0.55), maxLife: 0.55, color: i % 3 ? '#c8a8ff' : '#bff2ff', len: 9
+              });
+            }
+          }
           Sound.play(hz.owner === 'player' ? 'magic' : 'quake');
           this.shake(hz.owner === 'player' ? 5 : 7);
           if (hz.owner === 'player') {
             for (const m of this.monsters) {
               if (m.state === 'dead') continue;
               if (Math.hypot(m.x - hz.x, (m.y - m.h / 2) - (hz.y - 24)) <= hz.r + m.w * 0.35) {
-                m.takeDamage(Math.max(1, Math.round(hz.dmg * rand(0.92, 1.08))), hz.x, 'skill', false, this, { knock: 2.4, step: 3 });
+                m.takeDamage(Math.max(1, Math.round(hz.dmg * rand(0.92, 1.08))), hz.x, 'skill', false, this, { knock: 2.4, step: 3, attr: 'magic' });
               }
             }
           } else if (!pNow.dead && Math.abs(pNow.x - hz.x) < hz.r && Math.abs(pNow.y - hz.y) < 70) {
@@ -836,39 +850,43 @@ const Game = {
       Sound.play('dash');
       this.shake(3);
       this.addEffect({ type: 'wave', x: p.x, y: p.y - 40, life: 0.4, maxLife: 0.4, facing: p.facing });
+      this.fxCharge(p);
       this.addFloat(p.x, p.y - 94, '돌진!', '#ff9a5a', 17);
     } else if (sk.id === 'whirl') {
       const radius = 152, cy = p.y - 34;
       this.addEffect({ type: 'whirl', x: p.x, y: cy, life: 0.55, maxLife: 0.55, color: '#ffcf6a' });
       this.addEffect({ type: 'ring', x: p.x, y: p.y - 4, life: 0.5, maxLife: 0.5 });
+      this.fxWhirl(p);
       Sound.play('skill');
       this.shake(8);
       this.addFloat(p.x, p.y - 96, '회전베기!', '#ffcf6a', 18);
       for (const m of this.monsters) {
         if (m.state === 'dead') continue;
         if (Math.hypot(m.x - p.x, (m.y - m.h / 2) - cy) <= radius + m.w * 0.3) {
-          m.takeDamage(Math.max(1, Math.round(p.atk * 2.3 * rand(0.94, 1.06))), p.x, 'skill', false, this, { knock: 3.0, step: 3 });
+          m.takeDamage(Math.max(1, Math.round(p.atk * 2.3 * rand(0.94, 1.06))), p.x, 'skill', false, this, { knock: 3.0, step: 3, attr: 'physical' });
         }
       }
     } else if (sk.id === 'rapid') {
       Sound.play('bow');
       this.addFloat(p.x, p.y - 92, '속사!', '#9ef0b8', 16);
+      this.fxRapid(p);
       for (let i = 0; i < 5; i++) {
         const delay = i * 0.07;
         this.shots.push({
           kind: 'arrow', x: p.x + p.facing * (18 + 720 * delay), y: p.y - 38 + rand(-3, 3),
           vx: p.facing * 720, vy: rand(-26, 26), dmg: p.atk * 0.85,
-          life: 1.1, delay, pierce: 0, hits: new Set(), facing: p.facing, big: false
+          life: 1.1, delay, pierce: 0, hits: new Set(), facing: p.facing, big: false, attr: 'arrow'
         });
       }
     } else if (sk.id === 'pierce') {
       Sound.play('bow');
       this.shake(4);
       this.addFloat(p.x, p.y - 94, '관통 화살!', '#ffe06a', 17);
+      this.fxPierce(p);
       this.shots.push({
         kind: 'arrow', big: true, x: p.x + p.facing * 22, y: p.y - 40,
         vx: p.facing * 980, vy: 0, dmg: p.atk * 3.0,
-        life: 1.6, delay: 0, pierce: 3, hits: new Set(), facing: p.facing
+        life: 1.6, delay: 0, pierce: 3, hits: new Set(), facing: p.facing, attr: 'arrow'
       });
       this.addEffect({ type: 'wave', x: p.x + p.facing * 26, y: p.y - 46, life: 0.36, maxLife: 0.36, facing: p.facing });
     } else if (sk.id === 'teleport') {
@@ -880,6 +898,7 @@ const Game = {
       Sound.play('teleport');
       this.addEffect({ type: 'afterimage', x: fromX, y: fromY, life: 0.45, maxLife: 0.45, facing: p.facing });
       this.addEffect({ type: 'afterimage', x: p.x, y: p.y, life: 0.3, maxLife: 0.3, facing: p.facing });
+      this.fxTeleport(fromX, fromY, p);
       this.addSparkle(fromX, fromY - 40, '#bff2ff', 12);
       this.addSparkle(p.x, p.y - 40, '#bff2ff', 14);
       this.addFloat(p.x, p.y - 96, '텔레포트!', '#bff2ff', 16);
@@ -887,6 +906,7 @@ const Game = {
       const tx = clamp(p.x + p.facing * 190, 40, map.width - 40);
       this.addEffect({ type: 'ring', x: p.x + p.facing * 40, y: p.y - 40, life: 0.35, maxLife: 0.35 });
       this.spawnZone({ x: tx, y: p.y, r: 96, dmg: p.atk * 3.0, delay: 0.45, magic: true, owner: 'player' });
+      this.fxElemental(p, tx);
       Sound.play('magic');
       this.addFloat(tx, p.y - 110, '원소 마법!', '#c8a8ff', 17);
     }
@@ -894,6 +914,134 @@ const Game = {
     return true;
   }
 ,
+  /* ============================================================
+     1단계(고도화) — 스킬 이펙트 다층 연출
+       · 전사 돌진: 잔상 트레일 4겹 + 전방 충격파
+       · 전사 회전베기: 다층 검기 아크 + 금빛/주황 스파크
+       · 궁수 속사: 발사구 바람 소용돌이 + 다발 화살 잔상
+       · 궁수 관통 화살: 빛줄기 빔 + 다중 충격 링
+       · 마법사 텔레포트: 출발/도착 균열 룬 + 보라 잔상
+       · 마법사 원소 마법: 시전/타격 마법진 + 빛기둥 + 파편
+     ============================================================ */
+  fxCharge(p) {
+    const d = p.facing, y = p.y;
+    /* 캐릭터 잔상 트레일 4겹 */
+    for (let i = 0; i < 4; i++) {
+      this.addEffect({
+        type: 'dashTrail', x: p.x - d * (8 + i * 27), y,
+        life: 0.34 - i * 0.03, maxLife: 0.34, facing: d, layer: i,
+        color: i === 0 ? '#fff2c8' : '#ffb46a', delay: i * 0.03
+      });
+    }
+    /* 전방 충격파 */
+    this.addEffect({ type: 'shockRing', x: p.x + d * 42, y: y - 34, life: 0.32, maxLife: 0.32, r: 26, color: '#ffd9a0' });
+    this.addEffect({ type: 'shockRing', x: p.x + d * 74, y: y - 34, life: 0.38, maxLife: 0.38, r: 36, color: '#ff9a5a', delay: 0.05 });
+    this.addEffect({ type: 'beam', x: p.x + d * 20, y: y - 34, len: 108, facing: d, life: 0.22, maxLife: 0.22, color: '#ffd9a0' });
+    for (let i = 0; i < 9; i++) {
+      const ang = -0.5 + i * 0.13;
+      this.addEffect({
+        type: 'spark', x: p.x + d * 26, y: y - 34 + rand(-8, 8),
+        vx: d * rand(140, 260) * Math.cos(ang), vy: rand(-130, 50),
+        life: rand(0.22, 0.36), maxLife: 0.36, color: i % 3 ? '#ffcf6a' : '#fff6d8', len: 9
+      });
+    }
+    for (let i = 0; i < 5; i++) {
+      this.addEffect({ type: 'dust', x: p.x + rand(-10, 10), y: y - 2, life: 0.42, maxLife: 0.42, vx: -d * rand(30, 90), vy: rand(-50, -10) });
+    }
+  },
+  fxWhirl(p) {
+    const cy = p.y - 34;
+    /* 다층 검기 아크 3겹 */
+    for (let i = 0; i < 3; i++) {
+      this.addEffect({
+        type: 'bladeArc', x: p.x, y: cy, life: 0.5, maxLife: 0.5,
+        r: 76 + i * 26, color: ['#fff8e0', '#ffcf6a', '#ff9a5a'][i], sweep: 2.4 - i * 0.2, delay: i * 0.055
+      });
+    }
+    /* 금빛/주황 스파크 16방사 */
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      this.addEffect({
+        type: 'spark', x: p.x + Math.cos(a) * 30, y: cy + Math.sin(a) * 18,
+        vx: Math.cos(a) * rand(130, 260), vy: Math.sin(a) * rand(60, 140) - 30,
+        life: rand(0.24, 0.42), maxLife: 0.42, color: i % 3 === 0 ? '#fff2b0' : (i % 3 === 1 ? '#ffcf6a' : '#ff9a5a'), len: 10
+      });
+    }
+    this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 6, life: 0.5, maxLife: 0.5, r: 62, color: '#ffcf6a' });
+    this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 6, life: 0.54, maxLife: 0.54, r: 98, color: '#ff9a5a', delay: 0.07 });
+    this.addImpact(p.x, p.y, 'physical', true);
+  },
+  fxRapid(p) {
+    const mx = p.x + p.facing * 26, my = p.y - 38;
+    this.addEffect({ type: 'windSpiral', x: mx, y: my, life: 0.52, maxLife: 0.52, facing: p.facing });
+    this.addEffect({ type: 'shockRing', x: mx, y: my, life: 0.24, maxLife: 0.24, r: 14, color: '#c8ffe8', thin: true });
+    /* 5발 순서대로 다발 화살 잔상 */
+    for (let i = 0; i < 5; i++) {
+      this.addEffect({
+        type: 'arrowStreak', x: mx + p.facing * (i * 4), y: my + rand(-4, 4), facing: p.facing,
+        life: 0.34, maxLife: 0.34, delay: i * 0.07, color: '#bfffe0'
+      });
+    }
+    for (let i = 0; i < 6; i++) {
+      this.addEffect({
+        type: 'spark', x: mx, y: my + rand(-6, 6),
+        vx: p.facing * rand(150, 300), vy: rand(-70, 70),
+        life: rand(0.18, 0.3), maxLife: 0.3, color: i % 2 ? '#ffffff' : '#a8ffd2', len: 8
+      });
+    }
+  },
+  fxPierce(p) {
+    const mx = p.x + p.facing * 24, my = p.y - 40;
+    this.addEffect({ type: 'beam', x: mx, y: my, len: 470, facing: p.facing, life: 0.4, maxLife: 0.4, color: '#ffe9a0', big: true });
+    for (let i = 0; i < 3; i++) {
+      this.addEffect({
+        type: 'shockRing', x: mx + p.facing * (90 + i * 130), y: my,
+        life: 0.42, maxLife: 0.42, r: 22 + i * 8, color: i === 0 ? '#fff6d8' : '#ffe06a', delay: i * 0.045
+      });
+    }
+    for (let i = 0; i < 8; i++) {
+      this.addEffect({
+        type: 'spark', x: mx, y: my + rand(-8, 8),
+        vx: p.facing * rand(180, 340), vy: rand(-90, 90),
+        life: rand(0.2, 0.34), maxLife: 0.34, color: i % 2 ? '#fffbe6' : '#ffe06a', len: 10
+      });
+    }
+  },
+  fxTeleport(fromX, fromY, p) {
+    /* 이동 경로의 보라 잔상 3겹 */
+    for (let i = 1; i <= 3; i++) {
+      this.addEffect({
+        type: 'dashTrail', x: fromX + (p.x - fromX) * (i / 4), y: fromY,
+        life: 0.36, maxLife: 0.36, facing: p.facing, layer: 2 - i,
+        color: '#c8a8ff', delay: i * 0.035
+      });
+    }
+    /* 출발/도착 공간 균열 룬 */
+    this.addEffect({ type: 'rift', x: fromX, y: fromY - 36, life: 0.5, maxLife: 0.5, color: '#bff2ff', spin: 0.4 });
+    this.addEffect({ type: 'rift', x: p.x, y: p.y - 36, life: 0.56, maxLife: 0.56, color: '#c8a8ff', delay: 0.05, spin: 1.1 });
+    for (let i = 0; i < 10; i++) {
+      this.addEffect({
+        type: 'spark', x: p.x + rand(-14, 14), y: p.y - 50 + rand(-20, 20),
+        vx: rand(-60, 60), vy: rand(-160, -40),
+        life: rand(0.3, 0.5), maxLife: 0.5, color: i % 2 ? '#e8ffff' : '#c8a8ff', len: 7
+      });
+    }
+  },
+  fxElemental(p, tx) {
+    /* 시전 위치 + 타격 위치 회전 마법진 */
+    this.addEffect({ type: 'magicCircle', x: p.x, y: p.y - 6, life: 0.42, maxLife: 0.42, r: 40, color: '#c8a8ff' });
+    this.addEffect({ type: 'magicCircle', x: tx, y: p.y - 6, life: 0.9, maxLife: 0.9, r: 66, color: '#bff2ff', delay: 0.05, spin: 0.6 });
+    /* 시전 → 타격으로 흐르는 마법 파편 */
+    for (let i = 0; i < 10; i++) {
+      const t2 = i / 9;
+      this.addEffect({
+        type: 'spark', x: p.x + (tx - p.x) * t2, y: p.y - 42 - Math.sin(t2 * Math.PI) * 26,
+        vx: (tx - p.x) * 2.2, vy: rand(-40, 20),
+        life: 0.32 + t2 * 0.22, maxLife: 0.54,
+        color: i % 3 ? '#c8a8ff' : '#bff2ff', len: 8, delay: t2 * 0.18
+      });
+    }
+  },
   /* 별빛 탄막 같은 적 투사체 */
   spawnBolt(o) {
     this.hazards.push({
@@ -937,12 +1085,12 @@ const Game = {
           const bigMultiplier = basicShot && s.big ? 1.5 : 1;
           const dmg = Math.max(1, Math.round(s.dmg * variance * bigMultiplier));
           m.takeDamage(dmg, s.x, basicShot ? 'basic' : 'skill', crit, this,
-            { knock: step === 3 ? 2.2 : step === 2 ? 1.25 : 1, step });
+            { knock: step === 3 ? 2.2 : step === 2 ? 1.25 : 1, step, attr: s.attr || (s.kind === 'bolt' ? 'magic' : 'arrow') });
           if (s.kind === 'bolt') {
             this.addEffect({ type: 'magicburst', x: m.x, y: m.y - m.h / 2, life: 0.42, maxLife: 0.42, big: !!s.big });
             Sound.play('magic');
           } else {
-            this.addHitSpark(m.x, m.y - m.h / 2, !!s.big);
+            this.addHitSpark(m.x, m.y - m.h / 2, !!s.big, s.attr || 'arrow');
             Sound.play('arrow');
           }
           if (basicShot) this.hitStopFx(crit ? 45 : s.big ? 40 : 26, crit ? 7 : s.big ? 6 : 2.6, crit);
@@ -1110,13 +1258,14 @@ const Game = {
     const radius = lv >= 2 ? 240 : 186;
     const cy = p.y - 36;
     this.addEffect({ type: 'melody', x: p.x, y: cy, life: 0.9, maxLife: 0.9, radius, color: lv >= 2 ? '#ffe06a' : '#ffd9a0' });
+    /* 떠오르는 음표 — 세 번째마다 겹음표(♫)로 리듬을 만든다 */
     const noteCols = ['#ffe06a', '#ffb45a', '#8fd8ff', '#c8a8ff'];
     for (let i = 0; i < (lv >= 2 ? 14 : 9); i++) {
       this.addEffect({
         type: 'note', x: p.x + rand(-24, 24), y: p.y - 40 - rand(0, 14),
         life: rand(0.8, 1.3), maxLife: 1.3,
         vx: rand(-70, 70), vy: rand(-95, -40),
-        color: noteCols[i % noteCols.length], note: i
+        color: noteCols[i % noteCols.length], note: i, double: i % 3 === 1
       });
     }
     let hitAny = false;
@@ -1125,14 +1274,19 @@ const Game = {
       const d = Math.hypot(m.x - p.x, (m.y - m.h / 2) - cy);
       if (d <= radius) {
         const dmg = Math.max(1, Math.round(p.atk * (lv >= 2 ? 1.75 : 1.25) * rand(0.9, 1.1)));
-        m.takeDamage(dmg, p.x, 'skill', false, this, { knock: lv >= 2 ? 2.6 : 1.9, step: 2 });
+        m.takeDamage(dmg, p.x, 'skill', false, this, { knock: lv >= 2 ? 2.6 : 1.9, step: 2, attr: 'melody' });
         if (!m.isBoss) m.hurtTimer = Math.max(m.hurtTimer, 0.5);
+        /* 공격 연출 분리 — 맞은 적 위치의 금빛 음파 링 + 음표 섬광 */
+        this.addEffect({ type: 'shockRing', x: m.x, y: m.y - m.h / 2, life: 0.4, maxLife: 0.4, r: 20, color: '#ffe06a', thin: true });
+        this.addEffect({ type: 'note', x: m.x + rand(-8, 8), y: m.y - m.h * 0.7, life: 0.7, maxLife: 0.7, vx: rand(-40, 40), vy: -70, color: '#ffe06a', note: 2, double: false });
         hitAny = true;
       }
     }
     const heal = Math.round(p.maxHp * (lv >= 2 ? 0.16 : 0.1));
     const before = p.hp;
     p.hp = Math.min(p.maxHp, p.hp + heal);
+    /* 회복 연출 분리 — 발밑에서 올라오는 연둣빛 치유 파동 + 회복 십자 */
+    this.addEffect({ type: 'healWave', x: p.x, y: p.y - 6, life: 0.95, maxLife: 0.95, color: '#a8ffc8' });
     this.addFloat(p.x, p.y - 100, `+${Math.round(p.hp - before)} HP`, '#7ef29a', 14);
     if (hitAny) this.shake(4);
     this.addSparkle(p.x, p.y - 40, '#ffe9a6', 12);
@@ -1621,8 +1775,32 @@ const Game = {
   addFloat(x, y, text, color, size) {
     this.addEffect({ type: 'float', x, y, text, color, size, life: 0.95, maxLife: 0.95 });
   },
-  addHitSpark(x, y, big) {
-    this.addEffect({ type: 'hit', x, y, life: 0.28, maxLife: 0.28, big });
+  addHitSpark(x, y, big, attr) {
+    const kind = attr || 'physical';
+    this.addEffect({ type: 'hit', x, y, life: 0.28, maxLife: 0.28, big, attr: kind });
+    /* 짧게 겹치는 백색/속성 충격 링 */
+    const ringCol = kind === 'magic' ? '#e4ccff' : kind === 'arrow' ? '#c8ffe8' : kind === 'melody' ? '#fff2c0' : '#ffe7b0';
+    this.addEffect({ type: 'shockRing', x, y, life: 0.24, maxLife: 0.24, r: big ? 24 : 15, color: ringCol, thin: true });
+  },
+  /* 강한 착지·스킬 적중 — 속성 스파크 + 발밑 먼지 */
+  addImpact(x, y, attr, big) {
+    const kind = attr || 'physical';
+    const cols = kind === 'magic' ? ['#d8b4ff', '#ffffff', '#b77aff'] : kind === 'arrow' ? ['#a8ffd2', '#ffffff', '#8ef2c0'] : ['#ffe9a8', '#fff6d8', '#ffd98a'];
+    const n = big ? 8 : 5;
+    for (let i = 0; i < n; i++) {
+      this.addEffect({
+        type: 'spark', x: x + rand(-8, 8), y: y - rand(2, 16),
+        vx: rand(-150, 150), vy: rand(-180, -40),
+        life: rand(0.22, 0.4), maxLife: 0.4, color: cols[i % cols.length], len: 8, big
+      });
+    }
+    for (let i = 0; i < (big ? 5 : 3); i++) {
+      this.addEffect({
+        type: 'dust', x: x + rand(-12, 12), y: y - 3,
+        life: rand(0.32, 0.5), maxLife: 0.5,
+        vx: rand(-70, 70), vy: rand(-45, -8)
+      });
+    }
   },
   addSlashSpark(x, y, kind, step) {
     if (Math.random() < 0.6) this.addEffect({ type: 'hit', x: x + rand(-16, 16), y: y + rand(-12, 12), life: 0.2, maxLife: 0.2, big: kind === 'skill' || step === 3 });
@@ -1673,9 +1851,12 @@ const Game = {
   updateEffects(dt) {
     for (let i = this.effects.length - 1; i >= 0; i--) {
       const e = this.effects[i];
+      /* 지연 연출 — 앞선 겹이 퍼진 뒤에 나타난다 */
+      if (e.delay > 0) { e.delay -= dt; if (e.delay > 0) continue; }
       e.life -= dt;
       if (e.type === 'dust') { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 220 * dt; }
       if (e.type === 'sparkle') { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 180 * dt; }
+      if (e.type === 'spark') { e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= 0.94; e.vy += 90 * dt; }
       if (e.type === 'damage') { e.y -= 26 * dt; e.x += e.vx * dt; }
       if (e.type === 'note') { e.x += e.vx * dt; e.y += e.vy * dt; e.vy *= 0.985; e.vx *= 0.99; }
       if (e.type === 'confetti') { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 190 * dt; }

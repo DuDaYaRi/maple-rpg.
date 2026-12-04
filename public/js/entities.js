@@ -1512,7 +1512,7 @@ class Player {
       game.shots.push({
         kind: 'arrow', attackKind: 'basic', x: this.x + this.facing * 22, y: this.y - 40,
         vx: this.facing * 860, vy: 0, life: 0.55, pierce: 0, hits: new Set(), facing: this.facing,
-        step, dmg: this.atk * COMBO_MULT[step - 1] * 0.9, critChance: this.critChance, big: step === 3
+        step, dmg: this.atk * COMBO_MULT[step - 1] * 0.9, critChance: this.critChance, big: step === 3, attr: 'arrow'
       });
       Sound.play('bow');
       return;
@@ -1521,7 +1521,7 @@ class Player {
       game.shots.push({
         kind: 'bolt', attackKind: 'basic', x: this.x + this.facing * 24, y: this.y - 44,
         vx: this.facing * 620, vy: 0, life: 0.85, hits: new Set(), facing: this.facing,
-        step, dmg: this.atk * COMBO_MULT[step - 1] * 1.05, critChance: this.critChance, big: step === 3
+        step, dmg: this.atk * COMBO_MULT[step - 1] * 1.05, critChance: this.critChance, big: step === 3, attr: 'magic'
       });
       Sound.play('magic');
       return;
@@ -2288,7 +2288,11 @@ class Monster {
     }
     game.addDamage(this.x, this.y - this.h - 14, dmg, crit,
       crit ? '#ffd84a' : (step === 3 ? '#ffe36a' : '#ff9a1e'));
-    game.addHitSpark(this.x, this.y - this.h / 2, kind === 'skill' || step === 3);
+    const attr = opts.attr || 'physical';
+    game.addHitSpark(this.x, this.y - this.h / 2, kind === 'skill' || step === 3, attr);
+    if ((kind === 'skill' || step === 3) && typeof game.addImpact === 'function') {
+      game.addImpact(this.x, this.y, attr, kind === 'skill' || step === 3);
+    }
     if (crit) {
       game.addEffect({ type: 'critburst', x: this.x, y: this.y - this.h / 2, life: 0.46, maxLife: 0.46, big: true });
       game.critFlash = Math.max(game.critFlash || 0, 0.14);
@@ -2503,6 +2507,20 @@ class Pet {
       type: 'bark', x: this.x + this.facing * 8, y: this.y - Art.petBarkLift(),
       life: 0.52, maxLife: 0.52, facing: this.facing
     });
+    /* 메아리 — 한 박자 늦게 퍼지는 2차 음파 링 */
+    game.addEffect({
+      type: 'bark', x: this.x + this.facing * 8, y: this.y - Art.petBarkLift(),
+      life: 0.44, maxLife: 0.44, facing: this.facing, delay: 0.09, echo: true
+    });
+    /* 음파 스파크 */
+    for (let i = 0; i < 8; i++) {
+      const ang = -0.8 + i * 0.23;
+      game.addEffect({
+        type: 'spark', x: this.x + this.facing * 10, y: this.y - Art.petBarkLift(),
+        vx: this.facing * Math.cos(ang) * rand(80, 190), vy: Math.sin(ang) * rand(60, 150),
+        life: rand(0.22, 0.4), maxLife: 0.4, color: i % 2 ? '#fffbe6' : '#ffd06a', len: 7
+      });
+    }
     const radius = 158;
     const cy = this.y - 15;
     let hitAny = false;
@@ -2511,8 +2529,12 @@ class Pet {
       const d = Math.hypot(m.x - this.x, (m.y - m.h / 2) - cy);
       if (d <= radius) {
         const dmg = Math.max(1, Math.round(p.atk * 0.55));
-        m.takeDamage(dmg, this.x, 'basic', false, game, { knock: 2.8, step: 1 });
+        m.takeDamage(dmg, this.x, 'basic', false, game, { knock: 2.8, step: 1, attr: 'physical' });
         if (!m.isBoss) m.vy = Math.min(m.vy, -150);
+        if (typeof game.addEffect === 'function') {
+          /* 맞은 적 위의 작은 별 반짝임 */
+          game.addEffect({ type: 'shockRing', x: m.x, y: m.y - m.h / 2, life: 0.32, maxLife: 0.32, r: 16, color: '#ffe06a', thin: true });
+        }
         hitAny = true;
       }
     }
