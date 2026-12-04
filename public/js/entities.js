@@ -1654,7 +1654,7 @@ class Player {
       kind: b.kind, value: b.value, time: Math.round(b.time * 10) / 10, max: b.max, name: b.name, color: b.color
     }));
     return {
-      v: 8, level: this.level, exp: this.exp, str: this.str, dex: this.dex,
+      v: (typeof Save !== 'undefined' ? Save.VERSION : 9), level: this.level, exp: this.exp, str: this.str, dex: this.dex,
       ap: this.ap, hpBonus: this.hpBonus, meso: this.meso, potions: this.potions,
       inv: this.inv, equip: this.equip, mats: this.mats, foods: this.foods, buffs,
       story: this.story, quests: this.quests,

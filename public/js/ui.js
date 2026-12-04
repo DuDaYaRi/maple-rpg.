@@ -120,6 +120,7 @@ const UI = {
           <div class="row"><span>공격력</span><b id="st-atk">18</b></div>
           <div class="row equip-row"><span>장비 보너스</span><b id="st-eq">없음</b></div>
           <div class="row"><span>직업 보너스</span><b id="st-jobbonus">-</b></div>
+          <div class="row"><span>칭호</span><b id="st-title">-</b></div>
           <div class="row"><span>도감 보너스</span><b id="st-dexbonus">-</b></div>
           <div class="divider"></div>
           <div class="row ap-row"><span>남은 AP</span><b id="st-ap" class="ap">0</b></div>
@@ -372,6 +373,7 @@ const UI = {
     set('st-eq', bonus.length ? bonus.join(' · ') : '없음');
     set('st-job', `${p.jobName} · 유준`);
     set('st-jobbonus', p.jobData ? p.jobData.bonusText : `Lv.${JOB_LEVEL}부터 전직 가능`);
+    set('st-title', (p.story && p.story.title) ? p.story.title : '-');
     const dexB = p.dexBonusTotal();
     set('st-dexbonus', dexB ? `${dexB} (${p.dexTotal()}종)` : '없음');
     set('st-ap', p.ap);
@@ -704,7 +706,13 @@ const UI = {
     this.closePanel();
     this.panel = 'campfire';
     this.game.paused = true;
-    this.beginDialog(this.campfirePages(), () => this.renderCampfire());
+    const pages = this.campfirePages();
+    /* 2단계 — 제6장: 모닥불에서도 할아버지의 기억 한 조각 */
+    if (typeof Story !== 'undefined' && Story.ch6Memory) {
+      const mem = Story.ch6Memory('campfire');
+      if (mem && pages) pages.push({ kind: 'story', text: `"${mem}"` });
+    }
+    this.beginDialog(pages, () => this.renderCampfire());
     this.renderCampfire();
     this.fireEl.classList.add('show');
     Sound.play('campfire');
@@ -734,6 +742,11 @@ const UI = {
       return `<span class="fire-piece${own ? ' own' : ''}" style="--pc:${meta.color}">
         ${own ? '♪' : '·'} ${meta.short}</span>`;
     }).join('');
+    const canFinale6 = typeof Story !== 'undefined' && Story.canFinale6 && Story.canFinale6();
+    const playLabel = s.ch === 6 ? (s.ch6Complete ? '멜로디 연주' : (canFinale6 ? '마지막 선율' : '멜로디 연주')) : (canFinale ? '합주 열기' : '멜로디 연주');
+    const playSub = s.ch === 6 && !s.ch6Complete
+      ? (canFinale6 ? '남은 악보를 완성합니다' : `할아버지의 기억 ${Story.memoryCount()}/3`)
+      : (canFinale ? '세 조각으로 마을의 합주' : `모은 조각 ${pieceIds.length}개`);
     const townLv = Town.level(p);
     const townStage = TOWN_UPGRADES[townLv];
     const townNext = Town.next(p);
@@ -744,21 +757,32 @@ const UI = {
            <button data-town-upgrade="1"${Town.canUpgrade(p) ? '' : ' disabled'}>업그레이드</button>`
         : '<span class="town-max">MAX</span>'}
     </section>`;
+    /* 2단계 — 이야기 다시보기 (프롤로그~제6장) */
+    const replayHtml = `<section class="fire-replay">
+      <div class="town-upgrade-head"><small>이야기 다시보기</small><b>컷신 감상</b></div>
+      <div class="replay-grid">
+        ${(typeof Cutscene !== 'undefined' ? Cutscene.replayList(s) : []).map(it =>
+          `<button data-replay="${it.id}"${it.unlocked ? '' : ' disabled'}>
+            <b>${it.label.name}</b><span>${it.label.sub}</span>
+          </button>`).join('')}
+      </div>
+    </section>`;
 
     body.innerHTML = `
       ${this.dialogSayHtml('say fire-say')}
       ${this.dialogHintHtml()}
       <div class="fire-status">
         <b>제${ch.n}장 · ${ch.title}</b>
-        <span>${s.ch5Complete ? '뱃노래 완료 · 자유 플레이' : s.ch === 5 && s.ending ? '제5장 진행 중' : s.ending ? '합주 완료 · 자유 플레이' : ch.where}</span>
+        <span>${s.ch === 6 ? (s.ch6Complete ? '남은 악보 완성 · 자유 플레이' : '제6장 진행 중') : s.ch5Complete ? '뱃노래 완료 · 자유 플레이' : s.ch === 5 && s.ending ? '제5장 진행 중' : s.ending ? '합주 완료 · 자유 플레이' : ch.where}</span>
       </div>
       <ul class="fire-goals">${goalsHtml}</ul>
       <div class="fire-pieces">${pieceHtml}</div>
       <div class="fire-btns">
         <button data-fire="rest"><b>휴식</b><span>HP · MP 회복</span></button>
-        <button data-fire="play"${pieceIds.length ? '' : ' disabled'}><b>${canFinale ? '합주 열기' : '멜로디 연주'}</b><span>${canFinale ? '세 조각으로 마을의 합주' : `모은 조각 ${pieceIds.length}개`}</span></button>
+        <button data-fire="play"${pieceIds.length ? '' : ' disabled'}><b>${playLabel}</b><span>${playSub}</span></button>
       </div>
       ${townHtml}
+      ${replayHtml}
       <p class="tip">모닥불 가까이에서 <b>↑</b> 또는 클릭으로 언제든 불을 지필 수 있습니다. 휴식하면 HP·MP가 모두 회복됩니다.</p>`;
 
     body.querySelectorAll('[data-fire]').forEach(btn => {
@@ -769,6 +793,10 @@ const UI = {
       if (!btn.addEventListener) return;
       btn.addEventListener('click', () => this.fireAction('upgrade'));
     });
+    body.querySelectorAll('[data-replay]').forEach(btn => {
+      if (!btn.addEventListener || btn.disabled) return;
+      btn.addEventListener('click', () => this.startReplay(btn.dataset.replay));
+    });
     this.bindDialogNext(body);
   },
 
@@ -777,6 +805,17 @@ const UI = {
     if (typeof Story === 'undefined') return null;
     const s = this.game.player.story;
     const ch = Story.chapter();
+    if (s.ch === 6) {
+      const gs6 = Story.goals(ch, s);
+      const left6 = gs6.filter(g => !g.done).length;
+      return [
+        { kind: 'say', text: `"${Story.campfireLine()}"` },
+        { kind: 'say', text: `제6장 · ${ch.title} — ${s.ch6Complete ? '남은 악보 완성 · 자유 플레이' : '수호 단풍나무 아래'}` },
+        { kind: 'say', text: left6
+          ? `아직 남은 목표가 ${left6}개 있습니다. 할아버지의 기억은 마리·덕팔·모닥불에 있습니다.`
+          : '마지막 소절을 채울 준비가 되었습니다. 불꽃이 천천히 흔들립니다.' }
+      ];
+    }
     if (s.ch === 5 && s.ch5Complete && !s.ch5AfterwordSeen) {
       return [
         { kind: 'say', text: `"${ch.afterword}"` },
@@ -842,6 +881,24 @@ const UI = {
         return;
       }
       const s = p.story;
+      /* 2단계 — 제6장: 마지막 선율 완성 */
+      if (s.ch === 6 && !s.ch6Complete) {
+        if (!s.scoreFound) {
+          this.toast('수호 단풍나무 아래에서 오래된 악보를 먼저 찾아보세요', '#ffd9a0');
+          Sound.play('deny');
+          return;
+        }
+        if (Story.canFinale6()) {
+          Story.finale6();
+          this.closePanel();
+          return;
+        }
+        Story.playAtCampfire();
+        this.toast(`할아버지의 기억 ${Story.memoryCount()}/3 — 마리·덕팔·모닥불을 둘러보세요`, '#ffe9a6');
+        this.game.saveGame();
+        this.renderCampfire();
+        return;
+      }
       if (s.ch === 4 && !s.ending && Story.pieceCount() >= 3) {
         Story.finale();
         this.closePanel();
@@ -858,6 +915,20 @@ const UI = {
       this.game.saveGame();
       this.renderCampfire();
     }
+  },
+
+  /* 2단계 — 이야기 다시보기: 모닥불 창에서 컷신을 다시 재생 */
+  startReplay(id) {
+    if (typeof Cutscene === 'undefined') return false;
+    const s = this.game.player.story;
+    if (!Cutscene.unlocked(id, s)) {
+      this.toast('아직 열리지 않은 이야기입니다', '#ffd9a0');
+      Sound.play('deny');
+      return false;
+    }
+    this.closePanel();
+    const after = id === 'ch6' ? () => { if (typeof Story !== 'undefined') Story.startCh6(); } : null;
+    return Cutscene.play(id, { after });
   },
 
   /* ---------------- NPC 창 ---------------- */
@@ -961,6 +1032,11 @@ const UI = {
     const storyLine = (typeof Story !== 'undefined') ? Story.npcLine(npc.id) : '';
     const pages = [];
     if (storyLine) pages.push({ kind: 'story', text: `"${storyLine}"` });
+    /* 2단계 — 제6장: 마리·덕팔에게서 할아버지의 기억을 하나씩 회수 */
+    if (typeof Story !== 'undefined' && Story.ch6Memory) {
+      const mem = Story.ch6Memory(npc.id === 'shop' ? 'shop' : 'healer');
+      if (mem) pages.push({ kind: 'story', text: `"${mem}"` });
+    }
     if (npc.type === 'shop') {
       pages.push({ kind: 'say', text: '"장부는 내가 맡지. 포션은 넉넉히 챙겨 가게."' });
       pages.push({ kind: 'say', text: '"값은 정직하게, 물건은 확실하게. 그게 장사의 도리라네."' });
@@ -1090,7 +1166,9 @@ const UI = {
       : '';
     const sayHtml = this.dialogSayHtml('say');
     const footHtml = this.dialogHintHtml();
-    const portrait = isShop ? 'portrait-deokpal' : 'portrait-mari';
+    const basePortrait = isShop ? 'portrait-deokpal' : 'portrait-mari';
+    const mood = (typeof Story !== 'undefined' && Story.npcExpression) ? Story.npcExpression(npc.id) : 'base';
+    const portrait = (!mood || mood === 'base') ? basePortrait : basePortrait + '-' + mood;
     const name = isShop ? '상인 덕팔' : '힐러 마리';
 
     const shopContent = this.shopTab === 'sell'
@@ -1998,9 +2076,11 @@ const UI = {
     ctx.lineWidth = 1.6;
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 
-    const title = s.ch === 5
-      ? (s.ch5Complete ? '뱃노래 완료 · 자유 플레이' : `제5장 · ${ch.title}`)
-      : s.ending ? '합주 완료 · 자유 플레이' : `제${ch.n}장 · ${ch.title}`;
+    const title = s.ch === 6
+      ? (s.ch6Complete ? '남은 악보 완성 · 자유 플레이' : `제6장 · ${ch.title}`)
+      : s.ch === 5
+        ? (s.ch5Complete ? '뱃노래 완료 · 자유 플레이' : `제5장 · ${ch.title}`)
+        : s.ending ? '합주 완료 · 자유 플레이' : `제${ch.n}장 · ${ch.title}`;
     ctx.textAlign = 'left';
     ctx.font = `bold 11px ${FONT}`;
     ctx.fillStyle = '#ffe9b8';
@@ -2008,7 +2088,8 @@ const UI = {
     ctx.textAlign = 'right';
     ctx.font = `10px ${NUM_FONT}`;
     ctx.fillStyle = 'rgba(255,233,184,0.55)';
-    ctx.fillText(s.ch === 5 && !s.ch5Complete ? 'CH 5/5' : s.ending ? 'STORY' : `CH ${ch.n}/5`, x + w - 9, y + 15);
+    const chapterMark = s.ch === 6 ? (s.ch6Complete ? 'STORY' : `CH 6/6`) : s.ch === 5 && !s.ch5Complete ? 'CH 5/6' : s.ending ? 'STORY' : `CH ${ch.n}/6`;
+    ctx.fillText(chapterMark, x + w - 9, y + 15);
 
     let gy = y + 34;
     ctx.textAlign = 'left';

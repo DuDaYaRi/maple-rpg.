@@ -19,6 +19,7 @@ const Game = {
   melodyCdMax: 9.5,
   storyBanner: null,
   storyBannerNext: null,
+  prologuePending: false,
   finaleT: 0,
   finaleAcc: 0,
   finaleStage: 0,
@@ -58,6 +59,11 @@ const Game = {
 
     Input.init();
     Art.preload();
+    /* 2단계 — 컷신 자동 재생은 실제 브라우저(네이티브 Image)에서만 켠다.
+       헤드리스 스모크 테스트의 가짜 Image로는 켜지지 않아 월드 진행을 방해하지 않는다. */
+    if (typeof Cutscene !== 'undefined' && typeof Image !== 'undefined' && /\[native code\]/.test(String(Image))) {
+      Cutscene.autoStart = true;
+    }
     UI.init(this);
     /* BGM — 첫 입력/클릭 전까지는 트랙만 정해 두고 AudioContext는 열지 않는다 */
     BGM.track = this.bgmDesired();
@@ -84,6 +90,7 @@ const Game = {
     });
 
     if (!saved) {
+      this.prologuePending = true;
       UI.toast('단풍마을에 오신 것을 환영합니다!', '#ffe9a6');
       UI.toast('은동이가 함께합니다 — Q 멍! · E 기타 선율', '#ffd9a0');
     } else {
@@ -145,6 +152,21 @@ const Game = {
   update(dt) {
     /* BGM — 맵/상황 트랙 선택 · 연출 덕킹 · 스케줄링 */
     this.updateBGM(dt);
+
+    /* 2단계 — 전용 컷신이 열려 있으면 월드 대신 대사창만 진행한다 */
+    if (typeof Cutscene !== 'undefined') {
+      if (Cutscene.active) {
+        Cutscene.update(dt, this);
+        this.saveTimer += dt;
+        return;
+      }
+      Cutscene.pump(this);
+      if (Cutscene.active) {
+        Cutscene.update(dt, this);
+        this.saveTimer += dt;
+        return;
+      }
+    }
 
     /* 대화 모달(NPC · 모닥불)이 열려 있으면 Space는 '대사 넘기기' 전용.
        점프·공격 입력이 게임으로 새어 나가지 않도록 여기서 먼저 소비한다. */
@@ -254,13 +276,24 @@ const Game = {
       step = dt * (this.hitStop > 0 ? 0.04 : 0.6);
     }
 
-    /* ---------- 4단계: 모닥불 상호작용 (↑ / 클릭) ---------- */
+    /* ---------- 4단계: 모닥불 상호작용 (↑ / 클릭) — 2단계 컷신 분기 포함 ---------- */
     if (!this.transition && Input.pressed('up')) {
       const cf = this.nearCampfire();
       if (cf) {
         Input.justDown.delete('up');
         Input.down.delete('up');
-        UI.openCampfire();
+        this.tryCampfire();
+        return;
+      }
+    }
+
+    /* ---------- 2단계: 제6장 — 수호 단풍나무 아래에서 악보 찾기 ---------- */
+    if (!this.transition && Input.pressed('up') && typeof Story !== 'undefined') {
+      const gd = this.nearGuardian();
+      if (gd && Story.canFindScore()) {
+        Input.justDown.delete('up');
+        Input.down.delete('up');
+        Story.findScore();
         return;
       }
     }
@@ -473,6 +506,40 @@ const Game = {
     const cf = MAPS[p.mapId].campfire;
     if (!cf) return null;
     return (Math.abs(p.x - cf.x) < 92 && Math.abs(p.y - cf.y) < 50) ? cf : null;
+  },
+
+  /** 수호 단풍나무 — 제6장 악보 발견 지점 */
+  nearGuardian() {
+    const p = this.player;
+    if (!p || p.dead) return null;
+    const gd = MAPS[p.mapId].guardian;
+    if (!gd) return null;
+    return (Math.abs(p.x - gd.x) < 88 && Math.abs(p.y - gd.y) < 50) ? gd : null;
+  },
+
+  /* 모닥불 열기 — 1장/6장 도입 컷신을 먼저 보여 주고 대화창을 연다 */
+  tryCampfire() {
+    if (!this.nearCampfire()) return false;
+    if (typeof Story !== 'undefined' && typeof Cutscene !== 'undefined' && Cutscene.autoStart) {
+      const scene = Story.beginCampfireCutscene();
+      if (scene) {
+        const after = scene === 'ch6'
+          ? () => { Story.startCh6(); UI.openCampfire(); }
+          : () => { UI.openCampfire(); };
+        Cutscene.play(scene, { after });
+        return true;
+      }
+    }
+    UI.openCampfire();
+    return true;
+  },
+
+  /* 첫 입력에서 프롤로그 컷신을 연다 (새 게임 한정) */
+  tryPrologue() {
+    if (!this.prologuePending || !this.player) return false;
+    this.prologuePending = false;
+    if (typeof Cutscene === 'undefined') return false;
+    return Cutscene.play('prologue');
   },
 
   nearQuestBoard() {
@@ -1242,25 +1309,27 @@ const Game = {
       Sound.play('deny');
       return false;
     }
-    const lv = (p.story && p.story.guitar >= 2) ? 2 : 1;
-    const cost = lv >= 2 ? 16 : 20;
+    const glv = (p.story && p.story.guitar) || 1;
+    const lv = glv >= 3 ? 3 : glv >= 2 ? 2 : 1;
+    const cost = lv >= 3 ? 14 : lv >= 2 ? 16 : 20;
     if (p.mp < cost) {
       UI.toast('MP가 부족합니다', '#8fc4ff');
       Sound.play('deny');
       return false;
     }
     p.mp -= cost;
-    this.melodyCd = lv >= 2 ? 7.5 : 9.5;
-    this.melodyCdMax = lv >= 2 ? 7.5 : 9.5;
+    this.melodyCd = lv >= 3 ? 6.0 : lv >= 2 ? 7.5 : 9.5;
+    this.melodyCdMax = this.melodyCd;
     p.guitarTimer = 1.0;
-    Sound.play(lv >= 2 ? 'guitar2' : 'guitar');
+    Sound.play(lv >= 3 ? 'guitar3' : lv >= 2 ? 'guitar2' : 'guitar');
 
-    const radius = lv >= 2 ? 240 : 186;
+    const radius = lv >= 3 ? 286 : lv >= 2 ? 240 : 186;
     const cy = p.y - 36;
-    this.addEffect({ type: 'melody', x: p.x, y: cy, life: 0.9, maxLife: 0.9, radius, color: lv >= 2 ? '#ffe06a' : '#ffd9a0' });
+    const melodyColor = lv >= 3 ? '#ffb45a' : lv >= 2 ? '#ffe06a' : '#ffd9a0';
+    this.addEffect({ type: 'melody', x: p.x, y: cy, life: 0.9, maxLife: 0.9, radius, color: melodyColor });
     /* 떠오르는 음표 — 세 번째마다 겹음표(♫)로 리듬을 만든다 */
     const noteCols = ['#ffe06a', '#ffb45a', '#8fd8ff', '#c8a8ff'];
-    for (let i = 0; i < (lv >= 2 ? 14 : 9); i++) {
+    for (let i = 0; i < (lv >= 3 ? 18 : lv >= 2 ? 14 : 9); i++) {
       this.addEffect({
         type: 'note', x: p.x + rand(-24, 24), y: p.y - 40 - rand(0, 14),
         life: rand(0.8, 1.3), maxLife: 1.3,
@@ -1273,7 +1342,7 @@ const Game = {
       if (m.state === 'dead') continue;
       const d = Math.hypot(m.x - p.x, (m.y - m.h / 2) - cy);
       if (d <= radius) {
-        const dmg = Math.max(1, Math.round(p.atk * (lv >= 2 ? 1.75 : 1.25) * rand(0.9, 1.1)));
+        const dmg = Math.max(1, Math.round(p.atk * (lv >= 3 ? 2.0 : lv >= 2 ? 1.75 : 1.25) * rand(0.9, 1.1)));
         m.takeDamage(dmg, p.x, 'skill', false, this, { knock: lv >= 2 ? 2.6 : 1.9, step: 2, attr: 'melody' });
         if (!m.isBoss) m.hurtTimer = Math.max(m.hurtTimer, 0.5);
         /* 공격 연출 분리 — 맞은 적 위치의 금빛 음파 링 + 음표 섬광 */
@@ -1282,7 +1351,7 @@ const Game = {
         hitAny = true;
       }
     }
-    const heal = Math.round(p.maxHp * (lv >= 2 ? 0.16 : 0.1));
+    const heal = Math.round(p.maxHp * (lv >= 3 ? 0.20 : lv >= 2 ? 0.16 : 0.10));
     const before = p.hp;
     p.hp = Math.min(p.maxHp, p.hp + heal);
     /* 회복 연출 분리 — 발밑에서 올라오는 연둣빛 치유 파동 + 회복 십자 */
@@ -1290,7 +1359,7 @@ const Game = {
     this.addFloat(p.x, p.y - 100, `+${Math.round(p.hp - before)} HP`, '#7ef29a', 14);
     if (hitAny) this.shake(4);
     this.addSparkle(p.x, p.y - 40, '#ffe9a6', 12);
-    UI.toast(lv >= 2 ? '기타 선율 · 어쿠스틱 코드 — 정령들이 잠잠해집니다' : '기타 선율 — 정령들이 잠잠해집니다', '#ffe9a6');
+    UI.toast(lv >= 3 ? '남은 악보의 선율 — 마을이 함께 울립니다' : lv >= 2 ? '기타 선율 · 어쿠스틱 코드 — 정령들이 잠잠해집니다' : '기타 선율 — 정령들이 잠잠해집니다', '#ffe9a6');
     this.saveGame();
     return true;
   },
@@ -1872,6 +1941,12 @@ const Game = {
     const rect = this.canvas.getBoundingClientRect();
     const mx = (e.clientX - rect.left) / rect.width * GAME_W;
     const my = (e.clientY - rect.top) / rect.height * GAME_H;
+    /* 2단계 — 컷신 대사창이 열려 있으면 클릭은 대사 진행/건너뛰기 전용 */
+    if (typeof Cutscene !== 'undefined' && Cutscene.active) {
+      Cutscene.onClick(mx, my);
+      return;
+    }
+    if (this.prologuePending) { this.tryPrologue(); return; }
     // HUD 버튼
     for (const r of UI.rects) {
       if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) {
@@ -1888,9 +1963,17 @@ const Game = {
     const cfHit = MAPS[this.player.mapId].campfire;
     const wxc = mx + this.camera.x;
     if (cfHit && Math.abs(wxc - cfHit.x) < 78 && my > cfHit.y - 100 && my < cfHit.y + 16) {
-      if (this.nearCampfire()) UI.openCampfire();
+      if (this.nearCampfire()) this.tryCampfire();
       else UI.toast('모닥불 가까이 가야 합니다', '#ffd9a0');
       return;
+    }
+    // 수호 단풍나무 클릭 — 제6장 악보 찾기
+    const gdHit = MAPS[this.player.mapId].guardian;
+    if (gdHit && Math.abs(wxc - gdHit.x) < 92 && my > gdHit.y - 190 && my < gdHit.y + 12) {
+      if (this.nearGuardian() && typeof Story !== 'undefined' && Story.canFindScore()) { Story.findScore(); return; }
+      if (this.nearGuardian() && typeof Story !== 'undefined' && Story.state().ch === 6) {
+        UI.toast('단풍나무가 조용히 잎을 흔듭니다', '#ffe9a6');
+      }
     }
     // 낚시터 클릭 = 낚시 시작
     const f = MAPS[this.player.mapId].fishing;
@@ -2214,6 +2297,9 @@ const Game = {
       ctx.fillRect(0, 0, GAME_W, GAME_H);
       ctx.restore();
     }
+
+    /* 2단계 — 컷신 대사창은 모든 화면 요소 위에 그린다 */
+    if (typeof Cutscene !== 'undefined') Cutscene.draw(ctx, this);
   },
 
   drawFishing(ctx, cam) {
