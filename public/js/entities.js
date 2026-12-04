@@ -1852,6 +1852,8 @@ class Monster {
   constructor(type, x, y) {
     const cfg = MONSTER_TYPES[type];
     this.id = MONSTER_UID++;
+    this.sid = null;      // 3-2단계: 같은 방 사람끼리 같은 몬스터를 가리키는 id
+    this.netRemote = false; // 남이 시뮬레이션하는 몬스터(스냅샷을 그림)
     this.type = type;
     this.cfg = cfg;
     this.name = cfg.name;
@@ -2449,11 +2451,16 @@ class Monster {
     opts = opts || {};
     /* 검수 반영 — HP 임계값에 닿으면 마지막 타격 대신 기타 선율(E)로 마무리한다 */
     if (this.isBoss && (this.state === 'calm' || this.calmReady)) return;
+    /* 3-2단계 — 남이 시뮬레이션하는 몬스터: 타격감은 내 화면에서,
+       실제 HP·처치는 그 맵을 맡은 사람이 확정한다 */
+    const ghost = !!(typeof Net !== 'undefined' && Net.active && this.netRemote);
+    if (ghost) Net.forwardHit(this, dmg, fromX, kind, crit, opts);
     const knock = opts.knock || 1;
     const step = opts.step || 1;
     this.hp -= dmg;
     if (this.isBoss && !this.calmReady && this.hp <= this.maxHp * this.calmRatio) {
-      this.enterCalm(game);
+      if (ghost) this.hp = Math.max(1, Math.ceil(this.maxHp * this.calmRatio));
+      else this.enterCalm(game);
       return;
     }
     this.state = this.isBoss ? 'walk' : 'hurt';
@@ -2480,7 +2487,8 @@ class Monster {
     }
     if (this.hp <= 0) {
       this.hp = 0;
-      this.die(game);
+      /* 유령 몬스터의 처치는 방장이 'kill'로 알려 준다 (여기서 죽이면 보상이 두 번 들어간다) */
+      if (!ghost) this.die(game);
     }
   }
 
@@ -2510,6 +2518,8 @@ class Monster {
     this.state = 'dead';
     this.deadTimer = 0;
     this.vx = 0;
+    /* 3-2단계 — 내가 맡은 맵의 몬스터라면 방 사람들에게 처치를 알린다 */
+    if (typeof Net !== 'undefined' && Net.active) Net.shareKill(this);
     if (this.isBoss) game.onBossKilled(this);
     else game.onMonsterKilled(this);
   }

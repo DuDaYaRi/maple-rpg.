@@ -79,6 +79,7 @@ const UI = {
   dexEl: null,
   questsEl: null,
   saveEl: null,
+  multiEl: null,
   pendingImport: null,
   hintAlpha: 1,
 
@@ -93,6 +94,7 @@ const UI = {
     this.dexEl = document.getElementById('dexwin');
     this.questsEl = document.getElementById('questwin');
     this.saveEl = document.getElementById('savewin');
+    this.multiEl = document.getElementById('multiwin');
     this.enhFxEl = document.getElementById('enhfx');
     this.buildStats();
     this.buildCraft();
@@ -101,6 +103,7 @@ const UI = {
     this.buildDex();
     this.buildQuests();
     this.buildSave();
+    this.buildMulti();
     document.getElementById('stage').addEventListener('mousedown', (e) => this.game.onClick(e));
     document.getElementById('stage').addEventListener('mousemove', (e) => {
       const r = this.game.canvas.getBoundingClientRect();
@@ -1639,7 +1642,7 @@ const UI = {
     this.dialogIdx = 0;
     this.dialogRerender = null;
     this.game.paused = false;
-    [this.statsEl, this.npcEl, this.craftEl, this.fireEl, this.jobEl, this.dexEl, this.questsEl, this.saveEl].forEach(el => el && el.classList.remove('show'));
+    [this.statsEl, this.npcEl, this.craftEl, this.fireEl, this.jobEl, this.dexEl, this.questsEl, this.saveEl, this.multiEl].forEach(el => el && el.classList.remove('show'));
   },
 
   /* ---------------- 토스트 ---------------- */
@@ -1873,12 +1876,16 @@ const UI = {
     this.iconButton(ctx, 888, y0 + 14, 32, 32, 'mute', g);
     this.iconButton(ctx, 924, y0 + 14, 32, 32, 'bgm', g);
 
+    // 3-2단계: 협동 멀티플레이 버튼 (HUD 바로 위 오른쪽)
+    this.coopButton(ctx, g);
+
     // 마우스 오버 툴팁
     if (this.mouse) {
       const labels = { mute: Sound.muted ? '효과음 켜기' : '효과음 끄기', bgm: BGM.muted ? 'BGM 켜기' : 'BGM 끄기', save: '저장 · 이어하기 (내보내기/불러오기)', reset: '저장 초기화', craft: '제작대 · 요리솥 (K)', dex: '수집 도감 (B)', job: '전직 · 직업 변경 (J)', food: '요리 섭취 (3)', 'potion:hp': 'HP 포션 (1)', 'potion:mp': 'MP 포션 (2)', bark: '은동이 멍! (Q)', melody: '기타 선율 (E)',
         js1: p.skillList[0] ? `${p.skillList[0].name} (R)` : '직업 스킬 (R) · 전직 필요',
         js2: p.skillList[1] ? `${p.skillList[1].name} (T)` : '직업 스킬 (T) · 전직 필요',
-        js3: p.skillList[2] ? `${p.skillList[2].name} (Y)` : `2차 전직 스킬 (Y) · Lv.${JOB2_LEVEL}` };
+        js3: p.skillList[2] ? `${p.skillList[2].name} (Y)` : `2차 전직 스킬 (Y) · Lv.${JOB2_LEVEL}`,
+        multi: '협동 멀티플레이 (M) — 친구와 같은 맵에서 함께' };
       for (const r of this.rects) {
         if (this.mouse.x >= r.x && this.mouse.x <= r.x + r.w && this.mouse.y >= r.y && this.mouse.y <= r.y + r.h) {
           const label = labels[r.action];
@@ -1901,6 +1908,196 @@ const UI = {
     }
 
     // (조작 안내는 첫 14초 오버레이에서 표시)
+  },
+
+  /* ---------------- 3-2단계: 협동 멀티플레이 버튼 ---------------- */
+  coopButton(ctx, g) {
+    const x = 718, y = HUD_Y - 32, w = 226, h = 26;
+    const net = (typeof Net !== 'undefined') ? Net : null;
+    const on = !!(net && net.active);
+    const live = !!(net && net.status === 'online');
+    const hover = !!(this.mouse && this.mouse.x >= x && this.mouse.x <= x + w &&
+      this.mouse.y >= y && this.mouse.y <= y + h);
+    ctx.save();
+    const grad = ctx.createLinearGradient(0, y, 0, y + h);
+    if (on) { grad.addColorStop(0, 'rgba(58,118,86,0.94)'); grad.addColorStop(1, 'rgba(22,54,40,0.96)'); }
+    else { grad.addColorStop(0, 'rgba(50,66,88,0.92)'); grad.addColorStop(1, 'rgba(20,28,42,0.94)'); }
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = hover ? '#ffe08a' : (on ? 'rgba(140,240,190,0.78)' : 'rgba(226,180,90,0.6)');
+    ctx.lineWidth = on ? 2 : 1.5;
+    ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+
+    /* 두 사람 아이콘 */
+    const ix = x + 14, iy = y + 9;
+    ctx.fillStyle = on ? '#c8ffdf' : '#ffe0a6';
+    ctx.beginPath(); ctx.arc(ix, iy + 2, 3.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ix + 7, iy + 4, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(ix - 3.6, iy + 6, 7.2, 6);
+    ctx.fillRect(ix + 4, iy + 7, 5.4, 5);
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    if (on) {
+      const code = net.code || '';
+      ctx.font = `bold 11px ${NUM_FONT}`;
+      ctx.fillStyle = live ? '#eafff2' : '#ffe0a6';
+      const state = live ? `${net.members.size}/${net.max}명` : (net.status === 'retrying' ? '재연결 중' : '연결 중');
+      ctx.fillText(`방 ${code}  ·  ${state}`, x + 30, y + h / 2 + 1);
+      ctx.textAlign = 'right';
+      ctx.font = `bold 10px ${FONT}`;
+      ctx.fillStyle = 'rgba(214,255,232,0.75)';
+      ctx.fillText('Enter 채팅 · M 창', x + w - 8, y + h / 2 + 1);
+    } else {
+      ctx.font = `bold 11px ${FONT}`;
+      ctx.fillStyle = '#ffe9b8';
+      ctx.fillText('협동 모드', x + 30, y + h / 2 + 1);
+      ctx.textAlign = 'right';
+      ctx.font = `10px ${FONT}`;
+      ctx.fillStyle = 'rgba(255,233,184,0.72)';
+      ctx.fillText('친구와 함께 사냥 · M', x + w - 8, y + h / 2 + 1);
+    }
+    ctx.restore();
+    this.rects.push({ x, y, w, h, action: 'multi' });
+  },
+
+  /* ---------------- 3-2단계: 협동 방 창 ---------------- */
+  buildMulti() {
+    if (!this.multiEl) return;
+    this.multiEl.innerHTML = `
+      <div class="win-title multi-title">
+        <span>🤝 협동 멀티플레이</span>
+        <button class="win-close" data-close="1">✕</button>
+      </div>
+      <div class="win-body multi-body">
+        <div id="multi-main"></div>
+        <p class="multi-msg" id="multi-msg"></p>
+      </div>`;
+    if (this.multiEl.addEventListener) {
+      this.multiEl.addEventListener('click', (e) => {
+        const t = e.target;
+        if (!t || !t.dataset) return;
+        if (t.dataset.close) { this.closePanel(); return; }
+        if (t.dataset.act) this.multiAction(t.dataset.act, t);
+      });
+    }
+    this.renderMulti();
+  },
+
+  openMulti() {
+    if (this.panel === 'multi') { this.closePanel(); return; }
+    this.closePanel();
+    this.panel = 'multi';
+    this.game.paused = true;
+    this.renderMulti();
+    if (this.multiEl) this.multiEl.classList.add('show');
+    Sound.play('select');
+  },
+
+  refreshMulti() {
+    if (this.panel === 'multi') this.renderMulti();
+  },
+
+  renderMulti() {
+    const main = document.getElementById('multi-main');
+    if (!main) return;
+    const net = (typeof Net !== 'undefined') ? Net : null;
+    const msgEl = document.getElementById('multi-msg');
+    if (msgEl && net) {
+      msgEl.textContent = net.message || '';
+      msgEl.className = 'multi-msg' + (net.message ? (net.messageGood ? ' good' : ' bad') : '');
+    }
+    if (!net) {
+      main.innerHTML = '<p class="multi-lead">멀티플레이를 불러오지 못했습니다.</p>';
+      return;
+    }
+    const p = this.game && this.game.player;
+
+    if (!net.active) {
+      main.innerHTML = `
+        <p class="multi-lead">같은 방 코드로 들어온 친구와 <b>같은 맵</b>에서 함께 사냥하고 보스를 잡습니다.<br>
+        최대 ${net.max}명 · 방 코드는 영문·숫자 5자리입니다.</p>
+        <button class="multi-big" data-act="create">방 만들기</button>
+        <div class="multi-or"><span>또는</span></div>
+        <div class="multi-join-row">
+          <input id="multi-code" class="multi-input" maxlength="8" placeholder="방 코드 (예: A7K2M)" autocomplete="off" spellcheck="false">
+          <button class="multi-btn" data-act="join">참가</button>
+        </div>
+        <p class="multi-hint">초대 링크(?room=코드)를 그대로 열면 바로 들어갑니다.<br>
+        방에 들어가도 세이브·스토리 진행은 각자 것입니다.</p>`;
+      const inp = document.getElementById('multi-code');
+      if (inp && inp.addEventListener) {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.code === 'Enter') { e.preventDefault(); this.multiAction('join'); }
+        });
+      }
+      return;
+    }
+
+    const isHost = net.hostId && net.hostId === net.selfId;
+    const rows = [];
+    const me = net.members.get(net.selfId);
+    if (me) {
+      const mapName = (typeof MAPS !== 'undefined' && MAPS[p ? p.mapId : 'town']) ? MAPS[p.mapId].name : '';
+      rows.push(`<div class="multi-mem me"><b>${escapeHtml(me.name)}</b><span>LV ${p ? p.level : 1} ${escapeHtml(p ? p.jobName : '초보자')} · ${mapName}${isHost ? ' · 방장' : ''}</span></div>`);
+    }
+    for (const [id, mem] of net.members) {
+      if (id === net.selfId) continue;
+      const rp = net.remotes.get(id);
+      const mapName = (typeof MAPS !== 'undefined' && MAPS[rp ? rp.mapId : mem.map]) ? MAPS[rp ? rp.mapId : mem.map].name : '';
+      const jobName = rp ? rp.jobName : (mem.job2 && typeof JOBS2 !== 'undefined' && JOBS2[mem.job2] ? JOBS2[mem.job2].name : (mem.job && typeof JOBS !== 'undefined' && JOBS[mem.job] ? JOBS[mem.job].name : '초보자'));
+      const here = rp && p && rp.mapId === p.mapId;
+      rows.push(`<div class="multi-mem"><b>${escapeHtml(mem.name)}</b><span>LV ${rp ? rp.level : mem.lv} ${escapeHtml(jobName)} · ${mapName}${here ? ' · 같은 맵' : ''}</span></div>`);
+    }
+    if (!rows.length) rows.push('<div class="multi-mem empty">친구를 기다리는 중...</div>');
+
+    const emojis = NET_EMOJIS.map(e => `<button class="multi-emoji" data-act="emoji" data-emoji="${e}">${e}</button>`).join('');
+    main.innerHTML = `
+      <div class="multi-room">
+        <div class="multi-room-label">방 코드</div>
+        <div class="multi-code-big">${escapeHtml(net.code)}</div>
+        <div class="multi-room-sub">${net.members.size} / ${net.max}명 · ${isHost ? '내가 방장' : '친구가 방장'}</div>
+      </div>
+      <div class="multi-row">
+        <button class="multi-btn" data-act="copy">초대 링크 복사</button>
+        <button class="multi-btn" data-act="codecopy">코드 복사</button>
+      </div>
+      <div class="multi-members">${rows.join('')}</div>
+      <div class="multi-emoji-row">${emojis}</div>
+      <p class="multi-hint">Enter = 채팅 · 친구와 <b>같은 맵</b>에 있으면 서로 보이고 함께 사냥합니다.<br>
+      보스의 HP·패턴은 그 맵을 맡은 사람 기준으로 모두에게 동기화됩니다.</p>
+      <button class="multi-leave" data-act="leave">방 나가기</button>`;
+  },
+
+  multiAction(act, el) {
+    const net = (typeof Net !== 'undefined') ? Net : null;
+    if (!net || !act) return false;
+    if (act === 'create') {
+      if (!net.createRoom()) this.renderMulti();
+      return true;
+    }
+    if (act === 'join') {
+      const inp = document.getElementById('multi-code');
+      const value = inp && 'value' in inp ? inp.value : '';
+      if (!net.joinRoom(value)) { this.renderMulti(); return false; }
+      return true;
+    }
+    if (act === 'copy') { net.copyInvite(); this.renderMulti(); return true; }
+    if (act === 'codecopy') {
+      const ok = net.copyText(net.code);
+      net.setMessage(ok ? '방 코드를 복사했습니다' : '방 코드: ' + net.code, ok);
+      return true;
+    }
+    if (act === 'leave') {
+      net.leave();
+      this.renderMulti();
+      return true;
+    }
+    if (act === 'emoji') {
+      net.sendEmoji(el && el.dataset ? el.dataset.emoji : '');
+      return true;
+    }
+    return false;
   },
 
   /* 직업 스킬 아이콘 (HUD 슬롯) */

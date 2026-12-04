@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>단풍 RPG — 클래식 메이플 스타일</title>
 <meta name="description" content="클래식 메이플스토리 감성의 2D 횡스크롤 웹 RPG 프로토타입">
-<link rel="stylesheet" href="style.css?v=32">
-<link rel="stylesheet" href="style-v6.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style-v6.css?v=33">
 </head>
 <body>
 <div id="app">
@@ -21,7 +21,11 @@
     <div id="dexwin" class="window"></div>
     <div id="questwin" class="window"></div>
     <div id="savewin" class="window"></div>
+    <div id="multiwin" class="window"></div>
     <div id="enhfx" class="fx-overlay"></div>
+
+    <input id="chatinput" class="chat-input" maxlength="60" autocomplete="off" spellcheck="false"
+      placeholder="메시지 입력 · Enter 전송 · Esc 취소">
 
     <div id="deathwin" class="overlay">
       <div class="modal-box death">
@@ -57,14 +61,15 @@
     </div>
   </div>
 </div>
-<script src="js/util.js?v=32"></script>
-<script src="js/bgm.js?v=32"></script>
-<script src="js/story.js?v=32"></script>
-<script src="js/quests.js?v=32"></script>
-<script src="js/art.js?v=32"></script>
-<script src="js/entities.js?v=32"></script>
-<script src="js/cutscene.js?v=32"></script>
-<script src="js/ui.js?v=32"></script>
-<script src="js/main.js?v=32"></script>
+<script src="js/util.js?v=33"></script>
+<script src="js/bgm.js?v=33"></script>
+<script src="js/story.js?v=33"></script>
+<script src="js/quests.js?v=33"></script>
+<script src="js/art.js?v=33"></script>
+<script src="js/entities.js?v=33"></script>
+<script src="js/cutscene.js?v=33"></script>
+<script src="js/multi.js?v=33"></script>
+<script src="js/ui.js?v=33"></script>
+<script src="js/main.js?v=33"></script>
 </body>
 </html>

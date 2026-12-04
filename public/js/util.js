@@ -20,6 +20,10 @@ const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const approach = (v, target, step) => (v < target ? Math.min(v + step, target) : Math.max(v - step, target));
 const fmt = (n) => String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const rectOverlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+/* 남의 이름·문구를 innerHTML 에 넣을 때 태그가 살아나지 않게 */
+const escapeHtml = (s) => String(s === undefined || s === null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /* ---------- 저장 ---------- */
 const SAVE_KEY = 'maple-rpg-save-v1';
@@ -642,6 +646,7 @@ const KEYMAP = {
   KeyI: 'stats', KeyK: 'craft', KeyL: 'quest', KeyF: 'interact', Escape: 'close',
   KeyQ: 'bark', KeyE: 'melody',
   KeyR: 'js1', KeyT: 'js2', KeyY: 'js3', KeyB: 'dex', KeyJ: 'job',
+  KeyM: 'multi', Enter: 'chat', NumpadEnter: 'chat',
   Numpad1: 'hp', Numpad2: 'mp', Numpad3: 'food'
 };
 
