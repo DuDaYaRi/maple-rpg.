@@ -3136,7 +3136,7 @@ const Art = {
     const sheetFrame = this.playerSheetFrame(p, t);
     const playerSheetImage = sheetFrame ? PlayerSheet.readyImage() : null;
 
-    /* 시트가 준비됬으면 절차적 스프라이트는 만들지 않는다 (매 프레임 비용 절감) */
+    /* 시트가 준비되면 절차적 스프라이트는 만들지 않는다 (매 프레임 비용 절감) */
     if (playerSheetImage) {
       this.drawPlayerSheet(ctx, playerSheetImage, sheetFrame, p, t);
       ctx.restore();
