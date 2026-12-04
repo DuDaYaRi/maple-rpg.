@@ -76,7 +76,7 @@ for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entiti
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, NpcSheet, NPC_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, NpcSheet, NPC_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -92,6 +92,8 @@ const ITEMS = sandbox.ITEMS;
 const Art = sandbox.Art;
 const NpcSheet = sandbox.NpcSheet;
 const NPC_SHEET_CONFIG = sandbox.NPC_SHEET_CONFIG;
+const MobSheet = sandbox.MobSheet;
+const MOB_SHEET_CONFIG = sandbox.MOB_SHEET_CONFIG;
 const SD_NPC_CACHE = sandbox.SD_NPC_CACHE;
 const Player = sandbox.Player;
 const Monster = sandbox.Monster;
@@ -204,6 +206,119 @@ hintRects.length = 0;
 sandbox.UI.drawInteractHint(hintSpyCtx, healerSheetNpc, { x: 0 }, 0, { x: 420, y: 452 });
 const fallbackHintY = hintRects.length ? hintRects[hintRects.length - 1][1] : null;
 ok(fallbackHintY === 452 - 118, '시트가 없을 때 힌트는 기존 118px 높이를 유지한다', fallbackHintY);
+
+/* ---------- 0.3 몬스터·보스 시트 / 폴백 ---------- */
+console.log('\n[0.3] 몬스터·보스 시트 / 폴백');
+const MOB_SHEET_EXPECTED = [
+  ['slime', 95, 63, 59], ['mushroom', 98, 97, 93], ['pig', 103, 80, 76],
+  ['star_sprite', 67, 100, 82], ['crystal_golem', 139, 125, 121], ['mist_crab', 106, 77, 73],
+  ['wraith_sailor', 105, 132, 117], ['boss', 202, 189, 185], ['boss2', 184, 243, 218], ['boss3', 201, 260, 239]
+];
+let mobNoImageErr = null;
+let mobNoImageResults = [];
+try {
+  MobSheet.load();
+  mobNoImageResults = MOB_SHEET_EXPECTED.map(([type]) => MobSheet.readyImage(type));
+} catch (e) { mobNoImageErr = e; }
+ok(!mobNoImageErr && mobNoImageResults.length === 10 && mobNoImageResults.every(x => x === null),
+  'Image가 없는 환경에서 MobSheet가 안전하게 폴백한다', mobNoImageErr && mobNoImageErr.message);
+
+const requestedMobImages = [];
+sandbox.Image = class FakeMobImage {
+  constructor() {
+    this.complete = false;
+    this.naturalWidth = 0;
+    this.naturalHeight = 0;
+    this.decoding = '';
+    requestedMobImages.push(this);
+  }
+  set src(value) { this._src = value; }
+  get src() { return this._src; }
+};
+MobSheet.load();
+ok(requestedMobImages.length === 10 && MOB_SHEET_EXPECTED.every(([type, cellW, cellH, anchorY]) => {
+  const cfg = MOB_SHEET_CONFIG[type];
+  return cfg && cfg.path === `assets/mob-${type}-latale-sheet.png` && cfg.cellW === cellW &&
+    cfg.cellH === cellH && cfg.anchorX === cellW / 2 && cfg.anchorY === anchorY && MobSheet.images[type] &&
+    MobSheet.images[type].src === cfg.path;
+}), 'MobSheet가 10종의 경로·셀 크기·중앙 기준점을 등록하고 모두 로드한다');
+ok(MOB_SHEET_EXPECTED.every(([type]) => MobSheet.readyImage(type) === null),
+  '로드 중인 몬스터 시트는 준비될 때까지 절차적 렌더러로 폴백');
+for (const [type, cellW, cellH] of MOB_SHEET_EXPECTED) {
+  MobSheet.images[type].complete = true;
+  MobSheet.images[type].naturalWidth = cellW * 4;
+  MobSheet.images[type].naturalHeight = cellH;
+}
+ok(MOB_SHEET_EXPECTED.every(([type]) => MobSheet.readyImage(type) === MobSheet.images[type]),
+  '로드 완료된 10종 몬스터 시트를 모두 사용할 수 있다');
+
+const failedSlimeImage = MobSheet.images.slime;
+failedSlimeImage.onerror();
+let proceduralFallbackCalls = 0;
+const oldSlimeRenderer = Art.slime;
+Art.slime = () => { proceduralFallbackCalls++; };
+let failedMobRenderErr = null;
+try {
+  Art.drawMonster(ctx, {
+    id: 11, type: 'slime', x: 100, y: 200, facing: 1, state: 'walk',
+    deadTimer: 0, landK: 0, onGround: true, vx: 0, vy: 0
+  }, 0.2, 0);
+} catch (e) { failedMobRenderErr = e; }
+Art.slime = oldSlimeRenderer;
+ok(!failedMobRenderErr && MobSheet.readyImage('slime') === null && proceduralFallbackCalls === 1,
+  '시트 로드 실패 시 기존 절차적 몬스터 렌더러로 폴백', failedMobRenderErr && failedMobRenderErr.message);
+
+const mobProceduralMethods = [
+  'slime', 'mushroom', 'pig', 'starSprite', 'crystalGolem', 'mistCrab',
+  'wraithSailor', 'kingSlime', 'starGuardian', 'ghostCaptain'
+];
+const originalMobMethods = {};
+for (const name of mobProceduralMethods) {
+  originalMobMethods[name] = Art[name];
+  Art[name] = () => { proceduralFallbackCalls++; };
+}
+let mobDrawArgs = null;
+const mobTranslations = [];
+const mobScales = [];
+ctx.globalAlpha = 1;
+ctx.drawImage = (...args) => { mobDrawArgs = args; };
+ctx.translate = (x, y) => { mobTranslations.push([x, y]); };
+ctx.scale = (x, y) => { mobScales.push([x, y]); };
+const proceduralCacheBeforeMobSheet = Object.keys(SD_NPC_CACHE).length;
+let mobSheetRenderErr = null;
+const sheetMonster = {
+  id: 12, type: 'boss3', x: 123.4, y: 200.6, facing: -1, state: 'walk',
+  anim: 0.5, deadTimer: 0, landK: 0.5, onGround: true, vx: 0, vy: 0,
+  isBoss: true, rage: false, calmReady: false, calmed: false
+};
+try { Art.drawMonster(ctx, sheetMonster, 0.5, 22.6); } catch (e) { mobSheetRenderErr = e; }
+const boss3SheetCfg = MOB_SHEET_CONFIG.boss3;
+ok(!mobSheetRenderErr && mobDrawArgs && mobDrawArgs[0] === MobSheet.images.boss3 &&
+  mobDrawArgs[1] === 3 * boss3SheetCfg.cellW && mobDrawArgs[2] === 0 &&
+  mobDrawArgs[3] === boss3SheetCfg.cellW && mobDrawArgs[4] === boss3SheetCfg.cellH &&
+  mobDrawArgs[5] === Math.round(-boss3SheetCfg.anchorX * 0.5) &&
+  mobDrawArgs[6] === Math.round(-boss3SheetCfg.anchorY * 0.5) &&
+  mobDrawArgs[7] === boss3SheetCfg.cellW * 0.5 && mobDrawArgs[8] === boss3SheetCfg.cellH * 0.5,
+  '몬스터 시트가 0.5배·기준점·m.anim 7fps 프레임으로 drawImage 렌더링', mobSheetRenderErr && mobSheetRenderErr.message);
+ok(mobTranslations.some(([x, y]) => x === 101 && y === 201) && mobScales.some(([x, y]) => x === -1 && y === 1),
+  '시트 위치는 정수 픽셀로 반올림하고 m.facing 반전을 유지');
+ok(proceduralFallbackCalls === 1 && Object.keys(SD_NPC_CACHE).length === proceduralCacheBeforeMobSheet,
+  '시트 경로에서 절차적 몬스터 렌더·캐시 경로를 건너뜀');
+
+mobDrawArgs = null;
+let calmMobRenderErr = null;
+try {
+  Art.drawMonster(ctx, Object.assign({}, sheetMonster, {
+    state: 'calm', calmReady: true, calmed: true, rage: true, anim: 1.7
+  }), 0.8, 0);
+} catch (e) { calmMobRenderErr = e; }
+ok(!calmMobRenderErr && mobDrawArgs && mobDrawArgs[1] === 0,
+  '보스 진정·진정 대기 중에는 시트 애니메이션을 멈춘다', calmMobRenderErr && calmMobRenderErr.message);
+for (const name of mobProceduralMethods) Art[name] = originalMobMethods[name];
+delete ctx.drawImage;
+delete ctx.translate;
+delete ctx.scale;
+delete ctx.globalAlpha;
 
 // v1 세이브(장비 필드 없음) 병합
 const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 480,

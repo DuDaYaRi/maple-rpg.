@@ -91,6 +91,49 @@ const NPC_SHEET_CONFIG = {
   }
 };
 
+const MOB_SHEET_CONFIG = {
+  slime: {
+    path: 'assets/mob-slime-latale-sheet.png',
+    cellW: 95, cellH: 63, anchorX: 47.5, anchorY: 59
+  },
+  mushroom: {
+    path: 'assets/mob-mushroom-latale-sheet.png',
+    cellW: 98, cellH: 97, anchorX: 49, anchorY: 93
+  },
+  pig: {
+    path: 'assets/mob-pig-latale-sheet.png',
+    cellW: 103, cellH: 80, anchorX: 51.5, anchorY: 76
+  },
+  star_sprite: {
+    path: 'assets/mob-star_sprite-latale-sheet.png',
+    cellW: 67, cellH: 100, anchorX: 33.5, anchorY: 82
+  },
+  crystal_golem: {
+    path: 'assets/mob-crystal_golem-latale-sheet.png',
+    cellW: 139, cellH: 125, anchorX: 69.5, anchorY: 121
+  },
+  mist_crab: {
+    path: 'assets/mob-mist_crab-latale-sheet.png',
+    cellW: 106, cellH: 77, anchorX: 53, anchorY: 73
+  },
+  wraith_sailor: {
+    path: 'assets/mob-wraith_sailor-latale-sheet.png',
+    cellW: 105, cellH: 132, anchorX: 52.5, anchorY: 117
+  },
+  boss: {
+    path: 'assets/mob-boss-latale-sheet.png',
+    cellW: 202, cellH: 189, anchorX: 101, anchorY: 185
+  },
+  boss2: {
+    path: 'assets/mob-boss2-latale-sheet.png',
+    cellW: 184, cellH: 243, anchorX: 92, anchorY: 218
+  },
+  boss3: {
+    path: 'assets/mob-boss3-latale-sheet.png',
+    cellW: 201, cellH: 260, anchorX: 100.5, anchorY: 239
+  }
+};
+
 /* 라테일풍 플레이어 스프라이트 시트 로더 */
 const PlayerSheet = {
   path: 'assets/player-latale-sheet.png',
@@ -150,6 +193,45 @@ const NpcSheet = {
 
   readyImage(type) {
     if (!NPC_SHEET_CONFIG[type]) return null;
+    this.load();
+    const image = this.images[type];
+    return image && !this.failed[type] && image.complete && image.naturalWidth > 0 ? image : null;
+  }
+};
+
+/* 라테일풍 몬스터·보스 스프라이트 시트 로더 */
+const MobSheet = {
+  images: {
+    slime: null, mushroom: null, pig: null, star_sprite: null, crystal_golem: null,
+    mist_crab: null, wraith_sailor: null, boss: null, boss2: null, boss3: null
+  },
+  failed: {
+    slime: false, mushroom: false, pig: false, star_sprite: false, crystal_golem: false,
+    mist_crab: false, wraith_sailor: false, boss: false, boss2: false, boss3: false
+  },
+
+  load() {
+    if (typeof Image === 'undefined') return;
+    for (const type of Object.keys(MOB_SHEET_CONFIG)) {
+      if (this.images[type] || this.failed[type]) continue;
+      try {
+        const image = new Image();
+        image.decoding = 'async';
+        image.onerror = () => {
+          this.failed[type] = true;
+          this.images[type] = null;
+        };
+        this.images[type] = image;
+        image.src = MOB_SHEET_CONFIG[type].path;
+      } catch (e) {
+        this.failed[type] = true;
+        this.images[type] = null;
+      }
+    }
+  },
+
+  readyImage(type) {
+    if (!MOB_SHEET_CONFIG[type]) return null;
     this.load();
     const image = this.images[type];
     return image && !this.failed[type] && image.complete && image.naturalWidth > 0 ? image : null;
@@ -3382,7 +3464,65 @@ const Art = {
   /* ============================================================
      몬스터
      ============================================================ */
+  drawMonsterSheet(ctx, m, t, camX, image) {
+    const cfg = MOB_SHEET_CONFIG[m.type];
+    if (!cfg || !image) return false;
+
+    const calm = !!(m.state === 'calm' || m.calmReady || m.calmed);
+    const frame = calm ? 0 : Math.floor(Math.max(0, m.anim || 0) * 7) % 4;
+    const sx = frame * cfg.cellW;
+    const dx = Math.round(-cfg.anchorX * 0.5);
+    const dy = Math.round(-cfg.anchorY * 0.5);
+    const dw = cfg.cellW * 0.5;
+    const dh = cfg.cellH * 0.5;
+
+    ctx.save();
+    ctx.translate(Math.round(m.x - (camX || 0)), Math.round(m.y));
+
+    if (m.state === 'dead') {
+      const k = clamp(m.deadTimer / 0.5, 0, 1);
+      ctx.globalAlpha *= 1 - k;
+      ctx.scale(1 + k * 0.45, Math.max(0.04, 1 - k));
+    }
+    if (m.state === 'hurt' && Math.floor(t * 20) % 2 === 0) ctx.globalAlpha *= 0.78;
+    ctx.scale(m.facing || 1, 1);
+
+    /* 시트의 네 번째 프레임에 더해 착지 순간만 가볍게 눌러 준다. */
+    const land = clamp(m.landK || 0, 0, 1);
+    if (land > 0) ctx.scale(1 + land * 0.06, 1 - land * 0.1);
+
+    /* 격노와 진정의 기운은 시트 뒤 광채와 시트 위의 색막으로 표현한다. */
+    if (m.isBoss && (calm || m.rage)) {
+      ctx.save();
+      ctx.globalAlpha *= calm
+        ? 0.2 + 0.08 * Math.sin(t * 3.4)
+        : 0.17 + 0.1 * Math.sin(t * 8);
+      ctx.fillStyle = calm ? 'rgba(72,235,218,0.46)' : 'rgba(255,66,52,0.5)';
+      ctx.beginPath();
+      ctx.ellipse(0, dy + dh * 0.55, dw * 0.58, dh * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.drawImage(image, sx, 0, cfg.cellW, cfg.cellH, dx, dy, dw, dh);
+
+    if (m.isBoss && (calm || m.rage)) {
+      ctx.save();
+      ctx.globalAlpha *= calm ? (m.calmed ? 0.17 : 0.11) : 0.1;
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.fillStyle = calm ? 'rgba(70,238,220,0.55)' : 'rgba(255,60,48,0.5)';
+      ctx.fillRect(dx, dy, dw, dh);
+      ctx.restore();
+    }
+
+    ctx.restore();
+    return true;
+  },
+
   drawMonster(ctx, m, t, camX) {
+    const image = MobSheet.readyImage(m.type);
+    if (image && this.drawMonsterSheet(ctx, m, t, camX, image)) return;
+
     ctx.save();
     ctx.translate(Math.round(m.x - (camX || 0)), Math.round(m.y));
 
