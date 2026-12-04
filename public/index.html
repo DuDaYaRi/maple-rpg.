@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>단풍 RPG — 클래식 메이플 스타일</title>
 <meta name="description" content="클래식 메이플스토리 감성의 2D 횡스크롤 웹 RPG 프로토타입">
-<link rel="stylesheet" href="style.css?v=31">
-<link rel="stylesheet" href="style-v6.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style-v6.css?v=32">
 </head>
 <body>
 <div id="app">
@@ -20,6 +20,7 @@
     <div id="jobwin" class="window"></div>
     <div id="dexwin" class="window"></div>
     <div id="questwin" class="window"></div>
+    <div id="savewin" class="window"></div>
     <div id="enhfx" class="fx-overlay"></div>
 
     <div id="deathwin" class="overlay">
@@ -41,16 +42,29 @@
         </div>
       </div>
     </div>
+
+    <div id="importwin" class="overlay">
+      <div class="modal-box">
+        <h3>세이브 불러오기</h3>
+        <p id="import-desc">불러올 세이브 내용을 확인해 주세요.</p>
+        <div class="import-summary" id="import-summary"></div>
+        <p class="import-warn">지금 진행 상황은 사라집니다. 되돌릴 수 없어요.</p>
+        <div class="modal-btns">
+          <button id="importYes" class="danger">불러오기</button>
+          <button id="importNo">취소</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
-<script src="js/util.js?v=31"></script>
-<script src="js/bgm.js?v=31"></script>
-<script src="js/story.js?v=31"></script>
-<script src="js/quests.js?v=31"></script>
-<script src="js/art.js?v=31"></script>
-<script src="js/entities.js?v=31"></script>
-<script src="js/cutscene.js?v=31"></script>
-<script src="js/ui.js?v=31"></script>
-<script src="js/main.js?v=31"></script>
+<script src="js/util.js?v=32"></script>
+<script src="js/bgm.js?v=32"></script>
+<script src="js/story.js?v=32"></script>
+<script src="js/quests.js?v=32"></script>
+<script src="js/art.js?v=32"></script>
+<script src="js/entities.js?v=32"></script>
+<script src="js/cutscene.js?v=32"></script>
+<script src="js/ui.js?v=32"></script>
+<script src="js/main.js?v=32"></script>
 </body>
 </html>

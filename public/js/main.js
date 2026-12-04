@@ -88,6 +88,8 @@ const Game = {
       document.getElementById('confirmwin').classList.remove('show');
       this.paused = !!UI.panel;
     });
+    document.getElementById('importYes').addEventListener('click', () => UI.confirmImport());
+    document.getElementById('importNo').addEventListener('click', () => UI.cancelImport());
 
     if (!saved) {
       this.prologuePending = true;
@@ -315,6 +317,7 @@ const Game = {
       if (Input.pressed('melody')) this.playMelody();
       if (Input.pressed('js1')) this.castJobSkill(0);
       if (Input.pressed('js2')) this.castJobSkill(1);
+      if (Input.pressed('js3')) this.castJobSkill(2);
     }
 
     /* ---------- 생활 콘텐츠 입력 (채집 · 낚시) ---------- */
@@ -465,10 +468,11 @@ const Game = {
       }
     }
 
-    // MP 자연 회복 + 직업 스킬 쿨다운
-    p.mp = Math.min(p.maxMp, p.mp + 0.5 * step);
+    // MP 자연 회복(2차 패시브 반영) + 직업 스킬 쿨다운
+    p.mp = Math.min(p.maxMp, p.mp + p.mpRegen * step);
     p.jsCd[0] = Math.max(0, p.jsCd[0] - step);
     p.jsCd[1] = Math.max(0, p.jsCd[1] - step);
+    p.jsCd[2] = Math.max(0, p.jsCd[2] - step);
 
     // 돌진 중 관통 판정
     if (p.dashT > 0 && p.dashHits) {
@@ -880,7 +884,7 @@ const Game = {
     return true;
   },
 
-  /* ---------------- 5단계: 직업 스킬 (R · T) ---------------- */
+  /* ---------------- 5단계 · 3-1단계: 직업 스킬 (R · T · Y) ---------------- */
   castJobSkill(slot) {
     const p = this.player;
     if (!p || p.dead || this.paused || this.transition) return false;
@@ -891,9 +895,16 @@ const Game = {
       Sound.play('deny');
       return false;
     }
-    const sk = job.skills[slot];
-    if (!sk) return false;
-    if (p.jsCd[slot] > 0) {
+    const skills = p.skillList;
+    const sk = skills[slot];
+    if (!sk) {
+      if (slot === 2) {
+        UI.toast(`Lv.${JOB2_LEVEL} 2차 전직을 하면 Y 키 스킬이 열립니다 (J)`, '#ffd9a0');
+        Sound.play('deny');
+      }
+      return false;
+    }
+    if ((p.jsCd[slot] || 0) > 0) {
       UI.toast(`${sk.name} 재사용까지 ${p.jsCd[slot].toFixed(1)}초`, '#8fc4ff');
       Sound.play('deny');
       return false;
@@ -905,7 +916,8 @@ const Game = {
     }
     const map = MAPS[p.mapId];
     p.mp -= sk.mp;
-    p.jsCd[slot] = sk.cd;
+    /* 장신구·2차 패시브의 쿨타임 감소를 적용한다 */
+    p.jsCd[slot] = sk.cd * p.cdrMult;
     p.castFx = 0.45;
     p.attackTimer = 0;
     p.hitDone = true;
@@ -976,6 +988,53 @@ const Game = {
       this.fxElemental(p, tx);
       Sound.play('magic');
       this.addFloat(tx, p.y - 110, '원소 마법!', '#c8a8ff', 17);
+    } else if (sk.id === 'judgment') {
+      /* 나이트 — 심판의 일격: 성스러운 빛의 검을 내리친다 */
+      const tx = clamp(p.x + p.facing * 96, 40, map.width - 40);
+      this.fxJudgment(p, tx);
+      Sound.play('holy');
+      this.shake(9);
+      this.critFlash = Math.max(this.critFlash, 0.2);
+      this.addFloat(p.x, p.y - 104, '심판의 일격!', '#ffe6a0', 19);
+      let hitAny = false;
+      for (const m of this.monsters) {
+        if (m.state === 'dead') continue;
+        const dx = Math.abs(m.x - tx);
+        const dy = Math.abs((m.y - m.h / 2) - (p.y - 34));
+        if (dx <= 132 + m.w * 0.3 && dy <= 96) {
+          m.takeDamage(Math.max(1, Math.round(p.atk * 3.4 * rand(0.95, 1.05))), tx, 'skill', false, this, { knock: 3.2, step: 3, attr: 'holy' });
+          this.addEffect({ type: 'holyCross', x: m.x, y: m.y - m.h / 2, life: 0.5, maxLife: 0.5, color: '#fff2c0' });
+          hitAny = true;
+        }
+      }
+      const heal = Math.round(p.maxHp * (hitAny ? 0.08 : 0.04));
+      const before = p.hp;
+      p.hp = Math.min(p.maxHp, p.hp + heal);
+      this.addEffect({ type: 'healWave', x: p.x, y: p.y - 6, life: 0.9, maxLife: 0.9, color: '#ffe6a0' });
+      this.addFloat(p.x, p.y - 78, `+${Math.round(p.hp - before)} HP`, '#ffe6a0', 14);
+    } else if (sk.id === 'arrow_rain') {
+      /* 레인저 — 애로우 레인: 전방 하늘에서 화살비 */
+      this.fxArrowRain(p);
+      Sound.play('rain');
+      this.shake(5);
+      this.addFloat(p.x, p.y - 104, '애로우 레인!', '#bfffe0', 18);
+      for (let i = 0; i < 12; i++) {
+        const tx = clamp(p.x + p.facing * (70 + (i % 6) * 58 + rand(-12, 12)), 30, map.width - 30);
+        this.spawnZone({
+          x: tx, y: p.y, r: 42, dmg: p.atk * 1.15, delay: 0.34 + i * 0.055,
+          magic: false, owner: 'player', color: '#bfffe0'
+        });
+        this.addEffect({ type: 'arrowFall', x: tx, y: p.y - 230, life: 0.42, maxLife: 0.42, delay: 0.3 + i * 0.055, color: '#d8ffe8' });
+      }
+    } else if (sk.id === 'meteor') {
+      /* 위자드 — 별빛 유성: 별이 떨어져 폭발한다 */
+      const tx = clamp(p.x + p.facing * 205, 40, map.width - 40);
+      this.fxMeteor(p, tx);
+      Sound.play('meteor');
+      this.shake(10);
+      this.levelFlash = Math.max(this.levelFlash, 0.55);
+      this.addFloat(tx, p.y - 124, '별빛 유성!', '#d8c4ff', 19);
+      this.spawnZone({ x: tx, y: p.y, r: 118, dmg: p.atk * 4.0, delay: 0.55, magic: true, owner: 'player' });
     }
     this.saveGame();
     return true;
@@ -1109,6 +1168,66 @@ const Game = {
       });
     }
   },
+  /* ============================================================
+     3-1단계 — 2차 전직 스킬 이펙트
+       · 나이트 심판의 일격: 성광 빛기둥 + 십자 검기 + 금빛 파편
+       · 레인저 애로우 레인: 사격 자세 + 하늘 화살 예고 + 바람 소용돌이
+       · 위자드 별빛 유성: 별자리 문양 + 낙하 유성 꼬리 + 착지 마법진
+     ============================================================ */
+  fxJudgment(p, tx) {
+    const cy = p.y - 34;
+    /* 내리치는 순간 — 하늘에서 번지는 성광 */
+    this.addEffect({ type: 'pillar', x: tx, y: p.y, life: 1.15, maxLife: 1.15, color: '#ffe6a0' });
+    this.addEffect({ type: 'holyCross', x: tx, y: cy, life: 0.85, maxLife: 0.85, color: '#fff6d8', big: true });
+    this.addEffect({ type: 'shockRing', x: tx, y: p.y - 6, life: 0.62, maxLife: 0.62, r: 96, color: '#ffe6a0' });
+    this.addEffect({ type: 'shockRing', x: tx, y: p.y - 6, life: 0.7, maxLife: 0.7, r: 142, color: '#fff2c0', delay: 0.08 });
+    this.addEffect({ type: 'magicCircle', x: tx, y: p.y - 6, life: 0.8, maxLife: 0.8, r: 78, color: '#ffe6a0', spin: 0.5 });
+    /* 내리치는 검날 — 위에서 아래로 내려꽂히는 빛 */
+    this.addEffect({ type: 'fallBlade', x: tx, y: p.y - 30, life: 0.42, maxLife: 0.42, color: '#fff6d8', big: true });
+    for (let i = 0; i < 16; i++) {
+      const a = -Math.PI / 2 + (i / 16) * Math.PI * 2;
+      this.addEffect({
+        type: 'spark', x: tx + Math.cos(a) * 26, y: p.y - 20 + Math.sin(a) * 12,
+        vx: Math.cos(a) * rand(120, 260), vy: Math.sin(a) * rand(80, 180) - 60,
+        life: rand(0.3, 0.55), maxLife: 0.55, color: i % 3 ? '#ffe6a0' : '#ffffff', len: 10
+      });
+    }
+    this.addSparkle(tx, cy, '#fff6d8', 20);
+    this.addImpact(tx, p.y, 'holy', true);
+  },
+  fxArrowRain(p) {
+    const mx = p.x + p.facing * 30, my = p.y - 44;
+    this.addEffect({ type: 'windSpiral', x: mx, y: my, life: 0.6, maxLife: 0.6, facing: p.facing });
+    this.addEffect({ type: 'shockRing', x: mx, y: my, life: 0.3, maxLife: 0.3, r: 16, color: '#bfffe0', thin: true });
+    /* 하늘에 뜨는 조준 표식 */
+    for (let i = 0; i < 5; i++) {
+      this.addEffect({
+        type: 'shockRing', x: p.x + p.facing * (90 + i * 66), y: p.y - 96,
+        life: 0.55, maxLife: 0.55, r: 10, color: '#bfffe0', thin: true, delay: 0.06 * i
+      });
+    }
+    for (let i = 0; i < 10; i++) {
+      this.addEffect({
+        type: 'spark', x: mx, y: my + rand(-8, 8),
+        vx: p.facing * rand(140, 300), vy: rand(-160, -40),
+        life: rand(0.2, 0.4), maxLife: 0.4, color: i % 2 ? '#ffffff' : '#bfffe0', len: 8
+      });
+    }
+  },
+  fxMeteor(p, tx) {
+    /* 시전 — 발밑 별자리 문양 */
+    this.addEffect({ type: 'magicCircle', x: p.x, y: p.y - 6, life: 0.6, maxLife: 0.6, r: 52, color: '#d8c4ff' });
+    /* 낙하 — 위에서 떨어지는 유성과 꼬리 */
+    this.addEffect({ type: 'meteorFall', x: tx - p.facing * 120, y: p.y - 300, vx: p.facing * 120, vy: 620, life: 0.5, maxLife: 0.5, targetY: p.y - 20, color: '#e8d8ff' });
+    this.addEffect({ type: 'magicCircle', x: tx, y: p.y - 6, life: 0.9, maxLife: 0.9, r: 96, color: '#d8c4ff', delay: 0.25, spin: 0.8 });
+    for (let i = 0; i < 12; i++) {
+      this.addEffect({
+        type: 'spark', x: tx + rand(-30, 30), y: p.y - 220 - rand(0, 90),
+        vx: rand(-40, 40), vy: rand(180, 320), delay: rand(0, 0.22),
+        life: rand(0.3, 0.55), maxLife: 0.55, color: i % 2 ? '#d8c4ff' : '#ffffff', len: 12
+      });
+    }
+  },
   /* 별빛 탄막 같은 적 투사체 */
   spawnBolt(o) {
     this.hazards.push({
@@ -1124,7 +1243,7 @@ const Game = {
     this.hazards.push({
       kind: 'zone', x: o.x, y: o.y, r: o.r || 60, dmg: o.dmg,
       timer: delay, life: delay + 0.5, maxLife: delay + 0.5,
-      hit: false, owner: o.owner || 'boss', color: o.magic ? '#c8a8ff' : '#bff2ff'
+      hit: false, owner: o.owner || 'boss', color: o.color || (o.magic ? '#c8a8ff' : '#bff2ff')
     });
   },
 
@@ -1150,7 +1269,8 @@ const Game = {
           const crit = basicShot && Math.random() < (s.critChance || 0);
           const variance = basicShot ? rand(0.9, 1.1) : rand(0.92, 1.08);
           const bigMultiplier = basicShot && s.big ? 1.5 : 1;
-          const dmg = Math.max(1, Math.round(s.dmg * variance * bigMultiplier));
+          const critMul = crit ? (s.critMult || 1.7) : 1;
+          const dmg = Math.max(1, Math.round(s.dmg * variance * bigMultiplier * critMul));
           m.takeDamage(dmg, s.x, basicShot ? 'basic' : 'skill', crit, this,
             { knock: step === 3 ? 2.2 : step === 2 ? 1.25 : 1, step, attr: s.attr || (s.kind === 'bolt' ? 'magic' : 'arrow') });
           if (s.kind === 'bolt') {
@@ -1180,6 +1300,7 @@ const Game = {
     }
     const first = !p.job;
     const changed = p.job !== jobId;
+    const hadSecond = !!p.job2;
     p.setJob(jobId);
     const starterWeapons = { warrior: 'wood_sword', archer: 'archer_hunter_bow', mage: 'mage_apprentice_staff' };
     const starterId = starterWeapons[jobId];
@@ -1196,6 +1317,37 @@ const Game = {
         : `${JOBS[jobId].name}(으)로 직업을 바꿨습니다`, '#ffe9a6');
     }
     if (receivedStarter) UI.toast(`${ITEMS[starterId].name}을(를) 받았습니다`, '#ffe9a6');
+    if (changed && hadSecond) UI.toast('직업이 바뀌어 2차 전직이 해제되었습니다 (Lv.15에 다시 전직 가능)', '#ffd9a0');
+    UI.closePanel();
+    this.saveGame();
+    return true;
+  },
+  /* ---------------- 3-1단계: 2차 전직 ---------------- */
+  chooseJob2(job2Id) {
+    const p = this.player;
+    const j2 = (typeof JOBS2 !== 'undefined') ? JOBS2[job2Id] : null;
+    if (!j2) return false;
+    if (!p.job || j2.base !== p.job) {
+      UI.toast('1차 전직을 마친 뒤에 2차 전직할 수 있습니다 (J)', '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    if (p.level < JOB2_LEVEL) {
+      UI.toast(`Lv.${JOB2_LEVEL}부터 2차 전직할 수 있습니다 (현재 Lv.${p.level})`, '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    const before = p.maxHp;
+    p.setJob2(job2Id);
+    Sound.play('job');
+    this.addEffect({ type: 'levelup', x: p.x, y: p.y, life: 1.5, maxLife: 1.5 });
+    this.addEffect({ type: 'pillar', x: p.x, y: p.y, life: 1.4, maxLife: 1.4, color: j2.color });
+    this.addEffect({ type: 'magicCircle', x: p.x, y: p.y - 6, life: 0.9, maxLife: 0.9, r: 62, color: j2.color });
+    this.addSparkle(p.x, p.y - 50, j2.color, 34);
+    this.levelFlash = 0.9;
+    this.addFloat(p.x, p.y - 104, `2차 전직 · ${j2.name}!`, j2.color, 19);
+    UI.toast(`${j2.name}(으)로 2차 전직했습니다! Y 키로 ${j2.skill.name}을(를) 쓰세요`, '#ffe9a6');
+    UI.toast(j2.passiveText, j2.color);
     UI.closePanel();
     this.saveGame();
     return true;
@@ -1560,6 +1712,18 @@ const Game = {
       this.drops.push(new Drop('mat', m.x + rand(-16, 16), m.y - 24, l.n, l.id));
     }
     this.addFloat(m.x, m.y - m.h - 34, `EXP +${m.cfg.exp}`, '#a8f0b8', 12);
+    /* 장신구 특수 옵션 — 처치 시 HP/MP 회복 */
+    const rec = p.killRecover();
+    if (rec.hp && p.hp < p.maxHp) {
+      const before = p.hp;
+      p.hp = Math.min(p.maxHp, p.hp + rec.hp);
+      if (p.hp - before >= 1) this.addFloat(p.x, p.y - 108, `+${Math.round(p.hp - before)} HP`, '#7ef29a', 12);
+    }
+    if (rec.mp && p.mp < p.maxMp) {
+      const before = p.mp;
+      p.mp = Math.min(p.maxMp, p.mp + rec.mp);
+      if (p.mp - before >= 1) this.addFloat(p.x, p.y - 92, `+${Math.round(p.mp - before)} MP`, '#8fc4ff', 12);
+    }
     this.addBurst(m.x, m.y - m.h / 2);
     if (!m.minion) this.respawns.push({ type: m.type, x: m.homeX, y: m.y, at: this.time + 6 });
     // 시체 정리
@@ -1627,6 +1791,8 @@ const Game = {
     // 확정 레어 장비 + 추가 확률
     this.drops.push(new Drop('equip', m.x - 26, m.y - 40, 0, 'king_crown'));
     if (Math.random() < 0.5) this.drops.push(new Drop('equip', m.x + 26, m.y - 40, 0, 'flame_sword'));
+    // 3-1단계: 장신구 — 수호자의 망토 확정
+    this.drops.push(new Drop('equip', m.x + 4, m.y - 54, 0, 'cape_guardian'));
     // 전리품 재료 (진주 등)
     for (const l of rollLoot('boss')) {
       this.drops.push(new Drop('mat', m.x + rand(-30, 30), m.y - 30, l.n, l.id));
@@ -1689,6 +1855,8 @@ const Game = {
     /* 신바람 장비: 별빛 수호자의 관 확정 · 별빛 대검 확률 */
     this.drops.push(new Drop('equip', m.x - 30, m.y - 46, 0, 'star_crown'));
     if (Math.random() < 0.6) this.drops.push(new Drop('equip', m.x + 30, m.y - 46, 0, 'starlight_sword'));
+    /* 3-1단계: 장신구 — 별빛 반지 확정 */
+    this.drops.push(new Drop('equip', m.x + 4, m.y - 60, 0, 'ring_star'));
     for (const l of rollLoot('boss2')) {
       this.drops.push(new Drop('mat', m.x + rand(-34, 34), m.y - 34, l.n, l.id));
     }
@@ -1767,6 +1935,9 @@ const Game = {
     Sound.play('levelup');
     if (!p.job && p.level >= JOB_LEVEL) {
       UI.toast(`Lv.${JOB_LEVEL} 달성! J 키로 1차 전직을 할 수 있습니다`, '#ffd9a0');
+    } else if (p.job && !p.job2 && p.level >= JOB2_LEVEL) {
+      const j2 = (typeof JOBS2 !== 'undefined') ? JOBS2[job2For(p.job)] : null;
+      UI.toast(`Lv.${JOB2_LEVEL} 달성! J 키로 2차 전직(${j2 ? j2.name : ''})을 할 수 있습니다`, '#ffd9a0');
     }
     this.saveGame();
   },
@@ -1848,13 +2019,13 @@ const Game = {
     const kind = attr || 'physical';
     this.addEffect({ type: 'hit', x, y, life: 0.28, maxLife: 0.28, big, attr: kind });
     /* 짧게 겹치는 백색/속성 충격 링 */
-    const ringCol = kind === 'magic' ? '#e4ccff' : kind === 'arrow' ? '#c8ffe8' : kind === 'melody' ? '#fff2c0' : '#ffe7b0';
+    const ringCol = kind === 'magic' ? '#e4ccff' : kind === 'arrow' ? '#c8ffe8' : kind === 'melody' ? '#fff2c0' : kind === 'holy' ? '#fff6d8' : '#ffe7b0';
     this.addEffect({ type: 'shockRing', x, y, life: 0.24, maxLife: 0.24, r: big ? 24 : 15, color: ringCol, thin: true });
   },
   /* 강한 착지·스킬 적중 — 속성 스파크 + 발밑 먼지 */
   addImpact(x, y, attr, big) {
     const kind = attr || 'physical';
-    const cols = kind === 'magic' ? ['#d8b4ff', '#ffffff', '#b77aff'] : kind === 'arrow' ? ['#a8ffd2', '#ffffff', '#8ef2c0'] : ['#ffe9a8', '#fff6d8', '#ffd98a'];
+    const cols = kind === 'magic' ? ['#d8b4ff', '#ffffff', '#b77aff'] : kind === 'arrow' ? ['#a8ffd2', '#ffffff', '#8ef2c0'] : kind === 'holy' ? ['#ffffff', '#fff2c0', '#ffdf8a'] : ['#ffe9a8', '#fff6d8', '#ffd98a'];
     const n = big ? 8 : 5;
     for (let i = 0; i < n; i++) {
       this.addEffect({
@@ -1928,6 +2099,10 @@ const Game = {
       if (e.type === 'spark') { e.x += e.vx * dt; e.y += e.vy * dt; e.vx *= 0.94; e.vy += 90 * dt; }
       if (e.type === 'damage') { e.y -= 26 * dt; e.x += e.vx * dt; }
       if (e.type === 'note') { e.x += e.vx * dt; e.y += e.vy * dt; e.vy *= 0.985; e.vx *= 0.99; }
+      if (e.type === 'meteorFall') {
+        e.x += e.vx * dt; e.y += e.vy * dt;
+        if (e.y > (e.targetY || 9999)) { e.life = 0; }
+      }
       if (e.type === 'confetti') { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 190 * dt; }
       if (e.life <= 0) this.effects.splice(i, 1);
     }
@@ -2019,6 +2194,12 @@ const Game = {
       if (this.pet) this.pet.bark(this);
     } else if (action === 'melody') {
       this.playMelody();
+    } else if (action === 'js1') {
+      this.castJobSkill(0);
+    } else if (action === 'js2') {
+      this.castJobSkill(1);
+    } else if (action === 'js3') {
+      this.castJobSkill(2);
     } else if (action === 'craft') {
       if (UI.panel === 'craft') UI.closePanel();
       else UI.openCraft();
@@ -2028,7 +2209,30 @@ const Game = {
     } else if (action === 'job') {
       if (UI.panel === 'job') UI.closePanel();
       else UI.openJobSelect();
+    } else if (action === 'save') {
+      if (UI.panel === 'save') UI.closePanel();
+      else UI.openSave();
     }
+  },
+
+  /* ---------------- 3-1단계: 세이브 내보내기 / 불러오기 ---------------- */
+  /** 현재 세이브를 코드 문자열로 */
+  exportCode() {
+    if (!this.player) return '';
+    const data = this.player.toSave();
+    return (typeof Save !== 'undefined' && Save.encode) ? Save.encode(data) : '';
+  },
+  /** 코드 검증 → { ok, data, player, summary } */
+  decodeCode(code) {
+    return (typeof Save !== 'undefined' && Save.decode) ? Save.decode(code) : { ok: false, error: '세이브 코드를 읽을 수 없습니다' };
+  },
+  /** 검증된 세이브를 실제로 적용 (확인 후 호출) */
+  applySaveData(data) {
+    if (!data) return false;
+    this.resetting = true;          // beforeunload의 자동 저장이 덮어쓰지 않도록 잠근다
+    Save.write(data);
+    setTimeout(() => location.reload(), 120);
+    return true;
   },
 
   /* ---------------- 렌더 ---------------- */
@@ -2419,12 +2623,11 @@ const Game = {
     ctx.fillStyle = '#ffffff';
     ctx.fillText(name, sx, sy - 84 - lift);
     if (tag) {
-      const j = p.jobData;
       ctx.font = `bold 9px ${FONT}`;
       const jw = ctx.measureText(tag).width + 8;
       ctx.fillStyle = 'rgba(18,26,38,0.6)';
       ctx.fillRect(sx - jw / 2, sy - 111 - lift, jw, 14);
-      ctx.fillStyle = j ? j.color : '#ffe9a6';
+      ctx.fillStyle = p.jobColor;
       ctx.fillText(tag, sx, sy - 100 - lift);
     }
     ctx.restore();

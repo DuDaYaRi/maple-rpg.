@@ -736,3 +736,82 @@ html, body {
   .job-cards { grid-template-columns: 1fr; }
   .dex-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ============================================================
+   3-1단계 — 장신구 슬롯 · 2차 전직 · 세이브 이어하기
+   ============================================================ */
+/* 장신구 슬롯: 특수 옵션이 있는 장비 표시 */
+.eq-slot.has-opt { background: #efe0f6; }
+.eq-slot.has-opt:hover { background: #f6ecfb; }
+.eq-slot .eq-opt {
+  position: absolute; right: 0.3em; top: 0.12em;
+  font-size: 0.55em; font-weight: 800; color: #7a4a9a;
+  background: #f1e2ff; border: 0.08em solid #b79ad0; border-radius: 0.3em;
+  padding: 0 0.25em; line-height: 1.4;
+}
+.save-open-btn { margin-top: 0.35em; background: linear-gradient(180deg, #e6f2ff, #c9dcf0); }
+
+/* 2차 전직 카드 */
+.job2-section { margin-top: 0.9em; }
+.job2-head {
+  display: flex; align-items: baseline; gap: 0.6em;
+  margin-bottom: 0.45em; padding-bottom: 0.25em;
+  border-bottom: 0.1em dashed #c6ab7c;
+}
+.job2-head b { color: #7a4a12; font-size: 0.95em; }
+.job2-head span { font-size: 0.72em; color: #8a7350; }
+.job2-card { border-color: var(--jc, #c9a03a); }
+.job2-card.locked { opacity: 0.82; }
+.job2-card.current { box-shadow: inset 0 0 0.8em rgba(255, 216, 120, 0.6); }
+
+/* 세이브 이어하기 창 */
+#savewin { width: 30em; }
+.save-body { display: block; }
+.save-current {
+  font-weight: 800; color: #7a4a12; font-size: 0.92em;
+  padding: 0.3em 0.5em; margin-bottom: 0.55em;
+  background: #f4e7cc; border: 0.08em solid #d3bb92; border-radius: 0.25em;
+}
+.save-lead { margin: 0 0 0.6em; font-size: 0.74em; color: #6b5232; line-height: 1.5; }
+.save-row { display: flex; gap: 0.4em; margin: 0.35em 0; }
+.save-row button {
+  flex: 1; padding: 0.5em 0.7em; font-size: 0.78em;
+  border: 0.1em solid #5b3a10; border-radius: 0.25em;
+  background: linear-gradient(180deg, #ffe9b6, #e2bd78);
+  color: #4a2f0a; font-weight: 800; cursor: pointer;
+}
+.save-row button:hover { background: linear-gradient(180deg, #fff5d2, #f0cf8a); }
+.save-row button.danger { background: linear-gradient(180deg, #ffd6d0, #e8a89e); border-color: #8a2a1a; color: #5a1a0e; }
+.save-code {
+  width: 100%; box-sizing: border-box;
+  min-height: 4.6em; max-height: 9em; resize: vertical;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 0.62em; line-height: 1.4;
+  padding: 0.45em; margin-top: 0.25em;
+  border: 0.09em solid #b79a6a; border-radius: 0.25em;
+  background: #fdf6e6; color: #4a3a20;
+  word-break: break-all;
+}
+.save-code.import { background: #fffdf5; min-height: 5.4em; }
+.save-label { display: block; font-size: 0.74em; font-weight: 800; color: #7a4a12; margin-top: 0.2em; }
+.save-divider { height: 0.1em; background: repeating-linear-gradient(90deg, #c6ab7c 0 0.3em, transparent 0.3em 0.6em); margin: 0.7em 0; }
+.save-msg { min-height: 1.1em; margin: 0.3em 0 0.2em; font-size: 0.7em; color: #8a7350; }
+.save-msg.good { color: #2f7a4a; font-weight: 700; }
+.save-msg.bad { color: #b03a1a; font-weight: 700; }
+.save-warn { margin: 0.2em 0 0; font-size: 0.66em; color: #a05a3a; line-height: 1.45; }
+
+/* 불러오기 확인 창 */
+#importwin .modal-box { width: 22em; }
+.import-summary {
+  display: flex; flex-direction: column; gap: 0.15em;
+  background: #f4e7cc; border: 0.08em solid #d3bb92; border-radius: 0.25em;
+  padding: 0.5em 0.6em; margin: 0 0 0.5em; text-align: center;
+}
+.import-summary b { color: #7a4a12; font-size: 0.95em; }
+.import-summary span { color: #8a7350; font-size: 0.72em; }
+.import-warn { color: #b03a1a !important; font-size: 0.72em !important; }
+
+@media (max-width: 760px) {
+  #savewin { width: 92%; }
+  .equip-slots { grid-template-columns: 1fr 1fr; }
+}

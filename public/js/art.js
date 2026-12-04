@@ -31,7 +31,9 @@ const HIT_ATTR = {
   physical: { core: '#fff6cc', spark: '#ffe9a8', chunk: '#ffd98a', ring: '#fff2c0', flash: '#fffdf2' },
   arrow: { core: '#eafff2', spark: '#a8ffd2', chunk: '#8ef2c0', ring: '#c8ffe8', flash: '#f2fff8' },
   magic: { core: '#f7ecff', spark: '#d8b4ff', chunk: '#b77aff', ring: '#e4ccff', flash: '#fbf4ff' },
-  melody: { core: '#fffbe6', spark: '#ffe06a', chunk: '#ffd06a', ring: '#fff2c0', flash: '#fffdf0' }
+  melody: { core: '#fffbe6', spark: '#ffe06a', chunk: '#ffd06a', ring: '#fff2c0', flash: '#fffdf0' },
+  /* 3-1단계 — 나이트의 성스러운 검기 */
+  holy: { core: '#ffffff', spark: '#fff2c0', chunk: '#ffdf8a', ring: '#fff6d8', flash: '#ffffff' }
 };
 
 function pixelCircle(ctx, cx, cy, r, c, step) {
@@ -5349,6 +5351,28 @@ const Art = {
         pxRect(ctx, bw / 2, -bl + 9, 2, 2, '#dfe8ff');
         pxRect(ctx, -1.4, -bl - 5, 2.8, 2.4, '#ffffff');
       }
+    } else if (it.slot === 'ring') {
+      /* 반지 — 금띠 고리 + 보석 */
+      const band = it.icon === 'ring_star' ? '#6f7ac8' : it.icon === 'ring_pearl' ? '#7fa8c8' : '#d9a93a';
+      const bandHi = it.icon === 'ring_star' ? '#cfd8ff' : it.icon === 'ring_pearl' ? '#e8fbff' : '#ffe6a0';
+      const gem = it.icon === 'ring_star' ? '#eef4ff' : it.icon === 'ring_pearl' ? '#f2feff' : '#e0562f';
+      pxRect(ctx, -6, 2, 12, 2.6, band);
+      pxRect(ctx, -7, 4, 2.6, 4, band);
+      pxRect(ctx, 4.4, 4, 2.6, 4, band);
+      pxRect(ctx, -5, 8, 10, 2, bandHi);
+      pxRect(ctx, -3, -5, 6, 6, gem);
+      pxRect(ctx, -1.6, -6.4, 3.2, 2, '#ffffff');
+      pxRect(ctx, -6, 2, 12, 0.9, bandHi);
+    } else if (it.slot === 'cape') {
+      /* 망토 — 고정 핀 + 천 */
+      const cloth = it.icon === 'cape_tide' ? '#2f6a78' : it.icon === 'cape_guardian' ? '#3f7a5a' : '#6f8f5a';
+      const clothHi = it.icon === 'cape_tide' ? '#8fe3dc' : it.icon === 'cape_guardian' ? '#8fe0a8' : '#a8c890';
+      pxRect(ctx, -7, -10, 14, 3, '#c9a24a');
+      pxRect(ctx, -7, -10, 14, 1, '#ffe6a0');
+      pxRect(ctx, -8, -7, 16, 11, cloth);
+      pxRect(ctx, -6, -7, 4, 11, clothHi);
+      pxRect(ctx, -8, 4, 16, 2.4, 'rgba(0,0,0,0.28)');
+      pxRect(ctx, -5, -4, 1.6, 1.6, '#ffffff');
     } else if (it.icon === 'hat_maple') {
       pxRect(ctx, -10, -1, 20, 4.4, '#a82f22');
       pxRect(ctx, -10, -1, 20, 1.6, '#e0562f');
@@ -6421,8 +6445,146 @@ const Art = {
       case 'arrowStreak': this.arrowStreakFx(ctx, sx, e, k); break;
       case 'spark': this.sparkFx(ctx, sx, e, k); break;
       case 'healWave': this.healWaveFx(ctx, sx, e, k); break;
+      /* 3-1단계 — 2차 전직 스킬 */
+      case 'holyCross': this.holyCrossFx(ctx, sx, e, k); break;
+      case 'fallBlade': this.fallBladeFx(ctx, sx, e, k); break;
+      case 'arrowFall': this.arrowFallFx(ctx, sx, e, k); break;
+      case 'meteorFall': this.meteorFallFx(ctx, sx, e, k); break;
       default: break;
     }
+  },
+
+  /* ============================================================
+     3-1단계 — 2차 전직 스킬 드로잉
+     ============================================================ */
+  /** 성스러운 십자 검기 — 빛의 십자 + 후광이 퍼진다 */
+  holyCrossFx(ctx, sx, e, k) {
+    const col = e.color || '#fff6d8';
+    const fade = Math.max(0, 1 - k);
+    const len = (e.big ? 62 : 40) * (0.6 + k * 0.5);
+    ctx.save();
+    ctx.translate(sx, e.y);
+    ctx.globalCompositeOperation = 'lighter';
+    const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, len * 1.5);
+    glow.addColorStop(0, `rgba(255,255,255,${0.75 * fade})`);
+    glow.addColorStop(0.35, rgbaOf(col, 0.42 * fade));
+    glow.addColorStop(1, rgbaOf(col, 0));
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, len * 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    /* 세로 광검 */
+    const vg = ctx.createLinearGradient(0, -len * 2, 0, len * 2);
+    vg.addColorStop(0, rgbaOf(col, 0));
+    vg.addColorStop(0.5, `rgba(255,255,255,${0.92 * fade})`);
+    vg.addColorStop(1, rgbaOf(col, 0));
+    ctx.fillStyle = vg;
+    ctx.fillRect(-2.6 - (e.big ? 1.4 : 0), -len * 2, 5.2 + (e.big ? 2.8 : 0), len * 4);
+    /* 가로 광선 */
+    const hg = ctx.createLinearGradient(-len * 1.6, 0, len * 1.6, 0);
+    hg.addColorStop(0, rgbaOf(col, 0));
+    hg.addColorStop(0.5, `rgba(255,255,255,${0.85 * fade})`);
+    hg.addColorStop(1, rgbaOf(col, 0));
+    ctx.fillStyle = hg;
+    ctx.fillRect(-len * 1.6, -2.2 - (e.big ? 1 : 0), len * 3.2, 4.4 + (e.big ? 2 : 0));
+    /* 십자 중심의 별 */
+    ctx.fillStyle = `rgba(255,255,255,${0.9 * fade})`;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + k * 0.6;
+      const r = i % 2 === 0 ? len * 0.34 : len * 0.13;
+      ctx[i === 0 ? 'moveTo' : 'lineTo'](Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  },
+
+  /** 내려꽂히는 빛의 검 — 위에서 아래로 길게 */
+  fallBladeFx(ctx, sx, e, k) {
+    const col = e.color || '#fff6d8';
+    const fade = Math.max(0, 1 - k);
+    const reach = 150 + k * 40;
+    ctx.save();
+    ctx.translate(sx, e.y);
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createLinearGradient(0, -reach, 0, 14);
+    g.addColorStop(0, rgbaOf(col, 0));
+    g.addColorStop(0.55, rgbaOf(col, 0.55 * fade));
+    g.addColorStop(1, `rgba(255,255,255,${0.95 * fade})`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-7, -reach);
+    ctx.lineTo(7, -reach);
+    ctx.lineTo(3.4, 2);
+    ctx.lineTo(0, 16);
+    ctx.lineTo(-3.4, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = `rgba(255,255,255,${0.8 * fade})`;
+    ctx.fillRect(-1.4, -reach, 2.8, reach + 10);
+    ctx.restore();
+  },
+
+  /** 하늘에서 떨어지는 화살 한 발 */
+  arrowFallFx(ctx, sx, e, k) {
+    const col = e.color || '#d8ffe8';
+    const fade = Math.max(0, 1 - k);
+    const tail = 46;
+    ctx.save();
+    ctx.translate(sx, e.y + k * 120);
+    ctx.rotate(0.22);
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(0, -tail); ctx.lineTo(0, 6); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(0, 12); ctx.lineTo(-4, 3); ctx.lineTo(4, 3);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = rgbaOf(col, 0.5 * fade);
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(0, -tail); ctx.lineTo(0, 2); ctx.stroke();
+    ctx.restore();
+  },
+
+  /** 낙하하는 별빛 유성 — 꼬리를 끄는 별 + 잔불 */
+  meteorFallFx(ctx, sx, e, k) {
+    const col = e.color || '#e8d8ff';
+    const fade = Math.max(0, 1 - k);
+    const r = 15 + (e.big ? 6 : 0);
+    ctx.save();
+    ctx.translate(sx, e.y);
+    ctx.globalCompositeOperation = 'lighter';
+    /* 꼬리 — 진행 반대 방향으로 길게 */
+    const ang = Math.atan2(e.vy || 1, e.vx || 0);
+    ctx.rotate(ang - Math.PI / 2);
+    const tg = ctx.createLinearGradient(0, 0, 0, r * 9);
+    tg.addColorStop(0, `rgba(255,255,255,${0.85 * fade})`);
+    tg.addColorStop(0.25, rgbaOf(col, 0.55 * fade));
+    tg.addColorStop(1, rgbaOf(col, 0));
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.9, 0);
+    ctx.lineTo(-r * 0.25, r * 9);
+    ctx.lineTo(r * 0.25, r * 9);
+    ctx.lineTo(r * 0.9, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.rotate(-(ang - Math.PI / 2));
+    /* 유성 본체 */
+    const mg = ctx.createRadialGradient(0, 0, 1, 0, 0, r * 2.2);
+    mg.addColorStop(0, '#ffffff');
+    mg.addColorStop(0.32, rgbaOf(col, 0.92 * fade));
+    mg.addColorStop(1, rgbaOf(col, 0));
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.arc(0, 0, r * 2.2, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 5; i++) {
+      const a = i * 1.3 + k * 4;
+      const d = r * (1.1 + (i % 3) * 0.5);
+      pxRect(ctx, Math.cos(a) * d - 1.5, Math.sin(a) * d - 1.5, 3, 3, '#ffffff');
+    }
+    ctx.restore();
   },
 
   damageNumber(ctx, fx, sx) {
