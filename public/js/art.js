@@ -67,10 +67,13 @@ const ART_ASSETS = {
   'portrait-deokpal': 'assets/portrait-deokpal.webp'
 };
 
-const PLAYER_SHEET_FRAME_WIDTH = 170;
-const PLAYER_SHEET_FRAME_HEIGHT = 186;
-const PLAYER_SHEET_ANCHOR_X = 79.83;
-const PLAYER_SHEET_ANCHOR_Y = 173.22;
+const PLAYER_SHEET_CONFIG = {
+  default: { path: 'assets/player-latale-sheet.png', cellW: 170, cellH: 186, anchorX: 79.83, anchorY: 173.22 },
+  archer: { path: 'assets/player-latale-archer-sheet.png', cellW: 170, cellH: 186, anchorX: 72.84, anchorY: 175.29 },
+  mage: { path: 'assets/player-latale-mage-sheet.png', cellW: 214, cellH: 186, anchorX: 73.70, anchorY: 175.22 }
+};
+const PLAYER_SHEET_FRAME_WIDTH = PLAYER_SHEET_CONFIG.default.cellW;
+const PLAYER_SHEET_FRAME_HEIGHT = PLAYER_SHEET_CONFIG.default.cellH;
 const PLAYER_SHEET_SCALE = 0.5;
 /* 프레임별 검날 중심(셀 좌표, 발밑 기준) — 강화 무기 광채를 검 위에 얹는다 */
 const PLAYER_SHEET_BLADE = [
@@ -195,35 +198,47 @@ const TownSheet = {
   }
 };
 
-/* 라테일풍 플레이어 스프라이트 시트 로더 */
+/* 직업별 플레이어 시트 로더 — 요청된 직업 시트만 늦게 불러온다. */
 const PlayerSheet = {
-  path: 'assets/player-latale-sheet.png',
-  image: null,
-  failed: false,
+  images: { default: null, archer: null, mage: null },
+  failed: { default: false, archer: false, mage: false },
+
+  forJob(job) {
+    return job === 'archer' || job === 'mage' ? job : 'default';
+  },
 
   /* 브라우저 Image가 없는 스모크 테스트 환경도 안전하게 건너뛴다 */
-  load() {
-    if (typeof Image === 'undefined' || this.image || this.failed) return;
+  load(job) {
+    const type = this.forJob(job);
+    if (typeof Image === 'undefined' || this.images[type] || this.failed[type]) return;
     try {
       const image = new Image();
       image.decoding = 'async';
       image.onerror = () => {
-        this.failed = true;
-        this.image = null;
+        this.failed[type] = true;
+        this.images[type] = null;
       };
-      this.image = image;
-      image.src = this.path;
+      this.images[type] = image;
+      image.src = PLAYER_SHEET_CONFIG[type].path;
     } catch (e) {
-      this.failed = true;
-      this.image = null;
+      this.failed[type] = true;
+      this.images[type] = null;
     }
   },
 
   /* 로드 완료 전·실패 시에는 기존 절차적 렌더러가 이어받는다 */
-  readyImage() {
-    this.load();
-    const image = this.image;
-    return image && !this.failed && image.complete && image.naturalWidth > 0 ? image : null;
+  readyImage(job) {
+    const type = this.forJob(job);
+    this.load(type);
+    const image = this.images[type];
+    return image && !this.failed[type] && image.complete && image.naturalWidth > 0 ? image : null;
+  },
+
+  hasReadyImage() {
+    return Object.keys(PLAYER_SHEET_CONFIG).some(type => {
+      const image = this.images[type];
+      return image && !this.failed[type] && image.complete && image.naturalWidth > 0;
+    });
   }
 };
 
@@ -1866,7 +1881,7 @@ const Art = {
 
   /* 이름표·체력바 높이 보정 — 시트 캐릭터는 모자끝이 기존 도트보다 살짝 높다 */
   playerTagLift() {
-    return PlayerSheet.readyImage() ? 12 : 0;
+    return PlayerSheet.hasReadyImage() ? 12 : 0;
   },
 
   /* 시트 경로에서 이름표와 상호작용 힌트를 올린다
@@ -3549,11 +3564,17 @@ const Art = {
     ctx.scale(p.facing, 1);
 
     const sheetFrame = this.playerSheetFrame(p, t);
-    const playerSheetImage = sheetFrame ? PlayerSheet.readyImage() : null;
+    const jobSheet = PlayerSheet.forJob(p && p.job);
+    let sheetId = jobSheet;
+    let playerSheetImage = sheetFrame ? PlayerSheet.readyImage(jobSheet) : null;
+    if (!playerSheetImage && sheetFrame && jobSheet !== 'default') {
+      sheetId = 'default';
+      playerSheetImage = PlayerSheet.readyImage('default');
+    }
 
     /* 시트가 준비되면 절차적 스프라이트는 만들지 않는다 (매 프레임 비용 절감) */
     if (playerSheetImage) {
-      this.drawPlayerSheet(ctx, playerSheetImage, sheetFrame, p, t);
+      this.drawPlayerSheet(ctx, playerSheetImage, sheetFrame, p, t, sheetId);
       ctx.restore();
       return;
     }
@@ -3591,21 +3612,23 @@ const Art = {
   /* ============================================================
      플레이어 시트 렌더러 — 발밑을 원점으로 셀을 그대로 그린다
      ============================================================ */
-  drawPlayerSheet(ctx, image, frame, p, t) {
+  drawPlayerSheet(ctx, image, frame, p, t, sheetJob) {
+    const sheetId = PlayerSheet.forJob(sheetJob || (p && p.job));
+    const cfg = PLAYER_SHEET_CONFIG[sheetId];
     ctx.save();
     ctx.scale(PLAYER_SHEET_SCALE, PLAYER_SHEET_SCALE);
-    ctx.translate(-PLAYER_SHEET_ANCHOR_X, -PLAYER_SHEET_ANCHOR_Y);
+    ctx.translate(-cfg.anchorX, -cfg.anchorY);
     ctx.drawImage(
       image,
-      frame.sx, frame.sy, frame.sw, frame.sh,
-      0, 0, PLAYER_SHEET_FRAME_WIDTH, PLAYER_SHEET_FRAME_HEIGHT
+      frame.frame * cfg.cellW, frame.row * cfg.cellH, cfg.cellW, cfg.cellH,
+      0, 0, cfg.cellW, cfg.cellH
     );
     ctx.restore();
 
     // 강화 +5 이상 무기 광채 — 시트 프레임의 검날 위치에 맞춰 준다
     const wstId = p.equip && p.equip.weapon;
     const enhLv = (p.enhLevel && wstId) ? p.enhLevel(wstId) : 0;
-    if (enhLv >= 5 && wstId) {
+    if (sheetId === 'default' && enhLv >= 5 && wstId) {
       const blade = (PLAYER_SHEET_BLADE[frame.row] || [])[frame.frame] || [0, -60];
       this.weaponGlow(ctx, blade[0] * PLAYER_SHEET_SCALE, blade[1] * PLAYER_SHEET_SCALE, enhLv, t);
     }
@@ -5755,6 +5778,43 @@ const Art = {
     ctx.save();
     ctx.translate(sx, s.y);
     ctx.scale(s.facing || 1, 1);
+    if (s.kind === 'bolt') {
+      const radius = s.big ? 11 : 7;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.7;
+      const trail = ctx.createLinearGradient(-38, 0, 2, 0);
+      trail.addColorStop(0, 'rgba(156,101,255,0)');
+      trail.addColorStop(0.55, s.big ? 'rgba(190,142,255,0.55)' : 'rgba(190,142,255,0.36)');
+      trail.addColorStop(1, 'rgba(238,218,255,0.82)');
+      ctx.fillStyle = trail;
+      ctx.beginPath();
+      ctx.moveTo(-38, -radius * 0.5);
+      ctx.lineTo(2, -radius * 0.78);
+      ctx.lineTo(2, radius * 0.78);
+      ctx.lineTo(-38, radius * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowColor = '#c89bff';
+      ctx.shadowBlur = s.big ? 22 : 15;
+      const orb = ctx.createRadialGradient(-radius * 0.3, -radius * 0.35, 1, 0, 0, radius * 1.6);
+      orb.addColorStop(0, '#ffffff');
+      orb.addColorStop(0.28, '#eedcff');
+      orb.addColorStop(0.68, s.big ? '#b77aff' : '#a96bf2');
+      orb.addColorStop(1, 'rgba(120,66,205,0.12)');
+      ctx.fillStyle = orb;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * (1 + 0.08 * Math.sin(t * 20)), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 0.88;
+      ctx.strokeStyle = '#f8edff';
+      ctx.lineWidth = s.big ? 1.8 : 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.48, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     // 잔상
     ctx.globalAlpha = 0.22;
     ctx.fillStyle = s.big ? '#ffe06a' : '#dfe8ff';
@@ -5832,6 +5892,29 @@ const Art = {
         ctx.lineWidth = 3.5 * (1 - k) + 1;
         ctx.beginPath();
         ctx.arc(sx, e.y, 8 + k * 34, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+      case 'magicburst': {
+        ctx.save();
+        const radius = (e.big ? 38 : 26) * (0.42 + k * 0.9);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.max(0, 1 - k) * 0.9;
+        const glow = ctx.createRadialGradient(sx, e.y, 1, sx, e.y, radius);
+        glow.addColorStop(0, '#ffffff');
+        glow.addColorStop(0.24, '#f4e6ff');
+        glow.addColorStop(0.62, '#bd86ff');
+        glow.addColorStop(1, 'rgba(112,60,205,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sx, e.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = Math.max(0, 1 - k) * 0.82;
+        ctx.strokeStyle = '#f7eaff';
+        ctx.lineWidth = (e.big ? 3.5 : 2.5) * (1 - k) + 0.7;
+        ctx.beginPath();
+        ctx.arc(sx, e.y, radius * 0.72, t * 2, t * 2 + Math.PI * 1.65);
         ctx.stroke();
         ctx.restore();
         break;

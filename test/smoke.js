@@ -76,7 +76,7 @@ for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entiti
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -90,6 +90,9 @@ const Input = sandbox.Input;
 const MAPS = sandbox.MAPS;
 const ITEMS = sandbox.ITEMS;
 const Art = sandbox.Art;
+const PlayerSheet = sandbox.PlayerSheet;
+const PLAYER_SHEET_CONFIG = sandbox.PLAYER_SHEET_CONFIG;
+const ICON_SVG = sandbox.ICON_SVG;
 const NpcSheet = sandbox.NpcSheet;
 const NPC_SHEET_CONFIG = sandbox.NPC_SHEET_CONFIG;
 const PetSheet = sandbox.PetSheet;
@@ -479,7 +482,7 @@ const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 4
   potions: { hp: 4, mp: 2 }, hp: 100, mp: 30, mapId: 'hill', x: 600, y: 452, deaths: 1 };
 store['maple-rpg-save-v1'] = JSON.stringify(v1);
 const loaded = sandbox.Save.load();
-ok(loaded && loaded.v === 7 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v7 승격)');
+ok(loaded && loaded.v === 8 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v8 승격)');
 ok(loaded.mats && loaded.foods && Array.isArray(loaded.buffs), 'v1 세이브 → mats/foods/buffs 기본값 병합');
 ok(loaded.story && loaded.story.ch === 1 && loaded.story.guitar === 1, 'v1 세이브 → story 기본값 병합');
 ok(loaded.equip && loaded.equip.weapon === null && loaded.equip.hat === null, 'v1 세이브 → equip 기본값 병합');
@@ -721,7 +724,7 @@ const v2 = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v2);
 const m3 = sandbox.Save.load();
-ok(m3.v === 7, 'v2 세이브 → v7 승격', m3.v);
+ok(m3.v === 8, 'v2 세이브 → v8 승격', m3.v);
 ok(m3.mats && typeof m3.mats === 'object' && !Array.isArray(m3.mats), 'mats 기본값 병합');
 ok(m3.foods && typeof m3.foods === 'object' && !Array.isArray(m3.foods), 'foods 기본값 병합');
 ok(Array.isArray(m3.buffs) && m3.buffs.length === 0, 'buffs 기본값 병합');
@@ -1136,7 +1139,7 @@ ok(G.silhouettes.length >= 2, '합주에 모일 주민 실루엣 2~3명', G.silh
 ok(StoryT.chapter().n === 5 && StoryT.state().ending, '4장 엔딩 세이브에서 5장이 열린 채 자유 플레이 유지');
 ok(G.storyBannerNext && G.storyBannerNext.title === '제5장 · 안개 너머의 뱃노래', '4장 클리어 뒤 제5장 프롤로그 배너 예약');
 const finSave = G.player.toSave();
-ok(finSave.v === 7 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v7 세이브에 스토리 완료 저장');
+ok(finSave.v === 8 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v8 세이브에 스토리 완료 저장');
 const pBack = new sandbox.Player(JSON.parse(JSON.stringify(finSave)));
 ok(pBack.story.ending && pBack.story.guitar === 2 && pBack.story.pieces.lullaby, 'v4 세이브 → 스토리 복원');
 
@@ -1150,7 +1153,7 @@ const v3save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v3save);
 const m4 = sandbox.Save.load();
-ok(m4.v === 7, 'v3 → v7 승격', m4.v);
+ok(m4.v === 8, 'v3 → v8 승격', m4.v);
 ok(m4.story && m4.story.ch === 1 && m4.story.bloom === 1 && !m4.story.ending, 'v3 세이브에 story 기본값 병합', m4.story);
 ok(m4.mats.carp === 3 && m4.foods.grilled_carp === 1 && m4.buffs.length === 1, 'v3 재료·요리·버프 보존');
 const p4 = new sandbox.Player(m4);
@@ -1205,7 +1208,7 @@ const v4save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v4save);
 const m5 = sandbox.Save.load();
-ok(m5.v === 7, 'v4 세이브 → v7 승격', m5.v);
+ok(m5.v === 8, 'v4 세이브 → v8 승격', m5.v);
 ok(m5.job === null && m5.enh && Object.keys(m5.enh).length === 0, 'v5: 직업/강화 기본값 병합');
 ok(m5.codex && Object.keys(m5.codex.monsters).length === 0 && Array.isArray(Object.keys(m5.codex)), 'v5: 도감 기본값 병합');
 const p5 = new Player(m5);
@@ -1833,7 +1836,7 @@ const legacy = { v: 5, level: 4, exp: 0, str: 4, dex: 4, meso: 10, hp: 60, mp: 3
 ok(sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy))).bgmMuted === false, 'v5 세이브 → bgmMuted 기본값 false');
 const pBgm = new Player(JSON.parse(JSON.stringify(legacy)));
 const bgmSave = pBgm.toSave();
-ok(bgmSave.bgmMuted === false && bgmSave.v === 7, '구 세이브로 만든 플레이어도 bgmMuted 저장');
+ok(bgmSave.bgmMuted === false && bgmSave.v === 8, '구 세이브로 만든 플레이어도 bgmMuted 저장');
 
 /* HUD 버튼 배치 */
 G.player.mapId = 'town'; G.buildMonsters(); G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
@@ -2058,11 +2061,11 @@ const legacy5 = {
   hp: 100, mp: 50, mapId: 'town', x: 300, y: 452, deaths: 0
 };
 const migrated6 = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy5)));
-ok(migrated6.v === 7 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v7·5장·퀘스트 기본값 병합');
+ok(migrated6.v === 8 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v8·5장·퀘스트 기본값 병합');
 const player6 = new Player(migrated6);
 player6.quests = normalizeQuestState({ active: [{ id: 'shore_gather', index: 0, progress: 2 }], completed: { coast_survey: 1, unknown: 9 } });
 const save6 = player6.toSave();
-ok(save6.v === 7 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v7에 정규화된 퀘스트 저장');
+ok(save6.v === 8 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v8에 정규화된 퀘스트 저장');
 
 /* 초기화 프롤로그도 4장 엔딩 세이브에서 5장으로 한 번만 안내한다 */
 store['maple-rpg-save-v1'] = JSON.stringify(legacy5);
@@ -2175,10 +2178,10 @@ const legacyV6ForTown = {
   story: { ch: 5, ending: true }, quests: { active: [], completed: {} }
 };
 const townV7Migration = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacyV6ForTown)));
-ok(townV7Migration.v === 7 && townV7Migration.level === 19 && townV7Migration.job === 'warrior' &&
+ok(townV7Migration.v === 8 && townV7Migration.level === 19 && townV7Migration.job === 'warrior' &&
   townV7Migration.town.lv === 1 && townV7Migration.petCos.owned.length === 0 &&
   townV7Migration.potions.hp_big === 0 && townV7Migration.enhBoost === 0,
-  'Lv.19 전사 v6 세이브를 v7 기본값과 함께 복원');
+  'Lv.19 전사 v6 세이브를 v8 기본값과 함께 복원');
 ok(sandbox.normalizeTown({ lv: 99 }).lv === 3 && sandbox.normalizeTown({ lv: 'bad' }).lv === 1 &&
   sandbox.normalizeTown([]).lv === 1, '잘못된 town 단계 범위·형식 정규화');
 const normalizedPetCos = sandbox.normalizePetCos({
@@ -2189,8 +2192,8 @@ ok(normalizedPetCos.owned.join(',') === 'golden_crown,adventurer_goggles' &&
   normalizedPetCos.equip.head === 'golden_crown' && normalizedPetCos.equip.face === null && normalizedPetCos.equip.neck === null,
   '잘못된 petCos 중복·미보유·부위 불일치 정규화');
 const v7PlayerSave = new Player(townV7Migration).toSave();
-ok(v7PlayerSave.v === 7 && v7PlayerSave.town.lv === 1 && v7PlayerSave.petCos.equip.head === null,
-  'Player.toSave가 v7 마을·펫 꾸미기를 포함');
+ok(v7PlayerSave.v === 8 && v7PlayerSave.town.lv === 1 && v7PlayerSave.petCos.equip.head === null,
+  'Player.toSave가 v8 마을·펫 꾸미기를 포함');
 
 const marketPlayer = new Player({
   level: 19, meso: 1000, inv: { wood_sword: 2, steel_sword: 1, flame_sword: 1 },
@@ -2395,6 +2398,235 @@ ok(sandbox.document.getElementById('fire-body').innerHTML.includes('마을 가�
   sandbox.document.getElementById('fire-body').innerHTML.includes('1,500 메소') &&
   sandbox.document.getElementById('fire-body').innerHTML.includes('업그레이드'),
   '모닥불 창에 단계·비용·혜택·업그레이드 섹션 렌더');
+
+/* ---------- 8단계: 직업별 평타·무기·시트 ---------- */
+console.log('\n[8] 직업별 평타·전용 무기·시트');
+const noviceStyle = new Player({});
+const warriorStyle = new Player({ job: 'warrior' });
+const archerStyle = new Player({ job: 'archer' });
+const mageStyle = new Player({ job: 'mage' });
+ok(warriorStyle.attackStyle === 'sword' && noviceStyle.attackStyle === 'sword' &&
+  archerStyle.attackStyle === 'bow' && mageStyle.attackStyle === 'staff',
+  '전사·초보자 검, 궁수 활, 마법사 지팡이 기본 평타 스타일');
+
+function makeStrikeGame(monsters) {
+  return {
+    shots: [], monsters: monsters || [], effects: [], hitStops: [],
+    addFloat() {}, shake() {}, addSparkle() {}, addSlashSpark() {}, addHitSpark() {},
+    addEffect(e) { this.effects.push(e); },
+    hitStopFx(ms, shake, crit) { this.hitStops.push({ ms, shake, crit }); },
+    addDamage() {}, critFlash: 0
+  };
+}
+const archerStrikeGame = makeStrikeGame();
+archerStyle.attackCd = 0;
+archerStyle.x = 500; archerStyle.y = 452; archerStyle.facing = 1;
+archerStyle.attack('basic', archerStrikeGame);
+archerStyle.strike(archerStrikeGame);
+const basicArrow = archerStrikeGame.shots[0];
+ok(basicArrow && basicArrow.kind === 'arrow' && basicArrow.x === 522 && basicArrow.y === 412 &&
+  basicArrow.vx === 860 && basicArrow.vy === 0 && basicArrow.life === 0.55 && basicArrow.pierce === 0 &&
+  basicArrow.step === 1 && Math.abs(basicArrow.dmg - archerStyle.atk * 0.9) < 0.001 &&
+  basicArrow.critChance === archerStyle.critChance,
+  '궁수 기본 평타가 지정 속성의 화살 투사체를 생성');
+
+const mageStrikeGame = makeStrikeGame();
+mageStyle.attackCd = 0;
+mageStyle.x = 500; mageStyle.y = 452; mageStyle.facing = -1;
+mageStyle.attack('basic', mageStrikeGame);
+mageStyle.strike(mageStrikeGame);
+const basicBolt = mageStrikeGame.shots[0];
+ok(basicBolt && basicBolt.kind === 'bolt' && basicBolt.x === 476 && basicBolt.y === 408 &&
+  basicBolt.vx === -620 && basicBolt.vy === 0 && basicBolt.life === 0.85 &&
+  Math.abs(basicBolt.dmg - mageStyle.atk * 1.05) < 0.001 && basicBolt.critChance === mageStyle.critChance,
+  '마법사 기본 평타가 지정 속성의 마법 탄환을 생성');
+
+const swordTarget = new Monster('slime', 548, 452);
+swordTarget.hp = swordTarget.maxHp = 100000;
+const swordStrikeGame = makeStrikeGame([swordTarget]);
+warriorStyle.attackCd = 0;
+warriorStyle.x = 500; warriorStyle.y = 452; warriorStyle.facing = 1;
+warriorStyle.attack('basic', swordStrikeGame);
+warriorStyle.strike(swordStrikeGame);
+ok(swordStrikeGame.shots.length === 0 && swordTarget.hp < 100000, '전사 기본 평타는 투사체 없이 기존 근접 피해를 준다');
+
+const thirdShotPlayer = new Player({ job: 'archer' });
+thirdShotPlayer.x = 500; thirdShotPlayer.y = 452; thirdShotPlayer.comboStep = 2; thirdShotPlayer.comboTimer = 0.2;
+const thirdShotGame = makeStrikeGame();
+thirdShotPlayer.attackCd = 0;
+thirdShotPlayer.attack('basic', thirdShotGame);
+thirdShotPlayer.strike(thirdShotGame);
+ok(thirdShotPlayer.attackStep === 3 && thirdShotGame.shots[0].step === 3 && thirdShotGame.shots[0].big === true,
+  '궁수 3연타 막타가 big 투사체로 생성');
+
+const shotPlayerBefore = G.player;
+const shotsBefore = G.shots;
+const monstersBefore = G.monsters;
+const effectsBefore = G.effects;
+const oldRandomForShots = Math.random;
+Math.random = () => 0.5;
+G.player = new Player({ job: 'archer', mapId: 'hill' });
+G.effects = [];
+const critTarget = new Monster('slime', 550, 452);
+critTarget.hp = critTarget.maxHp = 100000;
+G.monsters = [critTarget];
+G.shots = [{
+  kind: 'arrow', attackKind: 'basic', x: 550, y: 440, vx: 0, vy: 0, life: 0.55,
+  pierce: 0, hits: new Set(), facing: 1, step: 1, dmg: 50, critChance: 1, big: false
+}];
+G.hitStop = 0; G.shakeAmt = 0;
+G.updateShots(0);
+const critDamageEffect = G.effects.find(e => e.type === 'damage' && e.crit);
+ok(critTarget.hp === 99950 && !!critDamageEffect && G.shots.length === 0,
+  '궁수 화살 명중 시 HP 감소·크리티컬 숫자·투사체 소멸');
+ok(G.hitStop > 0 && G.hitStop <= 0.045, '크리티컬 투사체 명중이 45ms 히트스톱을 적용');
+
+const bigTarget = new Monster('slime', 550, 452);
+bigTarget.hp = bigTarget.maxHp = 100000;
+G.monsters = [bigTarget];
+G.shots = [{
+  kind: 'bolt', attackKind: 'basic', x: 550, y: 440, vx: 0, vy: 0, life: 0.85,
+  hits: new Set(), facing: 1, step: 3, dmg: 100, critChance: 0, big: true
+}];
+G.updateShots(0);
+ok(bigTarget.hp === 99850 && G.effects.some(e => e.type === 'magicburst') && G.shots.length === 0,
+  '마법사 3타 투사체가 피해 1.5배·마법 폭발 후 소멸');
+const boltDrawErr = (() => { try { Art.shot(ctx, { kind: 'bolt', x: 0, y: 0, facing: 1, big: true }, 0, 0.4); return null; } catch (e) { return e; } })();
+ok(!boltDrawErr, '마법 탄환 전용 렌더러가 예외 없이 그려진다', boltDrawErr && boltDrawErr.message);
+Math.random = oldRandomForShots;
+G.player = shotPlayerBefore; G.shots = shotsBefore; G.monsters = monstersBefore; G.effects = effectsBefore;
+
+const jobWeaponExpected = {
+  archer_hunter_bow: { kind: 'bow', job: 'archer', atk: 9, price: 900, icon: 'bow_hunter' },
+  archer_wind_bow: { kind: 'bow', job: 'archer', atk: 18, price: 2600, icon: 'bow_wind' },
+  archer_star_bow: { kind: 'bow', job: 'archer', atk: 28, price: 6500, icon: 'bow_star' },
+  mage_apprentice_staff: { kind: 'staff', job: 'mage', atk: 8, price: 800, icon: 'staff_train' },
+  mage_maple_wand: { kind: 'staff', job: 'mage', atk: 17, price: 2400, icon: 'staff_maple' },
+  mage_starlight_staff: { kind: 'staff', job: 'mage', atk: 30, price: 6500, icon: 'staff_star' }
+};
+const allWeaponIds = ['wood_sword', 'steel_sword', 'flame_sword', 'pearl_sword', 'starlight_sword', 'tide_sword'];
+ok(allWeaponIds.every(id => ITEMS[id].kind === 'sword' && ITEMS[id].job === undefined), '기존 공용 검에 sword 종류만 추가');
+ok(Object.keys(jobWeaponExpected).every(id => {
+  const item = ITEMS[id], expected = jobWeaponExpected[id];
+  return item.slot === 'weapon' && item.kind === expected.kind && item.job === expected.job &&
+    item.atk === expected.atk && item.price === expected.price && item.icon === expected.icon &&
+    ICON_SVG[expected.icon] && ICON_SVG[expected.icon].includes('viewBox="0 0 32 32"');
+}), '전용 무기 6종 능력치·가격·아이콘 키 등록');
+
+const restrictedWarrior = new Player({ job: 'warrior', inv: { archer_hunter_bow: 1 } });
+ok(!restrictedWarrior.canEquip('archer_hunter_bow') && restrictedWarrior.toggleEquip('archer_hunter_bow') === null,
+  '전사는 궁수 무기를 장착할 수 없다');
+const equippedArcher = new Player({ job: 'archer', inv: { archer_hunter_bow: 1 } });
+ok(equippedArcher.canEquip('archer_hunter_bow') && equippedArcher.toggleEquip('archer_hunter_bow') === 'equip',
+  '궁수는 궁수 무기를 장착할 수 있다');
+G.player = restrictedWarrior; sandbox.UI.game = G; sandbox.UI.toasts = [];
+sandbox.UI.toggleItem('archer_hunter_bow');
+ok(sandbox.UI.toasts.some(t => t.msg.includes('사냥꾼의 단궁은(는) 궁수 전용입니다 (현재 전사')),
+  '직업 불일치 장착 시 전용 직업과 현재 직업 안내');
+G.player = equippedArcher;
+sandbox.UI.renderEquip();
+ok(sandbox.document.getElementById('eq-weapon').innerHTML.includes('궁수 전용'), '장비창 무기 아이콘 옆에 직업 태그 표시');
+sandbox.UI.renderInv();
+ok(sandbox.document.getElementById('inv-grid').innerHTML.includes('궁수 전용'), '인벤토리 무기 카드에도 직업 태그 표시');
+
+G.player = new Player({ meso: 3000 });
+sandbox.UI.game = G; sandbox.UI.panel = 'shop';
+sandbox.UI.activeNpc = MAPS.town.npcs.find(n => n.type === 'shop');
+const jobWeaponShopHtml = sandbox.UI.shopBuyHtml();
+ok(Object.keys(jobWeaponExpected).every(id => jobWeaponShopHtml.includes(`data-buy-item="${id}"`)) &&
+  jobWeaponShopHtml.includes('직업 전용 무기') && jobWeaponShopHtml.includes('바람의 장궁') &&
+  jobWeaponShopHtml.includes('공격력 +18') && jobWeaponShopHtml.includes('궁수 전용'),
+  '덕팔 구매 탭에 전용 무기 카드·공격력·직업 태그·구매 버튼 렌더');
+const buyWeaponButton = {
+  dataset: { buyItem: 'archer_wind_bow' },
+  addEventListener(event, handler) { if (event === 'click') this.clickHandler = handler; }
+};
+const originalShopQueryAll = sandbox.UI.npcEl.querySelectorAll;
+sandbox.UI.npcEl.querySelectorAll = selector => selector === '[data-buy-item]' ? [buyWeaponButton] : [];
+sandbox.UI.renderNpc(sandbox.UI.activeNpc);
+sandbox.UI.npcEl.querySelectorAll = originalShopQueryAll;
+buyWeaponButton.clickHandler();
+ok(G.player.meso === 400 && G.player.itemCount('archer_wind_bow') === 1,
+  '전용 무기 구매 시 가격 차감과 인벤토리 추가');
+ok(sandbox.UI.npcEl.innerHTML.includes('data-buy-item="archer_wind_bow" disabled'), '무기 구매 뒤 상점 창과 메소 부족 버튼 상태 갱신');
+ok(!sandbox.UI.buyJobWeapon('mage_apprentice_staff') && G.player.meso === 400 && G.player.itemCount('mage_apprentice_staff') === 0 &&
+  sandbox.UI.toasts.some(t => t.msg === '메소가 부족합니다'), '메소 부족 무기 구매를 거절하고 안내');
+ok(sandbox.UI.shopBuyHtml().includes('data-buy-item="mage_apprentice_staff" disabled'), '메소가 부족한 상점 무기 구매 버튼 비활성화');
+
+const jobChangePlayer = new Player({ level: 5 });
+G.player = jobChangePlayer; sandbox.UI.panel = null; sandbox.UI.activeNpc = null;
+G.chooseJob('archer');
+const autoArcherWeapon = jobChangePlayer.equip.weapon === 'archer_hunter_bow' && jobChangePlayer.itemCount('archer_hunter_bow') === 1;
+const receivedArcherStarterToast = sandbox.UI.toasts.some(t => t.msg === '사냥꾼의 단궁을(를) 받았습니다');
+G.chooseJob('mage');
+const autoMageWeapon = jobChangePlayer.equip.weapon === 'mage_apprentice_staff' && jobChangePlayer.itemCount('mage_apprentice_staff') === 1;
+G.chooseJob('warrior');
+ok(autoArcherWeapon && autoMageWeapon && jobChangePlayer.equip.weapon === 'wood_sword' && jobChangePlayer.itemCount('wood_sword') === 1,
+  '전직별 기본 무기를 지급하고 현재 직업에 맞지 않는 무기를 자동 교체');
+ok(receivedArcherStarterToast, '전직 기본 무기 지급 토스트');
+
+const migratedV7Warrior = sandbox.Save.migrate({
+  v: 7, level: 19, exp: 0, job: 'warrior', inv: { steel_sword: 1, archer_hunter_bow: 1, unknown_item: 4 },
+  equip: { weapon: 'steel_sword', hat: null }
+});
+ok(migratedV7Warrior.v === 8 && migratedV7Warrior.level === 19 && migratedV7Warrior.job === 'warrior' &&
+  migratedV7Warrior.equip.weapon === 'steel_sword' && migratedV7Warrior.inv.steel_sword === 1 &&
+  migratedV7Warrior.inv.unknown_item === undefined,
+  'v7 → v8 마이그레이션에서 Lv.19 전사 강철 롱소드와 정상 아이템 보존');
+const migratedWrongWeapon = sandbox.Save.migrate({
+  v: 7, level: 8, job: 'warrior', inv: { archer_hunter_bow: 1, mage_apprentice_staff: 1 },
+  equip: { weapon: 'archer_hunter_bow', hat: null }
+});
+const migratedNoviceWeapon = sandbox.Save.migrate({
+  v: 7, level: 1, job: null, inv: { mage_apprentice_staff: 1, steel_sword: 1 },
+  equip: { weapon: 'mage_apprentice_staff', hat: null }
+});
+ok(migratedWrongWeapon.equip.weapon === null && migratedWrongWeapon.inv.archer_hunter_bow === 1 &&
+  migratedNoviceWeapon.equip.weapon === null && migratedNoviceWeapon.inv.steel_sword === 1,
+  'v8 마이그레이션은 직업 불일치 무기를 해제하고 초보자에게 검만 허용');
+
+ok(PLAYER_SHEET_CONFIG.default.path === 'assets/player-latale-sheet.png' &&
+  PLAYER_SHEET_CONFIG.default.cellW === 170 && PLAYER_SHEET_CONFIG.default.cellH === 186 &&
+  PLAYER_SHEET_CONFIG.default.anchorX === 79.83 && PLAYER_SHEET_CONFIG.default.anchorY === 173.22 &&
+  PLAYER_SHEET_CONFIG.archer.path === 'assets/player-latale-archer-sheet.png' &&
+  PLAYER_SHEET_CONFIG.archer.cellW === 170 && PLAYER_SHEET_CONFIG.archer.cellH === 186 &&
+  PLAYER_SHEET_CONFIG.archer.anchorX === 72.84 && PLAYER_SHEET_CONFIG.archer.anchorY === 175.29 &&
+  PLAYER_SHEET_CONFIG.mage.path === 'assets/player-latale-mage-sheet.png' &&
+  PLAYER_SHEET_CONFIG.mage.cellW === 214 && PLAYER_SHEET_CONFIG.mage.cellH === 186 &&
+  PLAYER_SHEET_CONFIG.mage.anchorX === 73.70 && PLAYER_SHEET_CONFIG.mage.anchorY === 175.22,
+  '직업별 플레이어 시트 경로·셀 크기·기준점 등록');
+ok(PlayerSheet.forJob('archer') === 'archer' && PlayerSheet.forJob('mage') === 'mage' &&
+  PlayerSheet.forJob('warrior') === 'default' && PlayerSheet.readyImage('archer') === null,
+  '직업별 플레이어 시트 선택과 Image 미정의 폴백');
+const oldPlayerImages = Object.assign({}, PlayerSheet.images);
+const oldPlayerFailures = Object.assign({}, PlayerSheet.failed);
+const drawSpyState = { image: null, args: null };
+const drawSpyCtx = new Proxy({}, {
+  get(t, k) {
+    if (k in t) return t[k];
+    if (k === 'drawImage') return (...args) => { drawSpyState.image = args[0]; drawSpyState.args = args; };
+    return () => {};
+  },
+  set(t, k, v) { t[k] = v; return true; }
+});
+const fakeArcherSheet = { complete: true, naturalWidth: 850, naturalHeight: 744 };
+const fakeMageSheet = { complete: true, naturalWidth: 1070, naturalHeight: 744 };
+const fakeDefaultSheet = { complete: true, naturalWidth: 850, naturalHeight: 744 };
+PlayerSheet.images.default = fakeDefaultSheet;
+const defaultFallbackErr = (() => { try { Art.drawPlayer(drawSpyCtx, 100, 400, archerStyle, 0.2); return null; } catch (e) { return e; } })();
+const defaultFallbackSelected = drawSpyState.image === fakeDefaultSheet && drawSpyState.args[3] === 170 && drawSpyState.args[4] === 186;
+ok(!defaultFallbackErr && defaultFallbackSelected, '직업 시트 미로드 시 기본 전사 시트로 폴백');
+drawSpyState.image = null; drawSpyState.args = null;
+PlayerSheet.images.archer = fakeArcherSheet; PlayerSheet.images.mage = fakeMageSheet;
+const archerDrawErr = (() => { try { Art.drawPlayer(drawSpyCtx, 100, 400, archerStyle, 0.2); return null; } catch (e) { return e; } })();
+const archerSheetSelected = drawSpyState.image === fakeArcherSheet && drawSpyState.args[3] === 170 && drawSpyState.args[4] === 186;
+drawSpyState.image = null; drawSpyState.args = null;
+const mageDrawErr = (() => { try { Art.drawPlayer(drawSpyCtx, 100, 400, mageStyle, 0.2); return null; } catch (e) { return e; } })();
+ok(!archerDrawErr && !mageDrawErr && archerSheetSelected && drawSpyState.image === fakeMageSheet &&
+  drawSpyState.args[3] === 214 && drawSpyState.args[4] === 186 && Art.playerTagLift() === 12,
+  '궁수·마법사는 준비된 직업 시트를 셀 규격에 맞춰 선택');
+Object.assign(PlayerSheet.images, oldPlayerImages);
+Object.assign(PlayerSheet.failed, oldPlayerFailures);
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

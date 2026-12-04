@@ -8,6 +8,12 @@ const ICON_SVG = {
   sword_wood: `<svg viewBox="0 0 32 32"><g transform="rotate(38 16 16)"><rect x="14" y="3" width="4" height="16" fill="#c9a06a"/><rect x="15.6" y="3" width="1.4" height="16" fill="#9c7742"/><rect x="11.5" y="18" width="9" height="2.6" rx="1" fill="#8a5a2b"/><rect x="14.2" y="20.4" width="3.6" height="7.6" rx="1.2" fill="#6b3b1f"/></g></svg>`,
   sword_steel: `<svg viewBox="0 0 32 32"><g transform="rotate(38 16 16)"><rect x="14" y="2" width="4" height="18" fill="#eef6ff"/><rect x="15.6" y="2" width="1.4" height="18" fill="#9fbdd8"/><rect x="11" y="19.5" width="10" height="2.8" rx="1" fill="#c9a24a"/><rect x="14.2" y="22" width="3.6" height="7" rx="1.2" fill="#5b3b20"/></g></svg>`,
   sword_flame: `<svg viewBox="0 0 32 32"><g transform="rotate(38 16 16)"><rect x="13" y="1" width="6" height="19" rx="1" fill="#e0662e" opacity=".55"/><rect x="14" y="2" width="4" height="18" fill="#ffd9a0"/><rect x="15.6" y="2" width="1.6" height="18" fill="#e0662e"/><rect x="10.5" y="19.5" width="11" height="3" rx="1" fill="#7a2a1a"/><rect x="14.2" y="22.2" width="3.6" height="7" rx="1.2" fill="#3a1a12"/></g></svg>`,
+  bow_hunter: `<svg viewBox="0 0 32 32"><path d="M9 3 Q26 16 9 29" fill="none" stroke="#a8733e" stroke-width="4" stroke-linecap="round"/><path d="M9 4 L22 16 L9 28" fill="none" stroke="#e5c99c" stroke-width="1.4"/><path d="M9 16 H26 M26 16 L21 12 M26 16 L21 20" fill="none" stroke="#714523" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="12" width="4" height="8" rx="1" fill="#68401f"/></svg>`,
+  bow_wind: `<svg viewBox="0 0 32 32"><path d="M8 2 Q29 16 8 30" fill="none" stroke="#60402b" stroke-width="4.2" stroke-linecap="round"/><path d="M8 3 L24 16 L8 29" fill="none" stroke="#c08a52" stroke-width="1.6"/><path d="M7 16 H28 M28 16 L23 12 M28 16 L23 20" fill="none" stroke="#49301f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 9 L17 11 M13 23 L18 21" stroke="#e7bd7a" stroke-width="1.3"/></svg>`,
+  bow_star: `<svg viewBox="0 0 32 32"><path d="M8 2 Q29 16 8 30" fill="none" stroke="#777b9d" stroke-width="4.2" stroke-linecap="round"/><path d="M8 3 L24 16 L8 29" fill="none" stroke="#e6e8f5" stroke-width="1.6"/><path d="M6 16 H28 M28 16 L23 12 M28 16 L23 20" fill="none" stroke="#9992bd" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 5 L17.5 9 L21.5 10.5 L17.5 12 L16 16 L14.5 12 L10.5 10.5 L14.5 9 Z" fill="#f1e8ff"/><circle cx="15.8" cy="10.5" r="1.5" fill="#b8a1ed"/></svg>`,
+  staff_train: `<svg viewBox="0 0 32 32"><path d="M9 28 L21 7" stroke="#79502e" stroke-width="4.2" stroke-linecap="round"/><path d="M11 27 L22 8" stroke="#c59559" stroke-width="1.4" stroke-linecap="round"/><path d="M16 5 Q20 1 24 5 Q28 9 24 13 Q20 16 16 12 Q12 9 16 5 Z" fill="#78c66f" stroke="#477b3d" stroke-width="1.5"/><path d="M19 7 Q22 5 24 7" fill="none" stroke="#d9ffd0" stroke-width="1.4"/></svg>`,
+  staff_maple: `<svg viewBox="0 0 32 32"><path d="M9 28 L21 7" stroke="#7b4a2d" stroke-width="4.2" stroke-linecap="round"/><path d="M11 27 L22 8" stroke="#d28d50" stroke-width="1.4" stroke-linecap="round"/><path d="M20 2 L22 5 L26 4 L25 8 L28 10 L24 12 L24 16 L20 14 L17 17 L16 13 L12 12 L15 9 L14 5 L18 7 Z" fill="#e85739" stroke="#9f3328" stroke-width="1.2"/><circle cx="20" cy="9" r="2" fill="#ffcf6a"/></svg>`,
+  staff_star: `<svg viewBox="0 0 32 32"><path d="M8 29 L21 7" stroke="#51456f" stroke-width="4.5" stroke-linecap="round"/><path d="M10 28 L22 8" stroke="#c3a8ef" stroke-width="1.5" stroke-linecap="round"/><path d="M18 2 L21 5 L25 4 L25 8 L29 10 L25 13 L26 17 L21 15 L17 18 L16 13 L11 11 L15 8 L14 4 Z" fill="#a27de2" stroke="#64518e" stroke-width="1.4"/><path d="M19 6 L21 8 L24 8 L22 10 L22 13 L20 11 L17 12 L18 9 Z" fill="#f8eeff"/><circle cx="22" cy="10" r="2.2" fill="#e7d6ff"/></svg>`,
   hat_maple: `<svg viewBox="0 0 32 32"><path d="M16 3 L20 8 L27 6 L24 13 H8 L5 6 L12 8 Z" fill="#c8402c"/><rect x="6" y="13" width="20" height="5" rx="2.4" fill="#d2432b"/><rect x="6" y="13" width="20" height="1.7" fill="#f0714a"/><rect x="15" y="17" width="2" height="4" fill="#7d4a1e"/></svg>`,
   hat_mushroom: `<svg viewBox="0 0 32 32"><ellipse cx="16" cy="14" rx="12" ry="8" fill="#e07a2a"/><ellipse cx="16" cy="12" rx="9" ry="5" fill="#f09030"/><circle cx="11" cy="12" r="1.9" fill="#fff4dd"/><circle cx="21" cy="10" r="1.6" fill="#fff4dd"/><circle cx="16" cy="16" r="1.7" fill="#fff4dd"/><rect x="12" y="20" width="8" height="7" rx="2.4" fill="#f6e3b8"/></svg>`,
   hat_crown: `<svg viewBox="0 0 32 32"><path d="M5 23 L5 8 L10.5 14 L16 5 L21.5 14 L27 8 L27 23 Z" fill="#e2b03a"/><rect x="5" y="21.5" width="22" height="5" rx="1.6" fill="#c98a12"/><circle cx="16" cy="12" r="1.9" fill="#ff5a6e"/><circle cx="10" cy="18" r="1.4" fill="#5cd0ff"/><circle cx="22" cy="18" r="1.4" fill="#5cd0ff"/></svg>`,
@@ -42,6 +48,11 @@ const ICON_SVG = {
 function npcPortraitUrl(key) {
   if (typeof Art !== 'undefined' && Art.assetUrl && Art.assetUrl(key)) return Art.assetUrl(key);
   return 'assets/' + key + '.webp';
+}
+
+function jobOnlyTag(jobId) {
+  const job = jobId && JOBS[jobId];
+  return job ? `<span class="job-only-tag">${job.name} 전용</span>` : '';
 }
 
 const UI = {
@@ -192,7 +203,7 @@ const UI = {
         el.className = 'eq-slot filled rare' + it.rare + (lv >= 5 ? ' glow' : '');
         el.innerHTML = `
           <span class="eq-label">${label}</span>
-          <div class="eq-icon">${ICON_SVG[it.icon] || ''}</div>
+          <div class="eq-icon-row"><div class="eq-icon">${ICON_SVG[it.icon] || ''}</div>${jobOnlyTag(it.job)}</div>
           <div class="eq-name">${lv ? `<b class="enh-num">+${lv}</b> ` : ''}${it.name}</div>
           <div class="eq-stat">${this.equipStatText(p, id)}</div>
           <span class="eq-off">클릭=해제</span>`;
@@ -274,6 +285,7 @@ const UI = {
         <div class="slot item rare${it.rare}${eq ? ' equipped' : ''}" data-item="${id}" title="${ENHANCE.label(id, p.enhLevel(id))} · ${this.equipStatText(p, id)}">
           <div class="item-ic">${ICON_SVG[it.icon] || ''}</div>
           <span>${p.inv[id]}</span>
+          ${jobOnlyTag(it.job)}
           ${eq ? '<b class="eq-mark">E</b>' : ''}
           ${p.enhLevel(id) ? `<b class="enh-mark">+${p.enhLevel(id)}</b>` : ''}
         </div>`;
@@ -314,7 +326,13 @@ const UI = {
     const it = ITEMS[id];
     if (!it) return;
     const res = p.toggleEquip(id);
-    if (!res) { this.toast('장착할 수 없습니다', '#ffb3b3'); Sound.play('deny'); return; }
+    if (!res) {
+      if (it.job && it.job !== p.job) {
+        this.toast(`${it.name}은(는) ${JOBS[it.job].name} 전용입니다 (현재 ${p.jobName})`, '#ffb3b3');
+      } else this.toast('장착할 수 없습니다', '#ffb3b3');
+      Sound.play('deny');
+      return;
+    }
     if (res === 'equip') {
       Sound.play('equip');
       this.toast(`${it.name} 장착 (${this.itemStatText(it)})`, it.rare >= 2 ? '#ffd84a' : '#ffe9a6');
@@ -966,12 +984,24 @@ const UI = {
         <div class="si-price">${fmt(price)}<em>메소</em></div>
         ${qty.map(n => `<button data-buy="${kind}" data-n="${n}"${p.meso < price * n ? ' disabled' : ''}>${n > 1 ? `${n}개` : '구매'}</button>`).join('')}
       </div>`;
+    const weapons = Object.keys(ITEMS).filter(id => ITEMS[id].slot === 'weapon' && ITEMS[id].job && ITEMS[id].price);
+    const weaponRows = weapons.map(id => {
+      const it = ITEMS[id];
+      return `<div class="shop-item job-weapon-item">
+        <div class="weapon-shop-icon">${ICON_SVG[it.icon] || ''}</div>
+        <div class="si-info"><b>${it.name}</b><span>공격력 +${it.atk} · ${jobOnlyTag(it.job)}</span></div>
+        <div class="si-price">${fmt(it.price)}<em>메소</em></div>
+        <button data-buy-item="${id}"${p.meso < it.price ? ' disabled' : ''}>구매</button>
+      </div>`;
+    }).join('');
     return `<div class="shop-scroll"><div class="shop-list">
       ${row('hp', 'HP 포션', `HP 45 회복 · 보유 ${p.potions.hp}`, 30, 'hp', [1, 5])}
       ${row('mp', 'MP 포션', `MP 22 회복 · 보유 ${p.potions.mp}`, 25, 'mp', [1, 5])}
       ${row('hp_big', '고급 회복약', `HP 120 회복 · 보유 ${p.potions.hp_big}`, 110, 'hp', [1])}
       ${row('secret_scroll', '덕팔의 비법 스크롤', '즉시 180초 공격력 +8', 350, 'scroll', [1])}
       ${row('enh_boost', '강화 보조 주문서', `다음 강화 성공률 +8%p · 보유 ${p.enhBoost}장`, 400, 'enh-boost', [1])}
+      <h4 class="shop-section-title">직업 전용 무기</h4>
+      ${weaponRows}
       </div>${deliverBtn || ''}</div>`;
   },
 
@@ -1108,6 +1138,9 @@ const UI = {
       if (buys && buys.forEach) buys.forEach(b => {
         if (b.addEventListener) b.addEventListener('click', () => this.buy(b.dataset.buy, Number(b.dataset.n)));
       });
+      this.npcEl.querySelectorAll('[data-buy-item]').forEach(b => {
+        if (b.addEventListener) b.addEventListener('click', () => this.buyJobWeapon(b.dataset.buyItem));
+      });
       this.npcEl.querySelectorAll('[data-sell-equip]').forEach(b => {
         if (b.addEventListener) b.addEventListener('click', () => this.sellShop('equip', b.dataset.sellEquip, b.dataset.n));
       });
@@ -1166,6 +1199,24 @@ const UI = {
     this.toast(`${labels[kind]} ${kind === 'secret_scroll' ? '사용' : `${n}개 구매`} (-${fmt(total)} 메소)`, '#ffe6a3');
     this.refresh();
     this.game.saveGame();
+    return true;
+  },
+
+  buyJobWeapon(id) {
+    const p = this.game.player;
+    const it = ITEMS[id];
+    if (!it || it.slot !== 'weapon' || !it.job || !it.price) return false;
+    if (p.meso < it.price) {
+      this.toast('메소가 부족합니다', '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    p.meso -= it.price;
+    p.addItem(id, 1);
+    Sound.play('buy');
+    this.toast(`${it.name} 구매 완료 (-${fmt(it.price)} 메소)`, '#ffe6a3');
+    this.game.saveGame();
+    this.refresh();
     return true;
   },
 

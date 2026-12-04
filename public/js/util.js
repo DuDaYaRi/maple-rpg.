@@ -25,7 +25,7 @@ const rectOverlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + 
 const SAVE_KEY = 'maple-rpg-save-v1';
 
 const Save = {
-  VERSION: 7,
+  VERSION: 8,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -99,6 +99,18 @@ const Save = {
     out.enhBoost = Math.max(0, Math.min(999, Math.floor(Number(out.enhBoost) || 0)));
     /* BGM 개별 온/오프 (v1~v5 세이브는 기본값 false로 병합) */
     out.bgmMuted = !!data.bgmMuted;
+    /* v8: 직업 제한 무기 정리 — 알 수 없는 인벤토리 키와 직업에 맞지 않는 장착 무기 제거 */
+    if (typeof ITEMS !== 'undefined') {
+      const inv = {};
+      for (const k of Object.keys(out.inv)) {
+        const n = Math.floor(Number(out.inv[k]));
+        if (ITEMS[k] && n > 0) inv[k] = n;
+      }
+      out.inv = inv;
+      const weapon = out.equip.weapon && ITEMS[out.equip.weapon];
+      if (!weapon || weapon.slot !== 'weapon' || (weapon.job && weapon.job !== out.job) ||
+          (!out.job && weapon.kind !== 'sword')) out.equip.weapon = null;
+    }
     return out;
   },
   write(data) {
