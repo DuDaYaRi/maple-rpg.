@@ -4,6 +4,38 @@
    단풍 RPG — 데이터 기반 서브 퀘스트
    ============================================================ */
 const QUESTS = [
+  /* ---------------- 마을 초반 의뢰 (1~5장 공통) ---------------- */
+  {
+    id: 'hill_patrol', giver: '마리', title: '언덕 순찰',
+    desc: '초록버섯의 언덕 길목을 막는 몬스터를 정리해 주세요.',
+    steps: [
+      { kind: 'kill', target: 'slime', need: 5, text: '초록 슬라임 5마리 처치하기' },
+      { kind: 'kill', target: 'mushroom', need: 3, text: '주황버섯 3마리 처치하기' }
+    ],
+    rewards: { meso: 140, exp: 70, mats: { herb: 2 } }, repeatable: true,
+    requires: { story: 1 }
+  },
+  {
+    id: 'herb_basket', giver: '덕팔', title: '약초 꾸러미',
+    desc: '마을 곳곳의 약초를 모아 오면 장부에 적어 두겠네.',
+    steps: [{ kind: 'gather', target: 'herb', need: 3, text: '약초 3개 채집하기' }],
+    rewards: { meso: 100, exp: 50, mats: { maple_berry: 1 } }, repeatable: true,
+    requires: { story: 1 }
+  },
+  {
+    id: 'pond_first', giver: '마을 주민', title: '연못의 첫 손맛',
+    desc: '낚시터에 물고기가 올라왔다네. 한두 마리 잡아 볼까요?',
+    steps: [{ kind: 'fish', target: 'any', need: 2, text: '물고기 2마리 낚기' }],
+    rewards: { meso: 120, exp: 60, mats: { herb: 1 } }, repeatable: true,
+    requires: { story: 1 }
+  },
+  {
+    id: 'warm_meal', giver: '마리', title: '따뜻한 한 끼',
+    desc: '버섯 스튜 한 솥이면 마을의 저녁이 든든해집니다.',
+    steps: [{ kind: 'craft', target: 'mushroom_stew', need: 1, text: '버섯 스튜 1개 제작하기' }],
+    rewards: { meso: 150, exp: 80, mats: { mush_cap: 2 } }, repeatable: true,
+    requires: { story: 1 }
+  },
   {
     id: 'coast_survey', giver: '마리', title: '안개 해안 조사',
     desc: '해안에 깔린 안개가 어디서 오는지 조가비로 살펴봐 주세요.',

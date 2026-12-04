@@ -777,6 +777,7 @@ ok(fin === true && S.ending === true && S.pieces.chorus, '모닥불 합주 → �
 ok(G.finaleT > 0, '엔딩 축제 연출 시작');
 ok(G.silhouettes.length >= 2, '합주에 모일 주민 실루엣 2~3명', G.silhouettes.length);
 ok(StoryT.chapter().n === 5 && StoryT.state().ending, '4장 엔딩 세이브에서 5장이 열린 채 자유 플레이 유지');
+ok(G.storyBannerNext && G.storyBannerNext.title === '제5장 · 안개 너머의 뱃노래', '4장 클리어 뒤 제5장 프롤로그 배너 예약');
 const finSave = G.player.toSave();
 ok(finSave.v === 6 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v6 세이브에 스토리 완료 저장');
 const pBack = new sandbox.Player(JSON.parse(JSON.stringify(finSave)));
@@ -1618,7 +1619,13 @@ ok(Story.campfireLine() === STORY_CHAPTERS[4].afterword && sandbox.UI.campfirePa
 /* 퀘스트 체인: talk·visit·gather·boss, 보상과 반복 수락 */
 G.player.story = sandbox.normalizeStory({ ch: 5, cleared: [1, 2, 3, 4], pieces: { ember: true, water: true, lullaby: true, chorus: true }, ending: true, guitar: 2, bloom: 2 });
 G.player.quests = sandbox.normalizeQuestState(null);
-ok(QUESTS.length >= 8 && QUESTS.filter(q => q.repeatable).length === 5, '퀘스트 8개 이상과 반복 의뢰 5개');
+ok(QUESTS.length >= 12 && QUESTS.filter(q => q.repeatable).length === 9, '퀘스트 12개 이상과 반복 의뢰 9개');
+/* 초반 마을 의뢰는 1장부터 열려 게시판이 바로 쓸모 있다 */
+G.player.story = sandbox.normalizeStory({ ch: 1 });
+G.player.quests = sandbox.normalizeQuestState(null);
+ok(['hill_patrol', 'herb_basket', 'pond_first', 'warm_meal'].every(id => QuestSystem.status(QuestSystem.quest(id)).id === 'available'), '1장부터 사냥·채집·낚시·제작 의뢰 수락 가능');
+G.player.story = sandbox.normalizeStory({ ch: 5, cleared: [1, 2, 3, 4], pieces: { ember: true, water: true, lullaby: true, chorus: true }, ending: true, guitar: 2, bloom: 2 });
+G.player.quests = sandbox.normalizeQuestState(null);
 ok(QuestSystem.accept('coast_survey') && QuestSystem.state().active.length === 1, '선행 조건 충족 후 퀘스트 수락');
 QuestSystem.event('talk', 'healer');
 ok(QuestSystem.state().active[0].index === 1, '마리 대화 이벤트로 첫 단계 진행');

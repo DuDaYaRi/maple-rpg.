@@ -423,7 +423,7 @@ const MAPS = {
     /* 4단계: 마을 모닥불 + 수호 단풍나무 */
     campfire: { x: 940, y: 452 },
     guardian: { x: 1450, y: 452 },
-    questBoard: { x: 1260, y: 452 },
+    questBoard: { x: 560, y: 452 },
     /* 3단계: 낚시터(연못 + 나무 부두)와 채집 포인트 */
     fishing: { x: 2030, y: 452, w: 396, waterX: 1978, waterW: 486, bobberY: 418, dockY: 452 },
     gathers: [

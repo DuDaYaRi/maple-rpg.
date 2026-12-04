@@ -480,13 +480,21 @@ const Story = {
         Game.addEffect({ type: 'pillar', x: Game.player.x, y: Game.player.y, life: 1.2, maxLife: 1.2, color: piece.color });
       }
       /* 클리어 배너가 끝난 뒤 다음 장 리본을 이어서 보여 준다 */
-      /* 제5장 프롤로그는 4장 엔딩 뒤 첫 마을 귀환에 따로 보여 준다. */
       const next = ch.n < 4 ? STORY_CHAPTERS[ch.n] : null;
       if (next) {
         Game.storyBannerNext = {
           t: 4.2, max: 4.2, style: 'start',
           title: `제${next.n}장 · ${next.ribbon || next.title}`,
           lines: [next.hint]
+        };
+      }
+      /* 4장 클리어 직후 제5장 프롤로그를 이어 붙인다 (마을 귀환 배너와 중복되지 않게) */
+      if (ch.n === 4) {
+        s.ch5IntroSeen = true;
+        Game.storyBannerNext = {
+          t: 5.2, max: 5.2, style: 'start',
+          title: '제5장 · 안개 너머의 뱃노래',
+          lines: ['바다에서 돌아온 악보가 모닥불 곁에 조용히 놓였습니다. 이번 노래는 안개 너머의 누군가를 기다립니다.']
         };
       }
       if (ch.n === 5) {
