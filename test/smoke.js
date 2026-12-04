@@ -76,7 +76,7 @@ for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entiti
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, PLAYER_SHEET_AURA, HIT_ATTR, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -1315,6 +1315,141 @@ step(50);
 ok(mageTgt.hp < mageHp0, '원소 마법 범위 피해', mageHp0 - mageTgt.hp);
 step(60);
 ok(!G.hazards.some(h => h.kind === 'zone' && h.owner === 'player'), '장판은 폭발 후 수명이 끝나면 사라짐');
+
+/* ---------- 20.1 13단계: 스킬 이펙트 고도화 ---------- */
+console.log('\n[20.1] 스킬 이펙트 고도화 — 다층 연출 · 무기 오라 · 속성 타격');
+const PLAYER_SHEET_AURA = sandbox.PLAYER_SHEET_AURA;
+const HIT_ATTR = sandbox.HIT_ATTR;
+ok(!!PLAYER_SHEET_AURA.archer && !!PLAYER_SHEET_AURA.mage &&
+  PLAYER_SHEET_AURA.archer.rows.length === 4 && PLAYER_SHEET_AURA.mage.rows.length === 4,
+  '궁수(활)·마법사(스태프) 무기 오라 기준점 4행 등록');
+ok(Art.playerAura('archer', 0, 0).pt[0] === 39 && Art.playerAura('archer', 0, 0).pt[1] === -47,
+  '궁수 대기 프레임은 활 그립 위에 오라', Art.playerAura('archer', 0, 0).pt);
+ok(Art.playerAura('mage', 0, 0).pt[0] === 41 && Art.playerAura('mage', 0, 0).pt[1] === -141,
+  '마법사 대기 프레임은 스태프 수정 머리 위에 오라', Art.playerAura('mage', 0, 0).pt);
+ok(Art.playerAura('mage', 3, 2).pt[0] === 111 && Art.playerAura('mage', 3, 2).radius === 17,
+  '마법사 공격 프레임은 앞으로 뻗은 스태프 끝에 오라', Art.playerAura('mage', 3, 2));
+ok(Art.playerAura('default', 3, 1).pt[0] === -24 && Art.playerAura('default', 3, 1).tint === null,
+  '전사 시트는 기존 검날 기준점·기본 색 유지');
+ok(PLAYER_SHEET_AURA.archer.tint[0] !== PLAYER_SHEET_AURA.mage.tint[0],
+  '직업별 오라 색상(연두 · 보라) 분리');
+ok(HIT_ATTR.physical.flash !== HIT_ATTR.arrow.flash && HIT_ATTR.magic.chunk === '#b77aff',
+  '물리·화살·마법 타격 팔레트 분리');
+
+const fxTypes = ['bladeArc', 'rift', 'magicCircle', 'beam', 'shockRing', 'dashTrail', 'windSpiral', 'arrowStreak', 'spark', 'healWave'];
+let fxErr = null;
+try {
+  for (const type of fxTypes) {
+    Art.drawEffect(ctx, { type, x: 100, y: 200, life: 0.3, maxLife: 0.5, facing: 1, r: 40, len: 60, vx: 10, vy: -10, color: '#ffcf6a' }, 100, 1.2);
+  }
+  Art.drawEffect(ctx, { type: 'hit', x: 100, y: 200, life: 0.2, maxLife: 0.28, big: true, attr: 'arrow' }, 100, 1.2);
+  Art.drawEffect(ctx, { type: 'bark', x: 100, y: 200, life: 0.2, maxLife: 0.52, facing: -1, echo: true }, 100, 1.2);
+  Art.drawEffect(ctx, { type: 'melody', x: 100, y: 200, life: 0.2, maxLife: 0.9, radius: 200 }, 100, 1.2);
+  Art.drawEffect(ctx, { type: 'note', x: 100, y: 200, life: 0.2, maxLife: 0.9, double: true, note: 2 }, 100, 1.2);
+} catch (e) { fxErr = e; }
+ok(!fxErr, '신규 이펙트 렌더러 10종 + 속성 타격·짖기·선율 렌더 예외 없음',
+  fxErr && (fxErr.message + ' @ ' + (fxErr.stack || '').split('\n')[1]));
+ok((function () {
+  let calls = 0;
+  const spyCtx = new Proxy({}, {
+    get(t, key) {
+      if (key in t) return t[key];
+      if (key === 'createRadialGradient' || key === 'createLinearGradient') return () => ({ addColorStop() {} });
+      return () => { calls++; };
+    },
+    set(t, key, v) { t[key] = v; return true; }
+  });
+  Art.drawEffect(spyCtx, { type: 'spark', x: 0, y: 0, life: 0.3, maxLife: 0.3, delay: 0.2 }, 0, 1);
+  return calls === 0;
+})(), '지연 이펙트는 대기 중 그리지 않는다');
+G.effects = [{ type: 'spark', x: 0, y: 0, vx: 0, vy: 0, life: 0.3, maxLife: 0.3, delay: 0.1 }];
+G.updateEffects(0.05);
+ok(G.effects[0] && G.effects[0].life === 0.3 && Math.abs(G.effects[0].delay - 0.05) < 1e-9,
+  '지연 이펙트는 수명을 깎지 않고 대기 시간만 줄인다');
+G.updateEffects(0.1);
+ok(G.effects[0] && G.effects[0].life < 0.3, '대기 시간이 끝나면 수명이 줄기 시작');
+
+/* 전사 스킬 다층 연출 */
+G.player = new Player({ level: 15, job: 'warrior', meso: 1000 });
+G.player.mapId = 'hill'; G.buildMonsters(); G.monsters = [];
+G.paused = false; sandbox.UI.panel = null;
+G.player.x = 520; G.player.y = 452; G.player.onGround = true; G.player.facing = 1;
+G.player.mp = G.player.maxMp; G.player.jsCd = [0, 0]; G.effects = [];
+ok(G.castJobSkill(0) === true, '돌진 — 고도화 연출 발동');
+ok(G.effects.filter(e => e.type === 'dashTrail').length === 4, '돌진: 캐릭터 잔상 트레일 4겹', G.effects.filter(e => e.type === 'dashTrail').length);
+ok(G.effects.some(e => e.type === 'beam') && G.effects.filter(e => e.type === 'shockRing').length >= 2 &&
+  G.effects.some(e => e.type === 'spark'), '돌진: 전방 충격파 + 속도 스파크');
+G.player.jsCd = [0, 0]; G.player.mp = G.player.maxMp; G.effects = [];
+ok(G.castJobSkill(1) === true, '회전베기 — 고도화 연출 발동');
+ok(G.effects.filter(e => e.type === 'bladeArc').length === 3, '회전베기: 다층 검기 아크 3겹', G.effects.filter(e => e.type === 'bladeArc').length);
+ok(G.effects.filter(e => e.type === 'spark').length >= 16, '회전베기: 금빛/주황 스파크 16방사');
+ok(G.effects.some(e => e.type === 'dust'), '회전베기: 발밑 먼지 파티클');
+ok(G.effects.filter(e => e.type === 'bladeArc').every(e => e.delay > 0 || e.life > 0),
+  '검기 아크는 겹마다 지연 발동');
+
+/* 궁수 스킬 다층 연출 */
+G.player = new Player({ level: 15, job: 'archer', meso: 1000 });
+G.player.mapId = 'hill'; G.monsters = [];
+G.player.x = 700; G.player.y = 452; G.player.onGround = true; G.player.facing = 1;
+G.player.mp = G.player.maxMp; G.player.jsCd = [0, 0]; G.shots = []; G.effects = [];
+ok(G.castJobSkill(0) === true, '속사 — 고도화 연출 발동');
+ok(G.effects.filter(e => e.type === 'arrowStreak').length === 5, '속사: 다발 화살 잔상 5겹', G.effects.filter(e => e.type === 'arrowStreak').length);
+ok(G.effects.some(e => e.type === 'windSpiral'), '속사: 발사구 바람 소용돌이');
+ok(G.shots.every(s => s.attr === 'arrow'), '속사 화살에 화살 속성 부여');
+G.player.jsCd = [0, 0]; G.player.mp = G.player.maxMp; G.effects = []; G.shots = [];
+ok(G.castJobSkill(1) === true, '관통 화살 — 고도화 연출 발동');
+ok(G.effects.some(e => e.type === 'beam' && e.len === 470 && e.big === true), '관통 화살: 빛줄기 빔 트레일');
+ok(G.effects.filter(e => e.type === 'shockRing').length === 3, '관통 화살: 다중 충격 링 3겹');
+ok(G.shots[0] && G.shots[0].attr === 'arrow' && G.shots[0].pierce === 3, '관통 화살 속성 유지');
+
+/* 마법사 스킬 다층 연출 */
+G.player = new Player({ level: 15, job: 'mage', meso: 1000 });
+G.player.mapId = 'hill'; G.monsters = [];
+G.player.x = 500; G.player.y = 452; G.player.onGround = true; G.player.facing = 1;
+G.player.mp = G.player.maxMp; G.player.jsCd = [0, 0]; G.effects = []; G.hazards = [];
+ok(G.castJobSkill(0) === true, '텔레포트 — 고도화 연출 발동');
+ok(G.effects.filter(e => e.type === 'rift').length === 2, '텔레포트: 출발/도착 공간 균열 룬');
+ok(G.effects.filter(e => e.type === 'dashTrail').length === 3, '텔레포트: 보라 잔상 3겹');
+G.player.jsCd = [0, 0]; G.player.mp = G.player.maxMp; G.effects = [];
+ok(G.castJobSkill(1) === true, '원소 마법 — 고도화 연출 발동');
+ok(G.effects.filter(e => e.type === 'magicCircle').length === 2, '원소 마법: 시전/타격 회전 마법진 2개');
+ok(G.effects.filter(e => e.type === 'spark').length >= 8, '원소 마법: 흐르는 마법 파편');
+step(40);
+ok(G.effects.some(e => e.type === 'pillar') && G.effects.some(e => e.type === 'magicCircle'),
+  '원소 마법 폭발: 빛기둥 + 마법진');
+ok(G.effects.filter(e => e.type === 'shockRing').length >= 2, '원소 마법 폭발: 다중 충격 링');
+
+/* 기타 선율 · 은동이 짖기 연출 */
+G.player = new Player({ level: 15, job: 'warrior', meso: 1000 });
+G.player.mapId = 'hill'; G.monsters = [];
+G.player.x = 600; G.player.y = 452; G.player.onGround = true; G.player.facing = 1;
+G.player.mp = G.player.maxMp; G.melodyCd = 0; G.effects = [];
+ok(G.playMelody() === true, '기타 선율 연주');
+ok(G.effects.some(e => e.type === 'healWave'), '선율: 회복 파동 분리 연출');
+ok(G.effects.some(e => e.type === 'note' && e.double === true), '선율: 겹음표(♫) 파티클');
+ok(G.effects.some(e => e.type === 'melody'), '선율: 다층 파동 링');
+G.pet.barkCd = 0; G.pet.ready = true; G.effects = [];
+G.pet.x = 600; G.pet.y = 452; G.pet.facing = 1;
+ok(G.pet.bark(G) === true, '은동이 「멍!」');
+ok(G.effects.filter(e => e.type === 'bark').length === 2, '은동이: 2중 음파 링 (메아리)', G.effects.filter(e => e.type === 'bark').length);
+ok(G.effects.some(e => e.type === 'bark' && e.echo === true && e.delay > 0), '은동이: 한 박자 늦은 메아리');
+ok(G.effects.filter(e => e.type === 'spark').length >= 8, '은동이: 작은 별/음파 스파크');
+
+/* 속성 타격 스파크 */
+const attrMob = new Monster('slime', 900, 452);
+attrMob.hp = 1000; attrMob.maxHp = 1000;
+G.monsters = [attrMob];
+G.effects = [];
+G.shots = [{ kind: 'arrow', x: 870, y: 430, vx: 300, vy: 0, life: 1, hits: new Set(), facing: 1, dmg: 10, attr: 'arrow', step: 2 }];
+G.updateShots(0.06);
+ok(G.effects.some(e => e.type === 'hit' && e.attr === 'arrow'), '화살 명중은 연둣빛 화살 속성 스파크');
+G.effects = [];
+attrMob.hp = 1000; attrMob.state = 'walk';
+attrMob.takeDamage(5, 0, 'skill', false, G, { attr: 'magic', step: 3 });
+ok(G.effects.some(e => e.type === 'hit' && e.attr === 'magic') &&
+  G.effects.some(e => e.type === 'spark') && G.effects.some(e => e.type === 'dust'),
+  '마법 강타는 보라 속성 스파크 + 발밑 먼지');
+
 
 /* 장비 강화 (+1 ~ +7, 안전 실패) */
 G.chooseJob('warrior');
