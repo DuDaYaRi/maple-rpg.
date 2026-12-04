@@ -130,7 +130,7 @@ const UI = {
           <div class="row"><span>EXP</span><b id="st-exp">0 / 45</b></div>
           <div class="row"><span>공격력</span><b id="st-atk">18</b></div>
           <div class="row"><span>치명타</span><b id="st-crit">12%</b></div>
-          <div class="row"><span>장신구 옵션</span><b id="st-opt">없음</b></div>
+          <div class="row"><span>특수 옵션</span><b id="st-opt">없음</b></div>
           <div class="row equip-row"><span>장비 보너스</span><b id="st-eq">없음</b></div>
           <div class="row"><span>직업 보너스</span><b id="st-jobbonus">-</b></div>
           <div class="row"><span>칭호</span><b id="st-title">-</b></div>

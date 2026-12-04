@@ -648,8 +648,15 @@ const KEYMAP = {
 const Input = {
   down: new Set(),
   justDown: new Set(),
+  /** 입력창(세이브 코드 등)에 타이핑할 때는 게임 키를 가로채지 않는다 */
+  isTextTarget(el) {
+    if (!el || !el.tagName) return false;
+    const tag = String(el.tagName).toUpperCase();
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!el.isContentEditable;
+  },
   init() {
     window.addEventListener('keydown', (e) => {
+      if (this.isTextTarget(e.target)) return;
       const act = KEYMAP[e.code];
       if (act) {
         if (['left', 'right', 'up', 'down', 'jump', 'attack', 'skill', 'hp', 'mp', 'food', 'interact', 'bark', 'melody', 'js1', 'js2', 'js3', 'dex', 'job', 'quest'].includes(act)) {
@@ -667,6 +674,7 @@ const Input = {
     }, { passive: false });
 
     window.addEventListener('keyup', (e) => {
+      if (this.isTextTarget(e.target)) return;
       const act = KEYMAP[e.code];
       if (act) {
         this.down.delete(act);

@@ -3224,6 +3224,17 @@ ok(exported.startsWith('MAPLE1.') && sandbox.document.getElementById('save-code'
 sandbox.UI.closePanel();
 ok(sandbox.UI.panel === null && G.paused === false, '저장 창 닫기');
 
+/* 세이브 코드 입력창에 타이핑할 때는 게임 키를 가로채지 않는다 */
+Input.reset();
+const keydown = sandbox.__handlers.keydown;
+const fieldEvt = { target: { tagName: 'TEXTAREA' }, code: 'KeyA', preventDefault() {} };
+keydown(fieldEvt);
+ok(!Input.down.has('skill') && !Input.justDown.has('skill'), '입력창에서는 게임 단축키가 먹지 않는다 (A = 파워 슬래시)');
+Input.reset();
+keydown({ target: { tagName: 'BODY' }, code: 'KeyA', preventDefault() {} });
+ok(Input.down.has('skill'), '게임 화면에서는 A 키가 스킬로 들어간다');
+Input.reset();
+
 /* 특수 옵션 이펙트 렌더 */
 let job2FxErr = null;
 try {
