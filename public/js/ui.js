@@ -51,6 +51,7 @@ const UI = {
   panel: null,       // 'stats' | 'shop' | 'healer' | 'craft' | 'quests' | 'death' | 'campfire'
   mouse: null,
   activeNpc: null,
+  shopTab: 'buy',
   statsEl: null,
   npcEl: null,
   craftEl: null,
@@ -214,10 +215,10 @@ const UI = {
     const ids = Object.keys(p.inv).filter(id => ITEMS[id] && p.inv[id] > 0)
       .sort((a, b) => (ITEMS[b].rare - ITEMS[a].rare) || a.localeCompare(b));
     if (!ids.length) {
-      box.innerHTML = '<div class="enh-empty">강화할 장비가 없습니다 — 몬스터를 처치해 장비를 모아 보세요</div>';
+      box.innerHTML = `<div class="enh-boost-note">강화 보조 주문서 ${p.enhBoost}장 · +8%p</div><div class="enh-empty">강화할 장비가 없습니다 — 몬스터를 처치해 장비를 모아 보세요</div>`;
       return;
     }
-    let html = '';
+    let html = `<div class="enh-boost-note">강화 보조 주문서 ${p.enhBoost}장 · +8%p</div>`;
     for (const id of ids) {
       const it = ITEMS[id];
       const lv = p.enhLevel(id);
@@ -232,6 +233,7 @@ const UI = {
           return `<span class="${have >= need ? 'ok' : 'no'}">${MATERIALS[k].short} ${have}/${need}</span>`;
         }).join(' <em>·</em> ');
       }
+      const rate = cost ? Math.min(0.98, cost.rate + (p.enhBoost > 0 ? 0.08 : 0)) : 0;
       const canGo = !!cost && p.meso >= cost.meso && matsOk;
       html += `
         <div class="enh-row${lv >= 5 ? ' glow' : ''}">
@@ -240,7 +242,7 @@ const UI = {
             <b>${lv ? `<i class="enh-num">+${lv}</i> ` : ''}${it.name}${equipped ? ' <em class="enh-eq">착용 중</em>' : ''}</b>
             <span class="enh-stat">${this.equipStatText(p, id)}${lv ? ` <em>(+${eb.atk || 0} 공격 · +${eb.hp || 0} HP)</em>` : ''}</span>
             ${cost
-              ? `<span class="enh-cost">다음 +${lv + 1} · ${fmt(cost.meso)} 메소 · 성공 ${Math.round(cost.rate * 100)}% · ${matsHtml}</span>`
+              ? `<span class="enh-cost">다음 +${lv + 1} · ${fmt(cost.meso)} 메소 · 성공 ${Math.round(rate * 100)}%${p.enhBoost > 0 ? ' (보조 +8%p)' : ''} · ${matsHtml}</span>`
               : '<span class="enh-cost max">최고 강화 (+7) — 은은한 광채가 흐릅니다</span>'}
           </div>
           ${cost
@@ -262,6 +264,8 @@ const UI = {
     let html = `
       <div class="slot" data-use="hp" title="HP 포션"><div class="ic hp"></div><span>${p.potions.hp}</span><em>1</em></div>
       <div class="slot" data-use="mp" title="MP 포션"><div class="ic mp"></div><span>${p.potions.mp}</span><em>2</em></div>`;
+    const bigPotionSlots = p.potions.hp_big > 0 ? 1 : 0;
+    if (bigPotionSlots) html += `<div class="slot item hp-big" data-use="hp_big" title="고급 회복약 · HP 120 회복"><div class="item-ic">${ICON_SVG.potion_hp || ''}</div><span>${p.potions.hp_big}</span><b class="food-mark">고급</b></div>`;
     const ids = Object.keys(p.inv).filter(id => ITEMS[id] && p.inv[id] > 0);
     for (const id of ids) {
       const it = ITEMS[id];
@@ -284,7 +288,7 @@ const UI = {
           <b class="food-mark">요리</b>
         </div>`;
     }
-    for (let i = ids.length + fids.length + 2; i < 8; i++) html += '<div class="slot empty"></div>';
+    for (let i = ids.length + fids.length + 2 + bigPotionSlots; i < 8; i++) html += '<div class="slot empty"></div>';
     grid.innerHTML = html;
     grid.querySelectorAll('[data-item]').forEach(el => {
       el.addEventListener('click', () => this.toggleItem(el.dataset.item));
@@ -363,6 +367,8 @@ const UI = {
     if (this.panel === 'craft') this.renderCraft();
     if (this.panel === 'dex') this.renderDex();
     if (this.panel === 'quests') this.renderQuests();
+    if (this.panel === 'campfire') this.renderCampfire();
+    if (this.panel === 'shop' && this.activeNpc) this.renderNpc(this.activeNpc);
   },
 
   openStats() {
@@ -694,7 +700,8 @@ const UI = {
   renderCampfire() {
     const body = document.getElementById('fire-body');
     if (!body || typeof Story === 'undefined') return;
-    const s = this.game.player.story;
+    const p = this.game.player;
+    const s = p.story;
     const ch = Story.chapter();
     const gs = Story.goals(ch, s);
     const pieceIds = Story.pieceIds();
@@ -709,6 +716,16 @@ const UI = {
       return `<span class="fire-piece${own ? ' own' : ''}" style="--pc:${meta.color}">
         ${own ? '♪' : '·'} ${meta.short}</span>`;
     }).join('');
+    const townLv = Town.level(p);
+    const townStage = TOWN_UPGRADES[townLv];
+    const townNext = Town.next(p);
+    const townHtml = `<section class="town-upgrade">
+      <div class="town-upgrade-head"><small>마을 가꾸기</small><b>단계 ${townLv} · ${townStage.name}</b></div>
+      ${townNext
+        ? `<p>다음: ${townNext.name} · ${fmt(townNext.cost)} 메소<br><span>${townNext.benefit}</span></p>
+           <button data-town-upgrade="1"${Town.canUpgrade(p) ? '' : ' disabled'}>업그레이드</button>`
+        : '<span class="town-max">MAX</span>'}
+    </section>`;
 
     body.innerHTML = `
       ${this.dialogSayHtml('say fire-say')}
@@ -723,11 +740,16 @@ const UI = {
         <button data-fire="rest"><b>휴식</b><span>HP · MP 회복</span></button>
         <button data-fire="play"${pieceIds.length ? '' : ' disabled'}><b>${canFinale ? '합주 열기' : '멜로디 연주'}</b><span>${canFinale ? '세 조각으로 마을의 합주' : `모은 조각 ${pieceIds.length}개`}</span></button>
       </div>
+      ${townHtml}
       <p class="tip">모닥불 가까이에서 <b>↑</b> 또는 클릭으로 언제든 불을 지필 수 있습니다. 휴식하면 HP·MP가 모두 회복됩니다.</p>`;
 
     body.querySelectorAll('[data-fire]').forEach(btn => {
       if (!btn.addEventListener) return;
       btn.addEventListener('click', () => this.fireAction(btn.dataset.fire));
+    });
+    body.querySelectorAll('[data-town-upgrade]').forEach(btn => {
+      if (!btn.addEventListener) return;
+      btn.addEventListener('click', () => this.fireAction('upgrade'));
     });
     this.bindDialogNext(body);
   },
@@ -760,16 +782,40 @@ const UI = {
     const p = this.game.player;
     if (kind === 'rest') {
       const beforeHp = p.hp, beforeMp = p.mp;
+      const restBuffs = Town.restBuff(p);
+      for (const buff of restBuffs) p.applyBuff(buff);
       p.hp = p.maxHp;
       p.mp = p.maxMp;
       p.story.rest = (p.story.rest || 0) + 1;
       Sound.play('heal');
       this.game.addSparkle(p.x, p.y - 40, '#ffd9a0', 22);
       this.game.addFloat(p.x, p.y - 82, '휴식', '#ffd9a0', 16);
-      this.toast(`모닥불 앞에서 쉬었습니다 (HP +${Math.round(p.hp - beforeHp)} · MP +${Math.round(p.mp - beforeMp)})`, '#ffe9a6');
+      const benefit = restBuffs.length
+        ? ` · ${restBuffs.map(b => b.kind === 'atk' ? `공격력 +${b.value}` : `최대HP +${b.value}`).join(' · ')} (${restBuffs[0].time}초)`
+        : '';
+      this.toast(`모닥불 앞에서 쉬었습니다 (HP +${Math.round(p.hp - beforeHp)} · MP +${Math.round(p.mp - beforeMp)}${benefit})`, '#ffe9a6');
       this.game.saveGame();
       this.renderCampfire();
       return;
+    }
+    if (kind === 'upgrade') {
+      const next = Town.next(p);
+      if (!next) {
+        this.toast('마을이 최고 단계입니다', '#ffe9a6');
+        return false;
+      }
+      if (!Town.upgrade(p)) {
+        this.toast(`메소가 부족합니다 (${fmt(next.cost)} 필요)`, '#ffb3b3');
+        Sound.play('deny');
+        return false;
+      }
+      Sound.play('buy');
+      this.game.addSparkle(p.x, p.y - 60, '#ffd978', 18);
+      this.toast(`${TOWN_UPGRADES[next.lv].name}으로 꾸몄습니다 (-${fmt(next.cost)} 메소)`, '#ffe9a6');
+      this.game.saveGame();
+      this.refresh();
+      this.renderCampfire();
+      return true;
     }
     if (kind === 'play') {
       if (typeof Story === 'undefined' || !Story.pieceCount()) {
@@ -890,6 +936,7 @@ const UI = {
     this.closePanel();
     this.panel = npc.type === 'shop' ? 'shop' : 'healer';
     this.activeNpc = npc;
+    if (npc.type === 'shop') this.shopTab = 'buy';
     this.game.paused = true;
     if (typeof QuestSystem !== 'undefined') QuestSystem.event('talk', npc.id, 1);
     if (typeof Story !== 'undefined') Story.greet(npc.id);
@@ -910,6 +957,98 @@ const UI = {
     Sound.play('select');
   },
 
+  shopBuyHtml(deliverBtn) {
+    const p = this.game.player;
+    const row = (kind, title, desc, price, icon, qty) => `
+      <div class="shop-item">
+        <div class="ic ${icon} big"></div>
+        <div class="si-info"><b>${title}</b><span>${desc}</span></div>
+        <div class="si-price">${fmt(price)}<em>메소</em></div>
+        ${qty.map(n => `<button data-buy="${kind}" data-n="${n}"${p.meso < price * n ? ' disabled' : ''}>${n > 1 ? `${n}개` : '구매'}</button>`).join('')}
+      </div>`;
+    return `<div class="shop-scroll"><div class="shop-list">
+      ${row('hp', 'HP 포션', `HP 45 회복 · 보유 ${p.potions.hp}`, 30, 'hp', [1, 5])}
+      ${row('mp', 'MP 포션', `MP 22 회복 · 보유 ${p.potions.mp}`, 25, 'mp', [1, 5])}
+      ${row('hp_big', '고급 회복약', `HP 120 회복 · 보유 ${p.potions.hp_big}`, 110, 'hp', [1])}
+      ${row('secret_scroll', '덕팔의 비법 스크롤', '즉시 180초 공격력 +8', 350, 'scroll', [1])}
+      ${row('enh_boost', '강화 보조 주문서', `다음 강화 성공률 +8%p · 보유 ${p.enhBoost}장`, 400, 'enh-boost', [1])}
+      </div>${deliverBtn || ''}</div>`;
+  },
+
+  shopSellHtml() {
+    const p = this.game.player;
+    const equipIds = Object.keys(p.inv).filter(id => ITEMS[id] && p.itemCount(id) > 0)
+      .sort((a, b) => (ITEMS[b].rare - ITEMS[a].rare) || a.localeCompare(b));
+    let equipTotal = 0;
+    const equipRows = equipIds.map(id => {
+      const it = ITEMS[id];
+      const total = p.itemCount(id);
+      const can = Market.equipSellable(p, id);
+      const unit = Market.equipPrice(p, id);
+      const equipped = p.equip[it.slot] === id;
+      equipTotal += can * unit;
+      const state = equipped ? '착용 중 · 착용 1개 보호' : can ? `판매 가능 ${can}개` : '1개 보유 · 판매 불가';
+      return `<div class="shop-sale-row">
+        <div class="sale-name"><b>${ENHANCE.label(id, p.enhLevel(id))}</b><span>${state} · 보유 ${total}개</span></div>
+        <em>${fmt(unit)} 메소/개</em>
+        <button data-sell-equip="${id}" data-n="1"${can < 1 ? ' disabled' : ''}>1개</button>
+        <button data-sell-equip="${id}" data-n="all"${can < 1 ? ' disabled' : ''}>전부</button>
+      </div>`;
+    }).join('');
+
+    const matIds = Object.keys(MAT_SELL).filter(id => p.matCount(id) > 0);
+    const matRows = matIds.map(id => {
+      const total = p.matCount(id);
+      const reserved = Math.min(total, Market.reservedMat(p, id));
+      const can = Market.matSellable(p, id);
+      return `<div class="shop-sale-row">
+        <div class="sale-name"><b>${MATERIALS[id].name}</b><span>${reserved ? `의뢰 보호 ${reserved}개 · ` : ''}보유 ${total}개</span></div>
+        <em>${MAT_SELL[id]} 메소/개</em>
+        <button data-sell-mat="${id}" data-n="1"${can < 1 ? ' disabled' : ''}>1개</button>
+        <button data-sell-mat="${id}" data-n="all"${can < 1 ? ' disabled' : ''}>전부</button>
+      </div>`;
+    }).join('');
+    const foodIds = Object.keys(FOOD_SELL).filter(id => p.foodCount(id) > 0);
+    const foodRows = foodIds.map(id => {
+      const count = Market.foodSellable(p, id);
+      return `<div class="shop-sale-row">
+        <div class="sale-name"><b>${FOODS[id].name}</b><span>보유 ${count}개</span></div>
+        <em>${FOOD_SELL[id]} 메소/개</em>
+        <button data-sell-food="${id}" data-n="1"${count < 1 ? ' disabled' : ''}>1개</button>
+        <button data-sell-food="${id}" data-n="all"${count < 1 ? ' disabled' : ''}>전부</button>
+      </div>`;
+    }).join('');
+    const lootTotal = matIds.reduce((sum, id) => sum + Market.matSellable(p, id) * MAT_SELL[id], 0);
+    return `<div class="shop-bulk">
+      <button data-bulk-sell="equip"${equipTotal ? '' : ' disabled'}>중복 장비 일괄 <em>+${fmt(equipTotal)} 메소</em></button>
+      <button data-bulk-sell="loot"${lootTotal ? '' : ' disabled'}>전리품 일괄 <em>+${fmt(lootTotal)} 메소</em></button>
+    </div><div class="shop-scroll">
+      <section class="shop-sale-group"><h4>여분 장비</h4>${equipRows || '<p class="shop-empty">판매할 장비가 없습니다.</p>'}</section>
+      <section class="shop-sale-group"><h4>전리품·재료</h4>${matRows || '<p class="shop-empty">판매할 재료가 없습니다.</p>'}</section>
+      <section class="shop-sale-group"><h4>요리</h4>${foodRows || '<p class="shop-empty">판매할 요리가 없습니다.</p>'}</section>
+    </div>`;
+  },
+
+  shopPetHtml() {
+    const p = this.game.player;
+    p.petCos = normalizePetCos(p.petCos);
+    const slotNames = { head: '머리', face: '얼굴', neck: '목' };
+    const cards = Object.keys(PET_COSMETICS).map(id => {
+      const item = PET_COSMETICS[id];
+      const owned = p.petCos.owned.includes(id);
+      const equipped = p.petCos.equip[item.slot] === id;
+      const action = owned
+        ? `<button data-pet-equip="${id}">${equipped ? '해제' : '착용'}</button>`
+        : `<button data-pet-buy="${id}"${p.meso < item.price ? ' disabled' : ''}>구매</button>`;
+      return `<article class="pet-cos-card${equipped ? ' equipped' : ''}">
+        <div class="pet-cos-swatch ${id}">${id === 'maple_scarf' ? '🍁' : id === 'golden_crown' ? '♛' : id === 'adventurer_goggles' ? '◉' : '🌱'}</div>
+        <b>${item.name}</b><span>${slotNames[item.slot]} · ${fmt(item.price)} 메소</span>
+        <em>${equipped ? '착용 중' : owned ? '보유 중' : '미보유'}</em>${action}
+      </article>`;
+    }).join('');
+    return `<div class="shop-scroll pet-cos-scroll"><div class="pet-cos-grid">${cards}</div></div>`;
+  },
+
   /* NPC 창 본문 — 대사 페이지가 바뀌면 다시 그린다 */
   renderNpc(npc) {
     if (!npc || !this.npcEl) return;
@@ -923,25 +1062,17 @@ const UI = {
     const portrait = isShop ? 'portrait-deokpal' : 'portrait-mari';
     const name = isShop ? '상인 덕팔' : '힐러 마리';
 
+    const shopContent = this.shopTab === 'sell'
+      ? this.shopSellHtml()
+      : this.shopTab === 'pet' ? this.shopPetHtml() : this.shopBuyHtml(deliverBtn);
     const body = isShop
-      ? `<div class="shop-list">
-            <div class="shop-item">
-              <div class="ic hp big"></div>
-              <div class="si-info"><b>HP 포션</b><span>HP 45 회복 · 보유 <em id="sh-hp">0</em></span></div>
-              <div class="si-price">30<em>메소</em></div>
-              <button data-buy="hp" data-n="1">1개</button>
-              <button data-buy="hp" data-n="5">5개</button>
-            </div>
-            <div class="shop-item">
-              <div class="ic mp big"></div>
-              <div class="si-info"><b>MP 포션</b><span>MP 22 회복 · 보유 <em id="sh-mp">0</em></span></div>
-              <div class="si-price">25<em>메소</em></div>
-              <button data-buy="mp" data-n="1">1개</button>
-              <button data-buy="mp" data-n="5">5개</button>
-            </div>
-          </div>
-          ${deliverBtn}
-          <div class="my-meso"><span class="coin"></span> 내 메소 <b class="my-meso-v">200</b></div>`
+      ? `<div class="shop-tabs">
+          <button data-shop-tab="buy"${this.shopTab === 'buy' ? ' class="active"' : ''}>구매</button>
+          <button data-shop-tab="sell"${this.shopTab === 'sell' ? ' class="active"' : ''}>판매</button>
+          <button data-shop-tab="pet"${this.shopTab === 'pet' ? ' class="active"' : ''}>은동이</button>
+        </div>
+        ${shopContent}
+        <div class="my-meso"><span class="coin"></span> 내 메소 <b class="my-meso-v">${fmt(this.game.player.meso)}</b></div>`
       : `<p class="small">HP와 MP를 가득 회복합니다. (무료)</p>
           <button class="big-btn" data-heal="1">회복 받기</button>
           ${deliverBtn}`;
@@ -966,17 +1097,34 @@ const UI = {
     const closeBtn = this.npcEl.querySelector('[data-close]');
     if (closeBtn && closeBtn.addEventListener) closeBtn.addEventListener('click', () => this.closePanel());
     if (isShop) {
+      this.npcEl.querySelectorAll('[data-shop-tab]').forEach(b => {
+        if (b.addEventListener) b.addEventListener('click', () => {
+          this.shopTab = b.dataset.shopTab;
+          this.renderNpc(npc);
+        });
+      });
       const buys = this.npcEl.querySelectorAll('[data-buy]');
       if (buys && buys.forEach) buys.forEach(b => {
         if (b.addEventListener) b.addEventListener('click', () => this.buy(b.dataset.buy, Number(b.dataset.n)));
       });
-      const pp = this.game.player;
-      const hpEl = document.getElementById('sh-hp');
-      const mpEl = document.getElementById('sh-mp');
-      if (hpEl) hpEl.textContent = pp.potions.hp;
-      if (mpEl) mpEl.textContent = pp.potions.mp;
-      const mEl = this.npcEl.querySelector('.my-meso-v');
-      if (mEl) mEl.textContent = fmt(pp.meso);
+      this.npcEl.querySelectorAll('[data-sell-equip]').forEach(b => {
+        if (b.addEventListener) b.addEventListener('click', () => this.sellShop('equip', b.dataset.sellEquip, b.dataset.n));
+      });
+      this.npcEl.querySelectorAll('[data-sell-mat]').forEach(b => {
+        if (b.addEventListener) b.addEventListener('click', () => this.sellShop('mat', b.dataset.sellMat, b.dataset.n));
+      });
+      this.npcEl.querySelectorAll('[data-sell-food]').forEach(b => {
+        if (b.addEventListener) b.addEventListener('click', () => this.sellShop('food', b.dataset.sellFood, b.dataset.n));
+      });
+      this.npcEl.querySelectorAll('[data-bulk-sell]').forEach(b => {
+        if (b.addEventListener) b.addEventListener('click', () => this.bulkSell(b.dataset.bulkSell));
+      });
+      this.npcEl.querySelectorAll('[data-pet-buy]').forEach(b => {
+        if (b.addEventListener) b.addEventListener('click', () => this.buyPetCos(b.dataset.petBuy));
+      });
+      this.npcEl.querySelectorAll('[data-pet-equip]').forEach(b => {
+        if (b.addEventListener) b.addEventListener('click', () => this.togglePetCos(b.dataset.petEquip));
+      });
     } else {
       const healBtn = this.npcEl.querySelector('[data-heal]');
       if (healBtn && healBtn.addEventListener) healBtn.addEventListener('click', () => {
@@ -997,25 +1145,89 @@ const UI = {
 
   buy(kind, n) {
     const p = this.game.player;
-    const price = kind === 'hp' ? 30 : 25;
+    const prices = { hp: 30, mp: 25, hp_big: 110, secret_scroll: 350, enh_boost: 400 };
+    if (!Object.prototype.hasOwnProperty.call(prices, kind)) return false;
+    n = Math.max(1, Math.floor(Number(n) || 1));
+    const price = prices[kind];
     const total = price * n;
     if (p.meso < total) {
       this.toast('메소가 부족합니다', '#ffb3b3');
       Sound.play('deny');
-      return;
+      return false;
     }
     p.meso -= total;
-    p.potions[kind] += n;
+    if (kind === 'hp' || kind === 'mp' || kind === 'hp_big') p.potions[kind] += n;
+    else if (kind === 'secret_scroll') {
+      for (let i = 0; i < n; i++) p.applyBuff({ kind: 'atk', value: 8, time: 180, name: '덕팔의 비법', color: '#ffb45a' });
+    } else if (kind === 'enh_boost') p.enhBoost += n;
     Sound.play('buy');
-    this.toast(`${kind === 'hp' ? 'HP' : 'MP'} 포션 ${n}개 구매 (-${total} 메소)`, '#ffe6a3');
-    // 갱신
-    const hpEl = document.getElementById('sh-hp');
-    const mpEl = document.getElementById('sh-mp');
-    const mesoEl = this.npcEl.querySelector('.my-meso-v');
-    if (hpEl) hpEl.textContent = p.potions.hp;
-    if (mpEl) mpEl.textContent = p.potions.mp;
-    if (mesoEl) mesoEl.textContent = fmt(p.meso);
+    const labels = { hp: 'HP 포션', mp: 'MP 포션', hp_big: '고급 회복약', secret_scroll: '덕팔의 비법 스크롤', enh_boost: '강화 보조 주문서' };
+    this.toast(`${labels[kind]} ${kind === 'secret_scroll' ? '사용' : `${n}개 구매`} (-${fmt(total)} 메소)`, '#ffe6a3');
+    this.refresh();
     this.game.saveGame();
+    return true;
+  },
+
+  sellShop(kind, id, n) {
+    const count = n === 'all' ? Infinity : Math.max(1, Math.floor(Number(n) || 1));
+    const earned = kind === 'equip' ? Market.sellEquip(this.game.player, id, count)
+      : kind === 'mat' ? Market.sellMat(this.game.player, id, count)
+        : kind === 'food' ? Market.sellFood(this.game.player, id, count) : 0;
+    if (!earned) {
+      this.toast('판매할 수량이 없습니다 (착용 중이거나 의뢰 재료입니다)', '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    Sound.play('buy');
+    this.toast(`판매 완료 · +${fmt(earned)} 메소`, '#ffe6a3');
+    this.refresh();
+    this.game.saveGame();
+    return earned;
+  },
+
+  bulkSell(kind) {
+    const earned = kind === 'equip' ? Market.bulkEquip(this.game.player)
+      : kind === 'loot' ? Market.bulkLoot(this.game.player) : 0;
+    if (!earned) {
+      this.toast('판매할 물건이 없습니다', '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    Sound.play('buy');
+    this.toast(`일괄 판매 완료 · +${fmt(earned)} 메소`, '#ffe6a3');
+    this.refresh();
+    this.game.saveGame();
+    return earned;
+  },
+
+  buyPetCos(id) {
+    const p = this.game.player;
+    const item = PET_COSMETICS[id];
+    if (!item || !PetCos.buy(p, id)) {
+      this.toast(p && p.meso < (item ? item.price : Infinity) ? '메소가 부족합니다' : '이미 보유했거나 구매할 수 없습니다', '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    Sound.play('buy');
+    this.toast(`${item.name} 구매 완료`, '#ffe6a3');
+    this.refresh();
+    this.game.saveGame();
+    return true;
+  },
+
+  togglePetCos(id) {
+    const item = PET_COSMETICS[id];
+    const result = PetCos.equip(this.game.player, id);
+    if (!result) {
+      this.toast('보유한 꾸미기만 착용할 수 있습니다', '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    Sound.play(result === 'equip' ? 'equip' : 'select');
+    this.toast(result === 'equip' ? `${item.name} 착용` : `${item.name} 해제`, '#ffe6a3');
+    this.refresh();
+    this.game.saveGame();
+    return result;
   },
 
   openDeath() {
