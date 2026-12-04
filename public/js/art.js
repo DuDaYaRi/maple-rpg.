@@ -80,6 +80,17 @@ const PLAYER_SHEET_BLADE = [
   [[11, -51], [-24, -136], [52, -91], [41, -99], [7, -49]]
 ];
 
+const NPC_SHEET_CONFIG = {
+  healer: {
+    path: 'assets/npc-healer-latale-sheet.png',
+    cellW: 94, cellH: 173, anchorX: 40.11, anchorY: 169.00
+  },
+  shop: {
+    path: 'assets/npc-shop-latale-sheet.png',
+    cellW: 105, cellH: 169, anchorX: 45.68, anchorY: 166.00
+  }
+};
+
 /* 라테일풍 플레이어 스프라이트 시트 로더 */
 const PlayerSheet = {
   path: 'assets/player-latale-sheet.png',
@@ -109,6 +120,39 @@ const PlayerSheet = {
     this.load();
     const image = this.image;
     return image && !this.failed && image.complete && image.naturalWidth > 0 ? image : null;
+  }
+};
+
+/* 라테일풍 NPC 스프라이트 시트 로더 */
+const NpcSheet = {
+  images: { healer: null, shop: null },
+  failed: { healer: false, shop: false },
+
+  load() {
+    if (typeof Image === 'undefined') return;
+    for (const type of Object.keys(NPC_SHEET_CONFIG)) {
+      if (this.images[type] || this.failed[type]) continue;
+      try {
+        const image = new Image();
+        image.decoding = 'async';
+        image.onerror = () => {
+          this.failed[type] = true;
+          this.images[type] = null;
+        };
+        this.images[type] = image;
+        image.src = NPC_SHEET_CONFIG[type].path;
+      } catch (e) {
+        this.failed[type] = true;
+        this.images[type] = null;
+      }
+    }
+  },
+
+  readyImage(type) {
+    if (!NPC_SHEET_CONFIG[type]) return null;
+    this.load();
+    const image = this.images[type];
+    return image && !this.failed[type] && image.complete && image.naturalWidth > 0 ? image : null;
   }
 };
 
@@ -1648,8 +1692,20 @@ const Art = {
     return PlayerSheet.readyImage() ? 12 : 0;
   },
 
+  /* 시트 경로에서 이름표와 상호작용 힌트를 살짝 올린다 */
+  /* 시트 경로에서 이름표와 상호작용 힌트를 올린다
+     — 시트 NPC 머리 꼭대기가 y-84 근처라 이름표는 8px, 힌트는 이름표 위로 18px */
+  npcTagLift(npc) {
+    return NpcSheet.readyImage(npc && npc.type) ? 8 : 0;
+  },
+
+  npcHintLift(npc) {
+    return NpcSheet.readyImage(npc && npc.type) ? 18 : 0;
+  },
+
   preload() {
     PlayerSheet.load();
+    NpcSheet.load();
     if (typeof Image === 'undefined') return;
     for (const key of Object.keys(ART_ASSETS)) {
       if (this.images[key]) continue;
@@ -2973,41 +3029,68 @@ const Art = {
     const sx = npc.x - cam.x;
     if (sx < -140 || sx > GAME_W + 140) return;
     if (npc._sdT !== t) npc._sdT = t;
+    const sheetConfig = NPC_SHEET_CONFIG[npc.type];
+    const sheetImage = NpcSheet.readyImage(npc.type);
 
-    // 느린 대기 애니메이션이므로 프레임 버킷 캐시
-    const bucket = Math.floor(t * 2) % 16;
-    const blink = ((t * 0.72 + (npc.x || 0) * 0.011) % 3.7) < 0.13;
-    const bob = Math.round(Math.sin(t * 1.9 + (npc.x || 0) * 0.02) * 1.4) / 2;
-    const key = npc.type + '|' + bucket + '|' + (blink ? 1 : 0) + '|' + bob;
-    let S = SD_NPC_CACHE[key];
-    if (!S) {
-      S = sd_npc(npc, t);
-      S.outline(SDC.dark, 1, 1);
-      const keys = Object.keys(SD_NPC_CACHE);
-      if (keys.length > 24) delete SD_NPC_CACHE[keys[0]];
-      SD_NPC_CACHE[key] = S;
+    if (sheetImage && sheetConfig) {
+      const col = Math.floor(t * 6.5) % 5;
+      ctx.save();
+      ctx.translate(Math.round(sx), Math.round(npc.y));
+      ctx.scale(0.5, 0.5);
+      ctx.translate(-sheetConfig.anchorX, -sheetConfig.anchorY);
+      ctx.drawImage(
+        sheetImage,
+        col * sheetConfig.cellW, 0, sheetConfig.cellW, sheetConfig.cellH,
+        0, 0, sheetConfig.cellW, sheetConfig.cellH
+      );
+      ctx.restore();
+    } else {
+      // 느린 대기 애니메이션이므로 폴백은 프레임 버킷별로 캐시한다
+      const bucket = Math.floor(t * 2) % 16;
+      const blink = ((t * 0.72 + (npc.x || 0) * 0.011) % 3.7) < 0.13;
+      const bob = Math.round(Math.sin(t * 1.9 + (npc.x || 0) * 0.02) * 1.4) / 2;
+      const key = npc.type + '|' + bucket + '|' + (blink ? 1 : 0) + '|' + bob;
+      let S = SD_NPC_CACHE[key];
+      if (!S) {
+        S = sd_npc(npc, t);
+        S.outline(SDC.dark, 1, 1);
+        const keys = Object.keys(SD_NPC_CACHE);
+        if (keys.length > 24) delete SD_NPC_CACHE[keys[0]];
+        SD_NPC_CACHE[key] = S;
+      }
+
+      ctx.save();
+      ctx.translate(Math.round(sx), Math.round(npc.y));
+      ctx.translate(-SD_ANCHOR_X, -SD_ANCHOR_Y);
+      S.blit(ctx, 0, 0);
+      ctx.restore();
     }
-
-    ctx.save();
-    ctx.translate(Math.round(sx), Math.round(npc.y));
-    ctx.translate(-SD_ANCHOR_X, -SD_ANCHOR_Y);
-    S.blit(ctx, 0, 0);
-    ctx.restore();
 
     // 지팡이/랜턴 빛무리
     ctx.save();
     if (npc.type === 'healer') {
       const glow = 0.5 + 0.5 * Math.sin(t * 3);
       ctx.globalAlpha = 0.13 + glow * 0.1;
-      ctx.fillStyle = '#a8ffc8';
+      const gx = sx + (sheetImage ? 15 : 19);
+      const gy = npc.y - (sheetImage ? 53 : 63);
+      const radius = 15 + glow * 3;
+      const gradient = ctx.createRadialGradient(gx, gy, 1, gx, gy, radius);
+      gradient.addColorStop(0, 'rgba(168,255,200,0.95)');
+      gradient.addColorStop(1, 'rgba(168,255,200,0)');
+      ctx.fillStyle = gradient;
       ctx.beginPath();
-      ctx.arc(sx + 19, npc.y - 63, 15 + glow * 3, 0, Math.PI * 2);
+      ctx.arc(gx, gy, radius, 0, Math.PI * 2);
       ctx.fill();
     } else {
       ctx.globalAlpha = 0.1 + 0.05 * Math.sin(t * 4);
-      ctx.fillStyle = '#ffd98a';
+      const gx = sx + (sheetImage ? 19 : -16);
+      const gy = npc.y - (sheetImage ? 39 : 24);
+      const gradient = ctx.createRadialGradient(gx, gy, 1, gx, gy, 20);
+      gradient.addColorStop(0, 'rgba(255,217,138,0.95)');
+      gradient.addColorStop(1, 'rgba(255,217,138,0)');
+      ctx.fillStyle = gradient;
       ctx.beginPath();
-      ctx.arc(sx - 16, npc.y - 24, 20, 0, Math.PI * 2);
+      ctx.arc(gx, gy, 20, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -3018,9 +3101,10 @@ const Art = {
     ctx.font = `bold 11px ${FONT}`;
     ctx.fillStyle = 'rgba(16,22,32,0.62)';
     const tw = ctx.measureText(npc.name).width;
-    ctx.fillRect(sx - tw / 2 - 6, npc.y - 96, tw + 12, 18);
+    const tagLift = this.npcTagLift(npc);
+    ctx.fillRect(sx - tw / 2 - 6, npc.y - 96 - tagLift, tw + 12, 18);
     ctx.fillStyle = npc.type === 'shop' ? '#ffd98a' : '#b6ffd4';
-    ctx.fillText(npc.name, sx, npc.y - 82);
+    ctx.fillText(npc.name, sx, npc.y - 82 - tagLift);
     ctx.restore();
   },
 
