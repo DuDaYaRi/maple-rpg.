@@ -76,7 +76,7 @@ for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entiti
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -479,7 +479,7 @@ const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 4
   potions: { hp: 4, mp: 2 }, hp: 100, mp: 30, mapId: 'hill', x: 600, y: 452, deaths: 1 };
 store['maple-rpg-save-v1'] = JSON.stringify(v1);
 const loaded = sandbox.Save.load();
-ok(loaded && loaded.v === 6 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v6 승격)');
+ok(loaded && loaded.v === 7 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v7 승격)');
 ok(loaded.mats && loaded.foods && Array.isArray(loaded.buffs), 'v1 세이브 → mats/foods/buffs 기본값 병합');
 ok(loaded.story && loaded.story.ch === 1 && loaded.story.guitar === 1, 'v1 세이브 → story 기본값 병합');
 ok(loaded.equip && loaded.equip.weapon === null && loaded.equip.hat === null, 'v1 세이브 → equip 기본값 병합');
@@ -721,7 +721,7 @@ const v2 = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v2);
 const m3 = sandbox.Save.load();
-ok(m3.v === 6, 'v2 세이브 → v6 승격', m3.v);
+ok(m3.v === 7, 'v2 세이브 → v7 승격', m3.v);
 ok(m3.mats && typeof m3.mats === 'object' && !Array.isArray(m3.mats), 'mats 기본값 병합');
 ok(m3.foods && typeof m3.foods === 'object' && !Array.isArray(m3.foods), 'foods 기본값 병합');
 ok(Array.isArray(m3.buffs) && m3.buffs.length === 0, 'buffs 기본값 병합');
@@ -1136,7 +1136,7 @@ ok(G.silhouettes.length >= 2, '합주에 모일 주민 실루엣 2~3명', G.silh
 ok(StoryT.chapter().n === 5 && StoryT.state().ending, '4장 엔딩 세이브에서 5장이 열린 채 자유 플레이 유지');
 ok(G.storyBannerNext && G.storyBannerNext.title === '제5장 · 안개 너머의 뱃노래', '4장 클리어 뒤 제5장 프롤로그 배너 예약');
 const finSave = G.player.toSave();
-ok(finSave.v === 6 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v6 세이브에 스토리 완료 저장');
+ok(finSave.v === 7 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v7 세이브에 스토리 완료 저장');
 const pBack = new sandbox.Player(JSON.parse(JSON.stringify(finSave)));
 ok(pBack.story.ending && pBack.story.guitar === 2 && pBack.story.pieces.lullaby, 'v4 세이브 → 스토리 복원');
 
@@ -1150,7 +1150,7 @@ const v3save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v3save);
 const m4 = sandbox.Save.load();
-ok(m4.v === 6, 'v3 → v6 승격', m4.v);
+ok(m4.v === 7, 'v3 → v7 승격', m4.v);
 ok(m4.story && m4.story.ch === 1 && m4.story.bloom === 1 && !m4.story.ending, 'v3 세이브에 story 기본값 병합', m4.story);
 ok(m4.mats.carp === 3 && m4.foods.grilled_carp === 1 && m4.buffs.length === 1, 'v3 재료·요리·버프 보존');
 const p4 = new sandbox.Player(m4);
@@ -1195,7 +1195,7 @@ const JOBS_T = sandbox.JOBS;
 const ENHANCE_T = sandbox.ENHANCE;
 const DEX_T = sandbox.DEX;
 
-/* v4 → v6 마이그레이션 */
+/* v4 → v7 마이그레이션 */
 const v4save = {
   v: 4, level: 6, exp: 0, str: 8, dex: 6, ap: 0, hpBonus: 0, meso: 500,
   potions: { hp: 2, mp: 2 }, inv: { steel_sword: 2 }, equip: { weapon: 'steel_sword', hat: null },
@@ -1205,7 +1205,7 @@ const v4save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v4save);
 const m5 = sandbox.Save.load();
-ok(m5.v === 6, 'v4 세이브 → v6 승격', m5.v);
+ok(m5.v === 7, 'v4 세이브 → v7 승격', m5.v);
 ok(m5.job === null && m5.enh && Object.keys(m5.enh).length === 0, 'v5: 직업/강화 기본값 병합');
 ok(m5.codex && Object.keys(m5.codex.monsters).length === 0 && Array.isArray(Object.keys(m5.codex)), 'v5: 도감 기본값 병합');
 const p5 = new Player(m5);
@@ -1833,7 +1833,7 @@ const legacy = { v: 5, level: 4, exp: 0, str: 4, dex: 4, meso: 10, hp: 60, mp: 3
 ok(sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy))).bgmMuted === false, 'v5 세이브 → bgmMuted 기본값 false');
 const pBgm = new Player(JSON.parse(JSON.stringify(legacy)));
 const bgmSave = pBgm.toSave();
-ok(bgmSave.bgmMuted === false && bgmSave.v === 6, '구 세이브로 만든 플레이어도 bgmMuted 저장');
+ok(bgmSave.bgmMuted === false && bgmSave.v === 7, '구 세이브로 만든 플레이어도 bgmMuted 저장');
 
 /* HUD 버튼 배치 */
 G.player.mapId = 'town'; G.buildMonsters(); G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
@@ -2058,11 +2058,11 @@ const legacy5 = {
   hp: 100, mp: 50, mapId: 'town', x: 300, y: 452, deaths: 0
 };
 const migrated6 = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy5)));
-ok(migrated6.v === 6 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v6·5장·퀘스트 기본값 병합');
+ok(migrated6.v === 7 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v7·5장·퀘스트 기본값 병합');
 const player6 = new Player(migrated6);
 player6.quests = normalizeQuestState({ active: [{ id: 'shore_gather', index: 0, progress: 2 }], completed: { coast_survey: 1, unknown: 9 } });
 const save6 = player6.toSave();
-ok(save6.v === 6 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v6에 정규화된 퀘스트 저장');
+ok(save6.v === 7 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v7에 정규화된 퀘스트 저장');
 
 /* 초기화 프롤로그도 4장 엔딩 세이브에서 5장으로 한 번만 안내한다 */
 store['maple-rpg-save-v1'] = JSON.stringify(legacy5);
@@ -2083,6 +2083,310 @@ try {
   G.draw(); G.cutin = null;
 } catch (e) { coastRenderErr = e; }
 ok(!coastRenderErr, '해안·난파선·보스3 몬스터와 선장 컷인 렌더', coastRenderErr && coastRenderErr.message);
+
+/* ---------- 11. 마을 건물 시트와 단계 장식 ---------- */
+console.log('\n[11] 마을 건물·상점 판매·업그레이드·펫 꾸미기');
+const TOWN_BUILDINGS = sandbox.TOWN_BUILDINGS;
+const TownSheet = sandbox.TownSheet;
+const Town = sandbox.Town;
+const Market = sandbox.Market;
+const PetCos = sandbox.PetCos;
+const PET_COSMETICS = sandbox.PET_COSMETICS;
+ok(TOWN_BUILDINGS.length === 3 &&
+  TOWN_BUILDINGS.map(b => b.x).join(',') === '470,742,940' &&
+  TOWN_BUILDINGS.map(b => b.w + 'x' + b.h).join(',') === '240x205,302x200,201x190',
+  '건물 설정에 위치와 자산 크기 등록');
+
+const townDrawState = { fills: 0, images: 0 };
+const townSpyCtx = new Proxy({
+  fillRect() { townDrawState.fills++; },
+  drawImage() { townDrawState.images++; }
+}, {
+  get(target, key) { return key in target ? target[key] : () => {}; },
+  set(target, key, value) { target[key] = value; return true; }
+});
+const townMapForTest = { id: 'town', groundY: 452 };
+TownSheet.images = { healer: null, shop: null, arch: null };
+TownSheet.failed = { healer: false, shop: false, arch: false };
+TownSheet.status = { healer: 'idle', shop: 'idle', arch: 'idle' };
+sandbox.Image = undefined;
+let townNoImageErr = null;
+try { TownSheet.load(); } catch (e) { townNoImageErr = e; }
+ok(!townNoImageErr && TownSheet.readyImage('healer') === null, 'Image가 없는 환경에서도 TownSheet 로더가 안전');
+townDrawState.fills = 0;
+let townFallbackErr = null;
+try { Art.drawTownBuildings(townSpyCtx, townMapForTest, { x: 0 }, 0.5, 1); } catch (e) { townFallbackErr = e; }
+ok(!townFallbackErr && townDrawState.fills > 0, '건물 시트 로드 전 절차적 실루엣 폴백');
+let townRenderErr = null;
+try { Art.drawTownBuildings(townSpyCtx, townMapForTest, { x: 10000 }, 0, 1); } catch (e) { townRenderErr = e; }
+ok(!townRenderErr, '건물 화면 밖 스킵과 렌더 예외 안전');
+
+sandbox.Image = class {
+  constructor() { this.complete = false; this.naturalWidth = 0; this.naturalHeight = 0; }
+  set src(value) { this.path = value; }
+};
+TownSheet.images = { healer: null, shop: null, arch: null };
+TownSheet.failed = { healer: false, shop: false, arch: false };
+TownSheet.status = { healer: 'idle', shop: 'idle', arch: 'idle' };
+TownSheet.load();
+ok(TOWN_BUILDINGS.every(b => TownSheet.images[b.id] && TownSheet.images[b.id].path === b.path && TownSheet.status[b.id] === 'loading'),
+  'TownSheet가 세 건물 자산을 loading 상태로 등록');
+for (const b of TOWN_BUILDINGS) {
+  TownSheet.images[b.id].complete = true;
+  TownSheet.images[b.id].naturalWidth = b.w;
+  TownSheet.images[b.id].naturalHeight = b.h;
+}
+ok(!!TownSheet.readyImage('shop') && TownSheet.status.shop === 'ready', 'TownSheet.readyImage이 준비된 이미지를 반환');
+townDrawState.images = 0;
+Art.drawTownBuildings(townSpyCtx, townMapForTest, { x: 0 }, 1, 1);
+ok(townDrawState.images === 3, '준비된 건물 이미지 세 장 렌더');
+
+sandbox.Image = class {
+  constructor() { this.complete = false; this.naturalWidth = 0; }
+  set src(value) { this.path = value; if (this.onerror) this.onerror(); }
+};
+TownSheet.images = { healer: null, shop: null, arch: null };
+TownSheet.failed = { healer: false, shop: false, arch: false };
+TownSheet.status = { healer: 'idle', shop: 'idle', arch: 'idle' };
+TownSheet.load();
+ok(TOWN_BUILDINGS.every(b => TownSheet.failed[b.id] && TownSheet.status[b.id] === 'failed'), '건물 이미지 오류를 failed 상태로 표시');
+townDrawState.fills = 0;
+Art.drawTownBuildings(townSpyCtx, townMapForTest, { x: 0 }, 0, 1);
+ok(townDrawState.fills > 0, '건물 로드 실패 뒤에도 폴백 실루엣 렌더');
+sandbox.Image = undefined;
+TownSheet.images = { healer: null, shop: null, arch: null };
+TownSheet.failed = { healer: false, shop: false, arch: false };
+TownSheet.status = { healer: 'idle', shop: 'idle', arch: 'idle' };
+
+townDrawState.fills = 0;
+Art.townDecor(townSpyCtx, townMapForTest, { x: 0 }, 1, 1);
+ok(townDrawState.fills === 0, '마을 1단계에서는 추가 장식을 그리지 않음');
+Art.townDecor(townSpyCtx, townMapForTest, { x: 0 }, 1, 2);
+ok(townDrawState.fills > 0, '마을 2단계 현수막·화분·등불 장식');
+const townDecorLv2 = townDrawState.fills;
+Art.townDecor(townSpyCtx, townMapForTest, { x: 0 }, 2, 3);
+ok(townDrawState.fills > townDecorLv2, '마을 3단계 페넌트·낙엽·반짝임·리본 장식');
+
+/* v6 세이브와 판매 안전장치 */
+const legacyV6ForTown = {
+  v: 6, level: 19, exp: 0, str: 20, dex: 18, ap: 0, hpBonus: 0, meso: 5000,
+  potions: { hp: 4, mp: 2 }, inv: { steel_sword: 1 }, equip: { weapon: 'steel_sword', hat: null },
+  mats: {}, foods: {}, buffs: [], job: 'warrior', enh: { steel_sword: 2 },
+  story: { ch: 5, ending: true }, quests: { active: [], completed: {} }
+};
+const townV7Migration = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacyV6ForTown)));
+ok(townV7Migration.v === 7 && townV7Migration.level === 19 && townV7Migration.job === 'warrior' &&
+  townV7Migration.town.lv === 1 && townV7Migration.petCos.owned.length === 0 &&
+  townV7Migration.potions.hp_big === 0 && townV7Migration.enhBoost === 0,
+  'Lv.19 전사 v6 세이브를 v7 기본값과 함께 복원');
+ok(sandbox.normalizeTown({ lv: 99 }).lv === 3 && sandbox.normalizeTown({ lv: 'bad' }).lv === 1 &&
+  sandbox.normalizeTown([]).lv === 1, '잘못된 town 단계 범위·형식 정규화');
+const normalizedPetCos = sandbox.normalizePetCos({
+  owned: ['golden_crown', 'golden_crown', 'unknown', 'adventurer_goggles'],
+  equip: { head: 'golden_crown', face: 'golden_crown', neck: 'adventurer_goggles' }
+});
+ok(normalizedPetCos.owned.join(',') === 'golden_crown,adventurer_goggles' &&
+  normalizedPetCos.equip.head === 'golden_crown' && normalizedPetCos.equip.face === null && normalizedPetCos.equip.neck === null,
+  '잘못된 petCos 중복·미보유·부위 불일치 정규화');
+const v7PlayerSave = new Player(townV7Migration).toSave();
+ok(v7PlayerSave.v === 7 && v7PlayerSave.town.lv === 1 && v7PlayerSave.petCos.equip.head === null,
+  'Player.toSave가 v7 마을·펫 꾸미기를 포함');
+
+const marketPlayer = new Player({
+  level: 19, meso: 1000, inv: { wood_sword: 2, steel_sword: 1, flame_sword: 1 },
+  equip: { weapon: 'wood_sword', hat: null }, enh: { wood_sword: 1, steel_sword: 2 },
+  mats: { herb: 6, mush_cap: 4 }, foods: { mushroom_stew: 2 },
+  quests: { active: [
+    { id: 'herb_basket', index: 0, progress: 1 },
+    { id: 'warm_meal', index: 0, progress: 0 }
+  ], completed: {} }
+});
+ok(sandbox.EQUIP_SELL[0] === 80 && sandbox.EQUIP_SELL[1] === 260 && sandbox.EQUIP_SELL[2] === 700,
+  '장비 기본 판매 가격표 등록');
+ok(Market.equipPrice(marketPlayer, 'wood_sword') === 120, '강화 1단계마다 장비 판매가 40 메소 추가');
+ok(Market.equipPrice(marketPlayer, 'steel_sword') === 340 && Market.equipPrice(marketPlayer, 'flame_sword') === 700,
+  '희귀도별 장비 판매가 계산');
+ok(sandbox.MAT_SELL.herb === 5 && sandbox.MAT_SELL.drift_score === 80 &&
+  sandbox.FOOD_SELL.mushroom_stew === 50 && sandbox.FOOD_SELL.golden_carp_sashimi === 140,
+  '재료·요리 판매 가격표 등록');
+ok(Market.equipSellable(marketPlayer, 'wood_sword') === 1 &&
+  Market.equipSellable(marketPlayer, 'flame_sword') === 1, '장착한 장비는 한 개를 보호하고 여분만 판매');
+ok(Market.sellEquip(marketPlayer, 'wood_sword', 1) === 120 && marketPlayer.inv.wood_sword === 1,
+  '장착 중인 장비의 여분 한 개 개별 판매');
+ok(Market.sellEquip(marketPlayer, 'wood_sword', 1) === 0 && marketPlayer.equip.weapon === 'wood_sword',
+  '착용 장비 한 개뿐이면 판매를 막음');
+ok(Market.sellEquip(marketPlayer, 'steel_sword', 1) === 340 &&
+  marketPlayer.inv.steel_sword === undefined && marketPlayer.enh.steel_sword === undefined,
+  '장비 수량 0이면 강화 단계 정보 제거');
+ok(Market.reservedMat(marketPlayer, 'herb') === 3 &&
+  Market.reservedMat(marketPlayer, 'mush_cap') === 2, '의뢰 gather 잔량과 craft 레시피 재료 보호량 계산');
+const anyCraftReservePlayer = new Player({ mats: { mush_cap: 2, herb: 1, maple_berry: 1 }, quests: {
+  active: [{ id: 'harbor_craft', index: 0, progress: 0 }], completed: {}
+} });
+ok(Market.reservedMat(anyCraftReservePlayer, 'mush_cap') === 2 &&
+  Market.reservedMat(anyCraftReservePlayer, 'herb') === 1 &&
+  Market.reservedMat(anyCraftReservePlayer, 'maple_berry') === 1,
+  '임의 제작 의뢰도 가능한 레시피 재료 한 회분을 보호');
+ok(Market.sellMat(marketPlayer, 'herb', Infinity) === 15 && marketPlayer.mats.herb === 3,
+  '의뢰 보호 수량을 남기고 재료 일괄 판매');
+ok(Market.sellMat(marketPlayer, 'mush_cap', Infinity) === 12 && marketPlayer.mats.mush_cap === 2,
+  '제작 의뢰 레시피 재료를 보호하고 나머지 판매');
+ok(Market.sellMat(marketPlayer, 'herb', Infinity) === 0, '의뢰 진행 재료만 남으면 판매 불가');
+const bulkEquipPlayer = new Player({
+  meso: 0, inv: { wood_sword: 3, maple_hat: 2 }, equip: { weapon: 'wood_sword', hat: null },
+  enh: { maple_hat: 1 }, mats: {}, foods: {}
+});
+ok(Market.bulkEquip(bulkEquipPlayer) === 400 && bulkEquipPlayer.inv.wood_sword === 1 &&
+  bulkEquipPlayer.inv.maple_hat === undefined && bulkEquipPlayer.enh.maple_hat === undefined,
+  '중복 장비 일괄 판매에서 착용품 1개 보호와 강화 정보 정리');
+const bulkLootPlayer = new Player({ meso: 0, mats: { herb: 4, sea_glass: 2, drift_score: 1 }, foods: {} });
+ok(Market.bulkLoot(bulkLootPlayer) === 120 && !Object.keys(bulkLootPlayer.mats).length,
+  '전리품 일괄 판매와 메소 합계');
+const foodSalePlayer = new Player({ meso: 0, foods: { mushroom_stew: 2 }, mats: {} });
+ok(Market.sellFood(foodSalePlayer, 'mushroom_stew', 1) === 50 && foodSalePlayer.foodCount('mushroom_stew') === 1,
+  '요리 한 개 개별 판매와 남은 수량');
+ok(Market.sellFood(foodSalePlayer, 'mushroom_stew', Infinity) === 50 &&
+  foodSalePlayer.foodCount('mushroom_stew') === 0, '요리 전부 판매');
+
+/* 모닥불 투자와 휴식 버프 */
+const townUpgradePlayer = new Player({ meso: 1500 });
+ok(Town.level(townUpgradePlayer) === 1 && Town.next(townUpgradePlayer).cost === 1500 &&
+  Town.canUpgrade(townUpgradePlayer), '모닥불 1→2단계 비용과 업그레이드 가능 판정');
+ok(Town.upgrade(townUpgradePlayer) && Town.level(townUpgradePlayer) === 2 && townUpgradePlayer.meso === 0,
+  '2단계 업그레이드에서 1,500 메소 차감');
+ok(!Town.canUpgrade(townUpgradePlayer) && !Town.upgrade(townUpgradePlayer),
+  '메소 부족 시 모닥불 업그레이드 차단');
+townUpgradePlayer.meso = 4000;
+ok(Town.next(townUpgradePlayer).cost === 4000 && Town.upgrade(townUpgradePlayer) &&
+  Town.level(townUpgradePlayer) === 3 && townUpgradePlayer.meso === 0 && Town.next(townUpgradePlayer) === null,
+  '3단계 업그레이드에서 4,000 메소 차감 후 MAX');
+ok(Town.restBuff(1).length === 0, '모닥불 1단계 휴식은 추가 버프 없음');
+ok(Town.restBuff(2)[0].kind === 'atk' && Town.restBuff(2)[0].value === 6 &&
+  Town.restBuff(2)[0].time === 120, '2단계 휴식 버프 공격력 +6 · 120초');
+ok(Town.restBuff(3).some(b => b.kind === 'atk' && b.value === 10 && b.time === 180) &&
+  Town.restBuff(3).some(b => b.kind === 'maxhp' && b.value === 40 && b.time === 180),
+  '3단계 휴식 버프 공격력 +10·최대HP +40 · 180초');
+G.player = new Player({ level: 19, meso: 5000, town: { lv: 2 }, story: sandbox.normalizeStory(null) });
+G.player.hp = Math.max(1, G.player.maxHp - 30);
+G.player.mp = 0;
+sandbox.UI.game = G;
+sandbox.UI.fireAction('rest');
+ok(G.player.hp === G.player.maxHp && G.player.mp === G.player.maxMp &&
+  G.player.buffs.some(b => b.kind === 'atk' && b.value === 6 && b.time === 120),
+  'UI 모닥불 휴식에서 완전 회복과 2단계 버프 적용');
+ok(sandbox.UI.toasts[sandbox.UI.toasts.length - 1].msg.includes('공격력 +6'),
+  '휴식 토스트에 단계별 혜택 표시');
+G.player.town = { lv: 3 };
+sandbox.UI.fireAction('rest');
+ok(G.player.buffs.some(b => b.kind === 'atk' && b.value === 10) &&
+  G.player.buffs.some(b => b.kind === 'maxhp' && b.value === 40) &&
+  G.player.hp === G.player.maxHp, 'UI 3단계 휴식에서 최대HP 증가 뒤 완전 회복');
+
+const petCosPlayer = new Player({ meso: 3000 });
+ok(PET_COSMETICS.maple_scarf.price === 450 && PET_COSMETICS.golden_crown.price === 1200 &&
+  PET_COSMETICS.adventurer_goggles.price === 750 && PET_COSMETICS.sprout_hairpin.price === 300,
+  '은동이 꾸미기 4종·부위·가격 등록');
+ok(PetCos.buy(petCosPlayer, 'maple_scarf') && petCosPlayer.meso === 2550 &&
+  petCosPlayer.petCos.owned.includes('maple_scarf'), '단풍 스카프 구매와 메소 차감');
+ok(PetCos.equip(petCosPlayer, 'unknown') === false &&
+  PetCos.equip(petCosPlayer, 'golden_crown') === false, '미보유 펫 꾸미기 착용 차단');
+ok(PetCos.equip(petCosPlayer, 'maple_scarf') === 'equip' &&
+  petCosPlayer.petCos.equip.neck === 'maple_scarf', '보유 펫 꾸미기를 목 슬롯에 착용');
+ok(PetCos.equip(petCosPlayer, 'maple_scarf') === 'unequip' &&
+  petCosPlayer.petCos.equip.neck === null, '착용한 펫 꾸미기를 다시 눌러 해제');
+PetCos.buy(petCosPlayer, 'golden_crown');
+PetCos.buy(petCosPlayer, 'sprout_hairpin');
+PetCos.equip(petCosPlayer, 'golden_crown');
+ok(PetCos.equip(petCosPlayer, 'sprout_hairpin') === 'equip' &&
+  petCosPlayer.petCos.equip.head === 'sprout_hairpin', '같은 머리 부위 꾸미기 착용 시 기존 장식 교체');
+ok(PetCos.unequip(petCosPlayer, 'head') && petCosPlayer.petCos.equip.head === null,
+  '펫 꾸미기 슬롯 해제 헬퍼');
+
+const petRenderState = { images: 0, fills: 0 };
+const petSpyCtx = new Proxy({
+  drawImage() { petRenderState.images++; },
+  fillRect() { petRenderState.fills++; }
+}, {
+  get(target, key) { return key in target ? target[key] : () => {}; },
+  set(target, key, value) { target[key] = value; return true; }
+});
+let petCosRenderErr = null;
+try {
+  Art.drawPetCosmetics(petSpyCtx, { neck: 'maple_scarf', head: 'golden_crown', face: 'adventurer_goggles' }, 0.4);
+  Art.drawPetCosmetics(petSpyCtx, { head: 'sprout_hairpin' }, 0.8);
+} catch (e) { petCosRenderErr = e; }
+ok(!petCosRenderErr && petRenderState.fills > 0, '스카프·왕관·고글·새싹 코스메틱 렌더');
+PetSheet.failed = false;
+PetSheet.image = { complete: true, naturalWidth: 560, naturalHeight: 100 };
+Art.drawPet(petSpyCtx, 120, 300, { vx: 0, state: 'follow', facing: -1 }, 0.4,
+  { neck: 'maple_scarf', head: 'golden_crown' });
+ok(petRenderState.images === 1 && petRenderState.fills > 0,
+  '은동이 시트 이미지 직후 좌우 반전·0.5배 좌표로 장식 렌더');
+
+G.player = new Player({ level: 19, meso: 1000, potions: { hp: 0, mp: 0, hp_big: 0 }, story: sandbox.normalizeStory(null) });
+sandbox.UI.game = G;
+sandbox.UI.panel = null;
+ok(sandbox.UI.buy('hp_big', 1) && G.player.potions.hp_big === 1 && G.player.meso === 890,
+  '고급 회복약 구매 시 110 메소와 hp_big 1개 반영');
+G.player.hp = G.player.maxHp - 120;
+ok(G.usePotion('hp_big') && G.player.hp === G.player.maxHp && G.player.potions.hp_big === 0,
+  '고급 회복약 클릭 사용에서 HP 120 회복 후 1개 소모');
+ok(sandbox.UI.buy('secret_scroll', 1) && G.player.meso === 540 &&
+  G.player.buffs.some(b => b.kind === 'atk' && b.value === 8 && b.time === 180),
+  '덕팔의 비법 스크롤 구매 즉시 180초 공격력 +8 버프');
+ok(sandbox.UI.buy('enh_boost', 1) && G.player.meso === 140 && G.player.enhBoost === 1,
+  '강화 보조 주문서 구매로 보유 장수 증가');
+sandbox.UI.renderEnh();
+ok(sandbox.document.getElementById('enh-list').innerHTML.includes('강화 보조 주문서 1장 · +8%p'),
+  '강화 창에 보조 주문서 보유 장수와 성공률 표시');
+
+const oldRandomForEnhBoost = Math.random;
+const boostedEnhPlayer = new Player({
+  level: 19, meso: 300, inv: { wood_sword: 1 }, mats: { slime_gel: 1 },
+  enhBoost: 1, story: sandbox.normalizeStory(null)
+});
+G.player = boostedEnhPlayer;
+Math.random = () => 0.96;
+const boostedEnhResult = G.enhance('wood_sword');
+Math.random = oldRandomForEnhBoost;
+ok(boostedEnhResult && boostedEnhPlayer.enhLevel('wood_sword') === 1 &&
+  boostedEnhPlayer.enhBoost === 0, '강화 성공률 +8%p 적용 후 주문서 1장 소모');
+const cappedEnhPlayer = new Player({
+  level: 19, meso: 300, inv: { wood_sword: 1 }, mats: { slime_gel: 1 },
+  enhBoost: 1, story: sandbox.normalizeStory(null)
+});
+G.player = cappedEnhPlayer;
+Math.random = () => 0.985;
+const cappedEnhResult = G.enhance('wood_sword');
+Math.random = oldRandomForEnhBoost;
+ok(!cappedEnhResult && cappedEnhPlayer.enhBoost === 0 && cappedEnhPlayer.enhLevel('wood_sword') === 0,
+  '강화 보조 성공률 98% 상한과 실패 때 주문서 소모');
+
+G.player = marketPlayer;
+const shopNpcForV7 = MAPS.town.npcs.find(n => n.type === 'shop');
+sandbox.UI.openNpc(shopNpcForV7);
+ok(sandbox.UI.npcEl.innerHTML.includes('구매') && sandbox.UI.npcEl.innerHTML.includes('판매') &&
+  sandbox.UI.npcEl.innerHTML.includes('은동이') && sandbox.UI.npcEl.innerHTML.includes('고급 회복약') &&
+  sandbox.UI.npcEl.innerHTML.includes('덕팔의 비법 스크롤') && sandbox.UI.npcEl.innerHTML.includes('강화 보조 주문서'),
+  '덕팔 상점 상단 탭과 소모품 구매 목록 렌더');
+sandbox.UI.shopTab = 'sell';
+sandbox.UI.renderNpc(shopNpcForV7);
+ok(sandbox.UI.npcEl.innerHTML.includes('shop-scroll') && sandbox.UI.npcEl.innerHTML.includes('여분 장비') &&
+  sandbox.UI.npcEl.innerHTML.includes('전리품·재료') && sandbox.UI.npcEl.innerHTML.includes('요리') &&
+  sandbox.UI.npcEl.innerHTML.includes('의뢰 보호') && sandbox.UI.npcEl.innerHTML.includes('전부'),
+  '상점 판매 탭 스크롤 목록·보호 상태·판매 버튼 렌더');
+sandbox.UI.shopTab = 'pet';
+sandbox.UI.renderNpc(shopNpcForV7);
+ok(sandbox.UI.npcEl.innerHTML.includes('단풍 스카프') && sandbox.UI.npcEl.innerHTML.includes('황금 왕관') &&
+  sandbox.UI.npcEl.innerHTML.includes('모험가 고글') && sandbox.UI.npcEl.innerHTML.includes('새싹 머리핀'),
+  '은동이 탭에 코스메틱 카드 4종 렌더');
+sandbox.UI.shopTab = 'buy';
+G.player.town = { lv: 1 };
+sandbox.UI.renderCampfire();
+ok(sandbox.document.getElementById('fire-body').innerHTML.includes('마을 가꾸기') &&
+  sandbox.document.getElementById('fire-body').innerHTML.includes('1,500 메소') &&
+  sandbox.document.getElementById('fire-body').innerHTML.includes('업그레이드'),
+  '모닥불 창에 단계·비용·혜택·업그레이드 섹션 렌더');
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);
