@@ -67,6 +67,44 @@ const ART_ASSETS = {
   'portrait-deokpal': 'assets/portrait-deokpal.webp'
 };
 
+const PLAYER_SHEET_FRAME_WIDTH = 170;
+const PLAYER_SHEET_FRAME_HEIGHT = 186;
+const PLAYER_SHEET_ANCHOR_X = 79.83;
+const PLAYER_SHEET_ANCHOR_Y = 173.22;
+const PLAYER_SHEET_SCALE = 0.5;
+
+/* 라테일풍 플레이어 스프라이트 시트 로더 */
+const PlayerSheet = {
+  path: 'assets/player-latale-sheet.png',
+  image: null,
+  failed: false,
+
+  /* 브라우저 Image가 없는 스모크 테스트 환경도 안전하게 건너뛴다 */
+  load() {
+    if (typeof Image === 'undefined' || this.image || this.failed) return;
+    try {
+      const image = new Image();
+      image.decoding = 'async';
+      image.onerror = () => {
+        this.failed = true;
+        this.image = null;
+      };
+      this.image = image;
+      image.src = this.path;
+    } catch (e) {
+      this.failed = true;
+      this.image = null;
+    }
+  },
+
+  /* 로드 완료 전·실패 시에는 기존 절차적 렌더러가 이어받는다 */
+  readyImage() {
+    this.load();
+    const image = this.image;
+    return image && !this.failed && image.complete && image.naturalWidth > 0 ? image : null;
+  }
+};
+
 'use strict';
 'use strict';
 'use strict';
@@ -1599,6 +1637,7 @@ const Art = {
   assetUrl(key) { return ART_ASSETS[key] || ''; },
 
   preload() {
+    PlayerSheet.load();
     if (typeof Image === 'undefined') return;
     for (const key of Object.keys(ART_ASSETS)) {
       if (this.images[key]) continue;
@@ -3036,8 +3075,46 @@ const Art = {
     ctx.restore();
   },
 
+  /* 플레이어 상태와 진행도를 5열 스프라이트 시트 프레임으로 바꾼다 */
+  playerSheetFrame(p, t) {
+    if (!p || p.climbing) return null;
+
+    let row = 0;
+    let frame = 0;
+    if (p.attackTimer > 0) {
+      const duration = p.attackKind === 'skill' ? 0.34 : (p.attackStep === 3 ? 0.30 : 0.24);
+      const progress = Math.max(0, Math.min(1, 1 - p.attackTimer / duration));
+      row = 3;
+      frame = Math.min(4, Math.floor(progress * 5));
+    } else if (!p.onGround) {
+      const vy = p.vy || 0;
+      row = 2;
+      if (vy < -360) frame = 0;
+      else if (vy < -80) frame = 1;
+      else if (vy <= 80) frame = 2;
+      else if (vy <= 360) frame = 3;
+      else frame = 4;
+    } else if (Math.abs(p.vx || 0) > 24) {
+      const cycle = ((p.walkPhase || 0) * 3.2 / (Math.PI * 2)) * 5;
+      row = 1;
+      frame = ((Math.floor(cycle) % 5) + 5) % 5;
+    } else {
+      row = 0;
+      frame = ((Math.floor((t || 0) * 7) % 5) + 5) % 5;
+    }
+
+    return {
+      row,
+      frame,
+      sx: frame * PLAYER_SHEET_FRAME_WIDTH,
+      sy: row * PLAYER_SHEET_FRAME_HEIGHT,
+      sw: PLAYER_SHEET_FRAME_WIDTH,
+      sh: PLAYER_SHEET_FRAME_HEIGHT
+    };
+  },
+
   /* ============================================================
-     플레이어 — 고해상도 SD 도트 + 다프레임 애니메이션
+     플레이어 — 라테일풍 스프라이트와 절차적 도트 폴백
      ============================================================ */
   drawPlayer(ctx, sx, sy, p, t) {
     ctx.save();
@@ -3052,15 +3129,30 @@ const Art = {
 
     const S = sd_player(p, t);
     const m = S.meta;
+    const sheetFrame = this.playerSheetFrame(p, t);
+    const playerSheetImage = sheetFrame ? PlayerSheet.readyImage() : null;
 
     // 스윙 잔상 (몸 뒤)
-    if (m.attacking && m.trailCol) {
+    if (!playerSheetImage && m.attacking && m.trailCol) {
       if (m.step === 3) this.thrustTrail(ctx, m.handX, m.handY, m.eased, m.pr);
       else this.slashTrail(ctx, m.shX + 2, m.shY + 4, m.trailR, m.trailA0, m.trailA1, m.trailCol, m.trailW, m.pr);
     }
 
-    S.outline(SDC.dark, 1, 1);
-    S.blit(ctx, 0, 0);
+    if (playerSheetImage) {
+      ctx.save();
+      ctx.translate(SD_ANCHOR_X, SD_ANCHOR_Y);
+      ctx.scale(PLAYER_SHEET_SCALE, PLAYER_SHEET_SCALE);
+      ctx.translate(-PLAYER_SHEET_ANCHOR_X, -PLAYER_SHEET_ANCHOR_Y);
+      ctx.drawImage(
+        playerSheetImage,
+        sheetFrame.sx, sheetFrame.sy, sheetFrame.sw, sheetFrame.sh,
+        0, 0, PLAYER_SHEET_FRAME_WIDTH, PLAYER_SHEET_FRAME_HEIGHT
+      );
+      ctx.restore();
+    } else {
+      S.outline(SDC.dark, 1, 1);
+      S.blit(ctx, 0, 0);
+    }
 
     // 강화 +5 이상 무기 광채
     const wstId = p.equip && p.equip.weapon;
