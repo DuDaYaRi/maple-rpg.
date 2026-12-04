@@ -22,6 +22,11 @@ const MONSTER_TYPES = {
     ranged: { cd: 2.6, speed: 300, dmg: 13 }
   },
   crystal_golem: { name: '수정 골렘', hp: 220, exp: 52, dmg: 21, speed: 30, w: 54, h: 58, meso: [40, 72], potion: 0.34 },
+  mist_crab: { name: '안개 소라게', hp: 150, exp: 42, dmg: 18, speed: 38, w: 44, h: 34, meso: [28, 50], potion: 0.24 },
+  wraith_sailor: {
+    name: '망령 선원', hp: 190, exp: 50, dmg: 20, speed: 54, w: 40, h: 58, meso: [34, 58], potion: 0.28,
+    ranged: { cd: 2.8, speed: 260, dmg: 16 }
+  },
   boss: {
     name: '킹슬라임', hp: 900, exp: 480, dmg: 22, speed: 58, w: 118, h: 86,
     meso: [0, 0], potion: 0, boss: true
@@ -29,6 +34,10 @@ const MONSTER_TYPES = {
   boss2: {
     name: '별빛 수호자 아르카', hp: 1750, exp: 980, dmg: 28, speed: 52, w: 96, h: 108,
     meso: [0, 0], potion: 0, boss: true, tier: 2
+  },
+  boss3: {
+    name: '유령 선장 루카', hp: 2600, exp: 1500, dmg: 30, speed: 48, w: 108, h: 118,
+    meso: [0, 0], potion: 0, boss: true, tier: 3
   }
 };
 
@@ -73,6 +82,14 @@ const ITEMS = {
   star_crown: {
     name: '별빛 수호자의 관', slot: 'hat', atk: 10, hp: 70, rare: 2, icon: 'hat_star',
     desc: '별이 잠든 제단의 수호자가 쓰던 관. 쓴 사람을 별빛으로 감싼다.'
+  },
+  tide_sword: {
+    name: '조류의 커틀릿', slot: 'weapon', atk: 34, hp: 10, rare: 2, icon: 'sword_tide',
+    desc: '밀물과 썰물의 빛을 품은 검. 안개 속에서도 길을 가리킨다.'
+  },
+  captain_hat: {
+    name: '유령 선장의 모자', slot: 'hat', atk: 9, hp: 80, rare: 2, icon: 'hat_captain',
+    desc: '오래된 항해의 기억이 남은 모자. 선장은 이제 노래를 지킨다.'
   }
 };
 
@@ -87,7 +104,11 @@ const MATERIALS = {
   rainbow_trout: { name: '무지개 송어', short: '무지개 송어', color: '#8fd8ff', icon: 'mat_trout', desc: '비늘에 무지개빛이 도는 송어' },
   golden_carp: { name: '황금 잉어', short: '황금 잉어', color: '#ffd84a', icon: 'mat_goldfish', desc: '연못의 전설. 황금빛으로 빛난다' },
   pearl: { name: '빛나는 진주', short: '진주', color: '#e8fbff', icon: 'mat_pearl', desc: '물속에서 빛나는 진주' },
-  star_shard: { name: '별빛 조각', short: '별빛 조각', color: '#b6c8ff', icon: 'mat_star', desc: '별빛 단풍 고원에 떨어진 별의 파편. 장비 강화에 쓰인다' }
+  star_shard: { name: '별빛 조각', short: '별빛 조각', color: '#b6c8ff', icon: 'mat_star', desc: '별빛 단풍 고원에 떨어진 별의 파편. 장비 강화에 쓰인다' },
+  fog_shell: { name: '안개 조가비', short: '안개 조가비', color: '#c4e8e5', icon: 'mat_shell', desc: '해안의 안개가 맺힌 조가비. 안쪽에서 낮은 노래가 들린다' },
+  ghost_coin: { name: '유령 동전', short: '유령 동전', color: '#c4d8ff', icon: 'mat_ghost_coin', desc: '난파선의 오래된 동전. 표면에 선원의 이름이 새겨져 있다' },
+  sea_glass: { name: '바다 유리', short: '바다 유리', color: '#83d9d0', icon: 'mat_sea_glass', desc: '파도에 닳아 둥글어진 유리 조각. 푸른빛이 은은하다' },
+  drift_score: { name: '표류 악보', short: '표류 악보', color: '#ffe2a1', icon: 'mat_score', desc: '바다에서 건져 올린 악보. 조류의 뱃노래가 적혀 있다' }
 };
 
 /* 요리·제작품: 먹으면 버프가 걸리는 음식 (FOODS) */
@@ -232,7 +253,9 @@ const DEX = {
       mushroom: { name: '주황버섯', desc: '갓을 흔들며 걷는 버섯. 한 번 놀라면 멀리 뛴다.' },
       pig: { name: '리본돼지', desc: '빨간 리본을 단 돼지. 달리기만큼은 누구에게도 안 진다.' },
       star_sprite: { name: '별빛 정령', desc: '별빛 단풍 고원을 떠도는 작은 정령. 손끝에서 별을 쏜다.' },
-      crystal_golem: { name: '수정 골렘', desc: '고원 깊은 곳의 수정이 굳어 깨어난 골렘. 느리지만 단단하다.' }
+      crystal_golem: { name: '수정 골렘', desc: '고원 깊은 곳의 수정이 굳어 깨어난 골렘. 느리지만 단단하다.' },
+      mist_crab: { name: '안개 소라게', desc: '젖은 조가비를 등에 지고 해안을 걷는다. 발자국에 작은 물결이 남는다.' },
+      wraith_sailor: { name: '망령 선원', desc: '난파선의 기억을 되풀이하는 선원. 유령 불꽃과 돌진을 쓴다.' }
     }
   },
   fish: {
@@ -252,14 +275,19 @@ const DEX = {
       slime_gel: { name: '슬라임 방울', desc: '초록 슬라임이 떨어뜨린 말랑한 방울.' },
       mush_cap: { name: '주황버섯 갓', desc: '주황버섯의 쫄깃한 갓. 요리에 쓰인다.' },
       ribbon: { name: '리본 조각', desc: '리본돼지의 빨간 리본 조각.' },
-      star_shard: { name: '별빛 조각', desc: '별빛 고원에 떨어진 별의 파편. 높은 강화에 쓰인다.' }
+      star_shard: { name: '별빛 조각', desc: '별빛 고원에 떨어진 별의 파편. 높은 강화에 쓰인다.' },
+      fog_shell: { name: '안개 조가비', desc: '바닷가 안개가 내려앉은 조가비.' },
+      ghost_coin: { name: '유령 동전', desc: '난파선의 선원이 남긴 낡은 동전.' },
+      sea_glass: { name: '바다 유리', desc: '파도가 오래 다듬은 푸른 유리.' },
+      drift_score: { name: '표류 악보', desc: '조류의 뱃노래가 적힌 젖은 악보.' }
     }
   },
   bosses: {
     label: '보스', color: '#ff8a6a',
     entries: {
       boss: { name: '킹슬라임', desc: '버섯 숲 깊은 곳의 지배자. 지진 파동과 쿵 찍기를 쓴다.' },
-      boss2: { name: '별빛 수호자 아르카', desc: '별이 잠든 제단을 지키는 수호자. 별빛 탄막과 장판으로 길을 막는다.' }
+      boss2: { name: '별빛 수호자 아르카', desc: '별이 잠든 제단을 지키는 수호자. 별빛 탄막과 장판으로 길을 막는다.' },
+      boss3: { name: '유령 선장 루카', desc: '난파된 해적선의 선장. 닻과 뱃노래로 오래된 안개를 지킨다.' }
     }
   }
 };
@@ -324,8 +352,11 @@ const MONSTER_LOOT = {
   pig: [['ribbon', 0.5, 1, 2], ['maple_berry', 0.16, 1, 1]],
   star_sprite: [['star_shard', 0.55, 1, 2], ['maple_berry', 0.2, 1, 1]],
   crystal_golem: [['star_shard', 0.8, 1, 2], ['pearl', 0.16, 1, 1]],
+  mist_crab: [['fog_shell', 0.82, 1, 2], ['sea_glass', 0.24, 1, 1]],
+  wraith_sailor: [['ghost_coin', 0.78, 1, 2], ['drift_score', 0.12, 1, 1]],
   boss: [['pearl', 1, 1, 1], ['slime_gel', 1, 2, 3]],
-  boss2: [['star_shard', 1, 3, 4], ['pearl', 1, 2, 2], ['golden_carp', 0.5, 1, 1]]
+  boss2: [['star_shard', 1, 3, 4], ['pearl', 1, 2, 2], ['golden_carp', 0.5, 1, 1]],
+  boss3: [['ghost_coin', 1, 3, 5], ['fog_shell', 1, 2, 3], ['sea_glass', 0.8, 1, 2]]
 };
 
 function rollLoot(type) {
@@ -345,8 +376,11 @@ const EQUIP_DROPS = {
   pig: { chance: 0.12, items: [['steel_sword', 3], ['mush_hat', 3], ['maple_hat', 2]] },
   star_sprite: { chance: 0.12, items: [['steel_sword', 3], ['pearl_sword', 2], ['mush_hat', 2]] },
   crystal_golem: { chance: 0.16, items: [['flame_sword', 2], ['guardian_hat', 3], ['steel_sword', 2]] },
+  mist_crab: { chance: 0.06, items: [['tide_sword', 1]] },
+  wraith_sailor: { chance: 0.08, items: [['tide_sword', 1]] },
   boss: { chance: 1, items: [['king_crown', 1]] },
-  boss2: { chance: 1, items: [['star_crown', 1]] }
+  boss2: { chance: 1, items: [['star_crown', 1]] },
+  boss3: { chance: 1, items: [['captain_hat', 1]] }
 };
 
 function rollEquip(type) {
@@ -389,6 +423,7 @@ const MAPS = {
     /* 4단계: 마을 모닥불 + 수호 단풍나무 */
     campfire: { x: 940, y: 452 },
     guardian: { x: 1450, y: 452 },
+    questBoard: { x: 1260, y: 452 },
     /* 3단계: 낚시터(연못 + 나무 부두)와 채집 포인트 */
     fishing: { x: 2030, y: 452, w: 396, waterX: 1978, waterW: 486, bobberY: 418, dockY: 452 },
     gathers: [
@@ -536,7 +571,8 @@ const MAPS = {
     ],
     portals: [
       { x: 44, y: 388, w: 72, h: 64, to: 'hill', tx: 1800, ty: 452, label: '초록버섯의 언덕' },
-      { x: 1650, y: 190, w: 72, h: 64, to: 'star_boss', tx: 120, ty: 452, label: '별이 잠든 제단', danger: true }
+      { x: 1650, y: 190, w: 72, h: 64, to: 'star_boss', tx: 120, ty: 452, label: '별이 잠든 제단', danger: true },
+      { x: 2380, y: 388, w: 72, h: 64, to: 'coast', tx: 130, ty: 452, label: '안개 단풍 해안' }
     ],
     npcs: [],
     gathers: [
@@ -601,6 +637,85 @@ const MAPS = {
     ],
     start: { x: 120, y: 452 },
     hint: '보스: 별빛 탄막은 점프, 장판은 위치를 옮겨 피하세요!'
+  },
+  coast: {
+    id: 'coast',
+    name: '안개 단풍 해안',
+    bgArt: 'coast',
+    width: 2600,
+    seed: 58321,
+    groundY: 452,
+    sky: ['#40596e', '#829ca7', '#bbc9c3'],
+    grass: '#547d78', grassDark: '#355a58', grassHi: '#8cb4a4',
+    soilTop: '#9c8b70', soilBottom: '#4d5350', soilMid: '#726e61',
+    hillFar: '#557681', hillMid: '#426671', ridgeFar: '#405e68', ridgeMid: '#35515c',
+    fog: 'rgba(206,226,220,0.52)', ambient: 'mist', night: false, coastArt: true, recommendedLevel: 7,
+    platforms: [
+      { x: 0, y: 452, w: 2600, h: 30, ground: true },
+      { x: 300, y: 356, w: 350, h: 14 },
+      { x: 760, y: 272, w: 360, h: 14 },
+      { x: 1220, y: 350, w: 400, h: 14 },
+      { x: 1700, y: 276, w: 350, h: 14 }
+    ],
+    ladders: [
+      { x: 385, top: 356, bottom: 452 }, { x: 850, top: 272, bottom: 356 },
+      { x: 1370, top: 350, bottom: 452 }, { x: 1810, top: 276, bottom: 350 }
+    ],
+    portals: [
+      { x: 34, y: 388, w: 72, h: 64, to: 'highland', tx: 2310, ty: 452, label: '별빛 단풍 고원' },
+      { x: 2490, y: 388, w: 72, h: 64, to: 'shipwreck', tx: 120, ty: 452, label: '난파된 해적선', danger: true }
+    ],
+    npcs: [],
+    fishing: { x: 2070, y: 452, w: 350, waterX: 1980, waterW: 440, bobberY: 420, dockY: 452 },
+    gathers: [
+      { kind: 'fog_shell', x: 500, y: 356 },
+      { kind: 'sea_glass', x: 960, y: 272 },
+      { kind: 'fog_shell', x: 1480, y: 350 },
+      { kind: 'drift_score', x: 1800, y: 276 }
+    ],
+    spawns: [
+      { type: 'mist_crab', x: 640, y: 452 }, { type: 'wraith_sailor', x: 1060, y: 452 },
+      { type: 'mist_crab', x: 1510, y: 350 }, { type: 'wraith_sailor', x: 1880, y: 452 },
+      { type: 'mist_crab', x: 2230, y: 452 }
+    ],
+    deco: [
+      { type: 'buoy', x: 220, y: 452 }, { type: 'anchor', x: 1130, y: 452 },
+      { type: 'driftwood', x: 1600, y: 452 }, { type: 'lighthouse', x: 2390, y: 452 },
+      { type: 'sign', x: 170, y: 452, text: '← 고원' }, { type: 'sign', x: 2320, y: 452, text: '해적선 →' }
+    ],
+    start: { x: 130, y: 452 },
+    hint: 'Lv.7+ 권장 · ↑/Space 게시판과 채집물 상호작용 · 오른쪽은 난파선'
+  },
+  shipwreck: {
+    id: 'shipwreck',
+    name: '난파된 해적선',
+    bgArt: 'shipwreck',
+    width: 1700,
+    seed: 77301,
+    groundY: 452,
+    sky: ['#101925', '#1c2d3b', '#344450'],
+    grass: '#4f6262', grassDark: '#2d4145', grassHi: '#82948a',
+    soilTop: '#74543a', soilBottom: '#302923', soilMid: '#513c2e',
+    hillFar: '#263b49', hillMid: '#20313e', ridgeFar: '#1a2b3a', ridgeMid: '#192833',
+    fog: 'rgba(178,203,207,0.42)', ambient: 'mist', night: true, coastArt: true,
+    platforms: [
+      { x: 0, y: 452, w: 1700, h: 30, ground: true },
+      { x: 130, y: 360, w: 430, h: 16 }, { x: 650, y: 300, w: 390, h: 16 },
+      { x: 1120, y: 360, w: 430, h: 16 }, { x: 720, y: 236, w: 230, h: 14 }
+    ],
+    ladders: [
+      { x: 260, top: 360, bottom: 452 }, { x: 760, top: 236, bottom: 300 },
+      { x: 1320, top: 360, bottom: 452 }
+    ],
+    portals: [{ x: 36, y: 388, w: 72, h: 64, to: 'coast', tx: 2460, ty: 452, label: '안개 단풍 해안' }],
+    npcs: [], gathers: [], fishing: null,
+    spawns: [{ type: 'boss3', x: 1050, y: 452 }],
+    deco: [
+      { type: 'mast', x: 830, y: 452 }, { type: 'anchor', x: 400, y: 452 },
+      { type: 'lifeboat', x: 1280, y: 300 }, { type: 'sign', x: 160, y: 452, text: '← 해안으로' }
+    ],
+    start: { x: 120, y: 452 },
+    hint: '유령 선장 루카의 공격을 피하고, HP 15% 이하에서 E로 답하세요'
   }
 };
 
@@ -692,6 +807,7 @@ class Player {
 
     /* 4단계: 통합 스토리 진행 상태 */
     this.story = (typeof normalizeStory === 'function') ? normalizeStory(d.story) : null;
+    this.quests = (typeof normalizeQuestState === 'function') ? normalizeQuestState(d.quests) : { active: [], completed: {} };
     this.guitarTimer = 0;
 
     this.vx = 0; this.vy = 0;
@@ -1258,10 +1374,10 @@ class Player {
       kind: b.kind, value: b.value, time: Math.round(b.time * 10) / 10, max: b.max, name: b.name, color: b.color
     }));
     return {
-      v: 5, level: this.level, exp: this.exp, str: this.str, dex: this.dex,
+      v: 6, level: this.level, exp: this.exp, str: this.str, dex: this.dex,
       ap: this.ap, hpBonus: this.hpBonus, meso: this.meso, potions: this.potions,
       inv: this.inv, equip: this.equip, mats: this.mats, foods: this.foods, buffs,
-      story: this.story,
+      story: this.story, quests: this.quests,
       job: this.job, enh: this.enh, codex: this.codex,
       hp: Math.round(this.hp), mp: Math.round(this.mp),
       mapId: this.mapId, x: Math.round(this.x), y: Math.round(this.y),
@@ -1307,9 +1423,14 @@ class Monster {
     this.slamFlash = 0;
     /* 5단계: 별빛 정령 원거리 사격 / 2차 보스 상태 */
     this.shotCd = rand(1.2, 2.8);
+    this.dashCd = rand(1.8, 3.1);
+    this.dashT = 0;
     this.b2phase = 'idle';
     this.b2Timer = 1.6;
     this.b2Cd = 2.2;
+    this.b3phase = 'idle';
+    this.b3Timer = 0;
+    this.b3Cd = 2.0;
     this.rage = false;
     this.hover = Math.random() * 6.28;
     /* 검수 반영 — 보스 진정/계승 분기: HP 임계값에서 공격을 멈추고 기타 선율(E)을 기다린다 */
@@ -1348,6 +1469,7 @@ class Monster {
         return;
       }
       if (this.type === 'boss2') this.updateBoss2(dt, game);
+      else if (this.type === 'boss3') this.updateBoss3(dt, game);
       else this.updateBoss(dt, game);
       return;
     }
@@ -1366,7 +1488,7 @@ class Monster {
     const p = game.player;
     const dx = p.x - this.x;
     const dist = Math.abs(dx);
-    const chasing = !p.dead && dist < 230 && Math.abs(p.y - this.y) < 90;
+    const chasing = !p.dead && dist < (this.type === 'wraith_sailor' ? 420 : 230) && Math.abs(p.y - this.y) < 110;
 
     if (chasing) {
       this.facing = dx > 0 ? 1 : -1;
@@ -1396,6 +1518,34 @@ class Monster {
             dmg: this.cfg.ranged.dmg, r: 9, color: '#bff2ff', kind: 'star'
           });
           Sound.play('bosscast');
+        }
+      } else if (this.type === 'wraith_sailor') {
+        this.dashCd -= dt;
+        this.dashT = Math.max(0, this.dashT - dt);
+        if (this.dashT > 0) {
+          this.vx = this.facing * this.cfg.speed * 3.8;
+        } else {
+          const keep = dist < 125 ? -0.55 : 0.72;
+          this.vx = approach(this.vx, this.facing * this.cfg.speed * keep, 320 * dt);
+          if (this.dashCd <= 0 && dist < 250) {
+            this.dashT = 0.42;
+            this.dashCd = rand(2.5, 3.4);
+            this.vx = this.facing * this.cfg.speed * 3.8;
+            game.addFloat(this.x, this.y - this.h - 12, '망령 돌진!', '#c8dcff', 12);
+          } else {
+            this.shotCd -= dt;
+            if (this.shotCd <= 0 && dist < 380) {
+              this.shotCd = rand(2.2, 3.0);
+              const sy = this.y - this.h * 0.55;
+              const ang = Math.atan2((p.y - 38) - sy, p.x - this.x);
+              game.spawnBolt({
+                x: this.x + this.facing * 14, y: sy,
+                vx: Math.cos(ang) * this.cfg.ranged.speed, vy: Math.sin(ang) * this.cfg.ranged.speed,
+                dmg: this.cfg.ranged.dmg, r: 8, color: '#a9caff', kind: 'ghost'
+              });
+              Sound.play('bosscast');
+            }
+          }
         }
       } else {
         this.vx = approach(this.vx, this.facing * this.cfg.speed, 320 * dt);
@@ -1625,6 +1775,125 @@ class Monster {
     Sound.play('bosscast');
     this.b2phase = 'idle';
     this.b2Cd = rand(2.6, 3.4);
+  }
+
+  /* ---------------- 3차 보스: 유령 선장 루카 ---------------- */
+  updateBoss3(dt, game) {
+    const p = game.player;
+    const map = MAPS[p.mapId];
+    if (this.hurtTimer > 0) this.hurtTimer -= dt;
+    if (this.slamFlash > 0) this.slamFlash = Math.max(0, this.slamFlash - dt);
+    const dx = p.x - this.x;
+    const dist = Math.abs(dx);
+    if (!p.dead) this.facing = dx >= 0 ? 1 : -1;
+
+    if (!this.rage && this.hp <= this.maxHp * 0.5) {
+      this.rage = true;
+      this.b3phase = 'idle';
+      this.b3Cd = 0.7;
+      Sound.play('boss3warn');
+      game.addFloat(this.x, this.y - this.h - 28, '안개가 격해집니다!', '#b7d8df', 16);
+      game.shake(7);
+    }
+
+    if (this.b3phase === 'idle') {
+      this.pose = 'stand';
+      const speed = this.cfg.speed * (this.rage ? 1.35 : 1);
+      const want = dist > 250 ? this.facing * speed : (dist < 120 ? -this.facing * speed * 0.55 : 0);
+      this.vx = approach(this.vx, want, 280 * dt);
+      this.b3Cd -= dt;
+      if (this.b3Cd <= 0 && !p.dead && !game.transition) this.chooseBoss3Pattern(game, dist);
+    } else {
+      this.pose = this.b3phase === 'anchor_wind' ? 'crouch' : 'cast';
+      this.vx = approach(this.vx, 0, 900 * dt);
+      this.b3Timer -= dt;
+      if (this.b3Timer <= 0) {
+        if (this.b3phase === 'anchor_wind') this.doBoss3Anchor(game);
+        else if (this.b3phase === 'shanty_wind') this.doBoss3Shanty(game);
+        else if (this.b3phase === 'fog_wind') this.doBoss3Fog(game);
+        else this.doBoss3Summon(game);
+      }
+    }
+    this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.land(game);
+    this.x = clamp(this.x, 70, map.width - 70);
+  }
+
+  chooseBoss3Pattern(game, dist) {
+    const minions = game.monsters.filter(m => m !== this && m.minion && m.state !== 'dead').length;
+    const r = Math.random();
+    const pattern = minions < 2 && r < 0.18 ? 'summon'
+      : (dist < 180 && r < 0.53 ? 'anchor' : r < 0.78 ? 'shanty' : 'fog');
+    this.pattern = pattern;
+    const haste = this.rage ? 0.72 : 1;
+    if (pattern === 'anchor') {
+      this.b3phase = 'anchor_wind'; this.b3Timer = 0.72 * haste;
+      Sound.play('boss3warn'); game.addFloat(this.x, this.y - this.h - 24, '닻 내리치기!', '#d0c6b1', 15);
+    } else if (pattern === 'shanty') {
+      this.b3phase = 'shanty_wind'; this.b3Timer = 0.62 * haste;
+      Sound.play('boss3warn'); game.addFloat(this.x, this.y - this.h - 24, '뱃노래 탄막!', '#a9caff', 15);
+    } else if (pattern === 'fog') {
+      this.b3phase = 'fog_wind'; this.b3Timer = 0.65 * haste;
+      Sound.play('magic'); game.addFloat(this.x, this.y - this.h - 24, '안개 장판!', '#b8d7d6', 15);
+    } else {
+      this.b3phase = 'summon_wind'; this.b3Timer = 0.72 * haste;
+      Sound.play('bosscast'); game.addFloat(this.x, this.y - this.h - 24, '망령 선원 소환!', '#c8dcff', 14);
+    }
+  }
+
+  doBoss3Anchor(game) {
+    this.pose = 'slam'; this.slamFlash = 0.35;
+    game.emitShockwave(this.x, this.y, this.cfg.dmg, true);
+    game.addEffect({ type: 'slam', x: this.x, y: this.y, life: 0.68, maxLife: 0.68, big: true, color: '#9a856a' });
+    Sound.play('quake'); game.shake(this.rage ? 15 : 12);
+    this.b3phase = 'idle'; this.b3Cd = this.rage ? rand(1.0, 1.5) : rand(1.8, 2.5);
+  }
+
+  doBoss3Shanty(game) {
+    const p = game.player;
+    const n = this.rage ? 7 : 5;
+    const sy = this.y - this.h * 0.62;
+    const base = Math.atan2((p.y - 40) - sy, p.x - this.x);
+    for (let i = 0; i < n; i++) {
+      const angle = base + (i - (n - 1) / 2) * (this.rage ? 0.13 : 0.17);
+      const speed = this.rage ? 390 : 330;
+      game.spawnBolt({
+        x: this.x + Math.cos(angle) * 30, y: sy,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        dmg: this.cfg.dmg - 7, r: 9, color: '#b8d6ff', kind: 'ghost'
+      });
+    }
+    Sound.play('boss3cast'); game.shake(4);
+    this.b3phase = 'idle'; this.b3Cd = this.rage ? rand(1.1, 1.6) : rand(1.8, 2.5);
+  }
+
+  doBoss3Fog(game) {
+    const p = game.player;
+    const map = MAPS[game.player.mapId];
+    const spread = this.rage ? 105 : 78;
+    for (const side of [-1, 1]) {
+      const x = clamp(p.x + side * spread + rand(-18, 18), 60, map.width - 60);
+      game.spawnZone({ x, y: map.groundY, r: this.rage ? 76 : 66, dmg: this.cfg.dmg - 5, delay: this.rage ? 0.56 : 0.78 });
+    }
+    game.addEffect({ type: 'ring', x: p.x, y: map.groundY - 25, life: 0.55, maxLife: 0.55, color: '#b8d7d6' });
+    Sound.play('magic');
+    this.b3phase = 'idle'; this.b3Cd = this.rage ? rand(1.2, 1.8) : rand(2.0, 2.8);
+  }
+
+  doBoss3Summon(game) {
+    const map = MAPS[game.player.mapId];
+    const minions = game.monsters.filter(m => m !== this && m.minion && m.state !== 'dead').length;
+    const count = Math.min(this.rage ? 2 : 1, 2 - minions);
+    for (let i = 0; i < count; i++) {
+      const x = clamp(this.x + rand(-180, 180), 80, map.width - 80);
+      const m = new Monster('wraith_sailor', x, map.groundY);
+      m.minion = true; game.monsters.push(m);
+      game.addSparkle(x, map.groundY - 38, '#b8d6ff', 15);
+    }
+    Sound.play('bosscast');
+    this.b3phase = 'idle'; this.b3Cd = this.rage ? rand(2.0, 2.6) : rand(2.8, 3.5);
   }
 
   chooseBossPattern(game, dist) {

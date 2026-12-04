@@ -1,0 +1,192 @@
+'use strict';
+
+/* ============================================================
+   단풍 RPG — 데이터 기반 서브 퀘스트
+   ============================================================ */
+const QUESTS = [
+  {
+    id: 'coast_survey', giver: '마리', title: '안개 해안 조사',
+    desc: '해안에 깔린 안개가 어디서 오는지 조가비로 살펴봐 주세요.',
+    steps: [
+      { kind: 'talk', target: 'healer', need: 1, text: '마리에게 안개 소식 전하기' },
+      { kind: 'visit', target: 'coast', need: 1, text: '안개 단풍 해안에 도착하기' },
+      { kind: 'gather', target: 'fog_shell', need: 2, text: '안개 조가비 2개 채집하기' }
+    ],
+    rewards: { meso: 180, exp: 90, mats: { sea_glass: 1 } }, repeatable: false,
+    requires: { story: 5 }
+  },
+  {
+    id: 'drift_recovery', giver: '덕팔', title: '표류물 회수',
+    desc: '파도가 밀어 올린 악보와 바다 유리를 찾아 오래된 노래를 맞춰 봅시다.',
+    steps: [
+      { kind: 'gather', target: 'drift_score', need: 1, text: '표류 악보 1장 찾기' },
+      { kind: 'gather', target: 'sea_glass', need: 2, text: '바다 유리 2개 모으기' }
+    ],
+    rewards: { meso: 260, exp: 150, mats: { ghost_coin: 1 } }, repeatable: false,
+    requires: { story: 5, quests: ['coast_survey'] }
+  },
+  {
+    id: 'luca_pact', giver: '마을 주민', title: '루카의 뱃노래',
+    desc: '난파선의 선장에게 다가가, 오래된 노래로 안개를 걷어 주세요.',
+    steps: [{ kind: 'boss', target: 'boss3', need: 1, text: '유령 선장 루카 진정시키기' }],
+    rewards: { meso: 520, exp: 420, mats: { ghost_coin: 2 }, items: { captain_hat: 1 } }, repeatable: false,
+    requires: { story: 5, quests: ['drift_recovery'] }
+  },
+  {
+    id: 'coast_patrol', giver: '마리', title: '안개 속 순찰',
+    desc: '해안 생물들이 길을 막지 않도록 주변을 살펴 주세요.',
+    steps: [
+      { kind: 'kill', target: 'mist_crab', need: 4, text: '안개 소라게 4마리 처치하기' },
+      { kind: 'kill', target: 'wraith_sailor', need: 2, text: '망령 선원 2명 처치하기' }
+    ],
+    rewards: { meso: 210, exp: 110, mats: { fog_shell: 2 } }, repeatable: true,
+    requires: { story: 5 }
+  },
+  {
+    id: 'shore_gather', giver: '덕팔', title: '해변 재료 꾸러미',
+    desc: '바닷가에 밀려온 유리 조각은 쓸모가 많다네.',
+    steps: [{ kind: 'gather', target: 'sea_glass', need: 4, text: '바다 유리 4개 채집하기' }],
+    rewards: { meso: 160, exp: 80, mats: { ghost_coin: 1 } }, repeatable: true,
+    requires: { story: 5 }
+  },
+  {
+    id: 'coast_fishing', giver: '마을 주민', title: '파도 끝 낚시',
+    desc: '안개가 걷히기 전에도 물고기들은 부두 아래를 지납니다.',
+    steps: [{ kind: 'fish', target: 'any', need: 3, text: '해안에서 물고기 3마리 낚기' }],
+    rewards: { meso: 190, exp: 100, mats: { sea_glass: 2 } }, repeatable: true,
+    requires: { story: 5 }
+  },
+  {
+    id: 'harbor_craft', giver: '덕팔', title: '항구의 손재주',
+    desc: '재료를 모아 쓸 만한 물건 하나를 만들어 보게.',
+    steps: [{ kind: 'craft', target: 'any', need: 1, text: '제작대에서 물건 1개 만들기' }],
+    rewards: { meso: 170, exp: 95, mats: { fog_shell: 2 } }, repeatable: true,
+    requires: { story: 5 }
+  },
+  {
+    id: 'captain_rematch', giver: '마을 주민', title: '잔잔한 재회',
+    desc: '루카의 노래를 다시 들으러 난파선 갑판에 다녀오세요.',
+    steps: [{ kind: 'boss', target: 'boss3', need: 1, text: '유령 선장 루카를 다시 진정시키기' }],
+    rewards: { meso: 360, exp: 250, mats: { ghost_coin: 3 }, items: { tide_sword: 1 } }, repeatable: true,
+    requires: { story: 5, quests: ['luca_pact'] }
+  }
+];
+
+function defaultQuestState() { return { active: [], completed: {} }; }
+
+function normalizeQuestState(raw) {
+  const out = defaultQuestState();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  if (Array.isArray(raw.active)) {
+    for (const entry of raw.active) {
+      if (!entry || typeof entry !== 'object' || !QUESTS.some(q => q.id === entry.id)) continue;
+      if (out.active.some(a => a.id === entry.id) || out.active.length >= 3) continue;
+      const q = QUESTS.find(x => x.id === entry.id);
+      const index = Math.max(0, Math.min(q.steps.length - 1, Math.floor(Number(entry.index) || 0)));
+      const progress = Math.max(0, Math.min(q.steps[index].need, Math.floor(Number(entry.progress) || 0)));
+      out.active.push({ id: q.id, index, progress });
+    }
+  }
+  if (raw.completed && typeof raw.completed === 'object' && !Array.isArray(raw.completed)) {
+    for (const id of Object.keys(raw.completed)) {
+      if (!QUESTS.some(q => q.id === id)) continue;
+      const n = Math.floor(Number(raw.completed[id]));
+      if (n > 0) out.completed[id] = Math.min(999999, n);
+    }
+  }
+  return out;
+}
+
+const QuestSystem = {
+  normalize: normalizeQuestState,
+  state() {
+    const p = typeof Game !== 'undefined' && Game.player;
+    if (!p) return defaultQuestState();
+    p.quests = normalizeQuestState(p.quests);
+    return p.quests;
+  },
+  quest(id) { return QUESTS.find(q => q.id === id) || null; },
+  requirementsMet(q, state) {
+    const req = q.requires || {};
+    const p = typeof Game !== 'undefined' && Game.player;
+    const st = state || this.state();
+    if (req.story && (!p || !p.story || p.story.ch < req.story)) return false;
+    for (const id of (req.quests || [])) if (!(st.completed[id] > 0)) return false;
+    return true;
+  },
+  status(q) {
+    const st = this.state();
+    const active = st.active.find(a => a.id === q.id);
+    if (active) return { id: 'active', label: '진행 중', entry: active };
+    if (!q.repeatable && st.completed[q.id]) return { id: 'complete', label: '완료' };
+    if (!this.requirementsMet(q, st)) return { id: 'locked', label: '잠김' };
+    if (st.active.length >= 3) return { id: 'full', label: '수락 불가' };
+    return { id: 'available', label: st.completed[q.id] ? '반복 수락 가능' : '수락 가능' };
+  },
+  accept(id) {
+    const q = this.quest(id);
+    if (!q) return false;
+    const st = this.state();
+    if (st.active.some(a => a.id === id) || st.active.length >= 3 || !this.requirementsMet(q, st) || (!q.repeatable && st.completed[id])) return false;
+    st.active.push({ id, index: 0, progress: 0 });
+    this.changed('의뢰를 받았습니다');
+    return true;
+  },
+  event(kind, target, amount) {
+    const st = this.state();
+    let changed = false;
+    const n = Math.max(1, Math.floor(Number(amount) || 1));
+    for (const active of st.active) {
+      const q = this.quest(active.id);
+      const step = q && q.steps[active.index];
+      if (!step || step.kind !== kind || (step.target !== 'any' && step.target !== target)) continue;
+      active.progress = Math.min(step.need, active.progress + n);
+      changed = true;
+      if (active.progress >= step.need && active.index < q.steps.length - 1) {
+        active.index++;
+        active.progress = 0;
+      }
+    }
+    if (changed) this.changed();
+    return changed;
+  },
+  canClaim(q) {
+    const a = this.state().active.find(x => x.id === q.id);
+    return !!a && a.index === q.steps.length - 1 && a.progress >= q.steps[a.index].need;
+  },
+  claim(id) {
+    const q = this.quest(id);
+    if (!q || !this.canClaim(q)) return false;
+    const st = this.state();
+    const index = st.active.findIndex(a => a.id === id);
+    if (index < 0) return false;
+    st.active.splice(index, 1);
+    st.completed[id] = (st.completed[id] || 0) + 1;
+    const p = Game.player;
+    const reward = q.rewards || {};
+    p.meso += reward.meso || 0;
+    if (reward.exp) p.gainExp(reward.exp, Game);
+    for (const key of Object.keys(reward.mats || {})) p.addMat(key, reward.mats[key]);
+    for (const key of Object.keys(reward.items || {})) p.addItem(key, reward.items[key]);
+    this.changed(`${q.title} 완료 · 보상을 받았습니다`);
+    return true;
+  },
+  trackerSummary() {
+    const st = this.state();
+    if (!st.active.length) return '';
+    const active = st.active[0];
+    const q = this.quest(active.id);
+    if (!q) return '';
+    if (this.canClaim(q)) return `의뢰 · ${q.title} (보상 수령 가능)`;
+    const step = q.steps[active.index];
+    return `의뢰 · ${q.title} ${active.progress}/${step.need}`;
+  },
+  changed(message) {
+    if (message && typeof UI !== 'undefined') UI.toast(message, '#ffe9a6');
+    if (typeof UI !== 'undefined') {
+      if (UI.panel === 'quests') UI.renderQuests();
+      if (typeof UI.refresh === 'function') UI.refresh();
+    }
+    if (typeof Game !== 'undefined' && Game.player && typeof Game.saveGame === 'function') Game.saveGame();
+  }
+};

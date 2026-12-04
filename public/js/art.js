@@ -1740,6 +1740,11 @@ const Art = {
       ctx.globalAlpha = 1;
     }
 
+    if (map.coastArt) {
+      this.drawCoastBackground(ctx, map, cam, t, sc, night);
+      return;
+    }
+
     this.drawSunMoon(ctx, map, t, night);
 
     // 별빛 고원의 오로라
@@ -1877,6 +1882,74 @@ const Art = {
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, GAME_W, VIEW_BOTTOM);
       ctx.restore();
+    }
+  },
+
+  /* 바다·안개·난파선 실루엣을 시차 레이어로 그린다 */
+  drawCoastBackground(ctx, map, cam, t, sc, night) {
+    this.drawSunMoon(ctx, map, t, night);
+    const waterY = 226;
+    const far = night ? '#182b3b' : '#557987';
+    const mid = night ? '#244352' : '#6b9298';
+    const near = night ? '#34535e' : '#86a9a5';
+    pxRect(ctx, 0, waterY, GAME_W, VIEW_BOTTOM - waterY, far);
+    ctx.fillStyle = mid;
+    ctx.beginPath();
+    ctx.moveTo(0, waterY + 32);
+    for (let x = 0; x <= GAME_W; x += 32) ctx.lineTo(x, waterY + 30 + Math.sin(x * 0.018 + t * 0.7) * 7);
+    ctx.lineTo(GAME_W, VIEW_BOTTOM); ctx.lineTo(0, VIEW_BOTTOM); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = near;
+    ctx.beginPath();
+    ctx.moveTo(0, waterY + 76);
+    for (let x = 0; x <= GAME_W; x += 26) ctx.lineTo(x, waterY + 72 + Math.sin(x * 0.022 + t * 1.1 + 1.4) * 8);
+    ctx.lineTo(GAME_W, VIEW_BOTTOM); ctx.lineTo(0, VIEW_BOTTOM); ctx.closePath(); ctx.fill();
+
+    /* 멀리 기울어진 돛과 부서진 선체 */
+    const wreckXs = map.id === 'shipwreck' ? [205, 820, 1390] : [250, 1080, 1930];
+    for (let i = 0; i < wreckXs.length; i++) {
+      const x = ((wreckXs[i] - cam.x * (0.12 + i * 0.06)) % (map.width + 800) + map.width + 800) % (map.width + 800) - 160;
+      if (x < -180 || x > GAME_W + 180) continue;
+      const y = 230 + i * 13;
+      ctx.save(); ctx.globalAlpha = night ? 0.46 : 0.58;
+      pxRect(ctx, x - 55, y + 30, 120, 12, '#23343a');
+      ctx.fillStyle = '#293c44';
+      ctx.beginPath(); ctx.moveTo(x - 48, y + 28); ctx.lineTo(x - 32, y + 43); ctx.lineTo(x + 56, y + 40); ctx.lineTo(x + 66, y + 28); ctx.closePath(); ctx.fill();
+      pxRect(ctx, x + 5, y - 72, 4, 103, '#263841');
+      ctx.fillStyle = '#34464c'; ctx.beginPath();
+      ctx.moveTo(x + 10, y - 68); ctx.lineTo(x + 47, y - 48); ctx.lineTo(x + 10, y - 28); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#283a42'; ctx.beginPath();
+      ctx.moveTo(x + 1, y - 54); ctx.lineTo(x - 35, y - 37); ctx.lineTo(x + 1, y - 18); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    /* 지평선 안개 띠 */
+    const mist = ctx.createLinearGradient(0, 198, 0, 370);
+    mist.addColorStop(0, 'rgba(220,238,234,0.02)');
+    mist.addColorStop(0.48, night ? 'rgba(190,218,224,0.22)' : 'rgba(228,241,231,0.46)');
+    mist.addColorStop(1, 'rgba(210,232,228,0)');
+    ctx.fillStyle = mist; ctx.fillRect(0, 185, GAME_W, 190);
+
+    /* 바람에 밀리는 얇은 파도선 */
+    ctx.save();
+    ctx.strokeStyle = night ? 'rgba(184,220,230,0.24)' : 'rgba(235,249,239,0.36)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 9; i++) {
+      const y = waterY + 24 + i * 22;
+      const drift = (t * (18 + i * 2) + i * 73) % (GAME_W + 80) - 40;
+      ctx.beginPath();
+      for (let j = 0; j < 3; j++) {
+        const x = drift + j * 54;
+        ctx.moveTo(x, y + Math.sin(t * 1.7 + j + i) * 2);
+        ctx.quadraticCurveTo(x + 18, y - 4, x + 38, y + 1);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (night) {
+      const vg = ctx.createRadialGradient(GAME_W / 2, 230, 120, GAME_W / 2, 230, 620);
+      vg.addColorStop(0, 'rgba(8,14,25,0)'); vg.addColorStop(1, 'rgba(4,8,16,0.48)');
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, GAME_W, VIEW_BOTTOM);
     }
   },
 
@@ -2252,6 +2325,10 @@ const Art = {
     const fis = map.fishing;
     // 발밑 앞 잔디
     const gy = map.groundY;
+    if (map.coastArt) {
+      this.drawCoastForeground(ctx, map, cam, t, gy);
+      return;
+    }
     for (let i = 0; i < sc.grassFringe.length; i++) {
       const g = sc.grassFringe[i];
       if (fis && g.x > fis.waterX - 24 && g.x < fis.waterX + fis.waterW + 24) continue;
@@ -2296,6 +2373,19 @@ const Art = {
     }
   },
 
+  drawCoastForeground(ctx, map, cam, t, gy) {
+    ctx.save();
+    for (let i = 0; i < 12; i++) {
+      const x = ((i * 97 + t * (22 + i % 4 * 7) - cam.x * 1.05) % (GAME_W + 50) + GAME_W + 50) % (GAME_W + 50) - 25;
+      const y = gy - 4 - (i % 3) * 5;
+      ctx.globalAlpha = 0.16 + 0.1 * Math.sin(t * 2 + i);
+      ctx.fillStyle = i % 2 ? '#d8f0e8' : '#c4e4e8';
+      ctx.beginPath(); ctx.ellipse(x, y, 4 + i % 3, 2 + (i % 2), -0.2, 0, Math.PI * 2); ctx.fill();
+      if (i % 3 === 0) pxRect(ctx, x + 5, y - 8 - Math.sin(t * 4 + i) * 3, 2, 4, 'rgba(215,242,241,0.48)');
+    }
+    ctx.restore();
+  },
+
   /* ============================================================
      지형
      ============================================================ */
@@ -2303,6 +2393,11 @@ const Art = {
     const gy = map.groundY;
     const sc = this.ensureScenery(map);
     const night = !!map.night;
+
+    if (map.coastArt) {
+      this.drawCoastGround(ctx, map, cam, t, gy, night);
+      return;
+    }
 
     let soil = sc.soilGrad;
     if (!soil || sc.soilCtx !== ctx) {
@@ -2374,12 +2469,41 @@ const Art = {
     }
   },
 
+  drawCoastGround(ctx, map, cam, t, gy, night) {
+    const ship = map.id === 'shipwreck';
+    ctx.fillStyle = ship ? '#493527' : '#746b5a';
+    ctx.fillRect(0, gy, GAME_W, VIEW_BOTTOM - gy + 28);
+    if (ship) {
+      pxRect(ctx, 0, gy - 8, GAME_W, 18, '#76543a');
+      pxRect(ctx, 0, gy - 8, GAME_W, 4, '#aa8054');
+      for (let i = 0; i < 16; i++) {
+        const x = ((i * 79 - cam.x * 0.96) % (GAME_W + 80) + GAME_W + 80) % (GAME_W + 80) - 40;
+        pxRect(ctx, x, gy + 10, 3, 72, '#33251d');
+        pxRect(ctx, x + 4, gy + 13 + i % 3 * 13, 16, 2, 'rgba(224,187,139,0.16)');
+      }
+      pxRect(ctx, 0, gy + 74, GAME_W, 8, '#241d1a');
+    } else {
+      pxRect(ctx, 0, gy - 9, GAME_W, 18, '#887b63');
+      pxRect(ctx, 0, gy - 9, GAME_W, 3, '#b5aa8d');
+      pxRect(ctx, 0, gy - 3, GAME_W, 4, night ? '#5d7778' : '#a4b5a5');
+      for (let i = 0; i < 34; i++) {
+        const x = ((i * 59 - cam.x * 0.92) % (GAME_W + 40) + GAME_W + 40) % (GAME_W + 40) - 20;
+        const y = gy + 12 + (i % 6) * 11;
+        pxRect(ctx, x, y, 5 + i % 4, 2, i % 2 ? 'rgba(238,225,193,0.2)' : 'rgba(30,44,48,0.18)');
+      }
+    }
+  },
+
   drawPlatforms(ctx, map, cam, t) {
     const tt = t || 0;
     for (const pf of map.platforms) {
       if (pf.ground) continue;
       const x = pf.x - cam.x;
       if (x > GAME_W || x + pf.w < 0) continue;
+      if (map.coastArt) {
+        this.drawCoastPlatform(ctx, map, pf, cam, tt);
+        continue;
+      }
       // 그림자
       ctx.save();
       ctx.globalAlpha = 0.18;
@@ -2420,6 +2544,90 @@ const Art = {
         pxRect(ctx, vx - 1.5, pf.y + pf.h + 4 + len, 5, 2.5, map.vineHi || '#3f8244');
       }
     }
+  },
+
+  drawCoastPlatform(ctx, map, pf, cam, t) {
+    const x = pf.x - cam.x;
+    const ship = map.id === 'shipwreck';
+    ctx.save(); ctx.globalAlpha = 0.18; pxRect(ctx, x + 8, pf.y + pf.h + 3, pf.w - 16, 8, '#000'); ctx.restore();
+    if (ship) {
+      pxRect(ctx, x + 2, pf.y, pf.w - 4, pf.h + 10, '#4b3425');
+      pxRect(ctx, x, pf.y - 5, pf.w, 9, '#89613f');
+      pxRect(ctx, x + 2, pf.y - 5, pf.w - 4, 3, '#bd9363');
+      for (let i = 14; i < pf.w - 8; i += 34) {
+        pxRect(ctx, x + i, pf.y - 3, 2, pf.h + 8, 'rgba(40,28,22,0.54)');
+        pxRect(ctx, x + i + 5, pf.y + 5 + (i % 3) * 2, 13, 2, 'rgba(221,179,126,0.17)');
+      }
+      pxRect(ctx, x + 8, pf.y + pf.h + 7, pf.w - 16, 4, '#2d2521');
+    } else {
+      pxRect(ctx, x + 4, pf.y + 3, pf.w - 8, pf.h + 9, '#666456');
+      pxRect(ctx, x + 1, pf.y - 3, pf.w - 2, 8, '#879183');
+      pxRect(ctx, x + 4, pf.y - 3, pf.w - 8, 2, '#c5c5a4');
+      for (let i = 20; i < pf.w - 12; i += 48) {
+        pxRect(ctx, x + i, pf.y + 8, 15, 2, 'rgba(228,226,198,0.18)');
+        const sway = Math.sin(t * 1.3 + i) * 1.2;
+        pxRect(ctx, x + i + 4 + sway, pf.y - 8, 2, 5, '#9eb8a2');
+      }
+    }
+  },
+
+  coastProp(ctx, d, cam, t) {
+    const x = d.x - cam.x, y = d.y;
+    if (x < -100 || x > GAME_W + 100) return;
+    ctx.save();
+    if (d.type === 'buoy') {
+      ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.ellipse(x, y - 4, 24, 6, 0, 0, Math.PI * 2); ctx.fillStyle = '#111'; ctx.fill(); ctx.globalAlpha = 1;
+      pxRect(ctx, x - 5, y - 38, 10, 34, '#9c493e'); pxRect(ctx, x - 8, y - 22, 16, 7, '#f0d4a5');
+      pxRect(ctx, x - 3, y - 46 + Math.sin(t * 2 + x) * 2, 6, 9, '#e5b856');
+      pxRect(ctx, x - 1, y - 52 + Math.sin(t * 2 + x) * 2, 2, 6, '#fff0bb');
+    } else if (d.type === 'anchor') {
+      ctx.strokeStyle = '#494e50'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x, y - 42); ctx.lineTo(x, y - 10); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y - 43, 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 23, y - 20); ctx.quadraticCurveTo(x, y - 4, x + 23, y - 20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 23, y - 20); ctx.lineTo(x - 29, y - 10); ctx.lineTo(x - 15, y - 12); ctx.moveTo(x + 23, y - 20); ctx.lineTo(x + 29, y - 10); ctx.lineTo(x + 15, y - 12); ctx.stroke();
+      pxRect(ctx, x - 2, y - 43, 4, 5, '#b0b8b4');
+    } else if (d.type === 'driftwood') {
+      ctx.save(); ctx.translate(x, y - 8); ctx.rotate(-0.16);
+      pxRect(ctx, -44, -5, 88, 10, '#684b35'); pxRect(ctx, -32, -11, 3, 22, '#795b3e');
+      pxRect(ctx, 9, -10, 4, 20, '#533b2e'); pxRect(ctx, -35, -4, 72, 2, 'rgba(226,190,145,0.36)');
+      ctx.restore();
+    } else if (d.type === 'lighthouse') {
+      pxRect(ctx, x - 17, y - 87, 34, 84, '#d7d1b8'); pxRect(ctx, x - 12, y - 80, 7, 69, '#b55a49');
+      pxRect(ctx, x - 19, y - 91, 38, 8, '#523d37'); pxRect(ctx, x - 12, y - 108, 24, 17, '#744d43');
+      pxRect(ctx, x - 9, y - 105, 18, 10, '#d6e4d4');
+      ctx.globalAlpha = 0.3 + Math.sin(t * 2) * 0.08;
+      const beam = ctx.createLinearGradient(x, y - 100, x + 260, y - 180);
+      beam.addColorStop(0, 'rgba(232,226,176,0.34)'); beam.addColorStop(1, 'rgba(232,226,176,0)');
+      ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(x + 8, y - 104); ctx.lineTo(x + 270, y - 172); ctx.lineTo(x + 270, y - 106); ctx.closePath(); ctx.fill();
+    } else if (d.type === 'mast') {
+      pxRect(ctx, x - 4, y - 210, 8, 212, '#5b4030'); pxRect(ctx, x - 2, y - 208, 2, 204, '#a47a4f');
+      pxRect(ctx, x - 82, y - 144, 164, 5, '#60442f');
+      ctx.fillStyle = '#b9c0b8'; ctx.beginPath(); ctx.moveTo(x - 4, y - 201); ctx.lineTo(x - 4, y - 72); ctx.lineTo(x - 74, y - 86); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#7f9291'; ctx.beginPath(); ctx.moveTo(x + 5, y - 193); ctx.lineTo(x + 5, y - 82); ctx.lineTo(x + 63, y - 96); ctx.closePath(); ctx.fill();
+      pxRect(ctx, x - 76, y - 92, 3, 6, '#554b42'); pxRect(ctx, x + 60, y - 101, 3, 6, '#554b42');
+    } else if (d.type === 'lifeboat') {
+      ctx.fillStyle = '#765338'; ctx.beginPath(); ctx.moveTo(x - 46, y - 12); ctx.lineTo(x + 48, y - 12); ctx.lineTo(x + 32, y + 2); ctx.lineTo(x - 28, y + 2); ctx.closePath(); ctx.fill();
+      pxRect(ctx, x - 39, y - 16, 78, 5, '#b88a54');
+      for (let i = -2; i <= 2; i++) pxRect(ctx, x + i * 14 - 2, y - 21, 4, 8, '#9f7849');
+    } else if (d.type === 'questBoard') {
+      pxRect(ctx, x - 25, y - 74, 7, 75, '#64472e'); pxRect(ctx, x + 18, y - 74, 7, 75, '#64472e');
+      pxRect(ctx, x - 37, y - 81, 74, 53, '#8c633d'); pxRect(ctx, x - 33, y - 77, 66, 43, '#ead9b7');
+      pxRect(ctx, x - 34, y - 83, 68, 5, '#b4834e');
+      pxRect(ctx, x - 20, y - 68, 40, 3, '#855b35'); pxRect(ctx, x - 18, y - 58, 32, 2, '#a07648');
+      pxRect(ctx, x + 21, y - 72, 4, 4, '#c43d36'); pxRect(ctx, x - 26, y - 73, 4, 4, '#c43d36');
+      ctx.textAlign = 'center'; ctx.font = `bold 10px ${FONT}`; ctx.fillStyle = '#6b472b'; ctx.fillText('의뢰', x, y - 43);
+    }
+    ctx.restore();
+  },
+
+  drawQuestBoard(ctx, board, cam, t, nearby) {
+    this.coastProp(ctx, { type: 'questBoard', x: board.x, y: board.y }, cam, t);
+    if (!nearby) return;
+    const x = board.x - cam.x;
+    pxRect(ctx, x - 54, board.y - 119, 108, 22, 'rgba(255,245,214,0.95)');
+    pxRect(ctx, x - 54, board.y - 119, 108, 2, '#c69a57');
+    ctx.save(); ctx.textAlign = 'center'; ctx.font = `bold 11px ${FONT}`; ctx.fillStyle = '#55402b';
+    ctx.fillText('↑ / Space 의뢰 보기', x, board.y - 104); ctx.restore();
   },
 
   drawLadder(ctx, l, cam, t) {
@@ -2983,8 +3191,103 @@ const Art = {
     else if (m.type === 'star_sprite') this.starSprite(ctx, m, t);
     else if (m.type === 'crystal_golem') this.crystalGolem(ctx, m, t);
     else if (m.type === 'boss2') this.starGuardian(ctx, m, t);
+    else if (m.type === 'mist_crab') this.mistCrab(ctx, m, t);
+    else if (m.type === 'wraith_sailor') this.wraithSailor(ctx, m, t);
+    else if (m.type === 'boss3') this.ghostCaptain(ctx, m, t);
     else this.pig(ctx, m, t);
 
+    ctx.restore();
+  },
+
+  mistCrab(ctx, m, t) {
+    const walk = Math.sin(t * 9 + m.id) * 1.4;
+    const bob = Math.abs(walk) * 0.7;
+    ctx.save();
+    for (let i = 0; i < 6; i++) {
+      const side = i < 3 ? -1 : 1;
+      const row = i % 3;
+      const lx = side * (7 + row * 3);
+      const ly = (11 - Math.abs(walk) * (row % 2 ? 1 : 0.5)) * PU;
+      pxRect(ctx, lx * PU, ly, 2.2 * PU, 4.8 * PU, '#805b55');
+      pxRect(ctx, (lx + side * (row % 2 ? 2 : -1)) * PU, (ly / PU + 3) * PU, 2.8 * PU, 1.4 * PU, '#b07d6c');
+    }
+    pxRect(ctx, -11 * PU, 4 * PU - bob, 22 * PU, 10 * PU, '#9e5f58');
+    pxRect(ctx, -9 * PU, 5 * PU - bob, 18 * PU, 7 * PU, '#d17d6c');
+    pxRect(ctx, -8 * PU, 5 * PU - bob, 4 * PU, 5 * PU, 'rgba(255,205,185,0.48)');
+    /* 젖은 조가비 */
+    ctx.fillStyle = '#5d7779'; ctx.beginPath(); ctx.ellipse(0, -2 * PU - bob, 10 * PU, 8 * PU, -0.08, Math.PI, Math.PI * 2); ctx.fill();
+    pxRect(ctx, -9 * PU, -3 * PU - bob, 18 * PU, 3 * PU, '#739697');
+    pxRect(ctx, -6 * PU, -8 * PU - bob, 2 * PU, 5 * PU, '#a8cfca');
+    pxRect(ctx, 1 * PU, -9 * PU - bob, 2 * PU, 6 * PU, '#a8cfca');
+    pxRect(ctx, -6 * PU, -11 * PU - bob, 3 * PU, 2 * PU, '#d6ebe0');
+    pxRect(ctx, 2 * PU, -12 * PU - bob, 3 * PU, 2 * PU, '#d6ebe0');
+    /* 눈과 집게 */
+    pxRect(ctx, -7 * PU, -1 * PU - bob, 2 * PU, 2 * PU, '#152c37');
+    pxRect(ctx, 3 * PU, -1 * PU - bob, 2 * PU, 2 * PU, '#152c37');
+    pxRect(ctx, -15 * PU, 2 * PU, 5 * PU, 3 * PU, '#d78e78');
+    pxRect(ctx, 10 * PU, 2 * PU, 5 * PU, 3 * PU, '#d78e78');
+    ctx.restore();
+  },
+
+  wraithSailor(ctx, m, t) {
+    const drift = Math.sin(t * 2.4 + m.id) * 2;
+    ctx.save(); ctx.globalAlpha *= 0.88;
+    ctx.fillStyle = 'rgba(151,190,215,0.22)'; ctx.beginPath(); ctx.ellipse(0, -19 * PU, 18 * PU, 24 * PU, 0, 0, Math.PI * 2); ctx.fill();
+    pxRect(ctx, -9 * PU, -27 * PU + drift, 18 * PU, 17 * PU, '#6d91a4');
+    pxRect(ctx, -12 * PU, -13 * PU + drift, 24 * PU, 10 * PU, '#587888');
+    ctx.fillStyle = '#435f71'; ctx.beginPath(); ctx.moveTo(-12 * PU, -4 * PU + drift); ctx.lineTo(-8 * PU, 7 * PU); ctx.lineTo(-3 * PU, 1 * PU); ctx.lineTo(2 * PU, 9 * PU); ctx.lineTo(8 * PU, 0); ctx.lineTo(12 * PU, 5 * PU); ctx.lineTo(10 * PU, -7 * PU + drift); ctx.closePath(); ctx.fill();
+    /* 선원 모자 */
+    pxRect(ctx, -11 * PU, -31 * PU + drift, 22 * PU, 4 * PU, '#263c4e');
+    pxRect(ctx, -7 * PU, -37 * PU + drift, 14 * PU, 7 * PU, '#344f62');
+    pxRect(ctx, -2 * PU, -35 * PU + drift, 4 * PU, 3 * PU, '#d0bd83');
+    /* 빛나는 눈 */
+    pxRect(ctx, -6 * PU, -22 * PU + drift, 4 * PU, 2 * PU, '#b8eaff');
+    pxRect(ctx, 3 * PU, -22 * PU + drift, 4 * PU, 2 * PU, '#b8eaff');
+    ctx.globalAlpha *= 0.7;
+    ctx.strokeStyle = '#a9caff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(10 * PU, -12 * PU); ctx.lineTo(15 * PU, -2 * PU); ctx.stroke();
+    pxRect(ctx, 13 * PU, -4 * PU, 5 * PU, 3 * PU, '#b8c7d0');
+    ctx.restore();
+  },
+
+  ghostCaptain(ctx, m, t) {
+    const calm = m.state === 'calm' || m.calmed;
+    const bob = m.onGround ? Math.sin(t * 2 + m.id) * 0.7 : 0;
+    const coat = calm ? '#527b87' : (m.rage ? '#623f55' : '#394d61');
+    const glow = calm ? '#8fe3dc' : '#a9caff';
+    const baseAlpha = ctx.globalAlpha;
+    ctx.save();
+    ctx.globalAlpha = baseAlpha * 0.22;
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.ellipse(0, -31 * PU, 27 * PU, 38 * PU, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = baseAlpha;
+    /* 외투와 갈라진 꼬리 */
+    pxRect(ctx, -15 * PU, -52 * PU + bob, 30 * PU, 38 * PU, coat);
+    pxRect(ctx, -21 * PU, -37 * PU + bob, 42 * PU, 19 * PU, coat);
+    ctx.fillStyle = coat; ctx.beginPath(); ctx.moveTo(-21 * PU, -20 * PU + bob); ctx.lineTo(-16 * PU, 3 * PU); ctx.lineTo(-7 * PU, -7 * PU); ctx.lineTo(0, 5 * PU); ctx.lineTo(7 * PU, -7 * PU); ctx.lineTo(16 * PU, 3 * PU); ctx.lineTo(21 * PU, -20 * PU + bob); ctx.closePath(); ctx.fill();
+    pxRect(ctx, -12 * PU, -50 * PU + bob, 24 * PU, 3 * PU, '#9eb6bc');
+    pxRect(ctx, -10 * PU, -32 * PU + bob, 20 * PU, 4 * PU, '#c4ad72');
+    pxRect(ctx, -2 * PU, -31 * PU + bob, 4 * PU, 5 * PU, '#f2dda0');
+    /* 얼굴, 수염, 눈 */
+    pxRect(ctx, -11 * PU, -67 * PU + bob, 22 * PU, 20 * PU, '#a9c0c0');
+    pxRect(ctx, -8 * PU, -65 * PU + bob, 16 * PU, 5 * PU, '#d3d9c9');
+    pxRect(ctx, -7 * PU, -58 * PU + bob, 4 * PU, 3 * PU, calm ? '#76d7d4' : '#d9efff');
+    pxRect(ctx, 3 * PU, -58 * PU + bob, 4 * PU, 3 * PU, calm ? '#76d7d4' : '#d9efff');
+    pxRect(ctx, -7 * PU, -49 * PU + bob, 14 * PU, 6 * PU, '#879b9a');
+    pxRect(ctx, -5 * PU, -45 * PU + bob, 10 * PU, 4 * PU, '#c0cfbf');
+    /* 넓은 선장 모자 */
+    pxRect(ctx, -22 * PU, -73 * PU + bob, 44 * PU, 5 * PU, '#242d3b');
+    pxRect(ctx, -13 * PU, -85 * PU + bob, 26 * PU, 13 * PU, '#344457');
+    pxRect(ctx, -10 * PU, -77 * PU + bob, 20 * PU, 3 * PU, '#bda76e');
+    pxRect(ctx, -2 * PU, -82 * PU + bob, 4 * PU, 4 * PU, '#e9d79c');
+    /* 선장의 푸른 등불 */
+    ctx.globalAlpha = baseAlpha * (0.3 + 0.15 * Math.sin(t * 3));
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(-25 * PU, -20 * PU, 13 * PU, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = baseAlpha;
+    pxRect(ctx, -28 * PU, -25 * PU, 6 * PU, 10 * PU, '#87d6e0');
+    pxRect(ctx, -26 * PU, -28 * PU, 2 * PU, 3 * PU, '#d5f6f2');
+    /* 닻 모양 장식 */
+    ctx.strokeStyle = '#b7c4c5'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(20 * PU, -26 * PU); ctx.lineTo(20 * PU, -7 * PU); ctx.moveTo(14 * PU, -15 * PU); ctx.quadraticCurveTo(20 * PU, -6 * PU, 26 * PU, -15 * PU); ctx.stroke();
     ctx.restore();
   },
 

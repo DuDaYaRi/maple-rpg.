@@ -70,13 +70,13 @@ sandbox.window.addEventListener = (name, fn) => { (sandbox.__handlers = sandbox.
 sandbox.location = { reload() {} };
 vm.createContext(sandbox);
 
-for (const f of ['util.js', 'bgm.js', 'story.js', 'art.js', 'entities.js', 'ui.js', 'main.js']) {
+for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entities.js', 'ui.js', 'main.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sandbox, { filename: f });
 }
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -91,6 +91,14 @@ const MAPS = sandbox.MAPS;
 const ITEMS = sandbox.ITEMS;
 const Player = sandbox.Player;
 const Monster = sandbox.Monster;
+const MONSTER_TYPES = sandbox.MONSTER_TYPES;
+const BGM_TRACKS = sandbox.BGM_TRACKS;
+const STORY_CHAPTERS = sandbox.STORY_CHAPTERS;
+const Story = sandbox.Story;
+const QUESTS = sandbox.QUESTS;
+const QuestSystem = sandbox.QuestSystem;
+const normalizeQuestState = sandbox.normalizeQuestState;
+const KEYMAP = sandbox.KEYMAP;
 
 function step(n, dt) {
   dt = dt || 1 / 60;
@@ -114,7 +122,7 @@ const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 4
   potions: { hp: 4, mp: 2 }, hp: 100, mp: 30, mapId: 'hill', x: 600, y: 452, deaths: 1 };
 store['maple-rpg-save-v1'] = JSON.stringify(v1);
 const loaded = sandbox.Save.load();
-ok(loaded && loaded.v === 5 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v5 승격)');
+ok(loaded && loaded.v === 6 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v6 승격)');
 ok(loaded.mats && loaded.foods && Array.isArray(loaded.buffs), 'v1 세이브 → mats/foods/buffs 기본값 병합');
 ok(loaded.story && loaded.story.ch === 1 && loaded.story.guitar === 1, 'v1 세이브 → story 기본값 병합');
 ok(loaded.equip && loaded.equip.weapon === null && loaded.equip.hat === null, 'v1 세이브 → equip 기본값 병합');
@@ -356,7 +364,7 @@ const v2 = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v2);
 const m3 = sandbox.Save.load();
-ok(m3.v === 5, 'v2 세이브 → v5 승격', m3.v);
+ok(m3.v === 6, 'v2 세이브 → v6 승격', m3.v);
 ok(m3.mats && typeof m3.mats === 'object' && !Array.isArray(m3.mats), 'mats 기본값 병합');
 ok(m3.foods && typeof m3.foods === 'object' && !Array.isArray(m3.foods), 'foods 기본값 병합');
 ok(Array.isArray(m3.buffs) && m3.buffs.length === 0, 'buffs 기본값 병합');
@@ -768,9 +776,9 @@ const fin = StoryT.finale();
 ok(fin === true && S.ending === true && S.pieces.chorus, '모닥불 합주 → 엔딩 + 합주 조각');
 ok(G.finaleT > 0, '엔딩 축제 연출 시작');
 ok(G.silhouettes.length >= 2, '합주에 모일 주민 실루엣 2~3명', G.silhouettes.length);
-ok(StoryT.chapter().n === 4 && StoryT.state().ending, '엔딩 후 자유 플레이 유지');
+ok(StoryT.chapter().n === 5 && StoryT.state().ending, '4장 엔딩 세이브에서 5장이 열린 채 자유 플레이 유지');
 const finSave = G.player.toSave();
-ok(finSave.v === 5 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v5 세이브에 스토리 완료 저장');
+ok(finSave.v === 6 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v6 세이브에 스토리 완료 저장');
 const pBack = new sandbox.Player(JSON.parse(JSON.stringify(finSave)));
 ok(pBack.story.ending && pBack.story.guitar === 2 && pBack.story.pieces.lullaby, 'v4 세이브 → 스토리 복원');
 
@@ -784,7 +792,7 @@ const v3save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v3save);
 const m4 = sandbox.Save.load();
-ok(m4.v === 5, 'v3 → v5 승격', m4.v);
+ok(m4.v === 6, 'v3 → v6 승격', m4.v);
 ok(m4.story && m4.story.ch === 1 && m4.story.bloom === 1 && !m4.story.ending, 'v3 세이브에 story 기본값 병합', m4.story);
 ok(m4.mats.carp === 3 && m4.foods.grilled_carp === 1 && m4.buffs.length === 1, 'v3 재료·요리·버프 보존');
 const p4 = new sandbox.Player(m4);
@@ -829,7 +837,7 @@ const JOBS_T = sandbox.JOBS;
 const ENHANCE_T = sandbox.ENHANCE;
 const DEX_T = sandbox.DEX;
 
-/* v4 → v5 마이그레이션 */
+/* v4 → v6 마이그레이션 */
 const v4save = {
   v: 4, level: 6, exp: 0, str: 8, dex: 6, ap: 0, hpBonus: 0, meso: 500,
   potions: { hp: 2, mp: 2 }, inv: { steel_sword: 2 }, equip: { weapon: 'steel_sword', hat: null },
@@ -839,13 +847,13 @@ const v4save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v4save);
 const m5 = sandbox.Save.load();
-ok(m5.v === 5, 'v4 세이브 → v5 승격', m5.v);
+ok(m5.v === 6, 'v4 세이브 → v6 승격', m5.v);
 ok(m5.job === null && m5.enh && Object.keys(m5.enh).length === 0, 'v5: 직업/강화 기본값 병합');
 ok(m5.codex && Object.keys(m5.codex.monsters).length === 0 && Array.isArray(Object.keys(m5.codex)), 'v5: 도감 기본값 병합');
 const p5 = new Player(m5);
 ok(p5.level === 6 && p5.equip.weapon === 'steel_sword' && p5.itemCount('steel_sword') === 2, 'v4 자산(장비·가방) 보존');
 ok(p5.jobName === '초보자', '전직 전 직업명 = 초보자');
-// 깨진 v5 필드도 안전하게
+// 깨진 v5 필드도 v6에서도 안전하게
 const pBad5 = new Player({ level: 3, job: 'dragon', enh: { steel_sword: 99, nope: 3 }, codex: { monsters: { slime: -2, ghost: 4 } } });
 ok(pBad5.job === null && pBad5.enh.steel_sword === 7 && !pBad5.enh.nope, '깨진 job/enh 정규화');
 ok(!pBad5.codex.monsters.slime && !pBad5.codex.monsters.ghost, '깨진 codex 정규화');
@@ -1258,13 +1266,15 @@ const StoryT2 = sandbox.Story;
 const CH = sandbox.STORY_CHAPTERS;
 
 /* 9-4 시스템 문구표 · 길이 기준 */
-ok(CH.length === 4, '4장 구성 유지');
+ok(CH.length === 5, '기존 1~4장 뒤에 제5장 추가');
 ok(CH[0].ribbon === '모닥불' && CH[1].ribbon === '물빛 음표' && CH[2].ribbon === '자장가' && CH[3].ribbon === '합주', '리본 제목 = 검수 확정 (모닥불 · 물빛 음표 · 자장가 · 합주)');
 ok(CH.every(c => c.hint.length <= 38), '챕터 안내 1줄 38자 이내', CH.map(c => c.hint.length));
 ok(CH.every(c => c.clearLine1.length <= 30 && c.clearLine2.length <= 30), '클리어 배너 각 줄 30자 이내', CH.map(c => [c.clearLine1.length, c.clearLine2.length]));
 ok(CH[2].clearLine1 === '킹슬라임이 조용히 잠들었습니다.' && CH[2].clearLine2 === '수호 단풍나무가 황금빛으로 피어납니다.', '3장 배너 = 검수 문구');
 ok(CH[3].clearLine1 === '사람들의 소리가 밤하늘로 퍼집니다.' && CH[3].clearLine2 === '단풍마을의 멜로디가 완성되었습니다.', '4장 배너 = 검수 문구');
 ok(CH[0].title === '모닥불에 불을 붙이며' && CH[1].title === '물가에 뜬 첫 번째 음표', '챕터 제목 = 대본 표제');
+ok(CH[4].title === '안개 너머의 뱃노래' && CH[4].piece === 'tide', '5장 제목과 조류의 뱃노래 조각 연결');
+ok(CH[4].campfire.length >= 55 && CH[4].campfire.length <= 70 && CH[4].campfireRepeat.length >= 55 && CH[4].campfireRepeat.length <= 70, '5장 내레이션 55~70자', [CH[4].campfire.length, CH[4].campfireRepeat.length]);
 /* 1장 첫 요리 = 버섯 스튜 (붕어구이 제거) */
 ok(CH[0].goals.some(g => g.id === 'deliver' && g.text.includes('버섯 스튜')), '1장 배달 목표가 버섯 스튜')
 ;
@@ -1283,7 +1293,7 @@ G.player.story.pieces.ember = true;
 ok(StoryT2.campfireLine() === CH[0].campfireLit, '불씨를 되찾은 뒤 = 살아난 불씨 내레이션');
 
 /* 에필로그 모닥불 — 시간대 · 고원 4종 분기 */
-G.player.story = sandbox.normalizeStory({ cleared: [1, 2, 3, 4], pieces: { ember: true, water: true, lullaby: true, chorus: true }, guitar: 2, bloom: 2, ending: true });
+G.player.story = sandbox.normalizeStory({ ch: 5, cleared: [1, 2, 3, 4, 5], pieces: { ember: true, water: true, lullaby: true, chorus: true, tide: true }, guitar: 2, bloom: 2, ending: true, ch5Complete: true, ch5AfterwordSeen: true });
 const lineBase = StoryT2.campfireLine({ hour: 14, highland: false });
 const lineMorn = StoryT2.campfireLine({ hour: 8 });
 const lineNight = StoryT2.campfireLine({ hour: 23 });
@@ -1395,7 +1405,7 @@ G.bossPeace = {};
 G.player.mapId = 'hill'; G.buildMonsters();
 step(2);
 ok(G.bgmDesired() === 'field' && BG.track === 'field', '언덕 진입 → 사냥터 BGM으로 전환', [G.bgmDesired(), BG.track]);
-G.player.story = sandbox.normalizeStory({ cleared: [1, 2, 3, 4], pieces: { ember: true, water: true, lullaby: true, chorus: true }, guitar: 2, bloom: 2, ending: true });
+G.player.story = sandbox.normalizeStory({ ch: 5, cleared: [1, 2, 3, 4, 5], pieces: { ember: true, water: true, lullaby: true, chorus: true, tide: true }, guitar: 2, bloom: 2, ending: true, ch5Complete: true, ch5AfterwordSeen: true });
 G.player.mapId = 'town';
 ok(G.bgmDesired() === 'town_warm', '엔딩 이후 마을 → 따뜻한 합주 버전');
 G.player.story = sandbox.normalizeStory(null);
@@ -1465,7 +1475,7 @@ const legacy = { v: 5, level: 4, exp: 0, str: 4, dex: 4, meso: 10, hp: 60, mp: 3
 ok(sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy))).bgmMuted === false, 'v5 세이브 → bgmMuted 기본값 false');
 const pBgm = new Player(JSON.parse(JSON.stringify(legacy)));
 const bgmSave = pBgm.toSave();
-ok(bgmSave.bgmMuted === false && bgmSave.v === 5, '구 세이브로 만든 플레이어도 bgmMuted 저장');
+ok(bgmSave.bgmMuted === false && bgmSave.v === 6, '구 세이브로 만든 플레이어도 bgmMuted 저장');
 
 /* HUD 버튼 배치 */
 G.player.mapId = 'town'; G.buildMonsters(); G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
@@ -1552,6 +1562,163 @@ sandbox.UI.openNpc(healerNpc);
 while (sandbox.UI.dialogHasNext()) { tap('jump'); step(1); }
 ok(sandbox.UI.npcEl.innerHTML.includes('닫기'), '마지막 페이지에서는 Space 안내가 닫기로 표시');
 sandbox.UI.closePanel();
+
+/* ---------- 24. 해안 · 난파선 · 5장 · 서브 퀘스트 · v6 ---------- */
+console.log('\n[24] 해안 · 루카 · 퀘스트 · 제5장 · v5→v6');
+
+/* 포탈 좌표가 해안과 두 맵 사이에서 왕복한다 */
+const coastGate = MAPS.highland.portals.find(pt => pt.to === 'coast');
+const highlandReturn = MAPS.coast.portals.find(pt => pt.to === 'highland');
+const wreckGate = MAPS.coast.portals.find(pt => pt.to === 'shipwreck');
+const coastReturn = MAPS.shipwreck.portals.find(pt => pt.to === 'coast');
+ok(MAPS.coast.width === 2600 && MAPS.coast.groundY === 452 && MAPS.coast.recommendedLevel >= 7, '해안 크기·지면·권장 레벨');
+ok(coastGate && coastGate.x > 2300 && coastGate.tx === 130 && highlandReturn && highlandReturn.tx === 2310, '고원↔해안 포탈 좌표 왕복', [coastGate && coastGate.tx, highlandReturn && highlandReturn.tx]);
+ok(wreckGate && wreckGate.tx === 120 && coastReturn && coastReturn.tx === 2460, '해안↔난파선 포탈 좌표 왕복', [wreckGate && wreckGate.tx, coastReturn && coastReturn.tx]);
+G.player.story = sandbox.normalizeStory(null);
+G.paused = false; sandbox.UI.closePanel(); G.bossPeace = {};
+G.doMapSwitch(coastGate);
+const enteredCoast = G.player.mapId === 'coast' && G.player.x === 130;
+G.doMapSwitch(highlandReturn);
+const returnedHighland = G.player.mapId === 'highland' && G.player.x === 2310;
+G.doMapSwitch(wreckGate);
+const enteredWreck = G.player.mapId === 'shipwreck' && G.player.x === 120;
+G.doMapSwitch(coastReturn);
+ok(enteredCoast && returnedHighland && enteredWreck && G.player.mapId === 'coast' && G.player.x === 2460, '실제 맵 전환에서 포탈 왕복 좌표 적용');
+ok(MAPS.coast.gathers.length === 4 && MAPS.coast.spawns.some(s => s.type === 'mist_crab') && MAPS.coast.spawns.some(s => s.type === 'wraith_sailor'), '해안 채집 4곳과 신규 일반 몬스터 2종');
+ok(MONSTER_TYPES.mist_crab.hp === 150 && MONSTER_TYPES.mist_crab.exp === 42 && MONSTER_TYPES.mist_crab.dmg === 18 && MONSTER_TYPES.mist_crab.meso[0] === 28 && MONSTER_TYPES.mist_crab.meso[1] === 50 && MONSTER_TYPES.mist_crab.w === 44 && MONSTER_TYPES.mist_crab.h === 34, '안개 소라게 스탯·메소 범위');
+ok(MONSTER_TYPES.wraith_sailor.hp === 190 && MONSTER_TYPES.wraith_sailor.exp === 50 && MONSTER_TYPES.wraith_sailor.dmg === 20 && !!MONSTER_TYPES.wraith_sailor.ranged && MAPS.shipwreck.spawns[0].type === 'boss3', '망령 선원 원거리 설정과 루카 스폰');
+ok(MONSTER_TYPES.boss3.hp === 2600 && MONSTER_TYPES.boss3.exp === 1500 && MONSTER_TYPES.boss3.dmg === 30 && MONSTER_TYPES.boss3.boss && MONSTER_TYPES.boss3.tier === 3, '유령 선장 루카 보스 스탯');
+ok(ITEMS.tide_sword.atk === 34 && ITEMS.tide_sword.hp === 10 && ITEMS.captain_hat.atk === 9 && ITEMS.captain_hat.hp === 80, '신규 장비 능력치 정의');
+ok(['fog_shell', 'ghost_coin', 'sea_glass', 'drift_score'].every(id => !!MATERIALS_T[id] && !!DEX_T.loot.entries[id]), '신규 재료와 도감·인벤 데이터 연결');
+ok(sandbox.rollEquip('boss3') === 'captain_hat' && !!sandbox.MONSTER_LOOT.boss3, '루카 확정 모자 드롭과 전용 전리품');
+
+/* 해안과 3박자 보스 BGM이 각각 연결된다 */
+ok(!!BGM_TRACKS.coast && !!BGM_TRACKS.shipwreck && !!BGM_TRACKS.shipwreck_calm, '해안·난파선·진정 BGM 트랙 정의');
+ok(BG.trackFor('coast') === 'coast' && BG.trackFor('shipwreck') === 'shipwreck' && BG.trackFor('shipwreck', { calm: true }) === 'shipwreck_calm', '맵과 진정 상태별 BGM 연결');
+ok(BGM_TRACKS.shipwreck.stepsPerBar === 12 && BGM_TRACKS.shipwreck.chords.length === 8 && BGM_TRACKS.coast.chords.length === 8, '3/4 보스곡과 16분 스텝 8마디 구성');
+
+/* 제5장은 ending=true여도 진행되며, 5장 엔딩 뒤에만 목표가 완료된다 */
+G.player.story = sandbox.normalizeStory({ ch: 4, cleared: [1, 2, 3, 4], pieces: { ember: true, water: true, lullaby: true, chorus: true }, ending: true, guitar: 2, bloom: 2 });
+G.player.mapId = 'town';
+let ch5 = G.player.story;
+ok(ch5.ch === 5 && ch5.ending && !ch5.ch5Complete && Story.chapter().n === 5, '기존 4장 엔딩 세이브에서 5장 열기');
+ok(Story.goals(Story.chapter(), ch5).every(g => !g.done), 'ending=true에서도 5장 목표를 자동 완료하지 않음');
+ok(Story.campfireLine().includes('바다') && Story.npcLine('healer').includes('조가비'), '5장 모닥불·NPC 문구가 엔딩 분기보다 먼저 적용');
+ok(Story.bump('coastClues') && ch5.coastClues === 1, 'ending=true인 5장에서도 Story.bump 진행');
+Story.onMapVisit('coast');
+Story.onGather('fog_shell'); Story.onGather('drift_score');
+ok(ch5.coastVisited && ch5.coastClues === 3 && !ch5.ch5Complete, '방문·단서 목표는 진행되며 보스·후일담 전에는 미완료');
+G.storyBanner = null; G.storyBannerNext = null;
+ok(Story.onBossCalmed('boss3') && ch5.boss3 === 1 && ch5.pieces.tide, '루카 진정 시 조류의 뱃노래 조각 획득');
+ok(G.storyBanner && G.storyBanner.style === 'scene' && G.storyBanner.lines.length === 2, '루카 진정 컷신에 내레이션과 대사 표시');
+G.player.mapId = 'town';
+ok(Story.playAtCampfire() && ch5.ch5Complete && ch5.cleared.includes(5) && ch5.tidePlayed === 1, '모닥불에서 뱃노래 연주 후 5장 클리어');
+ok(Story.campfireLine() === STORY_CHAPTERS[4].afterword && sandbox.UI.campfirePages().length === 4, '5장 완료 후 모닥불 후일담 대화');
+
+/* 퀘스트 체인: talk·visit·gather·boss, 보상과 반복 수락 */
+G.player.story = sandbox.normalizeStory({ ch: 5, cleared: [1, 2, 3, 4], pieces: { ember: true, water: true, lullaby: true, chorus: true }, ending: true, guitar: 2, bloom: 2 });
+G.player.quests = sandbox.normalizeQuestState(null);
+ok(QUESTS.length >= 8 && QUESTS.filter(q => q.repeatable).length === 5, '퀘스트 8개 이상과 반복 의뢰 5개');
+ok(QuestSystem.accept('coast_survey') && QuestSystem.state().active.length === 1, '선행 조건 충족 후 퀘스트 수락');
+QuestSystem.event('talk', 'healer');
+ok(QuestSystem.state().active[0].index === 1, '마리 대화 이벤트로 첫 단계 진행');
+QuestSystem.event('visit', 'coast');
+QuestSystem.event('gather', 'fog_shell', 2);
+ok(QuestSystem.canClaim(QuestSystem.quest('coast_survey')), '다단계 조사 목표 완료·보상 수령 가능');
+const questMeso0 = G.player.meso;
+ok(QuestSystem.claim('coast_survey') && G.player.meso === questMeso0 + 180 && G.player.matCount('sea_glass') >= 1, '의뢰 완료 시 메소·재료 지급');
+ok(QuestSystem.status(QuestSystem.quest('drift_recovery')).id === 'available' && QuestSystem.accept('drift_recovery'), '선행 의뢰 완료 후 다음 연쇄 퀘스트 해금');
+QuestSystem.event('gather', 'drift_score'); QuestSystem.event('gather', 'sea_glass', 2);
+ok(QuestSystem.canClaim(QuestSystem.quest('drift_recovery')) && QuestSystem.claim('drift_recovery'), '표류물 회수 의뢰 완료');
+ok(QuestSystem.accept('luca_pact'), '루카 진정 의뢰 수락');
+QuestSystem.event('boss', 'boss3');
+ok(QuestSystem.canClaim(QuestSystem.quest('luca_pact')) && QuestSystem.claim('luca_pact') && G.player.itemCount('captain_hat') === 1, '보스 진정 의뢰 보상으로 선장 모자 지급');
+G.player.quests = sandbox.normalizeQuestState(null);
+ok(['coast_patrol', 'shore_gather', 'coast_fishing'].every(id => QuestSystem.accept(id)) && QuestSystem.state().active.length === 3 && !QuestSystem.accept('harbor_craft'), '동시 수락 제한 3개 적용');
+G.player.quests = sandbox.normalizeQuestState(null);
+ok(QuestSystem.accept('shore_gather'), '반복 의뢰 첫 수락');
+QuestSystem.event('gather', 'sea_glass', 4);
+ok(QuestSystem.claim('shore_gather') && QuestSystem.state().completed.shore_gather === 1, '반복 의뢰 완료 기록');
+ok(QuestSystem.accept('shore_gather') && QuestSystem.status(QuestSystem.quest('shore_gather')).id === 'active', '반복 의뢰 재수락');
+G.player.quests = sandbox.normalizeQuestState(null);
+G.player.mapId = 'town'; G.player.x = MAPS.town.questBoard.x; G.player.y = MAPS.town.groundY;
+ok(!!G.nearQuestBoard() && KEYMAP.KeyL === 'quest', '단풍마을 게시판 근접과 L 단축키 등록');
+G.cutin = null; G.transition = null; G.paused = false; sandbox.UI.closePanel(); press('up'); step(1);
+ok(sandbox.UI.panel === 'quests' && G.paused, '게시판 가까이서 ↑로 퀘스트 창 열고 월드 정지');
+ok(sandbox.document.getElementById('quest-body').innerHTML.includes('안개 해안 조사') && sandbox.document.getElementById('quest-body').innerHTML.includes('보상'), '게시판에 의뢰 목표와 보상 표시');
+sandbox.UI.closePanel(); G.player.mapId = 'hill'; press('quest'); step(1);
+ok(sandbox.UI.panel === 'quests', '어디서든 L로 퀘스트 창 열기');
+press('close'); step(1);
+ok(!sandbox.UI.panel && !G.paused, 'Esc로 퀘스트 창 닫고 게임 재개');
+
+/* 보스3는 기존 shock·bolt·zone hazard 종류로 update를 통과한다 */
+G.player.mapId = 'shipwreck'; G.buildMonsters(); G.player.dead = false; G.paused = false; G.cutin = null; G.transition = null;
+G.player.hp = G.player.maxHp; G.player.invuln = 999; sandbox.UI.closePanel();
+const luca = G.monsters[0];
+G.hazards = []; luca.doBoss3Anchor(G);
+const anchorKinds = G.hazards.map(h => h.kind);
+const anchorWaves = G.hazards.map(h => ({ dir: h.dir, speed: h.speed }));
+G.hazards = []; luca.doBoss3Shanty(G);
+const shantyKinds = G.hazards.map(h => h.kind);
+G.hazards = []; luca.doBoss3Fog(G);
+const fogKinds = G.hazards.map(h => h.kind);
+ok(anchorKinds.length === 2 && anchorKinds.every(k => k === 'shock') && anchorWaves.some(h => h.dir === -1 && h.speed === 430) && anchorWaves.some(h => h.dir === 1 && h.speed === 430) && shantyKinds.length === 5 && shantyKinds.every(k => k === 'bolt') && fogKinds.length === 2 && fogKinds.every(k => k === 'zone'), '루카 3패턴이 양방향·Game.update 지원 hazard를 사용');
+G.hazards = [{ kind: 'zone', x: G.player.x, y: G.player.y, r: 70, dmg: 30, timer: 0.001, life: 1, maxLife: 1, hit: false, owner: 'boss' }];
+G.player.invuln = 0; G.player.hp = G.player.maxHp;
+const zoneHp = G.player.hp;
+step(1);
+ok(G.player.hp < zoneHp, '루카 안개 장판 zone이 Game.update에서 피해 처리');
+
+/* 보스 임계 HP의 calm 입력, 전용 연출·드롭, 스토리 보상 */
+G.player.mapId = 'shipwreck'; G.buildMonsters(); G.hazards = []; G.cutin = null; G.transition = null;
+G.player.story = sandbox.normalizeStory({ ch: 5, cleared: [1, 2, 3, 4], pieces: { ember: true, water: true, lullaby: true, chorus: true }, ending: true, guitar: 2, bloom: 2, coastVisited: true, coastClues: 3 });
+G.player.dead = false; G.player.hp = G.player.maxHp; G.player.invuln = 999; G.player.x = 950; G.player.y = 452; G.player.mp = G.player.maxMp;
+G.paused = false; sandbox.UI.closePanel();
+const boss3 = G.monsters.find(m => m.type === 'boss3');
+boss3.hp = boss3.maxHp * 0.12;
+boss3.takeDamage(9999, boss3.x - 20, 'basic', false, G, { step: 3, knock: 2 });
+ok(boss3.calmReady && boss3.state === 'calm' && boss3.hp > 0, '루카 HP 15% 이하에서 공격을 멈추고 진정 대기');
+G.player.x = boss3.x - 54; G.melodyCd = 9;
+ok(G.playMelody() && boss3.calmed, '기타 선율로 진정 대기 중 루카와 연주');
+G.player.x = 240;
+step(70);
+ok(G.player.story.boss3 === 1 && G.player.story.pieces.tide && G.bossPeace.shipwreck, '진정 시 뱃노래 조각·보스 평화 상태 저장');
+ok(G.drops.some(d => d.kind === 'equip' && d.itemId === 'captain_hat'), '루카 진정 시 선장 모자 확정 드롭');
+ok(G.effects.some(e => e.type === 'note') && G.effects.some(e => e.type === 'pillar') && G.pet, '진정 전용 음표·푸른 등불 연출과 은동이 반응');
+
+/* 구 엔딩 세이브 v5가 5장과 퀘스트 기본값을 포함해 v6로 승격한다 */
+const legacy5 = {
+  v: 5, level: 8, exp: 0, str: 8, dex: 8, ap: 0, hpBonus: 0, meso: 400,
+  potions: { hp: 2, mp: 2 }, inv: {}, equip: { weapon: null, hat: null }, mats: {}, foods: {}, buffs: [],
+  story: { ch: 4, cleared: [1, 2, 3, 4], pieces: { ember: true, water: true, lullaby: true, chorus: true }, guitar: 2, bloom: 2, ending: true },
+  hp: 100, mp: 50, mapId: 'town', x: 300, y: 452, deaths: 0
+};
+const migrated6 = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy5)));
+ok(migrated6.v === 6 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v6·5장·퀘스트 기본값 병합');
+const player6 = new Player(migrated6);
+player6.quests = normalizeQuestState({ active: [{ id: 'shore_gather', index: 0, progress: 2 }], completed: { coast_survey: 1, unknown: 9 } });
+const save6 = player6.toSave();
+ok(save6.v === 6 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v6에 정규화된 퀘스트 저장');
+
+/* 초기화 프롤로그도 4장 엔딩 세이브에서 5장으로 한 번만 안내한다 */
+store['maple-rpg-save-v1'] = JSON.stringify(legacy5);
+G.storyBanner = null; G.storyBannerNext = null;
+G.init();
+ok(G.player.story.ch === 5 && G.storyBanner && G.storyBanner.title.includes('제5장') && !G.storyBannerNext, 'v5 엔딩 세이브의 첫 마을 귀환에서 5장 배너만 표시');
+
+/* 신규 지역과 선장 컷인의 실제 렌더 경로 */
+let coastRenderErr = null;
+try {
+  for (const id of ['coast', 'shipwreck']) {
+    G.player.mapId = id; G.buildMonsters(); G.player.x = 420; G.player.y = 452; G.player.dead = false;
+    for (let i = 0; i < 3; i++) { G.time += 1 / 60; G.update(1 / 60); G.draw(); Input.endFrame(); }
+  }
+  G.storyBanner = { t: 2, max: 2, style: 'scene', title: '루카의 뱃노래', lines: ['마지막 음이 닿자 루카는 천천히 닻을 내렸습니다.', '루카: 이제 안개가 길을 막지 않을 겁니다.'] };
+  G.draw();
+  G.cutin = { t: 0.6, dur: 3, key: 'cutin-captain', name: '유령 선장 루카', sub: '마지막 항해자', color: '#9bd8df', accent: '#627f9b' };
+  G.draw(); G.cutin = null;
+} catch (e) { coastRenderErr = e; }
+ok(!coastRenderErr, '해안·난파선·보스3 몬스터와 선장 컷인 렌더', coastRenderErr && coastRenderErr.message);
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

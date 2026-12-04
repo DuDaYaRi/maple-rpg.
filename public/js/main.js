@@ -90,9 +90,13 @@ const Game = {
       UI.toast(`저장된 모험을 불러왔습니다 · LV ${this.player.level}`, '#cfe8ff');
     }
     UI.toast(MAPS[this.player.mapId].hint, '#dcefff');
-    if (this.player.story && !this.player.story.ending) {
-      const ch = Story.chapter();
-      this.storyBanner = { t: 4.2, max: 4.2, style: 'start', title: `제${ch.n}장 · ${Story.ribbon()}`, lines: [ch.hint] };
+    if (this.player.story) {
+      if (this.player.mapId === 'town' && this.player.story.ch === 5 && !this.player.story.ch5IntroSeen) {
+        Story.onReturnToTown();
+      } else if (this.player.story.ch < 5 && !this.player.story.ending) {
+        const ch = Story.chapter();
+        this.storyBanner = { t: 4.2, max: 4.2, style: 'start', title: `제${ch.n}장 · ${Story.ribbon()}`, lines: [ch.hint] };
+      }
     }
 
     this.last = performance.now();
@@ -172,6 +176,10 @@ const Game = {
       if (UI.panel === 'job') UI.closePanel();
       else UI.openJobSelect();
     }
+    if (Input.pressed('quest') && UI.panel !== 'death' && !UI.dialogOpen()) {
+      if (UI.panel === 'quests') UI.closePanel();
+      else UI.openQuests();
+    }
     if (UI.panel === 'stats' && Input.pressed('close')) UI.closePanel();
     if (UI.panel === 'dex' && Input.pressed('close')) UI.closePanel();
     if (UI.panel === 'job' && Input.pressed('close')) UI.closePanel();
@@ -184,15 +192,18 @@ const Game = {
     // 이펙트 / 화면 효과는 항상 갱신
     this.updateEffects(dt);
     this.melodyCd = Math.max(0, this.melodyCd - dt);
-    if (this.storyBanner) {
-      this.storyBanner.t -= dt;
-      if (this.storyBanner.t <= 0) {
-        this.storyBanner = null;
-        if (this.storyBannerNext) { this.storyBanner = this.storyBannerNext; this.storyBannerNext = null; }
+    /* 대화창 뒤에서 장면 배너가 지나가지 않도록 월드와 함께 멈춘다 */
+    if (!UI.panel) {
+      if (this.storyBanner) {
+        this.storyBanner.t -= dt;
+        if (this.storyBanner.t <= 0) {
+          this.storyBanner = null;
+          if (this.storyBannerNext) { this.storyBanner = this.storyBannerNext; this.storyBannerNext = null; }
+        }
+      } else if (this.storyBannerNext) {
+        this.storyBanner = this.storyBannerNext;
+        this.storyBannerNext = null;
       }
-    } else if (this.storyBannerNext) {
-      this.storyBanner = this.storyBannerNext;
-      this.storyBannerNext = null;
     }
     this.updateFinale(dt);
     this.shakeT = Math.max(0, this.shakeT - dt);
@@ -209,7 +220,7 @@ const Game = {
       if (!c.thumped && c.t >= 0.5) {
         c.thumped = true;
         this.shake(9);
-        Sound.play(c.key === 'cutin-arka' ? 'boss2warn' : 'bosswarn');
+        Sound.play(c.key === 'cutin-captain' ? 'boss3warn' : c.key === 'cutin-arka' ? 'boss2warn' : 'bosswarn');
       }
       if (c.t >= c.dur) this.cutin = null;
     }
@@ -250,6 +261,17 @@ const Game = {
         Input.justDown.delete('up');
         Input.down.delete('up');
         UI.openCampfire();
+        return;
+      }
+    }
+
+    /* 마을 게시판은 ↑/Space, 어디서든 L 키로 열 수 있다 */
+    if (!this.transition && (Input.pressed('up') || Input.pressed('jump'))) {
+      const board = this.nearQuestBoard();
+      if (board) {
+        Input.justDown.delete('up'); Input.down.delete('up');
+        Input.justDown.delete('jump'); Input.down.delete('jump');
+        UI.openQuests();
         return;
       }
     }
@@ -439,6 +461,14 @@ const Game = {
     return (Math.abs(p.x - cf.x) < 92 && Math.abs(p.y - cf.y) < 50) ? cf : null;
   },
 
+  nearQuestBoard() {
+    const p = this.player;
+    if (!p || p.dead) return null;
+    const board = MAPS[p.mapId].questBoard;
+    if (!board) return null;
+    return (Math.abs(p.x - board.x) < 70 && Math.abs(p.y - board.y) < 48) ? board : null;
+  },
+
   /* ---------------- 3단계: 채집 ---------------- */
   nearGather(maxDist) {
     const p = this.player;
@@ -458,6 +488,8 @@ const Game = {
     g.ready = false;
     g.timer = g.respawn;
     this.recordMaterialDex(g.kind);
+    if (typeof QuestSystem !== 'undefined') QuestSystem.event('gather', g.kind, n);
+    if (typeof Story !== 'undefined') Story.onGather(g.kind);
     Sound.play('gather');
     this.addSparkle(g.x, g.y - 22, info.color, 14);
     this.addFloat(g.x, g.y - 58, `${info.name} +${n}`, info.color, 14);
@@ -571,6 +603,7 @@ const Game = {
     st.t = 0;
     p.addMat(id, 1);
     this.recordMaterialDex(id);
+    if (typeof QuestSystem !== 'undefined') QuestSystem.event('fish', id, 1);
     Sound.play('catch');
     this.addEffect({ type: 'splash', x: st.bobX, y: st.bobY, life: 0.5, maxLife: 0.5 });
     this.addSparkle(st.bobX, st.bobY - 8, m.color, 14);
@@ -627,6 +660,7 @@ const Game = {
       label = `${r.out.potion === 'hp' ? 'HP' : 'MP'} 포션 ${r.out.n || 1}개`;
     }
     Sound.play('craft');
+    if (typeof QuestSystem !== 'undefined') QuestSystem.event('craft', recipeId, 1);
     this.addSparkle(p.x, p.y - 50, '#ffe9a6', 20);
     this.addFloat(p.x, p.y - 92, '제작 완료!', '#ffe06a', 16);
     if (r.out.food === 'mushroom_stew') UI.toast('버섯 스튜 완성 · HP 40 회복', '#ffe9a6');
@@ -685,17 +719,24 @@ const Game = {
     UI.toast(map.name, '#ffe9a6');
     UI.toast(map.hint, '#dcefff');
     const mapId = MAPS[p.mapId].id;
+    if (typeof QuestSystem !== 'undefined') QuestSystem.event('visit', mapId);
+    if (typeof Story !== 'undefined') Story.onMapVisit(mapId);
     /* 외전 다녀옴 표시 — 엔딩 후 모닥불 내레이션 분기 */
     if (mapId === 'highland') p.story.highland = true;
     /* 3-5 — 마을로 돌아오면 수호 단풍나무 1 → 2단계 개화 */
-    if (mapId === 'town' && typeof Story !== 'undefined') Story.onReturnBloom();
+    if (mapId === 'town' && typeof Story !== 'undefined') {
+      Story.onReturnBloom();
+      Story.onReturnToTown();
+    }
     if (mapId !== 'town') this.silhouettes = [];
-    if (mapId === 'boss' || mapId === 'star_boss') {
+    if (mapId === 'boss' || mapId === 'star_boss' || mapId === 'shipwreck') {
       this.bossIntro = 2.6;
       /* 4순위 — 보스 등장 컷인 */
       this.cutin = mapId === 'boss'
         ? { t: 0, dur: 2.9, key: 'cutin-kingslime', name: '킹슬라임', sub: '버섯 숲의 지배자', color: '#ffd06a', accent: '#ff8a6a' }
-        : { t: 0, dur: 2.9, key: 'cutin-arka', name: '별빛 수호자 아르카', sub: '별이 잠든 제단의 수호자', color: '#cfe4ff', accent: '#c8a8ff' };
+        : mapId === 'star_boss'
+          ? { t: 0, dur: 2.9, key: 'cutin-arka', name: '별빛 수호자 아르카', sub: '별이 잠든 제단의 수호자', color: '#cfe4ff', accent: '#c8a8ff' }
+          : { t: 0, dur: 3.1, key: 'cutin-captain', name: '유령 선장 루카', sub: '난파된 해적선의 마지막 항해자', color: '#9bd8df', accent: '#627f9b' };
       this.critFlash = 0;
     }
     this.saveGame();
@@ -1083,7 +1124,7 @@ const Game = {
   /** 기타 선율로 보스를 진정(킹슬라임) / 계승(아르카)으로 마무리 */
   calmBoss(m) {
     if (!m || !m.calmReady || m.calmed) return false;
-    if (this.bossPeace) this.bossPeace[m.type === 'boss2' ? 'star_boss' : 'boss'] = true;
+    if (this.bossPeace) this.bossPeace[m.type === 'boss2' ? 'star_boss' : m.type === 'boss3' ? 'shipwreck' : 'boss'] = true;
     const meta = (typeof Story !== 'undefined') ? Story.bossCalm(m.type) : null;
     m.calmed = true;
     m.calmTimer = 0.9;
@@ -1248,6 +1289,7 @@ const Game = {
     const p = this.player;
     if (typeof Story !== 'undefined') Story.onKill(m.type);
     this.recordCodex('monsters', m.type);
+    if (typeof QuestSystem !== 'undefined') QuestSystem.event('kill', m.type, 1);
     p.gainExp(m.cfg.exp, this);
     // 메소 드롭
     const amount = randInt(m.cfg.meso[0], m.cfg.meso[1]);
@@ -1279,6 +1321,7 @@ const Game = {
   /* ---------------- 보스 처치 ---------------- */
   onBossKilled(m) {
     if (m.type === 'boss2') { this.onBoss2Killed(m); return; }
+    if (m.type === 'boss3') { this.onBoss3Killed(m); return; }
     if (this.bossPeace) this.bossPeace.boss = true;
     const storyBoss = (typeof Story !== 'undefined' && this.player.story && this.player.story.ch === 3 && !this.player.story.ending);
     /* 검수 반영 — 연주로 잠재운 경우 bossdie 폭발·큰 흔들림 없이 조용히 */
@@ -1406,10 +1449,57 @@ const Game = {
     }, 2600);
   },
 
+  /* ---------------- 3차 보스: 유령 선장 루카 ---------------- */
+  onBoss3Killed(m) {
+    if (this.bossPeace) this.bossPeace.shipwreck = true;
+    const calm = !!m.calmed;
+    const meta = (typeof Story !== 'undefined') ? Story.bossCalm('boss3') : null;
+    this.bossDefeat = calm ? 3.5 : 3.6;
+    this.levelFlash = calm ? 0.9 : 1.5;
+    this.recordCodex('bosses', 'boss3');
+    if (calm) {
+      this.shake(2.5); Sound.play('guitar2');
+      UI.toast(meta.toast, meta.color);
+      this.addFloat(m.x, m.y - m.h - 42, meta.float, meta.color, 21);
+      this.addEffect({ type: 'pillar', x: m.x, y: m.y, life: 2.5, maxLife: 2.5, color: '#8fe3dc' });
+      for (let i = 0; i < 22; i++) {
+        this.addEffect({
+          type: 'note', x: m.x + rand(-64, 64), y: m.y - rand(34, 112),
+          life: rand(1.6, 2.8), maxLife: 2.8, vx: rand(-14, 14), vy: -28 - rand(0, 24),
+          color: i % 2 ? '#9bd8df' : '#b8d7ff', note: i
+        });
+      }
+      this.addSparkle(m.x, m.y - m.h / 2, '#8fe3dc', 30);
+      this.addSparkle(m.x - 48, m.y - 32, '#9bd8df', 16);
+      if (this.pet) this.addFloat(this.pet.x, this.pet.y - 48, '멍!', '#9bd8df', 15);
+      if (typeof Story !== 'undefined') Story.onBossCalmed('boss3');
+      if (typeof QuestSystem !== 'undefined') QuestSystem.event('boss', 'boss3', 1);
+    } else {
+      this.shake(15); Sound.play('boss2die');
+      UI.toast('유령 선장 루카가 안개 속으로 사라졌습니다', '#c8d8e0');
+      this.addFloat(m.x, m.y - m.h - 42, 'GHOST CAPTAIN DOWN!', '#c8d8e0', 20);
+      for (let i = 0; i < 5; i++) this.addEffect({ type: 'levelup', x: m.x + rand(-44, 44), y: m.y - rand(10, 60), life: 1.4, maxLife: 1.4 });
+      this.addSparkle(m.x, m.y - m.h / 2, '#c8d8e0', 42);
+    }
+    for (let i = 0; i < 38; i++) {
+      this.drops.push(new Drop('meso', m.x + rand(-54, 54), m.y - 24 - rand(0, 42), randInt(75, 145)));
+    }
+    /* 진정과 처치 모두 선장의 모자는 확정, 검은 추가 확률로 남긴다 */
+    this.drops.push(new Drop('equip', m.x - 30, m.y - 48, 0, 'captain_hat'));
+    if (Math.random() < 0.4) this.drops.push(new Drop('equip', m.x + 30, m.y - 48, 0, 'tide_sword'));
+    for (const l of rollLoot('boss3')) this.drops.push(new Drop('mat', m.x + rand(-38, 38), m.y - 34, l.n, l.id));
+    this.player.gainExp(m.cfg.exp, this);
+    m.removeAt = this.time + 2.5;
+    setTimeout(() => {
+      const i = this.monsters.indexOf(m);
+      if (i >= 0 && m.state === 'dead') this.monsters.splice(i, 1);
+    }, 2700);
+  },
+
   emitShockwave(x, y, dmg, fromJump) {
     for (const dir of [-1, 1]) {
       this.hazards.push({
-        kind: 'shock', x: x + dir * 52, y, dir, speed: dir * 430,
+        kind: 'shock', x: x + dir * 52, y, dir, speed: 430,
         w: 30, h: 20, dmg, life: 2.6, maxLife: 2.6, hit: false
       });
     }
@@ -1710,6 +1800,9 @@ const Game = {
     if (map.campfire) {
       Art.campfire(ctx, map.campfire.x, map.campfire.y, cam, this.time, !!this.nearCampfire());
     }
+    if (map.questBoard) {
+      Art.drawQuestBoard(ctx, map.questBoard, cam, this.time, !!this.nearQuestBoard());
+    }
 
     /* 4-3 — 합주에 모인 주민 실루엣 (배경 쪽, 캐릭터 뒤) */
     for (const s of this.silhouettes) {
@@ -1722,6 +1815,7 @@ const Game = {
       if (d.type === 'lamp') Art.lamp(ctx, d.x, d.y, cam, this.time);
       if (d.type === 'sign') Art.signpost(ctx, d.x, d.y, cam, d.text);
       if (d.type === 'cauldron') Art.cauldron(ctx, d.x, d.y, cam, this.time);
+      if (['buoy', 'anchor', 'driftwood', 'lighthouse', 'mast', 'lifeboat'].includes(d.type)) Art.coastProp(ctx, d, cam, this.time);
     }
 
     // 채집 포인트
