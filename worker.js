@@ -20,7 +20,8 @@ const json = (data, status = 200) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
   });
 
-const joinOrder = (a, b) => (a.at - b.at) || String(a.id).localeCompare(String(b.id));
+/* 같은 ms 에 들어와도 순서가 흔들리지 않게 (at, seq, id) 로 정렬한다 */
+const joinOrder = (a, b) => (a.at - b.at) || ((a.seq || 0) - (b.seq || 0)) || String(a.id).localeCompare(String(b.id));
 
 /* ============================================================
    MapleRoom — 2~4인 협동 방
@@ -48,6 +49,7 @@ class MapleRoom {
     this.env = env;
     this.live = new Map();      // id -> 마지막 상태 (휘발성, 다음 state 메시지로 복구된다)
     this.hits = new Map();      // id -> { t, n } 초당 메시지 수 제한
+    this.seq = 0;               // 같은 ms 접속의 순서를 가르는 카운터
     this.claims = {};           // map -> id (그 맵의 몬스터를 시뮬레이션하는 사람)
   }
 
@@ -75,7 +77,8 @@ class MapleRoom {
     const [client, server] = Object.values(pair);
     this.state.acceptWebSocket(server, ['player']);
     const id = crypto.randomUUID().replace(/-/g, '').slice(0, 8);
-    server.serializeAttachment({ id, at: Date.now(), name: '모험가', joined: false });
+    this.seq = (this.seq || 0) + 1;
+    server.serializeAttachment({ id, at: Date.now(), seq: this.seq, name: '모험가', joined: false });
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -247,7 +250,7 @@ class MapleRoom {
     const job2 = typeof msg.job2 === 'string' ? msg.job2.slice(0, 12) : null;
     const lv = clamp(Math.floor(num(msg.lv, 1)), 1, 999);
     const at = a.at || Date.now();
-    const patch = { id: a.id, at, name, lv, job, job2, map, joined: true };
+    const patch = { id: a.id, at, seq: a.seq || 0, name, lv, job, job2, map, joined: true };
     ws.serializeAttachment(patch);
     this.live.set(a.id, {
       map, x: num(msg.x), y: num(msg.y), facing: 1, vx: 0, vy: 0,

@@ -693,10 +693,11 @@ const Net = {
     for (const [id, rp] of Array.from(this.remotes.entries())) {
       rp.update(dt, g);
       if (rp.lastRecv > 0 && now - rp.lastRecv > NET_STALE) {
+        /* 캐릭터만 지운다 — 방 명단에는 남겨 두어야 돌아왔을 때 이름·직업이 살아난다
+           (백그라운드 탭은 화면 갱신만 멈출 뿐 연결은 살아 있다) */
         this.remotes.delete(id);
-        this.members.delete(id);
         if (typeof UI !== 'undefined') {
-          UI.toast(rp.name + ' 님과의 연결이 끊겼습니다', '#ffd9a0');
+          UI.toast(rp.name + ' 님의 화면이 잠시 멈췄습니다', '#ffd9a0');
           if (UI.panel === 'multi') UI.renderMulti();
         }
       }
