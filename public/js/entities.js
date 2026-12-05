@@ -42,20 +42,21 @@ const MONSTER_TYPES = {
   clock_guard: {
     name: '시계탑 수호병', hp: 580, exp: 152, dmg: 36, speed: 34, w: 54, h: 66, meso: [80, 140], potion: 0.38
   },
+  /* 4단계 — 보스 4종은 그려지는 체격에 맞춰 히트박스도 크게 (판정은 그림보다 살짝 안쪽) */
   boss: {
-    name: '킹슬라임', hp: 900, exp: 480, dmg: 22, speed: 58, w: 118, h: 86,
+    name: '킹슬라임', hp: 900, exp: 480, dmg: 22, speed: 58, w: 178, h: 152,
     meso: [0, 0], potion: 0, boss: true
   },
   boss2: {
-    name: '별빛 수호자 아르카', hp: 1750, exp: 980, dmg: 28, speed: 52, w: 96, h: 108,
+    name: '별빛 수호자 아르카', hp: 1750, exp: 980, dmg: 28, speed: 52, w: 118, h: 202,
     meso: [0, 0], potion: 0, boss: true, tier: 2
   },
   boss3: {
-    name: '유령 선장 루카', hp: 2600, exp: 1500, dmg: 30, speed: 48, w: 108, h: 118,
+    name: '유령 선장 루카', hp: 2600, exp: 1500, dmg: 30, speed: 48, w: 126, h: 214,
     meso: [0, 0], potion: 0, boss: true, tier: 3
   },
   boss4: {
-    name: '시간의 수호자 크로노스', hp: 5200, exp: 3200, dmg: 42, speed: 50, w: 104, h: 112,
+    name: '시간의 수호자 크로노스', hp: 5200, exp: 3200, dmg: 42, speed: 50, w: 134, h: 218,
     meso: [0, 0], potion: 0, boss: true, tier: 4, raid: true
   }
 };
@@ -522,6 +523,26 @@ function normalizeHome(raw) {
   }
   if (Array.isArray(src.seen)) {
     for (const id of src.seen) if (TROPHIES.some(t => t.id === id) && !out.seen.includes(id)) out.seen.push(id);
+  }
+  return out;
+}
+
+/* ============================================================
+   4단계 — 확장 맵 현지 NPC (v13)
+     · 별빛 고원 · 안개 해안 · 구름 길 · 시계탑의 현지 NPC 대화 진행
+     · v1~v12 세이브는 빈 기록으로 병합된다
+   ============================================================ */
+const REGION_NPC_TYPES = ['starwatcher', 'lighthouse', 'postman', 'clockwright'];
+
+function normalizeRegion(raw) {
+  const out = { seen: {}, talk: {} };
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const seen = src.seen && typeof src.seen === 'object' && !Array.isArray(src.seen) ? src.seen : {};
+  const talk = src.talk && typeof src.talk === 'object' && !Array.isArray(src.talk) ? src.talk : {};
+  for (const type of REGION_NPC_TYPES) {
+    if (seen[type]) out.seen[type] = true;
+    const n = Math.floor(Number(talk[type]));
+    if (n > 0) out.talk[type] = Math.min(9999, n);
   }
   return out;
 }
@@ -1379,7 +1400,9 @@ const MAPS = {
       { x: 2100, y: 388, w: 72, h: 64, to: 'cloud_road', tx: 150, ty: 452, label: '구름 위의 단풍 길' },
       { x: 2380, y: 388, w: 72, h: 64, to: 'coast', tx: 130, ty: 452, label: '안개 단풍 해안' }
     ],
-    npcs: [],
+    npcs: [
+      { id: 'soha', name: '별지기 소하', x: 210, y: 452, type: 'starwatcher' }
+    ],
     gathers: [
       { kind: 'herb', x: 320, y: 350 },
       { kind: 'maple_berry', x: 660, y: 250 },
@@ -1399,13 +1422,14 @@ const MAPS = {
     ],
     deco: [
       { type: 'sign', x: 180, y: 452, text: '← 언덕' },
+      { type: 'sign', x: 290, y: 452, text: '별지기 소하' },
       { type: 'sign', x: 1600, y: 254, text: '↑ 별의 제단' },
       { type: 'sign', x: 2020, y: 452, text: '구름 길 →' },
       { type: 'lamp', x: 900, y: 452 },
       { type: 'lamp', x: 1700, y: 452 }
     ],
     start: { x: 160, y: 452 },
-    hint: '별빛 정령은 별을 쏘고, 골렘은 단단합니다 · 우측 상단 포탈 = 별의 제단'
+    hint: '별빛 정령은 별을 쏘고, 골렘은 단단합니다 · 별지기 소하는 시작 지점 근처, F로 대화'
   },
   star_boss: {
     id: 'star_boss',
@@ -1471,7 +1495,9 @@ const MAPS = {
       { x: 34, y: 388, w: 72, h: 64, to: 'highland', tx: 2310, ty: 452, label: '별빛 단풍 고원' },
       { x: 2490, y: 388, w: 72, h: 64, to: 'shipwreck', tx: 120, ty: 452, label: '난파된 해적선', danger: true }
     ],
-    npcs: [],
+    npcs: [
+      { id: 'noeul', name: '등대지기 노을', x: 1950, y: 452, type: 'lighthouse' }
+    ],
     fishing: { x: 2070, y: 452, w: 350, waterX: 1980, waterW: 440, bobberY: 420, dockY: 452 },
     gathers: [
       { kind: 'fog_shell', x: 500, y: 356 },
@@ -1487,10 +1513,11 @@ const MAPS = {
     deco: [
       { type: 'buoy', x: 220, y: 452 }, { type: 'anchor', x: 1130, y: 452 },
       { type: 'driftwood', x: 1600, y: 452 }, { type: 'lighthouse', x: 2390, y: 452 },
-      { type: 'sign', x: 170, y: 452, text: '← 고원' }, { type: 'sign', x: 2320, y: 452, text: '해적선 →' }
+      { type: 'sign', x: 170, y: 452, text: '← 고원' }, { type: 'sign', x: 2320, y: 452, text: '해적선 →' },
+      { type: 'sign', x: 1880, y: 452, text: '등대지기 노을' }
     ],
     start: { x: 130, y: 452 },
-    hint: 'Lv.7+ 권장 · ↑/Space 게시판과 채집물 상호작용 · 오른쪽은 난파선'
+    hint: 'Lv.7+ 권장 · 등대지기 노을은 오른쪽 등대 앞, F로 대화 · 오른쪽은 난파선'
   },
   shipwreck: {
     id: 'shipwreck',
@@ -1562,7 +1589,9 @@ const MAPS = {
       { x: 36, y: 388, w: 72, h: 64, to: 'highland', tx: 2120, ty: 452, label: '별빛 단풍 고원' },
       { x: 2790, y: 388, w: 72, h: 64, to: 'clocktower', tx: 140, ty: 452, label: '잊혀진 시계탑', danger: true }
     ],
-    npcs: [],
+    npcs: [
+      { id: 'haram', name: '하늘 우편배달부 하람', x: 420, y: 452, type: 'postman' }
+    ],
     gathers: [],
     spawns: [
       { type: 'cloud_spirit', x: 460, y: 356 },
@@ -1577,12 +1606,13 @@ const MAPS = {
     ],
     deco: [
       { type: 'sign', x: 170, y: 452, text: '← 고원' },
+      { type: 'sign', x: 330, y: 452, text: '하늘 우편배달부 하람' },
       { type: 'sign', x: 2700, y: 452, text: '시계탑 →' },
       { type: 'lamp', x: 980, y: 452 },
       { type: 'lamp', x: 1960, y: 452 }
     ],
     start: { x: 150, y: 452 },
-    hint: 'Lv.20+ 권장 · 구름 정령의 별을 피하고 정상을 지나 오른쪽 시계탑으로'
+    hint: 'Lv.20+ 권장 · 하늘 우편배달부 하람은 입구 근처 · 오른쪽 시계탑으로'
   },
   clocktower: {
     id: 'clocktower',
@@ -1624,7 +1654,9 @@ const MAPS = {
       { x: 36, y: 388, w: 72, h: 64, to: 'cloud_road', tx: 2760, ty: 452, label: '구름 위의 단풍 길' },
       { x: 1760, y: 118, w: 72, h: 64, to: 'sanctum', tx: 130, ty: 452, label: '성소 제단', danger: true }
     ],
-    npcs: [],
+    npcs: [
+      { id: 'dodam', name: '태엽장이 도담', x: 660, y: 452, type: 'clockwright' }
+    ],
     gathers: [],
     spawns: [
       { type: 'clock_doll', x: 480, y: 356 },
@@ -1638,12 +1670,13 @@ const MAPS = {
     ],
     deco: [
       { type: 'sign', x: 150, y: 452, text: '← 구름 길' },
+      { type: 'sign', x: 600, y: 452, text: '태엽장이 도담' },
       { type: 'sign', x: 1660, y: 268, text: '↑ 성소 제단' },
       { type: 'lamp', x: 700, y: 452 },
       { type: 'lamp', x: 1200, y: 356 }
     ],
     start: { x: 140, y: 452 },
-    hint: 'Lv.28+ 권장 · 사다리로 층을 올라가 보세요 · 가장 위 오른쪽 포탈 = 성소 제단'
+    hint: 'Lv.28+ 권장 · 태엽장이 도담은 1층 가운데, F로 대화 · 꼭대기 오른쪽 = 성소 제단'
   },
   sanctum: {
     id: 'sanctum',
@@ -1841,6 +1874,8 @@ class Player {
       }
     }
     this.home = normalizeHome(d.home);
+    /* v13 — 현지 NPC 대화 기록 */
+    this.region = normalizeRegion(d.region);
 
     /* 5단계: 직업 · 장비 강화 · 수집 도감 */
     this.job = (d.job && typeof JOBS !== 'undefined' && JOBS[d.job]) ? d.job : null;
@@ -2596,7 +2631,7 @@ class Player {
       v: (typeof Save !== 'undefined' ? Save.VERSION : 10), level: this.level, exp: this.exp, str: this.str, dex: this.dex,
       ap: this.ap, hpBonus: this.hpBonus, meso: this.meso, potions: this.potions,
       inv: this.inv, equip: this.equip, mats: this.mats, foods: this.foods, buffs,
-      seeds: this.seeds, home: normalizeHome(this.home),
+      seeds: this.seeds, home: normalizeHome(this.home), region: normalizeRegion(this.region),
       story: this.story, quests: this.quests,
       job: this.job, job2: this.job2, job3: this.job3, enh: this.enh, enhBoost: this.enhBoost, codex: this.codex,
       town: normalizeTown(this.town), petCos: normalizePetCos(this.petCos),
@@ -2892,7 +2927,7 @@ class Monster {
     if (this.phase === 'idle') {
       this.pose = 'stand';
       this.vx = approach(this.vx, 0, 700 * dt);
-      if (!p.dead && dist > 130) {
+      if (!p.dead && dist > 130 + this.w * 0.35) {
         this.vx = approach(this.vx, this.facing * this.cfg.speed, 260 * dt);
       }
       this.actionCd -= dt;
@@ -2935,7 +2970,7 @@ class Monster {
     this.x += this.vx * dt;
     this.y += this.vy * dt;
     this.land(game);
-    this.x = clamp(this.x, 70, map.width - 70);
+    this.x = clamp(this.x, 60 + this.w * 0.2, map.width - 60 - this.w * 0.2);
 
     if (wasAir && this.onGround && this.phase === 'jump_air') {
       this.doSlam(game, true);
@@ -2965,8 +3000,8 @@ class Monster {
 
     if (this.b2phase === 'idle') {
       this.pose = 'stand';
-      const want = dist > 300 ? this.facing * this.cfg.speed
-        : dist < 180 ? -this.facing * this.cfg.speed * 0.8 : 0;
+      const want = dist > 300 + this.w * 0.4 ? this.facing * this.cfg.speed
+        : dist < 180 + this.w * 0.4 ? -this.facing * this.cfg.speed * 0.8 : 0;
       this.vx = approach(this.vx, want, 260 * dt);
       this.b2Cd -= dt;
       if (this.b2Cd <= 0 && !p.dead && !game.transition) this.chooseBoss2Pattern(game, dist);
@@ -2985,7 +3020,7 @@ class Monster {
     this.x += this.vx * dt;
     this.y += this.vy * dt;
     this.land(game);
-    this.x = clamp(this.x, 70, map.width - 70);
+    this.x = clamp(this.x, 60 + this.w * 0.2, map.width - 60 - this.w * 0.2);
   }
 
   chooseBoss2Pattern(game, dist) {
@@ -3025,7 +3060,7 @@ class Monster {
       const ang = ang0 + spread;
       const sp = this.rage ? 390 : 330;
       game.spawnBolt({
-        x: this.x + Math.cos(ang) * 26, y: baseY,
+        x: this.x + Math.cos(ang) * this.w * 0.3, y: baseY,
         vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
         dmg: this.cfg.dmg - 6, r: 10, color: '#cfe4ff', kind: 'star'
       });
@@ -3091,7 +3126,7 @@ class Monster {
     if (this.b3phase === 'idle') {
       this.pose = 'stand';
       const speed = this.cfg.speed * (this.rage ? 1.35 : 1);
-      const want = dist > 250 ? this.facing * speed : (dist < 120 ? -this.facing * speed * 0.55 : 0);
+      const want = dist > 250 + this.w * 0.3 ? this.facing * speed : (dist < 120 + this.w * 0.35 ? -this.facing * speed * 0.55 : 0);
       this.vx = approach(this.vx, want, 280 * dt);
       this.b3Cd -= dt;
       if (this.b3Cd <= 0 && !p.dead && !game.transition) this.chooseBoss3Pattern(game, dist);
@@ -3110,14 +3145,14 @@ class Monster {
     this.x += this.vx * dt;
     this.y += this.vy * dt;
     this.land(game);
-    this.x = clamp(this.x, 70, map.width - 70);
+    this.x = clamp(this.x, 60 + this.w * 0.2, map.width - 60 - this.w * 0.2);
   }
 
   chooseBoss3Pattern(game, dist) {
     const minions = game.monsters.filter(m => m !== this && m.minion && m.state !== 'dead').length;
     const r = Math.random();
     const pattern = minions < 2 && r < 0.18 ? 'summon'
-      : (dist < 180 && r < 0.53 ? 'anchor' : r < 0.78 ? 'shanty' : 'fog');
+      : (dist < 180 + this.w * 0.3 && r < 0.53 ? 'anchor' : r < 0.78 ? 'shanty' : 'fog');
     this.pattern = pattern;
     const haste = this.rage ? 0.72 : 1;
     if (pattern === 'anchor') {
@@ -3152,7 +3187,7 @@ class Monster {
       const angle = base + (i - (n - 1) / 2) * (this.rage ? 0.13 : 0.17);
       const speed = this.rage ? 390 : 330;
       game.spawnBolt({
-        x: this.x + Math.cos(angle) * 30, y: sy,
+        x: this.x + Math.cos(angle) * this.w * 0.3, y: sy,
         vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
         dmg: this.cfg.dmg - 7, r: 9, color: '#b8d6ff', kind: 'ghost'
       });
@@ -3241,7 +3276,7 @@ class Monster {
     } else if (this.b4phase === 'idle') {
       this.pose = 'stand';
       const speed = this.cfg.speed * (this.b4Tier >= 2 ? 1.25 : 1);
-      const want = dist > 300 ? this.facing * speed : (dist < 190 ? -this.facing * speed * 0.7 : 0);
+      const want = dist > 300 + this.w * 0.35 ? this.facing * speed : (dist < 190 + this.w * 0.3 ? -this.facing * speed * 0.7 : 0);
       this.vx = approach(this.vx, want, 280 * dt);
       this.b4Cd -= dt;
       if (this.b4Cd <= 0 && !p.dead && !game.transition) this.chooseBoss4Pattern(game, dist);
@@ -3261,7 +3296,7 @@ class Monster {
     this.x += this.vx * dt;
     this.y += this.vy * dt;
     this.land(game);
-    this.x = clamp(this.x, 70, map.width - 70);
+    this.x = clamp(this.x, 60 + this.w * 0.2, map.width - 60 - this.w * 0.2);
   }
 
   chooseBoss4Pattern(game, dist) {
@@ -3316,7 +3351,7 @@ class Monster {
       const ang = base + (i - (n - 1) / 2) * spread;
       const sp = this.b4Tier >= 3 ? 380 : 330;
       game.spawnBolt({
-        x: this.x + Math.cos(ang) * 30, y: sy,
+        x: this.x + Math.cos(ang) * this.w * 0.3, y: sy,
         vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
         dmg: this.cfg.dmg - 8, r: 10, color: '#ffd06a', kind: 'gear'
       });

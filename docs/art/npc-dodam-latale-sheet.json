@@ -1,0 +1,40 @@
+{
+  "image": "npc-dodam-latale-sheet.png",
+  "cols": 5,
+  "cellW": 129,
+  "cellH": 173,
+  "anchor": [
+    73.67,
+    171.0
+  ],
+  "charHeight": 529,
+  "scaleToCell": 0.321,
+  "feetFinal": [
+    171,
+    171,
+    171,
+    171,
+    171
+  ],
+  "headScales": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "headScores": [
+    1.0,
+    0.881,
+    0.888,
+    0.846,
+    0.885
+  ],
+  "extras": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

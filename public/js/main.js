@@ -370,6 +370,16 @@ const Game = {
       }
     }
 
+    /* ---------- 4단계: 현지 NPC — F 로도 말을 걸 수 있게 ---------- */
+    if (!this.transition && Input.pressed('interact')) {
+      const npc = this.nearNpc();
+      if (npc) {
+        Input.justDown.delete('interact'); Input.down.delete('interact');
+        UI.openNpc(npc);
+        return;
+      }
+    }
+
     /* ---------- 생활 콘텐츠 입력 (채집 · 낚시) ---------- */
     const nearG = this.nearGather();
     if (!this.transition) {

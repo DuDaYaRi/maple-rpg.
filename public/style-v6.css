@@ -399,3 +399,27 @@
 .fire-replay button span { color: #7a5a2e; font-size: 0.62em; }
 .fire-replay button:hover { filter: brightness(1.05); }
 .fire-replay button:disabled { opacity: 0.45; filter: grayscale(0.7); cursor: default; }
+
+/* ============================================================
+   4단계 — 확장 맵 현지 NPC 대화창 (지역 이야기 · 전용 의뢰)
+   ============================================================ */
+.win-title.local-title { background: linear-gradient(180deg, #5a7fb0, #35507a); }
+.npc-nameplate.local { background: linear-gradient(180deg, #5a7fb0, #35507a); }
+.npc-portrait-frame.local {
+  background: linear-gradient(160deg, #dfe9f6 0%, #9fb8d8 48%, #5f7fa8 100%);
+}
+.local-body .say { font-size: 0.74em; }
+.local-quest { margin-top: 0.5em; padding-right: 0.62em; }
+.local-quest .quest-action { position: static; display: block; margin: 0.45em 0 0 auto; }
+.local-story-btn {
+  display: block;
+  margin: 0.5em 0 0 auto;
+  padding: 0.35em 0.7em;
+  font-size: 0.68em;
+  background: linear-gradient(#e8dcc0, #c4ac80);
+  color: #3e2e14;
+  border: 0.1em solid #6b5330;
+  border-radius: 0.25em;
+  cursor: pointer;
+}
+.local-body { align-items: flex-start; max-height: 80vh; overflow-y: auto; }

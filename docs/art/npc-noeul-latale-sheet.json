@@ -1,0 +1,40 @@
+{
+  "image": "npc-noeul-latale-sheet.png",
+  "cols": 5,
+  "cellW": 102,
+  "cellH": 173,
+  "anchor": [
+    42.19,
+    171.0
+  ],
+  "charHeight": 502,
+  "scaleToCell": 0.339,
+  "feetFinal": [
+    171,
+    171,
+    171,
+    171,
+    171
+  ],
+  "headScales": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "headScores": [
+    1.0,
+    0.906,
+    0.898,
+    0.893,
+    0.917
+  ],
+  "extras": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

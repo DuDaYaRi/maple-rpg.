@@ -1,0 +1,40 @@
+{
+  "image": "npc-haram-latale-sheet.png",
+  "cols": 5,
+  "cellW": 96,
+  "cellH": 173,
+  "anchor": [
+    54.73,
+    171.0
+  ],
+  "charHeight": 521,
+  "scaleToCell": 0.326,
+  "feetFinal": [
+    171,
+    171,
+    171,
+    171,
+    171
+  ],
+  "headScales": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "headScores": [
+    1.0,
+    0.839,
+    0.846,
+    0.853,
+    0.869
+  ],
+  "extras": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

@@ -129,6 +129,48 @@ const QUESTS = [
     steps: [{ kind: 'boss', target: 'boss3', need: 1, text: '유령 선장 루카를 다시 진정시키기' }],
     rewards: { meso: 360, exp: 250, mats: { ghost_coin: 3 }, items: { tide_sword: 1 } }, repeatable: true,
     requires: { story: 5, quests: ['luca_pact'] }
+  },
+  /* ---------------- 4단계 — 확장 맴 현지 NPC의 지역 의뢰 (v13) ---------------- */
+  {
+    id: 'highland_starlight', giver: '별지기 소하', title: '고원에 내린 별빛',
+    desc: '고원 흙에 스민 별빛을 조각으로 모아 오면, 아르카의 제단에 다시 밝혀 드릴 수 있어요.',
+    steps: [
+      { kind: 'gather', target: 'star_shard', need: 3, text: '별빛 조각 3개 모으기' },
+      { kind: 'kill', target: 'star_sprite', need: 4, text: '별빛 정령 4마리 처치하기' }
+    ],
+    rewards: { meso: 620, exp: 380, mats: { star_shard: 2 } }, repeatable: true,
+    requires: { story: 5 }
+  },
+  {
+    id: 'coast_lantern', giver: '등대지기 노을', title: '꺼지지 않는 등불',
+    desc: '안개가 짙은 밤에도 등대가 길을 밝히도록, 파도가 다듬은 유리와 조가비를 모아 주세요.',
+    steps: [
+      { kind: 'gather', target: 'sea_glass', need: 3, text: '바다 유리 3개 모으기' },
+      { kind: 'gather', target: 'fog_shell', need: 3, text: '안개 조가비 3개 모으기' },
+      { kind: 'kill', target: 'wraith_sailor', need: 3, text: '망령 선원 3명 달래기' }
+    ],
+    rewards: { meso: 760, exp: 440, mats: { sea_glass: 2, fog_shell: 2 }, items: { ring_star: 1 } }, repeatable: false,
+    requires: { story: 5 }
+  },
+  {
+    id: 'cloud_letters', giver: '하늘 우편배달부 하람', title: '구름 길의 마지막 편지',
+    desc: '구름 길을 지키는 하늘 기사를 지나, 길에서 흩어진 편지 조각을 찾아 주세요.',
+    steps: [
+      { kind: 'kill', target: 'sky_knight', need: 4, text: '하늘 기사 4명 지나가기' },
+      { kind: 'gather', target: 'cloud_veil', need: 3, text: '구름 베일 3장 모으기' }
+    ],
+    rewards: { meso: 1500, exp: 950, mats: { cloud_veil: 2 }, items: { cape_tide: 1 } }, repeatable: false,
+    requires: { story: 7 }
+  },
+  {
+    id: 'clock_gears', giver: '태엽장이 도담', title: '멈춘 초침의 톱니',
+    desc: '탑을 걷는 인형과 수호병에게서 떨어진 톱니를 모아 초침을 다시 맞춰 봅시다.',
+    steps: [
+      { kind: 'gather', target: 'gear_cog', need: 5, text: '태엽 톱니 5개 모으기' },
+      { kind: 'kill', target: 'clock_guard', need: 3, text: '시계탑 수호병 3기 지나가기' }
+    ],
+    rewards: { meso: 1900, exp: 1200, mats: { time_shard: 2 }, items: { star_crown: 1 } }, repeatable: false,
+    requires: { story: 7 }
   }
 ];
 

@@ -103,7 +103,12 @@ const ART_ASSETS = {
   'bg-sanctum': 'assets/bg-sanctum.webp',
   'cutin-cronos': 'assets/cutin-cronos.webp',
   /* 3번 — 유준의 오두막 마당 */
-  'bg-home': 'assets/bg-home.webp'
+  'bg-home': 'assets/bg-home.webp',
+  /* 4단계 — 확장 맵 현지 NPC 초상화 */
+  'portrait-soha': 'assets/portrait-soha.webp',
+  'portrait-noeul': 'assets/portrait-noeul.webp',
+  'portrait-haram': 'assets/portrait-haram.webp',
+  'portrait-dodam': 'assets/portrait-dodam.webp'
 };
 
 const PLAYER_SHEET_CONFIG = {
@@ -153,7 +158,40 @@ const NPC_SHEET_CONFIG = {
   shop: {
     path: 'assets/npc-shop-latale-sheet.png',
     cellW: 105, cellH: 169, anchorX: 45.68, anchorY: 166.00
+  },
+  /* 4단계 — 확장 맵 현지 NPC (캐릭터 키 170px → 게임 0.5배 = 약 85px, 유준과 같은 키) */
+  starwatcher: {
+    path: 'assets/npc-soha-latale-sheet.png',
+    cellW: 105, cellH: 173, anchorX: 53.42, anchorY: 171.00
+  },
+  lighthouse: {
+    path: 'assets/npc-noeul-latale-sheet.png',
+    cellW: 102, cellH: 173, anchorX: 42.19, anchorY: 171.00
+  },
+  postman: {
+    path: 'assets/npc-haram-latale-sheet.png',
+    cellW: 96, cellH: 173, anchorX: 54.73, anchorY: 171.00
+  },
+  clockwright: {
+    path: 'assets/npc-dodam-latale-sheet.png',
+    cellW: 129, cellH: 173, anchorX: 73.67, anchorY: 171.00
   }
+};
+
+/* 현지 NPC 발밑/손 위치의 빛무리 — 시트·폴백 좌표 (발밑 기준) */
+const NPC_GLOW = {
+  healer: { sheet: [15, 53], fallback: [19, 63], r: 15, color: '168,255,200' },
+  shop: { sheet: [19, 39], fallback: [-16, 24], r: 20, color: '255,217,138' },
+  starwatcher: { sheet: [2, 96], fallback: [0, 78], r: 14, color: '190,214,255' },
+  lighthouse: { sheet: [18, 44], fallback: [16, 34], r: 22, color: '150,255,220' },
+  postman: { sheet: [16, 62], fallback: [14, 52], r: 12, color: '255,236,190' },
+  clockwright: { sheet: [22, 58], fallback: [18, 48], r: 16, color: '255,200,110' }
+};
+
+/* NPC 이름표 색 — 대화 역할별로 다르게 */
+const NPC_TAG_COLOR = {
+  healer: '#b6ffd4', shop: '#ffd98a',
+  starwatcher: '#cfe4ff', lighthouse: '#9bd8df', postman: '#ffe0a8', clockwright: '#ffd06a'
 };
 
 const MOB_SHEET_CONFIG = {
@@ -185,17 +223,18 @@ const MOB_SHEET_CONFIG = {
     path: 'assets/mob-wraith_sailor-latale-sheet.png',
     cellW: 105, cellH: 132, anchorX: 52.5, anchorY: 117
   },
+  /* 4단계 — 보스는 플레이어(약 89px)의 2.2~2.9배로 그린다 (scale 곱해서 렌더) */
   boss: {
     path: 'assets/mob-boss-latale-sheet.png',
-    cellW: 202, cellH: 189, anchorX: 101, anchorY: 185
+    cellW: 202, cellH: 189, anchorX: 101, anchorY: 185, scale: 2.15
   },
   boss2: {
     path: 'assets/mob-boss2-latale-sheet.png',
-    cellW: 184, cellH: 243, anchorX: 92, anchorY: 218
+    cellW: 184, cellH: 243, anchorX: 92, anchorY: 218, scale: 2.05
   },
   boss3: {
     path: 'assets/mob-boss3-latale-sheet.png',
-    cellW: 201, cellH: 260, anchorX: 100.5, anchorY: 239
+    cellW: 201, cellH: 260, anchorX: 100.5, anchorY: 239, scale: 2.05
   },
   /* 3차 — 구름 길 · 시계탑 몬스터 · 레이드 보스 */
   cloud_spirit: {
@@ -216,7 +255,7 @@ const MOB_SHEET_CONFIG = {
   },
   boss4: {
     path: 'assets/mob-boss4-latale-sheet.png',
-    cellW: 213, cellH: 254, anchorX: 106.5, anchorY: 232
+    cellW: 213, cellH: 254, anchorX: 106.5, anchorY: 232, scale: 2.1
   }
 };
 
@@ -1323,6 +1362,18 @@ function sd_player(p, t) {
 /* ============================================================
    NPC 스프라이트 — 힐러 마리 · 상인 덕팔
    ============================================================ */
+/* 현지 NPC 폴백 도트 팔레트 — 시트가 없을 때만 쓴다 */
+const REGION_NPC_PALETTE = {
+  starwatcher: { hair: ['#6a6a86', '#9a9ab4', '#d4d4e4', '#f6f6ff'], robe: ['#1e2244', '#2f3766', '#4a5690', '#7a86bc'],
+    trim: '#e8d08a', scarf: '#c8d8ff', hood: true, prop: 'telescope' },
+  lighthouse: { hair: ['#8a8a86', '#b4b4ae', '#e2e2da', '#fbfbf4'], robe: ['#5a4222', '#7a5c32', '#a07a44', '#c9a468'],
+    trim: '#3f6a5a', scarf: '#3f6a5a', hood: false, prop: 'lantern' },
+  postman: { hair: ['#5a3a1c', '#7a5228', '#a0743c', '#c89a5a'], robe: ['#2a4a6e', '#3a6490', '#5a8ab8', '#9cc4e0'],
+    trim: '#f4e8cc', scarf: '#f4e8cc', hood: false, prop: 'satchel' },
+  clockwright: { hair: ['#6a2a1c', '#8a4028', '#b45a34', '#d88a5a'], robe: ['#2e241c', '#4a3a2a', '#6e5238', '#9a7a54'],
+    trim: '#c9a24a', scarf: '#e8dcc0', hood: false, prop: 'key' }
+};
+
 function sd_npc(npc, t) {
   const S = sdNew(120, 96);
   const breath = Math.sin(t * 1.9 + (npc.x || 0) * 0.02);
@@ -1580,7 +1631,7 @@ function sd_npc(npc, t) {
     S.disc(hc.x + 11.0, hc.y - 9.6, 2.6, 1.5, '#6f9e7a');
     S.dot(hc.x + 10.0, hc.y - 10.2, '#cfe8c8');
     S.dot(hc.x + 11.4, hc.y - 8.9, '#cfe8c8');
-  } else {
+  } else if (npc.type === 'shop' || !REGION_NPC_PALETTE[npc.type]) {
     /* ============================================================
        상인 덕팔 — 초상화(portrait-deokpal.webp) 기반 재디자인
          · 새까만 곱슬머리 + 이마가 훤한 헤어라인 + 구레나룻 컬
@@ -1796,6 +1847,95 @@ function sd_npc(npc, t) {
     S.disc(hc.x + 13.6, by + 3.4, 2.6, 3.2, (nx, ny) => sdTone(HR, nx, ny));
     S.disc(hc.x - 13.8, by + 1.0, 2.0, 2.2, (nx, ny) => sdTone([HR[1], HR[2], '#3a3024', '#5d5040'], nx, ny));
     S.disc(hc.x + 14.0, by + 0.8, 2.0, 2.2, (nx, ny) => sdTone([HR[1], HR[2], '#3a3024', '#5d5040'], nx, ny));
+  } else {
+    /* ============================================================
+       4단계 — 확장 맵 현지 NPC 폴백 도트 (시트 로드 실패 시)
+         · 별지기 · 등대지기 · 우편배달부 · 태엽장이 네 사람의 색만 바꾼 공통 몸
+       ============================================================ */
+    const palette = REGION_NPC_PALETTE[npc.type] || REGION_NPC_PALETTE.starwatcher;
+    const skin = P4('#c08a68', '#e6b995', '#f9d8bb', '#fff4e6');
+    const hair = P4(palette.hair[0], palette.hair[1], palette.hair[2], palette.hair[3]);
+    const robe = P4(palette.robe[0], palette.robe[1], palette.robe[2], palette.robe[3]);
+    const hc = { x: cx + 0.3, y: 26.5 + bob * 0.8 };
+    const shY = 47 + bob;
+    const hipY = 62.5 + bob;
+
+    /* 신발 */
+    S.poly([[cx - 6.6, gY - 3.4], [cx - 1.2, gY - 3.4], [cx - 1.4, gY - 0.4], [cx - 7.0, gY - 0.4]],
+      (x, y) => sdTone(SDC.bootB, 0.2, 0.5));
+    S.poly([[cx + 1.2, gY - 3.4], [cx + 6.6, gY - 3.4], [cx + 7.0, gY - 0.4], [cx + 1.4, gY - 0.4]],
+      (x, y) => sdTone(SDC.boot, 0.2, 0.5));
+
+    /* 망토·옷자락 (아래로 퍼짐) */
+    S.poly([[cx - 8.6, hipY - 8], [cx + 8.6, hipY - 8], [cx + 12.6, gY - 2.2], [cx - 12.6, gY - 2.2]], (x, y) => {
+      const u = (x - cx) / 12.6;
+      const v = (y - hipY) / 22;
+      return sdTone(robe, u * 0.9, (v - 0.42) * 1.0);
+    });
+    S.limb(cx - 5.2, hipY - 6, 0.7, cx - 6.6, gY - 3.0, 0.7, 'rgba(0,0,0,0.18)');
+    S.limb(cx + 5.2, hipY - 6, 0.7, cx + 6.8, gY - 3.0, 0.7, 'rgba(0,0,0,0.18)');
+    S.rect(cx - 12.6, gY - 3.0, 25.2, 1.0, palette.trim);
+
+    /* 상체 */
+    S.poly([[cx - 8.0, shY + 0.8], [cx + 8.0, shY + 0.8], [cx + 8.4, hipY - 5], [cx - 8.4, hipY - 5]], (x, y) => {
+      const u = (x - cx) / 8.4;
+      const v = (y - shY) / 18;
+      return sdTone(robe, u * 0.85, (v - 0.42) * 1.0);
+    });
+    S.limb(cx - 5.0, shY + 1.2, 0.8, cx, hipY - 6, 0.8, 'rgba(0,0,0,0.22)');
+    S.limb(cx, hipY - 6, 0.8, cx + 5.0, shY + 1.2, 0.8, 'rgba(0,0,0,0.22)');
+    /* 목 스카프 · 목걸이 */
+    S.limb(cx - 7.4, shY + 0.4, 2.0, cx + 7.4, shY + 0.4, 2.0, palette.scarf);
+    /* 팔 */
+    S.limb(cx - 8.2, shY + 3.0, 2.4, cx - 9.6, hipY - 1.5, 2.2, (tt, ss) => sdToneS(robe, ss));
+    S.limb(cx + 8.2, shY + 3.0, 2.4, cx + 9.8, hipY - 2.0, 2.2, (tt, ss) => sdToneS(robe, ss));
+    S.disc(cx - 9.8, hipY - 1.0, 2.2, 2.2, (nx, ny) => sdTone(skin, nx, ny));
+    S.disc(cx + 10.0, hipY - 1.5, 2.2, 2.2, (nx, ny) => sdTone(skin, nx, ny));
+
+    /* 머리 */
+    S.disc(hc.x, hc.y, 9.0, 8.6, (nx, ny) => sdTone(skin, nx * 0.7, ny));
+    /* 머리카락 · 모자 */
+    S.disc(hc.x, hc.y - 3.4, 9.8, 7.6, (nx, ny) => sdTone(hair, nx, ny));
+    S.poly([[hc.x - 9.6, hc.y - 3.0], [hc.x - 8.0, hc.y + 8.6], [hc.x - 4.4, hc.y + 3.4], [hc.x - 5.2, hc.y - 3.6]],
+      (x, y) => sdTone(hair, (x - hc.x + 8) / 4, 0));
+    S.poly([[hc.x + 9.4, hc.y - 3.6], [hc.x + 7.6, hc.y + 8.0], [hc.x + 4.2, hc.y + 3.0], [hc.x + 5.0, hc.y - 3.8]],
+      (x, y) => sdTone(hair, (x - hc.x - 8) / 4, 0));
+    if (palette.hood) {
+      S.disc(hc.x, hc.y - 7.2, 10.4, 4.6, (nx, ny) => sdTone(robe, nx, ny));
+      S.rect(hc.x - 10.4, hc.y - 8.4, 20.8, 1.2, palette.trim);
+    }
+    /* 눈 */
+    const eyeY = hc.y + 0.4;
+    if (blinking) {
+      S.limb(hc.x - 5.0, eyeY, 0.8, hc.x - 1.6, eyeY, 0.8, '#3a2a20');
+      S.limb(hc.x + 1.6, eyeY, 0.8, hc.x + 5.0, eyeY, 0.8, '#3a2a20');
+    } else {
+      S.disc(hc.x - 3.4, eyeY, 1.5, 1.9, '#33231b');
+      S.disc(hc.x + 3.4, eyeY, 1.5, 1.9, '#33231b');
+      S.dot(hc.x - 3.9, eyeY - 0.7, '#fffdf3');
+      S.dot(hc.x + 2.9, eyeY - 0.7, '#fffdf3');
+    }
+    S.limb(hc.x - 1.6, hc.y + 5.0, 0.7, hc.x + 1.6, hc.y + 5.0, 0.7, 'rgba(120,70,60,0.75)');
+    S.disc(hc.x - 6.0, hc.y + 3.4, 1.5, 1.0, 'rgba(255,150,150,0.35)');
+    S.disc(hc.x + 6.0, hc.y + 3.4, 1.5, 1.0, 'rgba(255,150,150,0.35)');
+    /* 소품 — 지팡이 · 등불 · 가방 · 태엽 열쇠 */
+    if (palette.prop === 'telescope') {
+      S.limb(cx + 10.4, hipY - 3.0, 1.6, cx + 14.0, shY - 1.0, 1.6, '#c9a24a');
+      S.disc(cx + 14.2, shY - 1.6, 1.9, 1.9, '#e8d08a');
+    } else if (palette.prop === 'lantern') {
+      S.limb(cx + 11.0, hipY - 5.0, 0.7, cx + 11.0, hipY + 1.0, 0.7, '#7a5a2a');
+      S.disc(cx + 11.0, hipY + 3.4, 3.0, 3.4, (nx, ny) => sdTone(['#2f4a44', '#4a7a6a', '#7ac0a8', '#c8f0e0'], nx, ny));
+      S.disc(cx + 11.0, hipY + 3.2, 1.4, 1.7, 'rgba(180,255,230,0.85)');
+    } else if (palette.prop === 'satchel') {
+      S.limb(cx - 8.6, shY + 2.0, 0.9, cx + 6.6, hipY - 2.0, 0.9, '#6a4322');
+      S.poly([[cx + 3.6, hipY - 4.0], [cx + 11.0, hipY - 3.2], [cx + 10.4, hipY + 2.8], [cx + 4.0, hipY + 2.2]],
+        (x, y) => sdTone(['#5a3a1c', '#7a5228', '#a0743c', '#c89a5a'], (x - cx - 7) / 4, (y - hipY) / 3));
+      S.rect(cx + 4.4, hipY - 4.6, 6.2, 1.0, '#f4e8cc');
+    } else {
+      S.limb(cx - 10.6, hipY - 2.0, 1.5, cx - 15.0, shY + 1.0, 1.5, '#c9a24a');
+      S.disc(cx - 15.6, shY + 0.2, 3.4, 3.4, (nx, ny) => sdTone(['#8a6a24', '#c9a24a', '#e8d08a', '#fff2c8'], nx, ny));
+      S.disc(cx - 15.6, shY + 0.2, 1.4, 1.4, '#5a4418');
+    }
   }
   S.outline(SDC.dark, 1, 1);
   S.meta = { cx: cx };
@@ -4080,31 +4220,22 @@ const Art = {
       ctx.restore();
     }
 
-    // 지팡이/랜턴 빛무리
+    // 지팡이/랜턴/별가루 빛무리 — NPC별 손 위치
+    const glowCfg = NPC_GLOW[npc.type] || NPC_GLOW.shop;
     ctx.save();
-    if (npc.type === 'healer') {
-      const glow = 0.5 + 0.5 * Math.sin(t * 3);
-      ctx.globalAlpha = 0.13 + glow * 0.1;
-      const gx = sx + (sheetImage ? 15 : 19);
-      const gy = npc.y - (sheetImage ? 53 : 63);
-      const radius = 15 + glow * 3;
+    {
+      const off = sheetImage ? glowCfg.sheet : glowCfg.fallback;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 3);
+      ctx.globalAlpha = (npc.type === 'shop' ? 0.1 : 0.13) + pulse * (npc.type === 'shop' ? 0.05 : 0.1);
+      const gx = sx + off[0];
+      const gy = npc.y - off[1];
+      const radius = glowCfg.r + pulse * 3;
       const gradient = ctx.createRadialGradient(gx, gy, 1, gx, gy, radius);
-      gradient.addColorStop(0, 'rgba(168,255,200,0.95)');
-      gradient.addColorStop(1, 'rgba(168,255,200,0)');
+      gradient.addColorStop(0, `rgba(${glowCfg.color},0.95)`);
+      gradient.addColorStop(1, `rgba(${glowCfg.color},0)`);
       ctx.fillStyle = gradient;
       ctx.beginPath();
       ctx.arc(gx, gy, radius, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.globalAlpha = 0.1 + 0.05 * Math.sin(t * 4);
-      const gx = sx + (sheetImage ? 19 : -16);
-      const gy = npc.y - (sheetImage ? 39 : 24);
-      const gradient = ctx.createRadialGradient(gx, gy, 1, gx, gy, 20);
-      gradient.addColorStop(0, 'rgba(255,217,138,0.95)');
-      gradient.addColorStop(1, 'rgba(255,217,138,0)');
-      ctx.fillStyle = gradient;
-      ctx.beginPath();
-      ctx.arc(gx, gy, 20, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -4117,7 +4248,7 @@ const Art = {
     const tw = ctx.measureText(npc.name).width;
     const tagLift = this.npcTagLift(npc);
     ctx.fillRect(sx - tw / 2 - 6, npc.y - 96 - tagLift, tw + 12, 18);
-    ctx.fillStyle = npc.type === 'shop' ? '#ffd98a' : '#b6ffd4';
+    ctx.fillStyle = NPC_TAG_COLOR[npc.type] || '#b6ffd4';
     ctx.fillText(npc.name, sx, npc.y - 82 - tagLift);
     ctx.restore();
   },
@@ -4423,6 +4554,14 @@ const Art = {
   /* ============================================================
      몬스터
      ============================================================ */
+  /** 화면에 실제로 그려지는 몬스터 크기(px) — 테스트·검수용 */
+  monsterDrawSize(type) {
+    const cfg = MOB_SHEET_CONFIG[type];
+    if (!cfg) return { w: 0, h: 0, scale: 1 };
+    const k = cfg.scale || 1;
+    return { w: cfg.cellW * 0.5 * k, h: cfg.cellH * 0.5 * k, scale: k };
+  },
+
   /* 격노·진정 색조는 시트 사본(오프스크린)에만 입혀 배경·지형이 물들지 않게 한다. */
   mobTintedImage(type, frame, tint) {
     if (typeof document === 'undefined' || !document.createElement) return null;
@@ -4457,10 +4596,12 @@ const Art = {
     const calm = !!(m.state === 'calm' || m.calmReady || m.calmed);
     const frame = calm ? 0 : Math.floor(Math.max(0, m.anim || 0) * 7) % 4;
     const sx = frame * cfg.cellW;
-    const dx = Math.round(-cfg.anchorX * 0.5);
-    const dy = Math.round(-cfg.anchorY * 0.5);
-    const dw = cfg.cellW * 0.5;
-    const dh = cfg.cellH * 0.5;
+    /* 보스는 scale 배로 그린다 — 발밑 기준점(anchor)도 같이 키워 땅에 붙게 한다 */
+    const k = cfg.scale || 1;
+    const dx = Math.round(-cfg.anchorX * 0.5 * k);
+    const dy = Math.round(-cfg.anchorY * 0.5 * k);
+    const dw = cfg.cellW * 0.5 * k;
+    const dh = cfg.cellH * 0.5 * k;
     const tint = m.isBoss ? (calm ? 'calm' : (m.rage ? 'rage' : null)) : null;
     const tinted = tint ? this.mobTintedImage(m.type, frame, tint) : null;
 
@@ -4517,6 +4658,9 @@ const Art = {
     if (m.state === 'hurt' && Math.floor(t * 20) % 2 === 0) {
       ctx.globalAlpha *= 0.78;
     }
+    /* 시트가 없을 때의 절차적 폴백도 보스는 같은 배율로 키운다 */
+    const fallbackScale = (MOB_SHEET_CONFIG[m.type] && MOB_SHEET_CONFIG[m.type].scale) || 1;
+    if (fallbackScale !== 1) ctx.scale(fallbackScale, fallbackScale);
     ctx.scale(m.facing, 1);
 
     if (m.type === 'slime') this.slime(ctx, m, t);
