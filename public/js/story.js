@@ -16,6 +16,133 @@ const MELODY_PIECES = {
   finale: { name: '남은 악보의 선율', short: '남은 악보', color: '#ff9e6a' }
 };
 
+/* ============================================================
+   NPC 인연(Bond) — 9명 × 3단계 (부록 B-2)
+     · 1단계는 프롤로그~제4장 안에서 열린다 (마리·덕팔·소하·은동이)
+     · 2단계는 3~4장의 사건으로 일부 열리고, 나머지는 5~12장에서 이어진다
+     · 효과는 인연 단계에 따라 실제 능력치·내실 보너스로 합산된다
+   ============================================================ */
+const BOND_TIERS = [
+  { n: 1, name: '낯익음', gauge: 2 },
+  { n: 2, name: '마음', gauge: 3 },
+  { n: 3, name: '곁', gauge: 5 }
+];
+
+const BOND_NPCS = [
+  {
+    id: 'mari', name: '마리', role: '마을 치유사', portrait: 'portrait-mari', color: '#8fe0a8', open: true,
+    tiers: [
+      { name: '손을 맡긴 사이', effect: '받는 치유 +10%', cond: '1장 · 경첩에 긁힌 손' },
+      { name: '같은 숨을 듣는 사이', effect: '받는 치유 +25%', cond: '3장 · 잠든 숲의 숨' },
+      { name: '쓰러진 이를 깨우는 손', effect: '도전당 1회 HP 25% 부활', cond: '8장 · 그날 밤의 고백 (2단계)' }
+    ]
+  },
+  {
+    id: 'deokpal', name: '덕팔', role: '마을 상인', portrait: 'portrait-deokpal', color: '#ffcf8a', open: true,
+    tiers: [
+      { name: '첫 외상', effect: '상점 할인 5%', cond: '1장 · 매각 사진과 저녁 자리' },
+      { name: '수리 재료를 나눈 사이', effect: '상점 할인 15%', cond: '4장 · 보면대 다리' },
+      { name: '장부의 마지막 장', effect: '일반 몬스터 재료 +15% 추첨', cond: '8장 · 장부 (2단계)' }
+    ]
+  },
+  {
+    id: 'soha', name: '소하', role: '별지기', portrait: 'portrait-soha', color: '#cfe4ff', open: true,
+    tiers: [
+      { name: '첫 합주', effect: '치명타 확률 +5%p', cond: '4장 · 은동이의 한 박' },
+      { name: '별병을 건넨 사이', effect: '치명타 피해 +30%p', cond: '5장 · 별병 (2단계)' },
+      { name: '별지도', effect: '유효타 4회 뒤 확정 치명', cond: '9장 · 별지도 (2단계)' }
+    ]
+  },
+  {
+    id: 'eundongi', name: '은동이', role: '펫 · 마을의 첫 청중', portrait: null, color: '#ffe0b0', open: true,
+    tiers: [
+      { name: '새 이름표', effect: '처치 시 HP +8', cond: '1장 · 재 아래의 첫 화음' },
+      { name: '문턱에서 기다리는 사이', effect: '최대 HP +120', cond: '9장 · 연습판 (2단계)' },
+      { name: '마지막 쉼', effect: '도전당 1회 HP 40% 부활', cond: '9장 · 빈 소절 (2단계)' }
+    ]
+  },
+  {
+    id: 'noeul', name: '노을', role: '등대지기', portrait: 'portrait-noeul', color: '#9bd8df', open: false,
+    tiers: [
+      { name: '발밑의 돌', effect: '시야 +2m', cond: '6장 · 유도등 (2단계)' },
+      { name: '귀항등 아래', effect: '받는 피해 8% 감소', cond: '6장 · 첫 출항 (2단계)' },
+      { name: '불빛을 놓쳐도', effect: '안개 속 첫 피격 50% 감소', cond: '9장 · 귀항 (2단계)' }
+    ]
+  },
+  {
+    id: 'haram', name: '하람', role: '하늘 우편배달부', portrait: 'portrait-haram', color: '#ffe0a8', open: false,
+    tiers: [
+      { name: '능선을 넘는 발', effect: '이동 +8%', cond: '7장 · 폭풍 (2단계)' },
+      { name: '지름길', effect: '경험치 +15%', cond: '9장 · 마지막 배달 (2단계)' },
+      { name: '함께 적은 이름', effect: '마을을 나선 뒤 이동 +20', cond: '12장 · 새 주소 (2단계)' }
+    ]
+  },
+  {
+    id: 'dodam', name: '도담', role: '태엽장이', portrait: 'portrait-dodam', color: '#ffd06a', open: false,
+    tiers: [
+      { name: '작은 태엽', effect: '쿨타임 +5%p', cond: '7장 · 종 (2단계)' },
+      { name: '손을 떼고 지켜보기', effect: '쿨타임 +10%p', cond: '9장 · 초침 (2단계)' },
+      { name: '저절로 풀리는 박', effect: '보스 공명 시 쿨타임 3초 감소', cond: '11장 · 빈 박 (2단계)' }
+    ]
+  },
+  {
+    id: 'danbi', name: '단비', role: '묘목·수로지기', portrait: null, color: '#a8e0a0', open: false,
+    tiers: [
+      { name: '발 디딜 곳', effect: '최대 HP +5%', cond: '2장 · 대피 (2단계)' },
+      { name: '물길을 나눈 사이', effect: '최대 HP +15%', cond: '2장 · 수문 (2단계)' },
+      { name: '첫 묘목', effect: '최대 HP +30% · 12% 보호막', cond: '9장 · 첫 묘목 (2단계)' }
+    ]
+  },
+  {
+    id: 'isol', name: '이솔', role: '반송 담당', portrait: null, color: '#f0d8ff', open: false,
+    tiers: [
+      { name: '반송함의 뚜껑', effect: '최대 MP +20', cond: '7장 · 봉투 (2단계)' },
+      { name: '젖은 편지를 말린 사이', effect: 'MP 회복 +0.3/초', cond: '7장 · 반송 (2단계)' },
+      { name: '편지가 갈 곳', effect: '스킬 쿨타임 -15% (8초)', cond: '12장 · 첫 편지 (2단계)' }
+    ]
+  }
+];
+
+/* 1단계에 실제로 열리는 인연 사건 — 해당 장의 조건을 채우면 자동으로 열린다 */
+const BOND_EVENTS = [
+  {
+    id: 'mari1', npc: 'mari', tier: 1, ch: 1, title: '인연 · 마리',
+    line1: '마리가 유준의 손등을 받치고 가시를 빼 줍니다. "그건 두고 가요. 손부터요."',
+    line2: '경첩보다 먼저 손을 맡겼습니다 — 받는 치유 +10%.',
+    when: (s) => (s.hinge || 0) > 0
+  },
+  {
+    id: 'deokpal1', npc: 'deokpal', tier: 1, ch: 1, title: '인연 · 덕팔',
+    line1: '덕팔이 나사 두 개를 앞치마에 넣고, 장부 첫 칸에 유준의 이름을 적습니다.',
+    line2: '첫 외상을 튼 사이가 되었습니다 — 상점 할인 5%.',
+    when: (s) => (s.salePhoto || 0) > 0
+  },
+  {
+    id: 'eundongi1', npc: 'eundongi', tier: 1, ch: 1, title: '인연 · 은동이',
+    line1: '은동이가 재를 킁킁대다 이름표 고리를 물고 옵니다. 유준이 새 고리로 갈아 줍니다.',
+    line2: '이름표를 새로 단 사이가 되었습니다 — 처치 시 HP +8.',
+    when: (s) => (s.firstChord || 0) > 0
+  },
+  {
+    id: 'mari2', npc: 'mari', tier: 2, ch: 3, title: '인연 · 마리',
+    line1: '킹슬라임이 잠든 뒤, 마리가 유준의 숨과 자기 숨을 나란히 놓고 듣습니다.',
+    line2: '같은 숨을 듣는 사이가 되었습니다 — 받는 치유 +25%.',
+    when: (s) => (s.boss || 0) > 0
+  },
+  {
+    id: 'deokpal2', npc: 'deokpal', tier: 2, ch: 4, title: '인연 · 덕팔',
+    line1: '덕팔이 버릴 나무 더미에서 보면대 다리 하나를 골라냅니다. "이건 아직 쓸 만해."',
+    line2: '수리 재료를 나눈 사이가 되었습니다 — 상점 할인 15%.',
+    when: (s) => (s.practice || 0) > 0
+  },
+  {
+    id: 'soha1', npc: 'soha', tier: 1, ch: 4, title: '인연 · 소하',
+    line1: '소하가 은동이의 한 박을 별병에 담아 들려줍니다. "방금, 딱 들어왔어요."',
+    line2: '첫 합주를 마친 사이가 되었습니다 — 치명타 확률 +5%p.',
+    when: (s) => (s.chorus || 0) > 0
+  }
+];
+
 /* 모닥불 내레이션 — 에필로그(엔딩 후) 변형 4종 · 55~65자 */
 const CAMPFIRE_ENDING_LINES = {
   base: '모닥불이 환하게 타오릅니다. 은동이가 발치에 누워 꼬리를 천천히 흔듭니다. 오늘도 단풍마을은 노래하고 있습니다.',
@@ -43,90 +170,94 @@ const NPC_ENDING_LINES = {
 const STORY_CHAPTERS = [
   {
     n: 1,
-    title: '모닥불에 불을 붙이며',
-    ribbon: '모닥불',
-    where: '단풍마을',
-    /* 1-1 · 첫 방문 62자 */
-    campfire: '재가 식은 모닥불 위로 은동이가 코를 킁킁댑니다. 불씨 하나만 살리면, 마을의 멜로디도 다시 시작될지 모릅니다.',
-    /* 1-1 · 반복 61자 */
-    campfireRepeat: '아직 불은 꺼져 있습니다. 장작은 말라 있고, 은동이가 옆에서 꼬리를 천천히 흔듭니다. 오늘은 무엇부터 해 볼까요.',
-    /* 1-1 · 불씨가 살아난 뒤 63자 */
-    campfireLit: '불씨는 꺼지지 않을 만큼 살아났습니다. 아직은 작아요. 불 곁에 사람이 모여야 마을의 노래도 다시 밝아질 거예요.',
-    hint: '마리와 덕팔에게 인사하고, 마을의 온기를 되찾아 보세요.',
+    title: '팔 집',
+    ribbon: '팔 집',
+    where: '버스 종점 · 유준의 오두막 · 단풍마을',
+    /* 1-1 · 첫 방문 68자 */
+    campfire: '낡은 기타와 빈 상자를 문 앞에 내려놓았습니다. 일주일 뒤 매수인이 옵니다. 마을의 모닥불은 삼 년째 꺼져 있고, 재는 아직 차갑습니다.',
+    /* 1-1 · 반복 64자 */
+    campfireRepeat: '경첩은 아직 헐겁고, 접힌 악보는 할아버지 이름만 보이는 채로 굳어 있습니다. 오늘은 무엇부터 손댈까요, 은동아.',
+    /* 1-1 · 첫 화음 뒤 66자 */
+    campfireLit: '재 밑에서 붉은 빛이 한 번 숨을 쉬었습니다. 장작은 아직 어둡지만, 손끝에 남은 화음이 마을 끝까지 번진 듯합니다.',
+    hint: '오두막 문 앞에서 F로 경첩을 살펴보세요.',
     goals: [
-      { id: 'greet', text: '마리·덕팔과 인사하기', need: 2, get: (s) => Object.keys(s.greet || {}).length },
-      { id: 'hunt', text: '초록버섯의 언덕에서 3마리 사냥', need: 3, get: (s) => s.hunt || 0 },
-      { id: 'deliver', text: '버섯 스튜를 만들어 주민에게 배달', need: 1, get: (s) => s.deliver || 0 }
+      { id: 'hinge', text: '오두막 경첩 살펴보기', need: 1, get: (s) => s.hinge || 0 },
+      { id: 'photo', text: '매각 사진 찍기', need: 1, get: (s) => s.salePhoto || 0 },
+      { id: 'score', text: '신발장 아래 악보 표지 줍기', need: 1, get: (s) => s.scoreCover || 0 },
+      { id: 'chord', text: '모닥불에서 첫 화음 울리기', need: 1, get: (s) => s.firstChord || 0 }
     ],
     npc: {
-      healer: '불씨가 살아났네요. 다친 데는 없으세요? 손부터 살펴볼게요. 오늘은 아무것도 안 하셔도 돼요.',
-      shop: '방금 잡은 거 봤어. 버섯 갓이랑 약초는 있나? 솥에 넣으면 버섯 스튜가 딱이지.'
+      healer: '경첩에 손이 긁혔네요. 그건 두고 가요. 손부터 볼게요. 이 집 문은 오래 손을 안 받았어요.',
+      shop: '나사는 두 개면 되야. 큰 건 문틀까지 뚫어. 손에 가시가 남았으면 마리한테 먼저 보여.'
     },
     piece: 'ember',
     clearTitle: '제1장 클리어',
-    clearLine1: '모닥불이 활활 타오릅니다. 마을에 온기가 돌아왔어요.',
-    clearLine2: '첫 번째 멜로디 조각 「불씨」를 되찾았습니다.'
+    clearLine1: '문짝이 닫히고, 재 밑에서 붉은 빛이 숨을 쉽니다.',
+    clearLine2: '첫 화음이 닿았습니다 — 멜로디 「불씨」 획득!'
   },
   {
     n: 2,
-    title: '물가에 뜬 첫 번째 음표',
-    ribbon: '물빛 음표',
-    where: '단풍마을 낚시터',
-    /* 2-1 · 65자 */
+    title: '아래 밭부터',
+    ribbon: '아래 밭부터',
+    where: '단풍마을 낚시터 · 초록버섯의 언덕',
+    /* 2-1 · 66자 */
     campfire: '물 위에 악보 한 장이 떠내려왔다고 합니다. 부두에서 낚싯대로 건져 올려 보세요. 은동이도 꼬리를 세차게 흔듭니다.',
-    hint: '부두에서 F로 낚시해 잃어버린 악보를 건져 보세요.',
+    hint: '낚시터에서 건진 뒤, 모닥불 연주 → 언덕 수문 순서로.',
     goals: [
       { id: 'fish', text: '낚시터에서 잃어버린 악보 건지기', need: 1, get: (s) => s.fish || 0 },
-      { id: 'play', text: '모닥불에서 멜로디 조각 연주하기', need: 1, get: (s) => s.play || 0 }
+      { id: 'play', text: '모닥불에서 물빛의 멜로디 연주하기', need: 1, get: (s) => s.play || 0 },
+      { id: 'sluice', text: '언덕 아래 잠긴 밭의 수문 열기', need: 1, get: (s) => s.sluice || 0 }
     ],
     npc: {
-      healer: '종이가 젖었을까 걱정돼요. 천천히 건져 주세요. 오늘은 물이 잔잔하니 급하지 않아요.',
-      shop: '낚싯대는 부두 끝에 있구먼. 찌가 흔들리면 당기게나. 손이 아직 기억할 걸세.'
+      healer: '아래 밭이 또 잠겼어요. 물이 모자랄 때 자기 몫부터 내주던 집인데… 이번엔 물이 너무 많네요.',
+      shop: '낚싯대는 부두 끝에 있구먼. 찌가 내려갈 때까지 기다려. 손이 아직 그 매듭을 기억할 걸세.'
     },
     piece: 'water',
     clearTitle: '제2장 클리어',
-    clearLine1: '악보의 멜로디를 퉁기자 음표가 피어납니다.',
-    clearLine2: '기타 선율이 깊어졌습니다 — 물빛 음표 획득!'
+    clearLine1: '찌가 잠기고, 물빛이 줄을 타고 올라옵니다.',
+    clearLine2: '수문이 열려 잠긴 밭이 숨을 고릅니다 — 「물빛」!'
   },
   {
     n: 3,
-    title: '어둠 속 버섯 숲의 자장가',
-    ribbon: '자장가',
+    title: '눈을 감는 박자',
+    ribbon: '눈을 감는 박자',
     where: '버섯 숲 깊은 곳',
-    /* 3-1 · 64자 */
-    campfire: '버섯 숲 깊은 곳에서 킹슬라임이 잠들지 못하고 폭주하고 있습니다. 자장가가 필요합니다. 기타 선율로 진정시켜 주세요.',
-    hint: '오른쪽 포탈로 가 킹슬라임을 진정시키세요.',
+    /* 3-1 · 66자 */
+    campfire: '버섯 숲 깊은 곳에서 킹슬라임이 잠들지 못하고 있습니다. 숲이 잠을 못 자면 나무도 아파합니다. 자장가가 필요합니다.',
+    hint: '착지를 넘기고, 숨이 고르는 틈에 E로 들려주세요.',
     goals: [
       { id: 'boss', text: '킹슬라임을 진정시키기', need: 1, get: (s) => s.boss || 0 }
     ],
     npc: {
-      healer: '나무가 아파하고 있어요. 버섯 숲의 잠이 흐트러지면, 나무도 같이요. 조심히 다녀오세요.',
+      healer: '나무가 아파하고 있어요. 숲의 잠이 흐트러지면 나무도 같이요. 조심히 다녀오세요.',
       shop: '포션 챙겨 가게. 깊은 데선 물약도 모자랄지 모르니, 하나라도 더 챙겨 두게.'
     },
     piece: 'lullaby',
     clearTitle: '제3장 클리어',
-    clearLine1: '킹슬라임이 조용히 잠들었습니다.',
-    clearLine2: '수호 단풍나무가 황금빛으로 피어납니다.'
+    clearLine1: '킹슬라임이 조용히 잠들고, 보라빛 음표가 떠오릅니다.',
+    clearLine2: '단풍나무가 피어납니다 — 「자장가」 획득!'
   },
   {
     n: 4,
-    title: '마을의 합주',
-    ribbon: '합주',
-    where: '단풍마을 모닥불',
-    /* 4-1 · 71자 */
-    campfire: '세 조각이 모였습니다. 모닥불 앞에 마을 사람들을 부르면, 오래 잊고 있던 합주가 시작될 것입니다. 은동이도 귀를 세우고 있습니다.',
-    hint: '모닥불로 돌아가 세 조각으로 합주를 열어 보세요.',
+    title: '한 박 먼저',
+    ribbon: '한 박 먼저',
+    where: '단풍마을 요리솥 · 오두막 연습판 · 모닥불',
+    /* 4-1 · 70자 */
+    campfire: '세 조각이 모였습니다. 모닥불 앞에 마리와 덕팔, 소하를 부르면 오래 잊고 있던 합주가 시작됩니다. 은동이도 귀를 세웁니다.',
+    hint: '요리 나누기 → 연습판 → 모닥불 합주 순서로.',
     goals: [
-      { id: 'chorus', text: '모닥불에서 마을의 합주 열기', need: 1, get: (s) => s.chorus || 0 }
+      { id: 'deliver', text: '온천 요리를 마을 사람에게 나누기', need: 1, get: (s) => s.deliver || 0 },
+      { id: 'practice', text: '오두막 연습판에서 운지 확인하기', need: 1, get: (s) => s.practice || 0 },
+      { id: 'chorus', text: '모닥불에서 첫 합주 열기', need: 1, get: (s) => s.chorus || 0 }
     ],
     npc: {
       healer: '이제 다 함께 연주해 볼까요? 모닥불 앞에서 기다릴게요. 음이 조금 어긋나도 웃어넘겨 주세요.',
-      shop: '합주라면 내 장구 하나쯤은 흔쾌히 빌려 주지! 모닥불 앞으로 다들 모이자고.'
+      shop: '합주라면 내 장구 하나쯤은 흔쾌히 빌려 주지! 숟가락이 한 박 빠르면 그냥 한 박 쉬면 돼.'
     },
     piece: 'chorus',
     clearTitle: '제4장 클리어',
-    clearLine1: '사람들의 소리가 밤하늘로 퍼집니다.',
-    clearLine2: '단풍마을의 멜로디가 완성되었습니다.'
+    clearLine1: '은동이가 한 박을 먼저 짚고, 숟가락이 따라옵니다.',
+    clearLine2: '사람들의 소리가 밤하늘로 퍼집니다 — 「합주」 획득!'
   },
   {
     n: 5,
@@ -244,6 +375,9 @@ const BOSS_CALM = {
 function defaultStory() {
   return {
     ch: 1, greet: {}, hunt: 0, deliver: 0, fish: 0, play: 0, boss: 0, boss3: 0, chorus: 0,
+    /* v15 — 시나리오 1단계: 매각 D-day · 오두막 사건 진행 */
+    deadline: 7, hinge: 0, salePhoto: 0, scoreCover: 0, firstChord: 0, practice: 0, sluice: 0,
+    letterSeen: false, bonds: {}, bondEvents: {},
     pieces: {}, cleared: [], guitar: 1, bloom: 1, ending: false,
     rest: 0, played: 0,
     /* 검수 반영본에서 늘어난 진행 표시 (없던 세이브는 기본값) */
@@ -310,6 +444,23 @@ function normalizeStory(raw) {
   out.title = typeof raw.title === 'string' ? raw.title.slice(0, 40) : '';
   if (out.ch6Complete) out.title = out.title || '단풍나무 아래의 연주자';
   out.bloomSeen = !!raw.bloomSeen || out.bloom >= 2;
+  /* v15 — 매각 D-day · 오두막 사건 · 인연(부록 B-2) 기본값 병합 */
+  for (const k of ['hinge', 'salePhoto', 'scoreCover', 'firstChord', 'practice', 'sluice']) {
+    const n = Math.floor(Number(raw[k]));
+    out[k] = n > 0 ? 1 : 0;
+  }
+  out.letterSeen = !!raw.letterSeen;
+  out.bonds = {};
+  if (raw.bonds && typeof raw.bonds === 'object' && !Array.isArray(raw.bonds)) {
+    for (const npc of BOND_NPCS) {
+      const n = Math.floor(Number(raw.bonds[npc.id]));
+      if (n > 0) out.bonds[npc.id] = clamp(n, 0, 3);
+    }
+  }
+  out.bondEvents = {};
+  if (raw.bondEvents && typeof raw.bondEvents === 'object' && !Array.isArray(raw.bondEvents)) {
+    for (const ev of BOND_EVENTS) if (raw.bondEvents[ev.id]) out.bondEvents[ev.id] = true;
+  }
   /* 제7장 — 6장 이후 구름 너머 시계탑 (없던 세이브는 기본값) */
   out.ch7Complete = !!raw.ch7Complete;
   out.ch7Started = !!raw.ch7Started || out.ch7Complete;
@@ -328,6 +479,8 @@ function normalizeStory(raw) {
   if (out.ch5Complete && !out.ch6Started) out.ch = 5;
   if (out.ch7Started) out.ch = 7;
   else if (out.ch6Started) out.ch = 6;
+  /* 매각 D-day — 메인 장을 넘길 때만 하루씩 줄어든다 (생활 플레이로는 흐르지 않음) */
+  out.deadline = (out.ch >= 1 && out.ch <= 4) ? Math.max(1, 8 - out.ch) : 0;
   return out;
 }
 
@@ -355,6 +508,118 @@ const Story = {
   },
 
   isCleared(n) { return this.state().cleared.includes(n); },
+
+  /* ---------------- 인연(Bond) ---------------- */
+  /** 인연 단계 (0~3) */
+  bondTier(id) {
+    const b = this.state().bonds || {};
+    return clamp(Math.floor(Number(b[id]) || 0), 0, 3);
+  },
+
+  /** 인연이 실제 능력치·내실에 보태는 값 */
+  bondBonus(kind, st) {
+    const s = st || this.state();
+    const t = (id) => clamp(Math.floor(Number((s.bonds || {})[id]) || 0), 0, 3);
+    if (kind === 'heal') return t('mari') >= 2 ? 0.25 : t('mari') >= 1 ? 0.10 : 0;
+    if (kind === 'shop') return t('deokpal') >= 2 ? 0.15 : t('deokpal') >= 1 ? 0.05 : 0;
+    if (kind === 'crit') return t('soha') >= 1 ? 0.05 : 0;
+    if (kind === 'critDmg') return t('soha') >= 2 ? 0.30 : 0;
+    if (kind === 'hp') return t('eundongi') >= 2 ? 120 : 0;
+    if (kind === 'killHp') return t('eundongi') >= 1 ? 8 : 0;
+    return 0;
+  },
+
+  /** 합주 게이지용 인연 기여 합 (1단계 2 · 2단계 3 · 3단계 5) */
+  bondGauge() {
+    const b = this.state().bonds || {};
+    let n = 0;
+    for (const npc of BOND_NPCS) {
+      const t = clamp(Math.floor(Number(b[npc.id]) || 0), 0, 3);
+      if (t > 0) n += BOND_TIERS[t - 1].gauge;
+    }
+    return n;
+  },
+
+  /** 인연 창·스탯 창이 쓰는 목록 */
+  bondList() {
+    const b = this.state().bonds || {};
+    return BOND_NPCS.map(npc => {
+      const tier = clamp(Math.floor(Number(b[npc.id]) || 0), 0, 3);
+      const meta = tier > 0 ? npc.tiers[tier - 1] : null;
+      return {
+        id: npc.id, name: npc.name, role: npc.role, portrait: npc.portrait,
+        color: npc.color, open: !!npc.open, tier,
+        tierName: tier > 0 ? BOND_TIERS[tier - 1].name : '아직 모름',
+        effect: meta ? meta.effect : '',
+        next: tier < 3 ? npc.tiers[tier] : null,
+        nextCond: tier < 3 ? npc.tiers[tier].cond : '최고 단계'
+      };
+    });
+  },
+
+  /** 현재 단계의 효과 문구 (없으면 다음 조건) */
+  bondText(id) {
+    const row = this.bondList().find(r => r.id === id);
+    if (!row) return '';
+    if (row.tier > 0) return row.effect;
+    return row.nextCond;
+  },
+
+  /** 조건을 채운 인연 사건을 차례로 연다 (1단계는 1~4장 안에서 끝난다) */
+  checkBondEvents() {
+    const s = this.state();
+    if (!s.bonds) s.bonds = {};
+    if (!s.bondEvents) s.bondEvents = {};
+    const gained = [];
+    for (const ev of BOND_EVENTS) {
+      if (s.bondEvents[ev.id]) continue;
+      if (s.ch !== ev.ch) continue;
+      if ((s.bonds[ev.npc] || 0) + 1 !== ev.tier) continue;
+      let ok = false;
+      try { ok = !!ev.when(s); } catch (e) { ok = false; }
+      if (!ok) continue;
+      s.bonds[ev.npc] = ev.tier;
+      s.bondEvents[ev.id] = true;
+      gained.push(ev);
+    }
+    if (!gained.length) return gained;
+    if (typeof Game !== 'undefined' && Game.player) {
+      const last = gained[gained.length - 1];
+      const npc = BOND_NPCS.find(n => n.id === last.npc);
+      Game.addFloat(Game.player.x, Game.player.y - 108, `인연 · ${npc ? npc.name : ''} ${last.tier}단계`, npc ? npc.color : '#ffe9a6', 16);
+      Game.addSparkle(Game.player.x, Game.player.y - 52, npc ? npc.color : '#ffe9a6', 24);
+      const banner = {
+        t: 5.4, max: 5.4, style: 'start', title: last.title,
+        lines: [last.line1, last.line2]
+      };
+      if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+    }
+    for (const ev of gained) {
+      const npc = BOND_NPCS.find(n => n.id === ev.npc);
+      if (typeof UI !== 'undefined') UI.toast(`인연 ${ev.tier}단계 · ${npc ? npc.name : ''} — ${npc ? npc.tiers[ev.tier - 1].effect : ''}`, npc ? npc.color : '#ffe9a6');
+    }
+    Sound.play('story');
+    this.save();
+    return gained;
+  },
+
+  /** 오두막·마을 사건 깃발 (1장~4장 목표) */
+  flag(id) {
+    const s = this.state();
+    if (!['hinge', 'salePhoto', 'scoreCover', 'firstChord', 'practice', 'sluice'].includes(id)) return false;
+    if (s[id]) return false;
+    s[id] = 1;
+    this.checkBondEvents();
+    this.check();
+    this.save();
+    return true;
+  },
+
+  /** 매수인 방문까지 남은 날 (0 = 이미 지났거나 5장 이후) */
+  dday() {
+    const s = this.state();
+    return (s.ch >= 1 && s.ch <= 4) ? Math.max(1, 8 - s.ch) : 0;
+  },
 
   bossCalm(bossType) { return BOSS_CALM[bossType] || BOSS_CALM.boss; },
 
@@ -426,9 +691,12 @@ const Story = {
     const s = this.state();
     if (s.ch !== 2 || s.ending) return false;
     s.fish = (s.fish || 0) + 1;
+    /* 제2장 — 줄을 타고 물빛이 먼저 올라온다 (수문을 열기 전에 필요) */
+    s.pieces.water = true;
     if (typeof UI !== 'undefined') {
-      UI.toast('모닥불에서 연주해 보세요', '#8fd8ff');
+      UI.toast('물빛 음표를 건졌습니다 — 모닥불에서 연주해 보세요', '#8fd8ff');
     }
+    this.checkBondEvents();
     this.check();
     return true;
   },
@@ -474,6 +742,7 @@ const Story = {
     }
     if (s.ch !== 3 || s.ending) return false;
     s.boss = (s.boss || 0) + 1;
+    this.checkBondEvents();
     this.check();
     return true;
   },
@@ -611,6 +880,7 @@ const Story = {
     else if (ch.n === 7) { s.ch7Complete = true; s.ch = 7; s.ch7Boss = 1; s.cloudVisited = true; s.clockVisited = true; }
     else s.ch = ch.n + 1;
     s.greet = {}; s.hunt = 0; s.deliver = 0; s.fish = 0; s.play = 0; s.boss = 0; s.chorus = 0;
+    s.hinge = 0; s.salePhoto = 0; s.scoreCover = 0; s.firstChord = 0; s.practice = 0; s.sluice = 0;
     s.fireRead = 0;
     if (ch.n !== 4 && s.npcSeen) s.npcSeen = {};
 
@@ -868,6 +1138,8 @@ const Story = {
     s.npcSeen = s.npcSeen || {};
     const n = s.npcSeen[npcId] || 0;
     s.npcSeen[npcId] = Math.min(9, n + 1);
+    /* 대화로 열리는 인연 사건 확인 */
+    this.checkBondEvents();
     return n;
   },
 
@@ -899,7 +1171,12 @@ const Story = {
   playAtCampfire() {
     const s = this.state();
     const pieces = this.pieceIds();
-    if (!pieces.length) return false;
+    /* 제1장 — 아직 조각이 없어도 꺼진 재에 첫 화음을 울릴 수 있다 */
+    const firstChord = s.ch === 1 && !s.firstChord && !s.ending;
+    if (!pieces.length && !firstChord) {
+      if (typeof UI !== 'undefined') UI.toast('아직 연주할 멜로디 조각이 없습니다', '#ffe9b8');
+      return false;
+    }
     if (s.ch === 5 && !s.ch5Complete && !s.pieces.tide) {
       if (typeof UI !== 'undefined') UI.toast('루카의 뱃노래 조각을 먼저 찾아보세요', '#9bd8df');
       return false;
@@ -908,17 +1185,19 @@ const Story = {
     if (typeof Sound !== 'undefined') Sound.play(s.guitar >= 2 ? 'guitar2' : 'guitar');
     if (typeof Game !== 'undefined' && Game.player) {
       const cf = MAPS.town.campfire || { x: Game.player.x, y: Game.player.y };
-      for (let i = 0; i < Math.max(4, pieces.length * 2); i++) {
+      const shown = pieces.length ? pieces : ['ember'];
+      for (let i = 0; i < Math.max(4, shown.length * 2); i++) {
         Game.addEffect({
           type: 'note', x: cf.x + rand(-22, 22), y: cf.y - 40 - rand(0, 10),
           life: rand(0.9, 1.5), maxLife: 1.5,
           vx: rand(-22, 22), vy: rand(-70, -38),
-          color: MELODY_PIECES[pieces[i % pieces.length]].color, note: i
+          color: MELODY_PIECES[shown[i % shown.length]].color, note: i
         });
       }
-      Game.addSparkle(cf.x, cf.y - 30, '#ffe9a6', 16);
+      Game.addSparkle(cf.x, cf.y - 30, firstChord ? '#ffb45a' : '#ffe9a6', 16);
     }
     if (s.ch === 5 && !s.ch5Complete) this.bump('tidePlayed', 1);
+    else if (s.ch === 1) this.flag('firstChord');
     else this.bump('play', 1);
     return true;
   },
@@ -932,6 +1211,7 @@ const Story = {
       Game.startFinale();
     }
     s.chorus = 1;
+    this.checkBondEvents();
     this.check();
     return true;
   },
@@ -958,6 +1238,9 @@ const Story = {
       totalChapters: STORY_CHAPTERS.length,
       cleared: s.cleared.slice(),
       ending: s.ending,
+      deadline: this.dday(),
+      bonds: this.bondList(),
+      bondGauge: this.bondGauge(),
       ch6Complete: !!s.ch6Complete,
       title: s.title || ''
     };

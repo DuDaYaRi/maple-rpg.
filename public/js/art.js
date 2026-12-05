@@ -4036,6 +4036,57 @@ const Art = {
     ctx.restore();
   },
 
+  /* v15 — 시나리오 1단계 오두막·수문 소품 (매각 상자 · 신발장 · 연습판 · 수문) */
+  storyProp(ctx, d, cam, t) {
+    const x = d.x - cam.x, y = d.y;
+    if (x < -120 || x > GAME_W + 120) return;
+    ctx.save();
+    if (d.type === 'saleBox') {
+      /* 마당에 쌓아 둔 매각 상자 — 끈으로 묶인 채 */
+      ctx.globalAlpha = 0.16;
+      ctx.beginPath(); ctx.ellipse(x, y - 3, 30, 6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#111'; ctx.fill(); ctx.globalAlpha = 1;
+      pxRect(ctx, x - 27, y - 24, 54, 24, '#b98a56');
+      pxRect(ctx, x - 27, y - 24, 54, 4, '#d8a86c');
+      pxRect(ctx, x - 27, y - 12, 54, 2, '#9a6c3f');
+      pxRect(ctx, x - 19, y - 46, 38, 22, '#c2915c');
+      pxRect(ctx, x - 19, y - 46, 38, 3, '#e0b278');
+      pxRect(ctx, x - 3, y - 46, 6, 22, '#8c5f36');
+      pxRect(ctx, x - 3, y - 24, 6, 24, '#8c5f36');
+      pxRect(ctx, x - 30, y - 34, 60, 2, '#6d4a2a');
+    } else if (d.type === 'shoeRack') {
+      /* 현관 신발장 — 밑에 가죽끈과 접힌 악보가 반쯤 */
+      pxRect(ctx, x - 34, y - 30, 68, 30, '#7a5232');
+      pxRect(ctx, x - 34, y - 30, 68, 4, '#a47344');
+      pxRect(ctx, x - 30, y - 22, 28, 8, '#5f3f26');
+      pxRect(ctx, x + 2, y - 22, 28, 8, '#5f3f26');
+      pxRect(ctx, x - 24, y - 6, 40, 3, '#c9a06a');
+      pxRect(ctx, x - 14, y - 4, 22, 5, '#efe0bd');
+      pxRect(ctx, x - 12, y - 3, 18, 1, '#b9a37c');
+    } else if (d.type === 'practiceBoard') {
+      /* 오두막 연습판 — 건반과 줄이 그어진 나무판 */
+      pxRect(ctx, x - 40, y - 16, 80, 14, '#6b4a2d');
+      pxRect(ctx, x - 40, y - 16, 80, 2, '#a97a4a');
+      for (let i = 0; i < 9; i++) pxRect(ctx, x - 38 + i * 9, y - 14, 7, 8, '#efe6d0');
+      for (let i = 0; i < 4; i++) pxRect(ctx, x - 34 + i * 18, y - 14, 4, 5, '#3a2a1c');
+      pxRect(ctx, x - 44, y - 20, 3, 18, '#5b3f26');
+      pxRect(ctx, x + 41, y - 20, 3, 18, '#5b3f26');
+    } else if (d.type === 'sluice') {
+      /* 잠긴 수문 — 나무 기둥 두 개와 물이 넘치는 널빤지 */
+      pxRect(ctx, x - 30, y - 62, 8, 62, '#6b4a2d');
+      pxRect(ctx, x + 22, y - 62, 8, 62, '#6b4a2d');
+      pxRect(ctx, x - 32, y - 66, 64, 7, '#8b6238');
+      pxRect(ctx, x - 24, y - 44, 48, 36, '#8a6a44');
+      for (let i = 0; i < 3; i++) pxRect(ctx, x - 24, y - 38 + i * 10, 48, 2, '#6d5233');
+      pxRect(ctx, x - 4, y - 44, 8, 36, '#5b3f26');
+      const spill = Math.sin(t * 2.2) * 2;
+      ctx.globalAlpha = 0.55;
+      pxRect(ctx, x - 26, y - 6 + spill, 52, 3, '#8fd8ff');
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  },
+
   drawQuestBoard(ctx, board, cam, t, nearby) {
     const img = TileArt.prop('questboard');
     const x = board.x - cam.x;

@@ -124,6 +124,7 @@ const UI = {
     this.questsEl = document.getElementById('questwin');
     this.saveEl = document.getElementById('savewin');
     this.multiEl = document.getElementById('multiwin');
+    this.bondEl = document.getElementById('bondwin');
     this.enhFxEl = document.getElementById('enhfx');
     this.buildStats();
     this.buildCraft();
@@ -134,6 +135,7 @@ const UI = {
     this.buildQuests();
     this.buildSave();
     this.buildMulti();
+    this.buildBonds();
     this.initItemTips();
     document.getElementById('stage').addEventListener('mousedown', (e) => this.game.onClick(e));
     document.getElementById('stage').addEventListener('mousemove', (e) => {
@@ -456,6 +458,7 @@ const UI = {
     if (this.panel === 'dex') this.renderDex();
     if (this.panel === 'quests') this.renderQuests();
     if (this.panel === 'campfire') this.renderCampfire();
+    if (this.panel === 'bonds') this.renderBonds();
     if (this.panel === 'shop' && this.activeNpc) this.renderNpc(this.activeNpc);
     if (this.panel === 'local' && this.activeNpc) this.renderLocal(this.activeNpc);
   },
@@ -468,6 +471,59 @@ const UI = {
     this.refresh();
     this.statsEl.classList.add('show');
     Sound.play('select');
+  },
+
+  /* ---------------- v15 — 인연 (Bond) 창 ---------------- */
+  buildBonds() {
+    if (!this.bondEl) return;
+    this.bondEl.innerHTML = `
+      <div class="win-title bond-title">
+        <span>인연 · 마음을 나눈 사람들</span>
+        <button class="win-close" data-close="1">✕</button>
+      </div>
+      <div class="win-body bond-body">
+        <div class="bond-head">
+          <b id="bond-sum">0곳</b>
+          <span>인연 단계가 오를수록 능력치와 내실 보너스가 함께 오릅니다.</span>
+        </div>
+        <div class="bond-scroll" id="bond-list"></div>
+        <p class="tip">인연은 <b>그 사람의 문제를 끝까지 돕고 · 이야기를 듣고 · 함께 먹고 연주하면</b> 오릅니다.<br>합주 게이지에도 인연 하나가 한 겹씩 더해집니다.</p>
+      </div>`;
+    const btn = this.bondEl.querySelector('[data-close]');
+    if (btn && btn.addEventListener) btn.addEventListener('click', () => this.closePanel());
+  },
+
+  openBonds() {
+    if (this.panel === 'bonds') { this.closePanel(); return; }
+    this.closePanel();
+    this.panel = 'bonds';
+    this.game.paused = true;
+    this.renderBonds();
+    this.bondEl.classList.add('show');
+    Sound.play('select');
+  },
+
+  renderBonds() {
+    const box = document.getElementById('bond-list');
+    if (!box || typeof Story === 'undefined') return;
+    const rows = Story.bondList();
+    const sum = rows.filter(r => r.tier > 0).length;
+    const sumEl = document.getElementById('bond-sum');
+    if (sumEl) sumEl.textContent = `${sum}/9명 · 합주 ${Story.bondGauge()}/45`;
+    box.innerHTML = rows.map(r => {
+      const pips = [1, 2, 3].map(i =>
+        `<i class="bond-pip${r.tier >= i ? ' on' : ''}" style="--bc:${r.color}"></i>`).join('');
+      const nextLine = r.tier >= 3 ? '최고 단계' : `다음 · ${r.next.effect} — ${r.nextCond}`;
+      return `<div class="bond-card${r.open ? '' : ' locked'}${r.tier > 0 ? ' met' : ''}" style="--bc:${r.color}">
+        <div class="bond-face">${r.portrait ? `<img src="assets/${r.portrait}.webp" alt="">` : `<span class="bond-initial">${r.name.slice(0, 1)}</span>`}</div>
+        <div class="bond-main">
+          <div class="bond-name"><b>${r.name}</b><em>${r.role}</em><span>${pips}</span></div>
+          <div class="bond-tier">${r.tier > 0 ? `${r.tier}단계 · ${r.tierName}` : (r.open ? '아직 모름' : '2단계에서 열립니다')}</div>
+          <div class="bond-effect">${r.tier > 0 ? r.effect : ''}</div>
+          <div class="bond-next">${nextLine}</div>
+        </div>
+      </div>`;
+    }).join('');
   },
 
   /* ---------------- 3번 — 내 집 (가구 · 텃밭 · 트로피) ---------------- */
@@ -1381,10 +1437,18 @@ const UI = {
   deliverFoodId() {
     if (typeof Story === 'undefined' || !this.game.player.story) return null;
     const s = this.game.player.story;
-    if (s.ch !== 1 || s.ending || (s.deliver || 0) >= 1) return null;
     const p = this.game.player;
-    /* 1장 첫 요리 배달 = 버섯 스튜 (붕어는 2장 낚시 재료라 1장 목표에서 제외) */
-    return p.foods.mushroom_stew > 0 ? 'mushroom_stew' : null;
+    /* 1장 — 첫 요리 배달 = 버섯 스튜 (붕어는 2장 낚시 재료라 1장 목표에서 제외) */
+    if (s.ch === 1 && !s.ending && (s.deliver || 0) < 1) {
+      return (p.foods.mushroom_stew || 0) > 0 ? 'mushroom_stew' : null;
+    }
+    /* 4장 — 한 박 먼저: 온천 요리를 나누는 목표 */
+    if (s.ch === 4 && !s.ending && (s.deliver || 0) < 1) {
+      const ids = Object.keys(p.foods || {}).filter(id => FOODS[id] && (p.foods[id] || 0) > 0);
+      if (!ids.length) return null;
+      return ids.includes('mushroom_stew') ? 'mushroom_stew' : ids[0];
+    }
+    return null;
   },
 
   deliverFood(npc) {
@@ -1396,7 +1460,7 @@ const UI = {
     Sound.play('story');
     this.game.addSparkle(p.x, p.y - 46, '#ffe9a6', 18);
     this.game.addFloat(p.x, p.y - 86, `${FOODS[id].name} 전달`, '#ffe9a6', 15);
-    this.toast('따뜻한 한 접시를 건넸습니다', '#ffe9a6');
+    this.toast((p.story && p.story.ch === 4) ? '온천수로 데운 한 그릇을 나눴습니다' : '따뜻한 한 접시를 건넸습니다', '#ffe9a6');
     Story.bump('deliver', 1);
     this.refresh();
     this.game.saveGame();
@@ -2048,7 +2112,7 @@ const UI = {
 
     this.npcEl.innerHTML = `
       <div class="win-title ${isShop ? 'shop-title' : 'healer-title'}">
-        <span>${name}</span>
+        <span>${name}${isShop && this.game.player.bondShop > 0 ? ` · 인연 -${Math.round(this.game.player.bondShop * 100)}%` : ''}</span>
         <button class="win-close" data-close="1">✕</button>
       </div>
       <div class="win-body npc-body">
@@ -2123,7 +2187,7 @@ const UI = {
     const prices = { hp: 30, mp: 25, hp_big: 110, secret_scroll: 350, enh_boost: 400 };
     if (!Object.prototype.hasOwnProperty.call(prices, kind)) return false;
     n = Math.max(1, Math.floor(Number(n) || 1));
-    const price = prices[kind];
+    const price = Math.max(1, Math.round(prices[kind] * (1 - (p.bondShop || 0))));
     const total = price * n;
     if (p.meso < total) {
       this.toast('메소가 부족합니다', '#ffb3b3');
@@ -2158,10 +2222,12 @@ const UI = {
       Sound.play('deny');
       return false;
     }
-    p.meso -= it.price;
+    /* 인연 — 덕팔 단계만큼 상점 할인 */
+    const cost = Math.max(1, Math.round(it.price * (1 - (p.bondShop || 0))));
+    p.meso -= cost;
     p.addItem(id, 1);
     Sound.play('buy');
-    this.toast(`${it.name} 구매 완료 (-${fmt(it.price)} 메소) · I 키로 장착`, '#ffe6a3');
+    this.toast(`${it.name} 구매 완료 (-${fmt(cost)} 메소) · I 키로 장착`, '#ffe6a3');
     this.game.saveGame();
     this.refresh();
     return true;
@@ -2409,7 +2475,7 @@ const UI = {
     this.dialogIdx = 0;
     this.dialogRerender = null;
     this.game.paused = false;
-    [this.statsEl, this.npcEl, this.craftEl, this.fireEl, this.jobEl, this.dexEl, this.questsEl, this.saveEl, this.multiEl, this.homeEl].forEach(el => el && el.classList.remove('show'));
+    [this.statsEl, this.npcEl, this.craftEl, this.fireEl, this.jobEl, this.dexEl, this.questsEl, this.saveEl, this.multiEl, this.homeEl, this.bondEl].forEach(el => el && el.classList.remove('show'));
   },
 
   /* ---------------- 토스트 ---------------- */
@@ -3528,7 +3594,17 @@ const UI = {
     ctx.font = `10px ${NUM_FONT}`;
     ctx.fillStyle = 'rgba(255,233,184,0.55)';
     const chapterMark = s.ch === 6 ? (s.ch6Complete ? 'STORY' : `CH 6/6`) : s.ch === 5 && !s.ch5Complete ? 'CH 5/6' : s.ending ? 'STORY' : `CH ${ch.n}/6`;
-    ctx.fillText(chapterMark, x + w - 9, y + 15);
+    const dday = (typeof Story.dday === 'function') ? Story.dday() : 0;
+    if (dday > 0) {
+      /* v15 — 매각 D-day (제1~4장에서만 흐른다) */
+      ctx.fillStyle = '#ffb45a';
+      ctx.font = `bold 10px ${NUM_FONT}`;
+      ctx.fillText(`D-${dday}`, x + w - 9, y + 15);
+      ctx.fillStyle = 'rgba(255,233,184,0.5)';
+      ctx.fillText(chapterMark, x + w - 42, y + 15);
+    } else {
+      ctx.fillText(chapterMark, x + w - 9, y + 15);
+    }
 
     let gy = y + 34;
     ctx.textAlign = 'left';

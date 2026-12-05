@@ -538,3 +538,36 @@
 @media (max-width: 780px) {
   .growth-head, .growth-row, .growth-total { grid-template-columns: 1fr 2.8em 3.2em; }
 }
+
+/* ============================================================
+   v15 — 인연(Bond) 창
+   ============================================================ */
+#bondwin { width: 34em; }
+.win-title.bond-title { background: linear-gradient(180deg, #7a5a8e, #3f2a52); }
+.bond-body { display: flex; flex-direction: column; gap: 0.5em; }
+.bond-head { display: flex; align-items: baseline; gap: 0.6em; font-size: 0.82em; color: #6a5230; }
+.bond-head b { color: #8b3a1e; font-size: 1.15em; }
+.bond-scroll { max-height: 30em; overflow-y: auto; display: flex; flex-direction: column; gap: 0.4em;
+  scrollbar-color: #bb9861 #ead9b8; scrollbar-width: thin; padding-right: 0.2em; }
+.bond-card {
+  display: grid; grid-template-columns: 3.2em 1fr; gap: 0.55em; align-items: center;
+  padding: 0.45em 0.55em; border: 0.1em solid #cdb489; border-radius: 0.45em;
+  background: linear-gradient(180deg, #fff8e6, #f3e4c6);
+  border-left: 0.32em solid var(--bc, #c9a86a);
+}
+.bond-card.met { background: linear-gradient(180deg, #fffaf0, #f6ead2); }
+.bond-card.locked { opacity: 0.55; filter: grayscale(0.35); }
+.bond-face { width: 3em; height: 3em; border-radius: 50%; overflow: hidden; background: #e8d7b6;
+  display: flex; align-items: center; justify-content: center; font-size: 1.4em;
+  border: 0.12em solid var(--bc, #c9a86a); }
+.bond-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.bond-name { display: flex; align-items: baseline; gap: 0.35em; }
+.bond-name b { font-size: 0.98em; color: #3e2a12; }
+.bond-name em { font-style: normal; font-size: 0.74em; color: #8a6d45; }
+.bond-name span { margin-left: auto; display: flex; gap: 0.18em; }
+.bond-pip { width: 0.55em; height: 0.55em; border-radius: 50%; background: #d8c7a6; display: inline-block; }
+.bond-pip.on { background: var(--bc, #c9a86a); box-shadow: 0 0 0 0.1em rgba(0,0,0,0.06); }
+.bond-tier { font-size: 0.76em; color: #6f4a86; font-weight: 800; margin-top: 0.06em; }
+.bond-effect { font-size: 0.8em; color: #2f7a45; font-weight: 700; }
+.bond-next { font-size: 0.72em; color: #96784c; }
+@media (max-width: 780px) { #bondwin { width: 92%; } }
