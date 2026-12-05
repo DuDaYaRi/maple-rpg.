@@ -1513,7 +1513,7 @@ const MAPS = {
       { type: 'buoy', x: 220, y: 452 }, { type: 'anchor', x: 1130, y: 452 },
       { type: 'driftwood', x: 1600, y: 452 }, { type: 'lighthouse', x: 2390, y: 452 },
       { type: 'sign', x: 170, y: 452, text: '← 고원' }, { type: 'sign', x: 2320, y: 452, text: '해적선 →' },
-      { type: 'sign', x: 1560, y: 452, text: '등대지기 노을' }
+      { type: 'sign', x: 1510, y: 452, text: '등대지기 노을' }
     ],
     start: { x: 130, y: 452 },
     hint: 'Lv.7+ 권장 · 등대지기 노을은 해안 가운데, F로 대화 · 오른쪽은 난파선'
@@ -1605,7 +1605,7 @@ const MAPS = {
     ],
     deco: [
       { type: 'sign', x: 170, y: 452, text: '← 고원' },
-      { type: 'sign', x: 1660, y: 452, text: '하늘 우편배달부 하람' },
+      { type: 'sign', x: 1600, y: 452, text: '하늘 우편배달부 하람' },
       { type: 'sign', x: 2700, y: 452, text: '시계탑 →' },
       { type: 'lamp', x: 980, y: 452 },
       { type: 'lamp', x: 1960, y: 452 }
@@ -1669,7 +1669,7 @@ const MAPS = {
     ],
     deco: [
       { type: 'sign', x: 150, y: 452, text: '← 구름 길' },
-      { type: 'sign', x: 1090, y: 356, text: '태엽장이 도담' },
+      { type: 'sign', x: 1020, y: 356, text: '태엽장이 도담' },
       { type: 'sign', x: 1660, y: 268, text: '↑ 성소 제단' },
       { type: 'lamp', x: 700, y: 452 },
       { type: 'lamp', x: 1200, y: 356 }
