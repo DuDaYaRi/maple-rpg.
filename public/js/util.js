@@ -30,7 +30,7 @@ const SAVE_KEY = 'maple-rpg-save-v1';
 const SAVE_CODE_PREFIX = 'MAPLE1';
 
 const Save = {
-  VERSION: 13,
+  VERSION: 14,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -151,6 +151,19 @@ const Save = {
     out.region = typeof normalizeRegion === 'function'
       ? normalizeRegion(out.region)
       : (out.region && typeof out.region === 'object' && !Array.isArray(out.region) ? out.region : { seen: {}, talk: {} });
+    /* v14: 자유 스탯(AP) 폐지 — 찍어 둔 힘·민첩·HP·AP는 '이전 수련 기록'으로만 환산하고 삭제 */
+    if (typeof normalizeLegacy === 'function') {
+      const legacySrc = (out.legacy && Number(out.legacy.points) > 0)
+        ? out.legacy
+        : (typeof legacyFromSave === 'function' ? legacyFromSave(out) : null);
+      out.legacy = normalizeLegacy(legacySrc);
+    } else if (!out.legacy || typeof out.legacy !== 'object') {
+      out.legacy = { points: 0, atk: 0, hp: 0 };
+    }
+    delete out.str;
+    delete out.dex;
+    delete out.ap;
+    delete out.hpBonus;
     return out;
   },
 

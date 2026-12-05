@@ -166,20 +166,16 @@ const UI = {
           <div class="row"><span>EXP</span><b id="st-exp">0 / 45</b></div>
           <div class="row"><span>공격력</span><b id="st-atk">18</b></div>
           <div class="row"><span>치명타</span><b id="st-crit">12%</b></div>
-          <div class="row"><span>특수 옵션</span><b id="st-opt">없음</b></div>
-          <div class="row equip-row"><span>장비 보너스</span><b id="st-eq">없음</b></div>
-          <div class="row"><span>세트 효과</span><b id="st-set">없음</b></div>
-          <div class="row"><span>직업 보너스</span><b id="st-jobbonus">-</b></div>
-          <div class="row"><span>칭호</span><b id="st-title">-</b></div>
-          <div class="row"><span>도감 보너스</span><b id="st-dexbonus">-</b></div>
           <div class="divider"></div>
-          <div class="row ap-row"><span>남은 AP</span><b id="st-ap" class="ap">0</b></div>
-          <div class="alloc">
-            <div class="alloc-row"><span>STR</span><b id="st-str">4</b><button data-alloc="str">+</button></div>
-            <div class="alloc-row"><span>DEX</span><b id="st-dex">4</b><button data-alloc="dex">+</button></div>
-            <div class="alloc-row"><span>MAX HP</span><b id="st-hpb">0</b><button data-alloc="hp">+</button></div>
-          </div>
-          <p class="tip">AP는 레벨업마다 5씩 얻습니다.</p>
+          <div class="growth-title">내실 기여도 <i>장비 · 도감 · 모닥불로 성장</i></div>
+          <div class="growth-head"><span>내실</span><span>공격력</span><span>최대HP</span></div>
+          <div class="growth-rows" id="st-growth"></div>
+          <div class="growth-total"><span>합계</span><b id="st-growth-atk">0</b><b id="st-growth-hp">0</b></div>
+          <div class="divider"></div>
+          <div class="row"><span>특수 옵션</span><b id="st-opt">없음</b></div>
+          <div class="row"><span>세트 효과</span><b id="st-set">없음</b></div>
+          <div class="row"><span>칭호</span><b id="st-title">-</b></div>
+          <p class="tip">AP 대신 <b>장비 강화(+1~+7) · 장신구 · 도감 · 보스 트로피 · 모닥불 · 요리</b>로 강해집니다.<br>레벨업은 기본 성장만 조금 줍니다.</p>
           <button class="job-open-btn" id="st-jobopen">전직 / 직업 변경 (J)</button>
           <button class="job-open-btn save-open-btn" id="st-saveopen">세이브 내보내기 / 불러오기</button>
         </div>
@@ -201,9 +197,6 @@ const UI = {
         </div>
       </div>`;
     this.statsEl.querySelector('[data-close]').addEventListener('click', () => this.closePanel());
-    this.statsEl.querySelectorAll('[data-alloc]').forEach(btn => {
-      btn.addEventListener('click', () => this.alloc(btn.dataset.alloc));
-    });
     this.statsEl.querySelectorAll('[data-eqslot]').forEach(el => {
       el.addEventListener('click', () => this.unequip(el.dataset.eqslot));
     });
@@ -216,16 +209,22 @@ const UI = {
     this.renderEnh();
   },
 
-  alloc(type) {
-    const p = this.game.player;
-    if (p.ap <= 0) { this.toast('AP가 부족합니다', '#ffb3b3'); Sound.play('deny'); return; }
-    p.ap--;
-    if (type === 'str') p.str++;
-    else if (type === 'dex') p.dex++;
-    else if (type === 'hp') { p.hpBonus++; p.hp += 12; }
-    Sound.play('select');
-    this.refresh();
-    this.game.saveGame();
+  /** 스탯 창의 내실 기여도 표 — 합계가 총 공격력·최대HP 와 맞는다 */
+  renderGrowth() {
+    const box = document.getElementById('st-growth');
+    if (!box) return;
+    const p = this.game && this.game.player;
+    if (!p || typeof p.statBreakdown !== 'function') return;
+    const bd = p.statBreakdown();
+    const num = (n) => (n > 0 ? `+${n}` : n < 0 ? `${n}` : '—');
+    const cls = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : 'zero');
+    box.innerHTML = bd.rows.map(r => `
+      <div class="growth-row" data-tip="growth:${r.key}"><span class="g-label">${r.label}<em>${r.hint}</em></span>` +
+      `<b class="g-atk ${cls(r.atk)}">${num(r.atk)}</b><b class="g-hp ${cls(r.hp)}">${num(r.hp)}</b></div>`).join('');
+    const a = document.getElementById('st-growth-atk');
+    const h = document.getElementById('st-growth-hp');
+    if (a) a.textContent = bd.atk;
+    if (h) h.textContent = bd.hp;
   },
 
   itemStatText(it) {
@@ -432,10 +431,6 @@ const UI = {
     set('st-mp', `${Math.round(p.mp)} / ${p.maxMp}`);
     set('st-exp', `${p.exp} / ${p.expNeed}`);
     set('st-atk', Math.round(p.atk));
-    const bonus = [];
-    if (p.equipAtk) bonus.push(`공격력 +${p.equipAtk}`);
-    if (p.equipHp) bonus.push(`HP +${p.equipHp}`);
-    set('st-eq', bonus.length ? bonus.join(' · ') : '없음');
     set('st-job', `${p.jobName} · 유준`);
     set('st-crit', `${Math.round(p.critChance * 100)}%  ·  피해 ${Math.round(p.critDmgMult * 100)}%`);
     const opts = p.optTotal;
@@ -448,21 +443,11 @@ const UI = {
     if (opts.killHp) optParts.push(`처치HP ${opts.killHp}`);
     if (opts.killMp) optParts.push(`처치MP ${opts.killMp}`);
     set('st-opt', optParts.length ? optParts.join(' · ') : '없음');
-    const j2 = p.job2Data;
-    const j3 = p.job3Data;
-    set('st-jobbonus', p.jobData
-      ? `${p.jobData.bonusText}${j2 ? `  /  ${j2.passiveText}` : ''}${j3 ? `  /  ${j3.passiveText}` : ''}`
-      : `Lv.${JOB_LEVEL}부터 전직 가능`);
     const setParts = p.setActive.map(b => b.text);
     const setEl = document.getElementById('st-set');
     if (setEl) setEl.textContent = setParts.length ? setParts.join('  /  ') : '없음';
     set('st-title', (p.story && p.story.title) ? p.story.title : '-');
-    const dexB = p.dexBonusTotal();
-    set('st-dexbonus', dexB ? `${dexB} (${p.dexTotal()}종)` : '없음');
-    set('st-ap', p.ap);
-    set('st-str', p.str);
-    set('st-dex', p.dex);
-    set('st-hpb', p.hpBonus);
+    this.renderGrowth();
     set('inv-meso', fmt(p.meso));
     this.renderInv();
     this.renderEquip();
@@ -1209,6 +1194,9 @@ const UI = {
     const townNext = Town.next(p);
     const townHtml = `<section class="town-upgrade">
       <div class="town-upgrade-head"><small>마을 가꾸기</small><b>단계 ${townLv} · ${townStage.name}</b></div>
+      <p class="town-now">지금: ${townStage.bonus && townStage.bonus.atk
+        ? `영구 공격력 +${townStage.bonus.atk} · 최대HP +${townStage.bonus.hp}`
+        : '영구 보너스 없음'}</p>
       ${townNext
         ? `<p>다음: ${townNext.name} · ${fmt(townNext.cost)} 메소<br><span>${townNext.benefit}</span></p>
            <button data-town-upgrade="1"${Town.canUpgrade(p) ? '' : ' disabled'}>업그레이드</button>`
@@ -1325,7 +1313,8 @@ const UI = {
       }
       Sound.play('buy');
       this.game.addSparkle(p.x, p.y - 60, '#ffd978', 18);
-      this.toast(`${TOWN_UPGRADES[next.lv].name}으로 꾸몄습니다 (-${fmt(next.cost)} 메소)`, '#ffe9a6');
+      const upBonus = TOWN_UPGRADES[next.lv].bonus || { atk: 0, hp: 0 };
+      this.toast(`${TOWN_UPGRADES[next.lv].name} · 영구 공격력 +${upBonus.atk} · 최대HP +${upBonus.hp}`, '#ffe9a6');
       this.game.saveGame();
       this.refresh();
       this.renderCampfire();
@@ -1545,7 +1534,66 @@ const UI = {
     if (kind === 'potion') return this.potionTipHtml(id);
     if (kind === 'seed') return this.seedTipHtml(id);
     if (kind === 'petcos') return this.petCosTipHtml(id);
+    if (kind === 'growth') return this.growthTipHtml(id);
     return '';
+  },
+
+  /** 내실 기여도 행 — 그 수치가 어디서 왔는지 풀어서 보여준다 */
+  growthTipHtml(key) {
+    const p = this.game && this.game.player;
+    if (!p || typeof p.statBreakdown !== 'function') return '';
+    const row = p.statBreakdown().rows.find(r => r.key === key);
+    if (!row) return '';
+    const lines = [];
+    const num = (n) => (n > 0 ? `+${n}` : `${n}`);
+    if (key === 'equip') {
+      for (const slot of EQUIP_SLOTS) {
+        const id = p.equip[slot];
+        if (!id || !ITEMS[id]) continue;
+        const b = p.enhBonusOf(id);
+        const lv = p.enhLevel(id);
+        lines.push(`${lv ? `+${lv} ` : ''}${ITEMS[id].name} — 공격력 ${ITEMS[id].atk + b.atk} · HP ${ITEMS[id].hp + b.hp}`);
+      }
+      if (!lines.length) lines.push('장착한 장비가 없습니다.');
+      lines.push('무기 강화는 단계당 공격력 +3 · HP +3');
+    } else if (key === 'dex') {
+      for (const r of (typeof DEX_REWARDS !== 'undefined' ? DEX_REWARDS : [])) {
+        if (p.dexCount(r.cat) < r.need) continue;
+        lines.push(`${r.name} — ${r.desc}`);
+      }
+      if (!lines.length) lines.push('도감을 채우면 공격력·HP 보너스가 열립니다.');
+      lines.push(`수집 ${p.dexTotal()}종`);
+    } else if (key === 'trophy') {
+      const list = (typeof Trophy !== 'undefined') ? Trophy.list(p) : [];
+      for (const t of list) if (t.unlocked) lines.push(`${t.name} — ${t.bonusText}`);
+      if (!lines.length) lines.push('보스를 잡아 트로피를 집에 전시하면 영구 보너스가 붙습니다.');
+    } else if (key === 'town') {
+      const up = TOWN_UPGRADES[p.townLv] || TOWN_UPGRADES[1];
+      const next = (typeof Town !== 'undefined') ? Town.next(p) : null;
+      lines.push(`${up.name} — ${up.benefit}`);
+      if (next) lines.push(`다음 단계: ${next.name} · ${fmt(next.cost)} 메소`);
+    } else if (key === 'buff') {
+      for (const b of (p.buffs || [])) {
+        lines.push(`${b.name || '버프'} — ${b.kind === 'maxhp' ? `최대HP +${b.value}` : `공격력 +${b.value}`} · ${Math.round(b.time)}초 남음`);
+      }
+      if (!lines.length) lines.push('요리를 먹거나 모닥불에서 쉬면 잠시 강해집니다.');
+    } else if (key === 'job') {
+      const j = p.jobData;
+      if (j) lines.push(`${j.name} — ${j.bonusText}`);
+      const j2 = p.job2Data, j3 = p.job3Data;
+      if (j2) lines.push(`${j2.name} — ${j2.passiveText}`);
+      if (j3) lines.push(`${j3.name} — ${j3.passiveText}`);
+      if (!lines.length) lines.push(`Lv.${JOB_LEVEL}부터 전직할 수 있습니다.`);
+    } else if (key === 'legacy') {
+      lines.push(p.legacy && p.legacy.points
+        ? `예전 세이브의 스탯 투자 ${p.legacy.points}점을 환산했습니다.`
+        : '이전 세이브의 스탯 투자 기록이 없습니다.');
+    } else {
+      lines.push(`레벨 ${p.level} 기본 성장 — Lv.1당 공격력 +0.55 · HP +14`);
+    }
+    const body = lines.map(l => `<div class="tip-line">${l}</div>`).join('');
+    return this.tipHead(row.label, '내실', '#8fd8ff') +
+      this.tipRow('공격력', num(row.atk)) + this.tipRow('최대HP', num(row.hp)) + body;
   },
 
   tipHead(name, grade, color) {
@@ -2577,18 +2625,20 @@ const UI = {
     ctx.fillStyle = 'rgba(255,240,214,0.9)';
     ctx.font = `bold 10px ${FONT}`;
     ctx.fillText(`공격력 ${Math.round(p.atk)} · 치명 ${Math.round(p.critChance * 100)}%`, 670, y0 + 42);
-    if (p.ap > 0) {
+    /* v14 — AP 대신 내실 성장 안내 (모닥불 업그레이드가 가능하면 먼저 알려 준다) */
+    const nextTown = (typeof Town !== 'undefined') ? Town.next(p) : null;
+    if (nextTown && Number(p.meso) >= nextTown.cost) {
       const pulse = 0.65 + 0.35 * Math.sin(g.time * 6);
       ctx.globalAlpha = pulse;
       ctx.fillStyle = '#ffd84a';
       ctx.font = `bold 10px ${FONT}`;
-      ctx.fillText(`AP ${p.ap} · I 스탯`, 670, y0 + 56);
+      ctx.fillText(`모닥불 업그레이드 가능 · ↑ 모닥불`, 670, y0 + 56);
       ctx.globalAlpha = 1;
     } else {
       ctx.fillStyle = 'rgba(255,240,214,0.45)';
       ctx.font = `10px ${FONT}`;
       const stageName = p.job3Data ? p.job3Data.name : (p.job2Data ? p.job2Data.name : '');
-      ctx.fillText(stageName ? `${stageName} · J 전직` : 'I 스탯 · J 전직', 670, y0 + 56);
+      ctx.fillText(stageName ? `${stageName} · I 내실 스탯` : 'I 내실 스탯 · J 전직', 670, y0 + 56);
     }
     ctx.restore();
 
