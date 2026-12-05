@@ -6219,36 +6219,48 @@ const Art = {
       ctx.fill();
     }
 
-    // 뿌리
+    // 뿌리 (외곽선)
+    pxRect(ctx, sx - 48, baseY - 14, 96, 14, '#3a2412');
     pxRect(ctx, sx - 46, baseY - 12, 92, 12, '#5b3b1e');
+    pxRect(ctx, sx - 32, baseY - 19, 64, 9, '#3a2412');
     pxRect(ctx, sx - 30, baseY - 18, 60, 8, '#6d4823');
-    // 몸통
+    // 몸통 (외곽선 + 좌우 셀 셰이딩)
+    pxRect(ctx, sx - 20, baseY - 96, 40, 86, '#3a2412');
     pxRect(ctx, sx - 16, baseY - 92, 32, 80, '#6b4423');
     pxRect(ctx, sx - 16, baseY - 92, 12, 80, '#855730');
+    pxRect(ctx, sx - 15, baseY - 92, 3, 78, '#a06a3c');
     pxRect(ctx, sx + 6, baseY - 92, 10, 80, '#553318');
     for (let i = 0; i < 7; i++) {
       const yy = baseY - 18 - i * 11;
       pxRect(ctx, sx - 13, yy, 26, 2, 'rgba(40,24,10,0.4)');
     }
-    // 가지
+    // 가지 (굵은 외곽선 위에)
+    pxStroke(ctx, sx - 8, baseY - 88, sx - 58, baseY - 128, 12, '#3a2412');
+    pxStroke(ctx, sx + 8, baseY - 90, sx + 56, baseY - 132, 11, '#3a2412');
+    pxStroke(ctx, sx, baseY - 92, sx - 6, baseY - 140, 9, '#3a2412');
     pxStroke(ctx, sx - 8, baseY - 88, sx - 58, baseY - 128, 8, '#6b4423');
     pxStroke(ctx, sx + 8, baseY - 90, sx + 56, baseY - 132, 7, '#6b4423');
     pxStroke(ctx, sx, baseY - 92, sx - 6, baseY - 140, 6, '#7a4e28');
 
-    // 잎 덩어리
+    // 잎 덩어리 — 굵은 외곽선(전체 합집합) + 셀 셰이딩
     const clusters = [
       [-64, -134, 42], [-26, -156, 48], [18, -158, 50], [58, -136, 40],
       [-42, -108, 34], [34, -110, 36], [0, -128, 44]
     ];
     const sway = Math.sin(t * 1.1) * 2;
-    for (let i = 0; i < clusters.length; i++) {
-      const [ox, oy, r] = clusters[i];
-      const cx = sx + ox + sway * ((i % 3) - 1) * 0.5;
-      const cy = baseY + oy + Math.sin(t * 1.4 + i) * 1.6;
+    const leafOutline = b2 ? '#5a1f16' : '#4a2a18';
+    const centres = clusters.map((c, i) => {
+      const [ox, oy, r] = c;
+      return [sx + ox + sway * ((i % 3) - 1) * 0.5,
+        baseY + oy + Math.sin(t * 1.4 + i) * 1.6, r];
+    });
+    for (const [cx, cy, r] of centres) pixelCircle(ctx, cx, cy, r + 2, leafOutline, 3);
+    for (let i = 0; i < centres.length; i++) {
+      const [cx, cy, r] = centres[i];
       const cols = b2
-        ? ['#c8402c', '#e2663a', '#f0925a', '#ffc46a']
-        : ['#8f4a3a', '#a8583f', '#c0704a', '#9a6a4a'];
-      pixelCircle(ctx, cx, cy, r, cols[1], 3);
+        ? ['#b8321f', '#dc5a2e', '#ef8b4f', '#ffc463']
+        : ['#7f3a2c', '#9c4c36', '#b96844', '#c98a5e'];
+      pixelCircle(ctx, cx, cy, r + 1, cols[1], 3);
       pixelCircle(ctx, cx - r * 0.2, cy - r * 0.18, r * 0.72, cols[2], 3);
       pixelCircle(ctx, cx - r * 0.32, cy - r * 0.34, r * 0.42, cols[3], 3);
       ctx.globalAlpha = b2 ? 0.85 : 0.4;
