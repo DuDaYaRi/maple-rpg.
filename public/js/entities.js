@@ -1421,15 +1421,14 @@ const MAPS = {
       { type: 'crystal_golem', x: 2240, y: 452 }
     ],
     deco: [
-      { type: 'sign', x: 180, y: 452, text: '← 언덕' },
-      { type: 'sign', x: 290, y: 452, text: '별지기 소하' },
+      { type: 'sign', x: 110, y: 452, text: '← 언덕' },
       { type: 'sign', x: 1600, y: 254, text: '↑ 별의 제단' },
       { type: 'sign', x: 2020, y: 452, text: '구름 길 →' },
       { type: 'lamp', x: 900, y: 452 },
       { type: 'lamp', x: 1700, y: 452 }
     ],
     start: { x: 160, y: 452 },
-    hint: '별빛 정령은 별을 쏘고, 골렘은 단단합니다 · 별지기 소하는 시작 지점 근처, F로 대화'
+    hint: '별빛 정령은 별을 쏘고, 골렘은 단단합니다 · 별지기 소하는 입구 근처, F로 대화'
   },
   star_boss: {
     id: 'star_boss',
@@ -1496,7 +1495,7 @@ const MAPS = {
       { x: 2490, y: 388, w: 72, h: 64, to: 'shipwreck', tx: 120, ty: 452, label: '난파된 해적선', danger: true }
     ],
     npcs: [
-      { id: 'noeul', name: '등대지기 노을', x: 1950, y: 452, type: 'lighthouse' }
+      { id: 'noeul', name: '등대지기 노을', x: 1630, y: 452, type: 'lighthouse' }
     ],
     fishing: { x: 2070, y: 452, w: 350, waterX: 1980, waterW: 440, bobberY: 420, dockY: 452 },
     gathers: [
@@ -1514,10 +1513,10 @@ const MAPS = {
       { type: 'buoy', x: 220, y: 452 }, { type: 'anchor', x: 1130, y: 452 },
       { type: 'driftwood', x: 1600, y: 452 }, { type: 'lighthouse', x: 2390, y: 452 },
       { type: 'sign', x: 170, y: 452, text: '← 고원' }, { type: 'sign', x: 2320, y: 452, text: '해적선 →' },
-      { type: 'sign', x: 1880, y: 452, text: '등대지기 노을' }
+      { type: 'sign', x: 1560, y: 452, text: '등대지기 노을' }
     ],
     start: { x: 130, y: 452 },
-    hint: 'Lv.7+ 권장 · 등대지기 노을은 오른쪽 등대 앞, F로 대화 · 오른쪽은 난파선'
+    hint: 'Lv.7+ 권장 · 등대지기 노을은 해안 가운데, F로 대화 · 오른쪽은 난파선'
   },
   shipwreck: {
     id: 'shipwreck',
@@ -1590,7 +1589,7 @@ const MAPS = {
       { x: 2790, y: 388, w: 72, h: 64, to: 'clocktower', tx: 140, ty: 452, label: '잊혀진 시계탑', danger: true }
     ],
     npcs: [
-      { id: 'haram', name: '하늘 우편배달부 하람', x: 420, y: 452, type: 'postman' }
+      { id: 'haram', name: '하늘 우편배달부 하람', x: 1720, y: 452, type: 'postman' }
     ],
     gathers: [],
     spawns: [
@@ -1606,13 +1605,13 @@ const MAPS = {
     ],
     deco: [
       { type: 'sign', x: 170, y: 452, text: '← 고원' },
-      { type: 'sign', x: 330, y: 452, text: '하늘 우편배달부 하람' },
+      { type: 'sign', x: 1660, y: 452, text: '하늘 우편배달부 하람' },
       { type: 'sign', x: 2700, y: 452, text: '시계탑 →' },
       { type: 'lamp', x: 980, y: 452 },
       { type: 'lamp', x: 1960, y: 452 }
     ],
     start: { x: 150, y: 452 },
-    hint: 'Lv.20+ 권장 · 하늘 우편배달부 하람은 입구 근처 · 오른쪽 시계탑으로'
+    hint: 'Lv.20+ 권장 · 하늘 우편배달부 하람은 길 중턱, F로 대화 · 오른쪽 시계탑으로'
   },
   clocktower: {
     id: 'clocktower',
@@ -1655,7 +1654,7 @@ const MAPS = {
       { x: 1760, y: 118, w: 72, h: 64, to: 'sanctum', tx: 130, ty: 452, label: '성소 제단', danger: true }
     ],
     npcs: [
-      { id: 'dodam', name: '태엽장이 도담', x: 660, y: 452, type: 'clockwright' }
+      { id: 'dodam', name: '태엽장이 도담', x: 1150, y: 356, type: 'clockwright' }
     ],
     gathers: [],
     spawns: [
@@ -1670,13 +1669,13 @@ const MAPS = {
     ],
     deco: [
       { type: 'sign', x: 150, y: 452, text: '← 구름 길' },
-      { type: 'sign', x: 600, y: 452, text: '태엽장이 도담' },
+      { type: 'sign', x: 1090, y: 356, text: '태엽장이 도담' },
       { type: 'sign', x: 1660, y: 268, text: '↑ 성소 제단' },
       { type: 'lamp', x: 700, y: 452 },
       { type: 'lamp', x: 1200, y: 356 }
     ],
     start: { x: 140, y: 452 },
-    hint: 'Lv.28+ 권장 · 태엽장이 도담은 1층 가운데, F로 대화 · 꼭대기 오른쪽 = 성소 제단'
+    hint: 'Lv.28+ 권장 · 태엽장이 도담은 2층 오른쪽, F로 대화 · 꼭대기 오른쪽 = 성소 제단'
   },
   sanctum: {
     id: 'sanctum',
