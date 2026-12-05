@@ -2867,28 +2867,6 @@ const Game = {
       if (['saleBox', 'shoeRack', 'practiceBoard', 'sluice'].includes(d.type)) Art.storyProp(ctx, d, cam, this.time);
     }
 
-    /* v15 — 가까운 이야기 지점의 안내 (문짝·신발장·연습판·수문) */
-    const sp = this.nearStoryPoint();
-    if (sp && !this.cutin) {
-      const sx = sp.x - cam.x;
-      const label = sp.id === 'door'
-        ? (this.player.story && this.player.story.hinge ? 'F 매각 사진' : 'F 경첩 살펴보기')
-        : sp.id === 'sluice'
-          ? (this.player.story && this.player.story.sluice ? '수문 열림' : 'F 수문 열기')
-          : 'F ' + sp.label;
-      ctx.save();
-      ctx.font = `bold 11px ${FONT}`;
-      ctx.textAlign = 'center';
-      const w = ctx.measureText(label).width + 18;
-      ctx.fillStyle = 'rgba(255,245,214,0.95)';
-      ctx.fillRect(sx - w / 2, sp.y - 108, w, 21);
-      ctx.fillStyle = '#c69a57';
-      ctx.fillRect(sx - w / 2, sp.y - 108, w, 2);
-      ctx.fillStyle = '#55402b';
-      ctx.fillText(label, sx, sp.y - 93);
-      ctx.restore();
-    }
-
     if (map.id === 'town') Art.townDecor(ctx, map, cam, this.time, this.player.town.lv);
 
     // 채집 포인트
@@ -3026,6 +3004,28 @@ const Game = {
       chg.addColorStop(1, 'rgba(120,60,10,0.30)');
       ctx.fillStyle = chg;
       ctx.fillRect(0, 0, GAME_W, GAME_H);
+      ctx.restore();
+    }
+
+    /* v15 — 가까운 이야기 지점의 안내 (문짝·신발장·연습판·수문) */
+    const sp = this.nearStoryPoint();
+    if (sp && !this.cutin) {
+      const sx = sp.x - cam.x;
+      const label = sp.id === 'door'
+        ? (this.player.story && this.player.story.hinge ? 'F 매각 사진' : 'F 경첩 살펴보기')
+        : sp.id === 'sluice'
+          ? (this.player.story && this.player.story.sluice ? '수문 열림' : 'F 수문 열기')
+          : 'F ' + sp.label;
+      ctx.save();
+      ctx.font = `bold 11px ${FONT}`;
+      ctx.textAlign = 'center';
+      const w = ctx.measureText(label).width + 18;
+      ctx.fillStyle = 'rgba(255,245,214,0.95)';
+      ctx.fillRect(sx - w / 2, sp.y - 108, w, 21);
+      ctx.fillStyle = '#c69a57';
+      ctx.fillRect(sx - w / 2, sp.y - 108, w, 2);
+      ctx.fillStyle = '#55402b';
+      ctx.fillText(label, sx, sp.y - 93);
       ctx.restore();
     }
 
