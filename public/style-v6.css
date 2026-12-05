@@ -498,6 +498,7 @@
    v38 — 내실 기여도 (스탯 창)
      AP 분배 대신, 어떤 내실이 공격력·최대HP에 얼마나 보태는지 표로 보여준다
    ============================================================ */
+.stat-left { max-height: 74vh; overflow-y: auto; padding-right: 0.6em; }
 .growth-title {
   display: flex; justify-content: space-between; align-items: baseline;
   margin: 0.1em 0 0.34em; font-weight: 800; color: #7a4a12; font-size: 0.86em;
