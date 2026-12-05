@@ -515,8 +515,8 @@
 .growth-head span:nth-child(3) { text-align: right; }
 .growth-rows { display: grid; }
 .growth-row {
-  padding: 0.16em 0.12em; border-bottom: 0.06em dotted #e3d2ac;
-  font-size: 0.77em; border-radius: 0.15em;
+  padding: 0.13em 0.12em; border-bottom: 0.06em dotted #e3d2ac;
+  font-size: 0.76em; border-radius: 0.15em;
 }
 .growth-row:hover { background: #f7e9c9; }
 .growth-row .g-label { display: flex; flex-direction: column; line-height: 1.16; color: #5c4526; }
@@ -526,8 +526,10 @@
 .growth-row .down { color: #b34a12; }
 .growth-row .zero { color: #b9a98d; font-weight: 600; }
 .growth-total {
-  margin-top: 0.1em; padding: 0.3em 0.12em 0.24em;
+  position: sticky; bottom: 0; z-index: 1;
+  margin-top: 0.1em; padding: 0.32em 0.12em 0.26em;
   border-top: 0.1em solid #c6ab7c;
+  background: linear-gradient(180deg, rgba(248,238,215,0.92), #f7ecd2);
   font-size: 0.84em; font-weight: 800; color: #3f2a10;
 }
 .growth-total b { text-align: right; color: #7a4a12; font-variant-numeric: tabular-nums; }
