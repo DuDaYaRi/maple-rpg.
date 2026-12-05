@@ -1444,6 +1444,11 @@ const UI = {
     this.dialogPages = null;
     this.dialogRerender = null;
     Sound.play('select');
+    /* 현지 NPC 창은 대화가 끝나도 열어 둔다 — 의뢰 카드와 '이야기 다시 듣기'가 남는다 */
+    if (this.panel === 'local' && this.activeNpc) {
+      this.renderLocal(this.activeNpc);
+      return true;
+    }
     this.closePanel();
     return true;
   },

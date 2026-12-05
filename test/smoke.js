@@ -4294,7 +4294,10 @@ for (const r of regionNpcs) {
   const list = MAPS[r.map].npcs;
   const npc = list.find(n => n.type === r.type);
   if (!npc || npc.name !== r.name || list.length !== 1) npcMapsOk = false;
-  if (Math.abs(npc.y - MAPS[r.map].groundY) > 1) npcMapsOk = false;
+  /* 같은 맵의 지면이나 발판 위에 서 있어야 한다 */
+  const onFloor = Math.abs(npc.y - MAPS[r.map].groundY) < 1 ||
+    MAPS[r.map].platforms.some(pl => Math.abs(pl.y - npc.y) < 1 && npc.x > pl.x && npc.x < pl.x + pl.w);
+  if (!onFloor) npcMapsOk = false;
 }
 ok(npcMapsOk, '확장 맵 4곳(고원·해안·구름 길·시계탑)에 현지 NPC 1명씩 배치');
 ok(regionNpcs.every(r => !!NPC_SHEET_CONFIG[r.type]), '현지 NPC 4인 라테일풍 스프라이트 시트 등록');
@@ -4332,11 +4335,14 @@ const localFirstPage = sandbox.UI.dialogPage().text;
 sandbox.UI.dialogNext();
 ok(sandbox.UI.dialogIdx === 1 || !sandbox.UI.dialogOpen(), 'Space/클릭으로 다음 페이지로 넘어간다', localFirstPage);
 
-/* 대화를 끝까지 넘기면 의뢰 카드가 남는다 */
+/* 대화를 끝까지 넘기면 창은 열린 채 의뢰 카드 · 다시 듣기 버튼이 남는다 */
 while (sandbox.UI.dialogOpen()) sandbox.UI.dialogNext();
 sandbox.UI.renderLocal(sandbox.UI.activeNpc);
 const localNpcHtml = sandbox.UI.npcEl.innerHTML;
+ok(sandbox.UI.panel === 'local' && sandbox.UI.activeNpc && sandbox.UI.activeNpc.type === 'starwatcher',
+  '마지막 페이지에서도 현지 NPC 창이 닫히지 않는다');
 ok(localNpcHtml.includes('고원에 내린 별빛') && localNpcHtml.includes('의뢰 수락'), '대화 뒤 현지 전용 의뢰 카드 표시');
+ok(localNpcHtml.includes('지역 이야기 다시 듣기'), '다 읽은 뒤 지역 이야기 다시 듣기 버튼');
 
 /* 두 번째 대화는 반복 대사 */
 sandbox.UI.closePanel();
