@@ -81,6 +81,8 @@ const ART_ASSETS = {
   'bg-town': 'assets/bg-town.webp',
   'bg-hill': 'assets/bg-hill.webp',
   'bg-highland': 'assets/bg-highland.webp',
+  /* v38 — 안개 단풍 해안도 원화 배경으로 통일 */
+  'bg-coast': 'assets/bg-coast.webp',
   'cutin-kingslime': 'assets/cutin-kingslime.webp',
   'cutin-arka': 'assets/cutin-arka.webp',
   'portrait-mari': 'assets/portrait-mari.webp',

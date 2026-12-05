@@ -352,6 +352,7 @@
 .town-upgrade-head b { font-size: 0.78em; }
 .town-upgrade p { grid-column: 1; margin: 0.12em 0 0; color: #72552e; font-size: 0.66em; line-height: 1.4; }
 .town-upgrade p span { color: #4c7853; font-weight: 700; }
+.town-upgrade p.town-now { color: #4c6b3f; font-weight: 700; }
 .town-upgrade button, .town-max { grid-column: 2; grid-row: 1 / span 2; padding: 0.48em 0.68em; font-size: 0.72em; }
 .town-max { color: #3c8153; font-weight: 900; }
 .enh-boost-note { margin: 0.18em 0 0.35em; padding: 0.3em 0.42em; border-radius: 0.22em; background: #f6e8bd; color: #825b20; font-size: 0.7em; font-weight: 800; }
@@ -492,3 +493,46 @@
 .item-tip .tip-price { margin-top: 0.26em; font-size: 0.88em; color: #7a4a12; font-weight: 700; }
 .item-tip .tip-desc { margin-top: 0.26em; font-size: 0.86em; color: #5f4a2a; line-height: 1.4; }
 .item-tip .tip-foot { margin-top: 0.3em; padding-top: 0.22em; border-top: 0.08em dashed rgba(120, 84, 40, 0.4); font-size: 0.82em; color: #937c56; }
+
+/* ============================================================
+   v38 — 내실 기여도 (스탯 창)
+     AP 분배 대신, 어떤 내실이 공격력·최대HP에 얼마나 보태는지 표로 보여준다
+   ============================================================ */
+.stat-left { max-height: 74vh; overflow-y: auto; padding-right: 0.6em; }
+.growth-title {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 0.1em 0 0.34em; font-weight: 800; color: #7a4a12; font-size: 0.86em;
+}
+.growth-title i { font-style: normal; font-weight: 600; font-size: 0.74em; color: #a08a63; }
+.growth-head,
+.growth-row,
+.growth-total { display: grid; grid-template-columns: 1fr 3.1em 3.5em; gap: 0.3em; align-items: center; }
+.growth-head {
+  font-size: 0.64em; font-weight: 700; color: #a08a63;
+  padding-bottom: 0.18em; border-bottom: 0.06em solid #d9c39a;
+}
+.growth-head span:nth-child(2),
+.growth-head span:nth-child(3) { text-align: right; }
+.growth-rows { display: grid; }
+.growth-row {
+  padding: 0.16em 0.12em; border-bottom: 0.06em dotted #e3d2ac;
+  font-size: 0.77em; border-radius: 0.15em;
+}
+.growth-row:hover { background: #f7e9c9; }
+.growth-row .g-label { display: flex; flex-direction: column; line-height: 1.16; color: #5c4526; }
+.growth-row .g-label em { font-style: normal; font-size: 0.76em; color: #a8906a; }
+.growth-row b { text-align: right; font-variant-numeric: tabular-nums; }
+.growth-row .up { color: #2f7a45; }
+.growth-row .down { color: #b34a12; }
+.growth-row .zero { color: #b9a98d; font-weight: 600; }
+.growth-total {
+  margin-top: 0.1em; padding: 0.3em 0.12em 0.24em;
+  border-top: 0.1em solid #c6ab7c;
+  font-size: 0.84em; font-weight: 800; color: #3f2a10;
+}
+.growth-total b { text-align: right; color: #7a4a12; font-variant-numeric: tabular-nums; }
+.item-tip .tip-line { margin-top: 0.12em; font-size: 0.86em; color: #5f4a2a; line-height: 1.4; }
+
+@media (max-width: 780px) {
+  .growth-head, .growth-row, .growth-total { grid-template-columns: 1fr 2.8em 3.2em; }
+}

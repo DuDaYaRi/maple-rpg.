@@ -2272,7 +2272,7 @@ const Game = {
     this.levelFlash = 1.1;
     this.addEffect({ type: 'levelup', x: p.x, y: p.y, life: 1.5, maxLife: 1.5 });
     this.addSparkle(p.x, p.y - 40, '#ffe06a', 30);
-    UI.toast(`LEVEL UP!  Lv.${p.level}  (AP +5)`, '#ffe06a');
+    UI.toast(`LEVEL UP!  Lv.${p.level}  (기본 성장 · 최대HP +${HP_PER_LEVEL})`, '#ffe06a');
     Sound.play('levelup');
     if (!p.job && p.level >= JOB_LEVEL) {
       UI.toast(`Lv.${JOB_LEVEL} 달성! J 키로 1차 전직을 할 수 있습니다`, '#ffd9a0');

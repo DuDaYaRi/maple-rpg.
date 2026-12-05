@@ -21,42 +21,42 @@ const MONSTER_TYPES = {
     name: '별빛 정령', hp: 112, exp: 34, dmg: 16, speed: 54, w: 51, h: 60, meso: [24, 44], potion: 0.28,
     ranged: { cd: 2.6, speed: 300, dmg: 13 }
   },
-  crystal_golem: { name: '수정 골렘', hp: 220, exp: 52, dmg: 21, speed: 30, w: 81, h: 87, meso: [40, 72], potion: 0.34 },
-  mist_crab: { name: '안개 소라게', hp: 150, exp: 42, dmg: 18, speed: 38, w: 66, h: 51, meso: [28, 50], potion: 0.24 },
+  crystal_golem: { name: '수정 골렘', hp: 235, exp: 52, dmg: 21, speed: 30, w: 81, h: 87, meso: [40, 72], potion: 0.34 },
+  mist_crab: { name: '안개 소라게', hp: 155, exp: 42, dmg: 18, speed: 38, w: 66, h: 51, meso: [28, 50], potion: 0.24 },
   wraith_sailor: {
-    name: '망령 선원', hp: 190, exp: 50, dmg: 20, speed: 54, w: 60, h: 87, meso: [34, 58], potion: 0.28,
+    name: '망령 선원', hp: 200, exp: 50, dmg: 20, speed: 54, w: 60, h: 87, meso: [34, 58], potion: 0.28,
     ranged: { cd: 2.8, speed: 260, dmg: 16 }
   },
   /* ---------- 3차: 구름 위의 단풍 길 · 잊혀진 시계탑 ---------- */
   cloud_spirit: {
-    name: '구름 정령', hp: 250, exp: 74, dmg: 23, speed: 48, w: 63, h: 57, meso: [44, 78], potion: 0.32,
+    name: '구름 정령', hp: 275, exp: 74, dmg: 25, speed: 48, w: 63, h: 57, meso: [44, 78], potion: 0.32,
     ranged: { cd: 2.3, speed: 310, dmg: 19 }
   },
   sky_knight: {
-    name: '하늘 기사', hp: 340, exp: 96, dmg: 28, speed: 54, w: 69, h: 84, meso: [56, 96], potion: 0.34
+    name: '하늘 기사', hp: 380, exp: 96, dmg: 30, speed: 54, w: 69, h: 84, meso: [56, 96], potion: 0.34
   },
   clock_doll: {
-    name: '태엽 인형', hp: 400, exp: 112, dmg: 30, speed: 42, w: 60, h: 84, meso: [62, 108], potion: 0.34,
+    name: '태엽 인형', hp: 450, exp: 112, dmg: 32, speed: 42, w: 60, h: 84, meso: [62, 108], potion: 0.34,
     ranged: { cd: 2.6, speed: 300, dmg: 24 }
   },
   clock_guard: {
-    name: '시계탑 수호병', hp: 580, exp: 152, dmg: 36, speed: 34, w: 81, h: 99, meso: [80, 140], potion: 0.38
+    name: '시계탑 수호병', hp: 660, exp: 152, dmg: 40, speed: 34, w: 81, h: 99, meso: [80, 140], potion: 0.38
   },
   /* 4단계 — 보스 4종은 그려지는 체격에 맞춰 히트박스도 크게 (판정은 그림보다 살짝 안쪽) */
   boss: {
-    name: '킹슬라임', hp: 900, exp: 480, dmg: 22, speed: 58, w: 178, h: 152,
+    name: '킹슬라임', hp: 1000, exp: 480, dmg: 24, speed: 58, w: 178, h: 152,
     meso: [0, 0], potion: 0, boss: true
   },
   boss2: {
-    name: '별빛 수호자 아르카', hp: 1750, exp: 980, dmg: 28, speed: 52, w: 118, h: 202,
+    name: '별빛 수호자 아르카', hp: 1950, exp: 980, dmg: 31, speed: 52, w: 118, h: 202,
     meso: [0, 0], potion: 0, boss: true, tier: 2
   },
   boss3: {
-    name: '유령 선장 루카', hp: 2600, exp: 1500, dmg: 30, speed: 48, w: 126, h: 214,
+    name: '유령 선장 루카', hp: 2900, exp: 1500, dmg: 33, speed: 48, w: 126, h: 214,
     meso: [0, 0], potion: 0, boss: true, tier: 3
   },
   boss4: {
-    name: '시간의 수호자 크로노스', hp: 5200, exp: 3200, dmg: 42, speed: 50, w: 134, h: 218,
+    name: '시간의 수호자 크로노스', hp: 6000, exp: 3200, dmg: 46, speed: 50, w: 134, h: 218,
     meso: [0, 0], potion: 0, boss: true, tier: 4, raid: true
   }
 };
@@ -333,13 +333,18 @@ const BUFF_KIND = {
   move: { name: '이동속도', color: '#8fd8ff' }
 };
 
-/* 마을 모닥불 업그레이드. cost는 해당 단계로 올라갈 때 지불한다. */
+/* 마을 모닥불 업그레이드. cost는 해당 단계로 올라갈 때 지불한다.
+   v14 — 모닥불은 휴식 버프뿐 아니라 '영구 기본 스펙'도 올린다 (내실 성장의 한 축) */
 const TOWN_UPGRADES = {
-  1: { lv: 1, name: '기본 모닥불', cost: 0 },
+  1: { lv: 1, name: '기본 모닥불', cost: 0,
+    bonus: { atk: 0, hp: 0 },
+    benefit: '모닥불을 피우면 HP가 회복된다' },
   2: { lv: 2, name: '온기 어린 모닥불', cost: 1500,
-    benefit: '휴식 시 공격력 +6 · 120초' },
+    bonus: { atk: 4, hp: 25 },
+    benefit: '영구 공격력 +4 · 최대HP +25 / 휴식 시 공격력 +6 · 120초' },
   3: { lv: 3, name: '빛나는 모닥불 광장', cost: 4000,
-    benefit: '휴식 시 공격력 +10 · 최대HP +40 · 180초' }
+    bonus: { atk: 8, hp: 55 },
+    benefit: '영구 공격력 +8 · 최대HP +55 / 휴식 시 공격력 +10 · 최대HP +40 · 180초' }
 };
 
 function normalizeTown(raw) {
@@ -374,6 +379,13 @@ const Town = {
       { kind: 'maxhp', value: 40, time: 180, name: '모닥불의 온기', color: '#7ef29a' }
     ];
     return [];
+  },
+  /** 모닥불 단계의 영구 보너스 (레벨 1~3) */
+  bonus(levelOrPlayer) {
+    const lv = typeof levelOrPlayer === 'number'
+      ? normalizeTown({ lv: levelOrPlayer }).lv : this.level(levelOrPlayer);
+    const up = TOWN_UPGRADES[lv] || TOWN_UPGRADES[1];
+    return up.bonus || { atk: 0, hp: 0 };
   }
 };
 
@@ -485,13 +497,13 @@ const FURNITURE_IDS = Object.keys(FURNITURE);
 
 /* 보스 트로피 — 도감 처치 기록으로 해금된다. 전시하면 소소한 영구 보너스. */
 const TROPHIES = [
-  { id: 'kingslime', name: '킹슬라임의 왕관', boss: 'boss', color: '#8ef27a', bonus: { hp: 12 }, bonusText: '최대HP +12',
+  { id: 'kingslime', name: '킹슬라임의 왕관', boss: 'boss', color: '#8ef27a', bonus: { hp: 30 }, bonusText: '최대HP +30',
     line: '"버섯 숲의 왕좌가 이제 네 집 한켠에 있구나. 거북하지 않게 놓아 두렴."' },
-  { id: 'arka', name: '아르카의 별빛', boss: 'boss2', color: '#cfe4ff', bonus: { atk: 2 }, bonusText: '공격력 +2',
+  { id: 'arka', name: '아르카의 별빛', boss: 'boss2', color: '#cfe4ff', bonus: { atk: 5 }, bonusText: '공격력 +5',
     line: '"별은 누군가 올려다볼 때 비로소 빛난다더니, 여기서도 참 잘 빛나네."' },
-  { id: 'luka', name: '루카의 뱃노래', boss: 'boss3', color: '#8fd8ff', bonus: { crit: 0.02 }, bonusText: '크리티컬 +2%p',
+  { id: 'luka', name: '루카의 뱃노래', boss: 'boss3', color: '#8fd8ff', bonus: { crit: 0.03 }, bonusText: '크리티컬 +3%p',
     line: '"뱃노래는 파도보다 집 벽에 어울리는구나. 조용해서 좋다."' },
-  { id: 'cronos', name: '크로노스의 톱니', boss: 'boss4', color: '#ffe6a0', bonus: { exp: 0.03 }, bonusText: '경험치 +3%',
+  { id: 'cronos', name: '크로노스의 톱니', boss: 'boss4', color: '#ffe6a0', bonus: { atk: 3, exp: 0.06 }, bonusText: '공격력 +3 · 경험치 +6%',
     line: '"멈춘 시간도 벽난로 앞에서는 천천히 흘러가는 법이지."' }
 ];
 
@@ -994,11 +1006,11 @@ const ENHANCE = {
     { meso: 1000, mats: { pearl: 2, star_shard: 2 }, rate: 0.45 },
     { meso: 1500, mats: { pearl: 3, star_shard: 3 }, rate: 0.32 }
   ],
-  /** 강화 단계별 추가 능력치 */
+  /** 강화 단계별 추가 능력치 — 무기는 단계당 +3 (내실 성장의 본체) */
   bonus(id, lv) {
     const it = ITEMS[id];
     if (!it || !lv) return { atk: 0, hp: 0 };
-    if (it.slot === 'weapon') return { atk: lv * 2, hp: lv * 2 };
+    if (it.slot === 'weapon') return { atk: lv * 3, hp: lv * 3 };
     return { atk: Math.ceil(lv * 0.5), hp: lv * 7 };
   },
   /** 표시용 접두어: +3 */
@@ -1073,13 +1085,13 @@ const DEX = {
 
 const DEX_CATS = ['monsters', 'fish', 'loot', 'bosses'];
 
-/* 도감 달성 보상 — 영구 보너스 */
+/* 도감 달성 보상 — 영구 보너스 (v14: 내실 성장의 한 축으로 보강) */
 const DEX_REWARDS = [
-  { id: 'mon3', cat: 'monsters', need: 3, name: '몬스터 도감 3종', desc: '공격력 +2', bonus: { atk: 2 } },
-  { id: 'monAll', cat: 'monsters', need: 5, name: '몬스터 도감 완성', desc: '공격력 +4', bonus: { atk: 4 } },
-  { id: 'fishAll', cat: 'fish', need: 4, name: '낚시 도감 완성', desc: '최대HP +15', bonus: { hp: 15 } },
-  { id: 'lootAll', cat: 'loot', need: 6, name: '전리품 도감 완성', desc: '크리티컬 +4%p', bonus: { crit: 0.04 } },
-  { id: 'bossAll', cat: 'bosses', need: 2, name: '보스 도감 완성', desc: '최대HP +25 · 공격력 +3', bonus: { hp: 25, atk: 3 } }
+  { id: 'mon3', cat: 'monsters', need: 3, name: '몬스터 도감 3종', desc: '공격력 +3', bonus: { atk: 3 } },
+  { id: 'monAll', cat: 'monsters', need: 5, name: '몬스터 도감 완성', desc: '공격력 +6', bonus: { atk: 6 } },
+  { id: 'fishAll', cat: 'fish', need: 4, name: '낚시 도감 완성', desc: '최대HP +30', bonus: { hp: 30 } },
+  { id: 'lootAll', cat: 'loot', need: 6, name: '전리품 도감 완성', desc: '크리티컬 +5%p', bonus: { crit: 0.05 } },
+  { id: 'bossAll', cat: 'bosses', need: 2, name: '보스 도감 완성', desc: '최대HP +40 · 공격력 +5', bonus: { hp: 40, atk: 5 } }
 ];
 
 function defaultDex() {
@@ -1800,6 +1812,52 @@ function expNeedFor(level) {
   return 25 + level * 20;
 }
 
+/* ============================================================
+   v14 — 내실 중심 성장
+     · 자유 스탯(AP) 분배를 없앤다. 레벨업은 소폭의 기본 성장만 준다
+     · 스펙의 본체는 장비·강화 / 장신구·세트 / 도감 / 보스 트로피 /
+       모닥불(마을 업그레이드) / 요리·버프 같은 '내실'이다
+     · v13 이하 세이브는 투자했던 힘·민첩·AP를 '이전 수련 기록'으로
+       환산해 조금만 남기고 정규화한다 (Save.migrate)
+   ============================================================ */
+const ATK_BASE = 8;            // Lv.1 기본 공격력
+const ATK_PER_LEVEL = 0.55;    // 레벨 1당 — 소수는 버림 (Lv.19 → +9)
+const HP_BASE = 60;
+const HP_PER_LEVEL = 14;
+const LEGACY_POINT_CAP = 150;  // 이전 세이브 정규화 상한
+
+/** 레벨 기본 공격력 (자유 스탯 없음) */
+function baseAtkFor(level) {
+  return ATK_BASE + Math.floor((Math.max(1, Math.floor(Number(level) || 1)) - 1) * ATK_PER_LEVEL);
+}
+/** 레벨 기본 최대HP */
+function baseHpFor(level) {
+  return HP_BASE + (Math.max(1, Math.floor(Number(level) || 1)) - 1) * HP_PER_LEVEL;
+}
+/** 예전 세이브의 스탯 투자분을 '이전 수련 기록' 보너스로 환산한다 */
+function legacyFromPoints(points) {
+  const p = Math.max(0, Math.min(LEGACY_POINT_CAP, Math.floor(Number(points) || 0)));
+  return { points: p, atk: Math.floor(p / 25), hp: Math.floor(p / 10) * 4 };
+}
+/** 세이브에 남은 옛 스탯 필드 → 이전 수련 기록 */
+function legacyFromSave(d) {
+  const src = d || {};
+  const pts = Math.max(0, Math.floor(Number(src.str) || 0) - 4)
+    + Math.max(0, Math.floor(Number(src.dex) || 0) - 4)
+    + Math.max(0, Math.floor(Number(src.hpBonus) || 0))
+    + Math.max(0, Math.floor(Number(src.ap) || 0));
+  const legacy = legacyFromPoints(pts);
+  return { points: legacy.points, atk: legacy.atk, hp: legacy.hp };
+}
+/** 저장된 legacy 값 정규화 */
+function normalizeLegacy(raw) {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const p = Math.max(0, Math.min(LEGACY_POINT_CAP, Math.floor(Number(src.points) || 0)));
+  if (!p) return { points: 0, atk: 0, hp: 0 };
+  const legacy = legacyFromPoints(p);
+  return legacy;
+}
+
 const COMBO_MULT = [1, 1.1, 1.5];
 const COMBO_COLOR = ['#ffffff', '#bfe8ff', '#ffd84a'];
 
@@ -1808,10 +1866,9 @@ class Player {
     const d = data || {};
     this.level = d.level || 1;
     this.exp = d.exp || 0;
-    this.str = d.str || 4;
-    this.dex = d.dex || 4;
-    this.ap = d.ap || 0;
-    this.hpBonus = d.hpBonus || 0;
+    /* v14 — 자유 스탯 없음. 예전 세이브는 '이전 수련 기록'으로만 남는다 */
+    this.legacy = normalizeLegacy(d.legacy || (d.str !== undefined || d.ap !== undefined ? legacyFromSave(d) : null));
+    this.town = normalizeTown(d.town);
     this.meso = d.meso === undefined ? 200 : d.meso;
     this.potions = {
       hp: (d.potions && d.potions.hp) || 5,
@@ -1905,7 +1962,6 @@ class Player {
     /* 4단계: 통합 스토리 진행 상태 */
     this.story = (typeof normalizeStory === 'function') ? normalizeStory(d.story) : null;
     this.quests = (typeof normalizeQuestState === 'function') ? normalizeQuestState(d.quests) : { active: [], completed: {} };
-    this.town = normalizeTown(d.town);
     this.petCos = normalizePetCos(d.petCos);
     this.guitarTimer = 0;
 
@@ -1972,6 +2028,40 @@ class Player {
   /** 집에 진열한 보스 트로피의 영구 보너스 */
   get trophyBonus() {
     return (typeof Trophy !== 'undefined') ? Trophy.bonus(this) : { hp: 0, atk: 0, crit: 0, exp: 0 };
+  }
+  /* ---------- v14 내실 중심 성장 ---------- */
+  get baseAtk() { return baseAtkFor(this.level); }
+  get baseHp() { return baseHpFor(this.level); }
+  get townLv() { return normalizeTown(this.town).lv; }
+  /** 모닥불(마을 업그레이드) 영구 보너스 */
+  get townBonus() {
+    const up = TOWN_UPGRADES[this.townLv] || TOWN_UPGRADES[1];
+    return up.bonus || { atk: 0, hp: 0 };
+  }
+  /** 예전 세이브의 스탯 투자분을 환산한 '이전 수련 기록' */
+  get legacyAtk() { return this.legacy ? this.legacy.atk : 0; }
+  get legacyHp() { return this.legacy ? this.legacy.hp : 0; }
+  /**
+   * 스펙 내역 — 어떤 내실이 공격력·최대HP에 얼마나 보태는지 한눈에.
+   * rows의 합이 곧 p.atk · p.maxHp 와 같도록 유지할 것 (테스트로 검증).
+   */
+  statBreakdown() {
+    const townUp = TOWN_UPGRADES[this.townLv] || TOWN_UPGRADES[1];
+    const buffTime = (this.buffs || []).reduce((n, b) => Math.max(n, Math.round(b.time || 0)), 0);
+    const rows = [
+      { key: 'base', label: `기본 (Lv.${this.level})`, atk: this.baseAtk, hp: this.baseHp, hint: '레벨업 기본 성장' },
+      { key: 'equip', label: '장비 · 강화', atk: this.equipAtk, hp: this.equipHp, hint: '무기 +1~+7 강화 포함' },
+      { key: 'opt', label: '장신구 · 세트', atk: this.optTotal.atk + this.setStat('atk'), hp: this.optTotal.hp + this.setStat('hp'), hint: '특수 옵션 · 세트 효과' },
+      { key: 'dex', label: '도감', atk: this.dexAtk, hp: this.dexHp, hint: `${this.dexTotal()}종 수집` },
+      { key: 'trophy', label: '보스 트로피', atk: this.trophyBonus.atk, hp: this.trophyBonus.hp, hint: '집에 전시한 트로피' },
+      { key: 'town', label: '모닥불', atk: this.townBonus.atk, hp: this.townBonus.hp, hint: townUp.name },
+      { key: 'buff', label: '요리 · 버프', atk: this.buffAtk, hp: this.buffHp, hint: buffTime > 0 ? `${buffTime}초 남음` : '지금은 없음' },
+      { key: 'job', label: '직업', atk: this.jobAtk + this.job2Atk + this.job3Atk, hp: this.jobHp + this.job2Hp + this.job3Hp, hint: this.jobName },
+      { key: 'legacy', label: '이전 수련 기록', atk: this.legacyAtk, hp: this.legacyHp, hint: this.legacy && this.legacy.points ? `${this.legacy.points}점 환산` : '없음' }
+    ];
+    const atk = rows.reduce((n, r) => n + r.atk, 0);
+    const hp = rows.reduce((n, r) => n + r.hp, 0);
+    return { rows, atk, hp };
   }
   /* ---------- 5단계: 직업 / 강화 / 도감 ---------- */
   get jobData() { return (this.job && typeof JOBS !== 'undefined') ? JOBS[this.job] : null; }
@@ -2085,9 +2175,9 @@ class Player {
   get dexAtk() { return this.dexBonus('atk'); }
   get dexHp() { return this.dexBonus('hp'); }
   get dexCrit() { return this.dexBonus('crit'); }
-  get maxHp() { return 60 + (this.level - 1) * 14 + this.hpBonus * 12 + this.jobHp + this.job2Hp + this.job3Hp + this.setStat('hp') + this.dexHp + this.equipHp + this.buffHp + this.optTotal.hp + this.trophyBonus.hp; }
+  get maxHp() { return this.baseHp + this.jobHp + this.job2Hp + this.job3Hp + this.setStat('hp') + this.dexHp + this.equipHp + this.buffHp + this.optTotal.hp + this.trophyBonus.hp + this.townBonus.hp + this.legacyHp; }
   get maxMp() { return 30 + (this.level - 1) * 6 + this.jobMp; }
-  get atk() { return 6 + this.str * 2 + this.dex * 0.6 + this.jobAtk + this.job2Atk + this.job3Atk + this.setStat('atk') + this.dexAtk + this.equipAtk + this.buffAtk + this.optTotal.atk + this.trophyBonus.atk; }
+  get atk() { return this.baseAtk + this.jobAtk + this.job2Atk + this.job3Atk + this.setStat('atk') + this.dexAtk + this.equipAtk + this.buffAtk + this.optTotal.atk + this.trophyBonus.atk + this.townBonus.atk + this.legacyAtk; }
   get critChance() { return clamp(0.12 + this.buffCrit + this.jobCrit + this.job2Crit + this.job3Crit + this.setStat('crit') + this.dexCrit + this.optTotal.crit + this.trophyBonus.crit, 0, 0.85); }
   get expNeed() { return expNeedFor(this.level); }
 
@@ -2591,7 +2681,6 @@ class Player {
     while (this.exp >= this.expNeed) {
       this.exp -= this.expNeed;
       this.level++;
-      this.ap += 5;
       leveled = true;
     }
     if (leveled) {
@@ -2635,8 +2724,8 @@ class Player {
       kind: b.kind, value: b.value, time: Math.round(b.time * 10) / 10, max: b.max, name: b.name, color: b.color
     }));
     return {
-      v: (typeof Save !== 'undefined' ? Save.VERSION : 10), level: this.level, exp: this.exp, str: this.str, dex: this.dex,
-      ap: this.ap, hpBonus: this.hpBonus, meso: this.meso, potions: this.potions,
+      v: (typeof Save !== 'undefined' ? Save.VERSION : 10), level: this.level, exp: this.exp,
+      legacy: this.legacy, meso: this.meso, potions: this.potions,
       inv: this.inv, equip: this.equip, mats: this.mats, foods: this.foods, buffs,
       seeds: this.seeds, home: normalizeHome(this.home), region: normalizeRegion(this.region),
       story: this.story, quests: this.quests,

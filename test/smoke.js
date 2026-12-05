@@ -494,7 +494,7 @@ const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 4
   potions: { hp: 4, mp: 2 }, hp: 100, mp: 30, mapId: 'hill', x: 600, y: 452, deaths: 1 };
 store['maple-rpg-save-v1'] = JSON.stringify(v1);
 const loaded = sandbox.Save.load();
-ok(loaded && loaded.v === 13 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v10 승격)');
+ok(loaded && loaded.v === 14 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v10 승격)');
 ok(loaded.mats && loaded.foods && Array.isArray(loaded.buffs), 'v1 세이브 → mats/foods/buffs 기본값 병합');
 ok(loaded.story && loaded.story.ch === 1 && loaded.story.guitar === 1, 'v1 세이브 → story 기본값 병합');
 ok(loaded.equip && loaded.equip.weapon === null && loaded.equip.hat === null, 'v1 세이브 → equip 기본값 병합');
@@ -595,7 +595,7 @@ G.player.mapId = 'boss';
 G.buildMonsters();
 G.player.x = 400; G.player.y = 452; G.player.onGround = true; G.player.hp = G.player.maxHp; G.player.invuln = 0;
 const boss = G.monsters[0];
-ok(boss.isBoss && boss.name === '킹슬라임' && boss.maxHp === 900, '킹슬라임 스폰 (HP 900)');
+ok(boss.isBoss && boss.name === '킹슬라임' && boss.maxHp === 1000, '킹슬라임 스폰 (HP 1000)');
 
 const seen = { slam: false, jump: false, summon: false };
 let hazardSeen = 0;
@@ -736,7 +736,7 @@ const v2 = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v2);
 const m3 = sandbox.Save.load();
-ok(m3.v === 13, 'v2 세이브 → v13 승격', m3.v);
+ok(m3.v === 14, 'v2 세이브 → v14 승격', m3.v);
 ok(m3.mats && typeof m3.mats === 'object' && !Array.isArray(m3.mats), 'mats 기본값 병합');
 ok(m3.foods && typeof m3.foods === 'object' && !Array.isArray(m3.foods), 'foods 기본값 병합');
 ok(Array.isArray(m3.buffs) && m3.buffs.length === 0, 'buffs 기본값 병합');
@@ -1159,7 +1159,7 @@ ok(G.silhouettes.length >= 2, '합주에 모일 주민 실루엣 2~3명', G.silh
 ok(StoryT.chapter().n === 5 && StoryT.state().ending, '4장 엔딩 세이브에서 5장이 열린 채 자유 플레이 유지');
 ok(sandbox.Cutscene.queue.indexOf('ch5') >= 0, '4장 클리어 뒤 제5장 컷신 예약', sandbox.Cutscene.queue);
 const finSave = G.player.toSave();
-ok(finSave.v === 13 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v13 세이브에 스토리 완료 저장');
+ok(finSave.v === 14 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v14 세이브에 스토리 완료 저장');
 const pBack = new sandbox.Player(JSON.parse(JSON.stringify(finSave)));
 ok(pBack.story.ending && pBack.story.guitar === 2 && pBack.story.pieces.lullaby, 'v4 세이브 → 스토리 복원');
 
@@ -1173,7 +1173,7 @@ const v3save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v3save);
 const m4 = sandbox.Save.load();
-ok(m4.v === 13, 'v3 → v13 승격', m4.v);
+ok(m4.v === 14, 'v3 → v14 승격', m4.v);
 ok(m4.story && m4.story.ch === 1 && m4.story.bloom === 1 && !m4.story.ending, 'v3 세이브에 story 기본값 병합', m4.story);
 ok(m4.mats.carp === 3 && m4.foods.grilled_carp === 1 && m4.buffs.length === 1, 'v3 재료·요리·버프 보존');
 const p4 = new sandbox.Player(m4);
@@ -1228,7 +1228,7 @@ const v4save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v4save);
 const m5 = sandbox.Save.load();
-ok(m5.v === 13, 'v4 세이브 → v13 승격', m5.v);
+ok(m5.v === 14, 'v4 세이브 → v14 승격', m5.v);
 ok(m5.job === null && m5.enh && Object.keys(m5.enh).length === 0, 'v5: 직업/강화 기본값 병합');
 ok(m5.codex && Object.keys(m5.codex.monsters).length === 0 && Array.isArray(Object.keys(m5.codex)), 'v5: 도감 기본값 병합');
 const p5 = new Player(m5);
@@ -1484,7 +1484,7 @@ ok(G.enhance('nope') === false, '없는 장비는 강화 불가');
 Math.random = () => 0.0;
 ok(G.enhance('steel_sword') === true, '+1 강화 성공 (확률 판정)');
 ok(G.player.enhLevel('steel_sword') === 1, '강화 수치 +1 기록');
-ok(Math.round(G.player.atk - enhAtk0) === 2, '강화 +1 → 공격력 +2 반영', Math.round(G.player.atk - enhAtk0));
+ok(Math.round(G.player.atk - enhAtk0) === 3, '강화 +1 → 공격력 +3 반영', Math.round(G.player.atk - enhAtk0));
 const mesoBeforeFail = G.player.meso;
 const lvBeforeFail = G.player.enhLevel('steel_sword');
 const failCost = ENHANCE_T.steps[lvBeforeFail].meso;
@@ -1496,7 +1496,7 @@ Math.random = () => 0.0;
 for (let i = 0; i < 8; i++) G.enhance('steel_sword');
 ok(G.player.enhLevel('steel_sword') === 7, '최대 +7 강화', G.player.enhLevel('steel_sword'));
 ok(G.enhance('steel_sword') === false, '+7 이후 추가 강화 불가');
-ok(G.player.enhBonusOf('steel_sword').atk === 14, '+7 무기 추가 공격력 +14', G.player.enhBonusOf('steel_sword').atk);
+ok(G.player.enhBonusOf('steel_sword').atk === 21, '+7 무기 추가 공격력 +21', G.player.enhBonusOf('steel_sword').atk);
 const enhSave = G.player.toSave();
 const pEnh = new Player(JSON.parse(JSON.stringify(enhSave)));
 ok(pEnh.enhLevel('steel_sword') === 7 && pEnh.equipAtk === G.player.equipAtk, '강화 수치 세이브/복원 + 공격력 유지');
@@ -1525,10 +1525,10 @@ ok((G.player.codex.fish.carp || 0) >= 1, '낚은 물고기 → 낚시 도감 기
 const dexAtk0 = G.player.atk;
 for (const id of ['mushroom', 'pig', 'star_sprite', 'crystal_golem']) G.recordCodex('monsters', id);
 ok(G.player.dexCount('monsters') === 5, '몬스터 도감 5종 등록', G.player.dexCount('monsters'));
-ok(G.player.dexBonus('atk') === 6, '몬스터 도감 달성 보너스 (공격력 +2 / +4)', G.player.dexBonus('atk'));
-ok(Math.round(G.player.atk - dexAtk0) === 6, '도감 보너스가 실제 공격력에 반영', Math.round(G.player.atk - dexAtk0));
+ok(G.player.dexBonus('atk') === 9, '몬스터 도감 달성 보너스 (공격력 +3 / +6)', G.player.dexBonus('atk'));
+ok(Math.round(G.player.atk - dexAtk0) === 9, '도감 보너스가 실제 공격력에 반영', Math.round(G.player.atk - dexAtk0));
 G.recordCodex('fish', 'rainbow_trout'); G.recordCodex('fish', 'golden_carp'); G.recordCodex('fish', 'pearl');
-ok(G.player.dexBonus('hp') === 15, '낚시 도감 완성 → 최대HP +15 보너스');
+ok(G.player.dexBonus('hp') === 30, '낚시 도감 완성 → 최대HP +30 보너스');
 const dexSave = G.player.toSave();
 const pDex = new Player(JSON.parse(JSON.stringify(dexSave)));
 ok(pDex.dexCount('monsters') === 5 && pDex.codex.fish.carp === 1, '도감 세이브/복원');
@@ -1564,7 +1564,7 @@ G.player.hp = G.player.maxHp; G.player.dead = false; G.paused = false;
 sandbox.UI.panel = null;
 const boss2 = G.monsters[0];
 ok(boss2 && boss2.isBoss && boss2.type === 'boss2' && boss2.name.includes('아르카'), '아르카 스폰', boss2 && boss2.name);
-ok(boss2.maxHp === 1750 && boss2.maxHp > sandbox.MONSTER_TYPES.boss.hp, '킹슬라임보다 높은 난이도 (HP 1750)');
+ok(boss2.maxHp === 1950 && boss2.maxHp > sandbox.MONSTER_TYPES.boss.hp, '킹슬라임보다 높은 난이도 (HP 1950)');
 const seen2 = { volley: false, zone: false };
 let boltMax = 0, zoneMax = 0;
 for (let i = 0; i < 60 * 26; i++) {
@@ -1647,7 +1647,7 @@ console.log('\n[21] 3·4순위: 히트스톱 · 원화 배경 · 보스 컷인 �
 const ART_ASSETS = vm.runInContext('ART_ASSETS', sandbox);
 const assetDir = path.join(__dirname, '..', 'public', 'assets');
 const assetNames = Object.keys(ART_ASSETS);
-ok(assetNames.length === 27, '에셋 표 27종 (배경 7 · 컷인 3 · 초상화 14 · 컷신 3)', assetNames);
+ok(assetNames.length === 28, '에셋 표 28종 (배경 8 · 컷인 3 · 초상화 14 · 컷신 3)', assetNames);
 let assetsOk = true, smallAssets = [];
 for (const k of assetNames) {
   const fp = path.join(__dirname, '..', 'public', ART_ASSETS[k]);
@@ -1991,7 +1991,7 @@ const legacy = { v: 5, level: 4, exp: 0, str: 4, dex: 4, meso: 10, hp: 60, mp: 3
 ok(sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy))).bgmMuted === false, 'v5 세이브 → bgmMuted 기본값 false');
 const pBgm = new Player(JSON.parse(JSON.stringify(legacy)));
 const bgmSave = pBgm.toSave();
-ok(bgmSave.bgmMuted === false && bgmSave.v === 13, '구 세이브로 만든 플레이어도 bgmMuted 저장 (v13)');
+ok(bgmSave.bgmMuted === false && bgmSave.v === 14, '구 세이브로 만든 플레이어도 bgmMuted 저장 (v14)');
 
 /* HUD 버튼 배치 */
 G.player.mapId = 'town'; G.buildMonsters(); G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
@@ -2127,7 +2127,7 @@ ok(tipEquip.includes('진주 단풍검') && tipEquip.includes('공격력') && ti
 const oldEnh = G.player.enh;
 G.player.enh = Object.assign({}, G.player.enh, { pearl_sword: 2 });
 const tipEnh = sandbox.UI.tipHtml('item:pearl_sword');
-ok(tipEnh.includes('+2') && tipEnh.includes('+26'), '강화 수치가 툴팁 공격력에 반영', tipEnh.slice(0, 120));
+ok(tipEnh.includes('+2') && tipEnh.includes('+28'), '강화 수치가 툴팁 공격력에 반영', tipEnh.slice(0, 120));
 G.player.enh = oldEnh;
 const tipMat = sandbox.UI.tipHtml('mat:herb');
 ok(tipMat.includes('약초') && tipMat.includes('재료') && tipMat.includes('판매'), '재료 툴팁 — 이름·설명·판매가');
@@ -2171,9 +2171,9 @@ const enteredWreck = G.player.mapId === 'shipwreck' && G.player.x === 120;
 G.doMapSwitch(coastReturn);
 ok(enteredCoast && returnedHighland && enteredWreck && G.player.mapId === 'coast' && G.player.x === 2460, '실제 맵 전환에서 포탈 왕복 좌표 적용');
 ok(MAPS.coast.gathers.length === 4 && MAPS.coast.spawns.some(s => s.type === 'mist_crab') && MAPS.coast.spawns.some(s => s.type === 'wraith_sailor'), '해안 채집 4곳과 신규 일반 몬스터 2종');
-ok(MONSTER_TYPES.mist_crab.hp === 150 && MONSTER_TYPES.mist_crab.exp === 42 && MONSTER_TYPES.mist_crab.dmg === 18 && MONSTER_TYPES.mist_crab.meso[0] === 28 && MONSTER_TYPES.mist_crab.meso[1] === 50 && MONSTER_TYPES.mist_crab.w === 66 && MONSTER_TYPES.mist_crab.h === 51, '안개 소라게 스탯·메소 범위');
-ok(MONSTER_TYPES.wraith_sailor.hp === 190 && MONSTER_TYPES.wraith_sailor.exp === 50 && MONSTER_TYPES.wraith_sailor.dmg === 20 && !!MONSTER_TYPES.wraith_sailor.ranged && MAPS.shipwreck.spawns[0].type === 'boss3', '망령 선원 원거리 설정과 루카 스폰');
-ok(MONSTER_TYPES.boss3.hp === 2600 && MONSTER_TYPES.boss3.exp === 1500 && MONSTER_TYPES.boss3.dmg === 30 && MONSTER_TYPES.boss3.boss && MONSTER_TYPES.boss3.tier === 3, '유령 선장 루카 보스 스탯');
+ok(MONSTER_TYPES.mist_crab.hp === 155 && MONSTER_TYPES.mist_crab.exp === 42 && MONSTER_TYPES.mist_crab.dmg === 18 && MONSTER_TYPES.mist_crab.meso[0] === 28 && MONSTER_TYPES.mist_crab.meso[1] === 50 && MONSTER_TYPES.mist_crab.w === 66 && MONSTER_TYPES.mist_crab.h === 51, '안개 소라게 스탯·메소 범위');
+ok(MONSTER_TYPES.wraith_sailor.hp === 200 && MONSTER_TYPES.wraith_sailor.exp === 50 && MONSTER_TYPES.wraith_sailor.dmg === 20 && !!MONSTER_TYPES.wraith_sailor.ranged && MAPS.shipwreck.spawns[0].type === 'boss3', '망령 선원 원거리 설정과 루카 스폰');
+ok(MONSTER_TYPES.boss3.hp === 2900 && MONSTER_TYPES.boss3.exp === 1500 && MONSTER_TYPES.boss3.dmg === 33 && MONSTER_TYPES.boss3.boss && MONSTER_TYPES.boss3.tier === 3, '유령 선장 루카 보스 스탯');
 ok(ITEMS.tide_sword.atk === 34 && ITEMS.tide_sword.hp === 10 && ITEMS.captain_hat.atk === 9 && ITEMS.captain_hat.hp === 80, '신규 장비 능력치 정의');
 ok(['fog_shell', 'ghost_coin', 'sea_glass', 'drift_score'].every(id => !!MATERIALS_T[id] && !!DEX_T.loot.entries[id]), '신규 재료와 도감·인벤 데이터 연결');
 ok(sandbox.rollEquip('boss3') === 'captain_hat' && !!sandbox.MONSTER_LOOT.boss3, '루카 확정 모자 드롭과 전용 전리품');
@@ -2286,11 +2286,11 @@ const legacy5 = {
   hp: 100, mp: 50, mapId: 'town', x: 300, y: 452, deaths: 0
 };
 const migrated6 = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy5)));
-ok(migrated6.v === 13 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v10·5장·퀘스트 기본값 병합');
+ok(migrated6.v === 14 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v10·5장·퀘스트 기본값 병합');
 const player6 = new Player(migrated6);
 player6.quests = normalizeQuestState({ active: [{ id: 'shore_gather', index: 0, progress: 2 }], completed: { coast_survey: 1, unknown: 9 } });
 const save6 = player6.toSave();
-ok(save6.v === 13 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v13에 정규화된 퀘스트 저장');
+ok(save6.v === 14 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v14에 정규화된 퀘스트 저장');
 
 /* 초기화 프롤로그도 4장 엔딩 세이브에서 5장으로 한 번만 안내한다 */
 store['maple-rpg-save-v1'] = JSON.stringify(legacy5);
@@ -2403,7 +2403,7 @@ const legacyV6ForTown = {
   story: { ch: 5, ending: true }, quests: { active: [], completed: {} }
 };
 const townV7Migration = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacyV6ForTown)));
-ok(townV7Migration.v === 13 && townV7Migration.level === 19 && townV7Migration.job === 'warrior' &&
+ok(townV7Migration.v === 14 && townV7Migration.level === 19 && townV7Migration.job === 'warrior' &&
   townV7Migration.town.lv === 1 && townV7Migration.petCos.owned.length === 0 &&
   townV7Migration.potions.hp_big === 0 && townV7Migration.enhBoost === 0,
   'Lv.19 전사 v6 세이브를 v9 기본값과 함께 복원');
@@ -2417,8 +2417,8 @@ ok(normalizedPetCos.owned.join(',') === 'golden_crown,adventurer_goggles' &&
   normalizedPetCos.equip.head === 'golden_crown' && normalizedPetCos.equip.face === null && normalizedPetCos.equip.neck === null,
   '잘못된 petCos 중복·미보유·부위 불일치 정규화');
 const v7PlayerSave = new Player(townV7Migration).toSave();
-ok(v7PlayerSave.v === 13 && v7PlayerSave.town.lv === 1 && v7PlayerSave.petCos.equip.head === null,
-  'Player.toSave가 v13 마을·펫 꾸미기를 포함');
+ok(v7PlayerSave.v === 14 && v7PlayerSave.town.lv === 1 && v7PlayerSave.petCos.equip.head === null,
+  'Player.toSave가 v14 마을·펫 꾸미기를 포함');
 
 const marketPlayer = new Player({
   level: 19, meso: 1000, inv: { wood_sword: 2, steel_sword: 1, flame_sword: 1 },
@@ -2794,7 +2794,7 @@ const migratedV7Warrior = sandbox.Save.migrate({
   v: 7, level: 19, exp: 0, job: 'warrior', inv: { steel_sword: 1, archer_hunter_bow: 1, unknown_item: 4 },
   equip: { weapon: 'steel_sword', hat: null }
 });
-ok(migratedV7Warrior.v === 13 && migratedV7Warrior.level === 19 && migratedV7Warrior.job === 'warrior' &&
+ok(migratedV7Warrior.v === 14 && migratedV7Warrior.level === 19 && migratedV7Warrior.job === 'warrior' &&
   migratedV7Warrior.equip.weapon === 'steel_sword' && migratedV7Warrior.inv.steel_sword === 1 &&
   migratedV7Warrior.inv.unknown_item === undefined,
   'v7 → v10 마이그레이션에서 Lv.19 전사 강철 롱소드와 정상 아이템 보존');
@@ -2905,7 +2905,7 @@ Object.assign(ClimbSheet.images, oldClimbImages);
 /* ---------- 25. 2단계: 컷신 대사창 · 표정 초상화 · 제6장 · v8→v9 ---------- */
 console.log('\n[25] 2단계: 컷신 대사창 · 표정 초상화 · 제6장 · v8→v9');
 
-ok(sandbox.Save.VERSION === 13, '세이브 버전 v13', sandbox.Save.VERSION);
+ok(sandbox.Save.VERSION === 14, '세이브 버전 v14', sandbox.Save.VERSION);
 const ART_ASSETS_ALL = vm.runInContext('ART_ASSETS', sandbox);
 const sceneIds = Object.keys(CUTSCENE_SCENES);
 ok(sceneIds.length === 11 && CUTSCENE_ORDER.length === 11 && CUTSCENE_ORDER.includes('ch7') && CUTSCENE_ORDER.includes('ch7end'), '컷신 11장 (프롤로그·1~7장·악보·피날레)', sceneIds);
@@ -3021,14 +3021,14 @@ sandbox.UI.closePanel();
 /* v8 → v9 마이그레이션: Lv.19 전사 5장 완료 세이브 보존 */
 const v8Story = { ch: 5, cleared: [1, 2, 3, 4, 5], pieces: { ember: true, water: true, lullaby: true, chorus: true, tide: true }, guitar: 2, bloom: 2, ending: true, ch5Complete: true, ch5AfterwordSeen: true, coastVisited: true, coastClues: 3, tidePlayed: 1 };
 const m9 = sandbox.Save.migrate({ v: 8, level: 19, exp: 0, job: 'warrior', inv: { steel_sword: 1 }, equip: { weapon: 'steel_sword' }, hp: 464, mp: 138, meso: 24827, story: JSON.parse(JSON.stringify(v8Story)) });
-ok(m9.v === 13 && m9.level === 19 && m9.meso === 24827 && m9.equip.weapon === 'steel_sword',
+ok(m9.v === 14 && m9.level === 19 && m9.meso === 24827 && m9.equip.weapon === 'steel_sword',
   'v8→v9: Lv.19 전사 장비·메소 보존', [m9.v, m9.equip.weapon]);
 ok(m9.story.ch === 5 && m9.story.ch5Complete && m9.story.pieces.tide && !m9.story.ch6Started && m9.story.title === '',
   'v8→v9: 5장 완료 상태 그대로 · 6장은 미개방', [m9.story.ch, m9.story.ch6Started]);
 const p9 = new sandbox.Player(m9);
 ok(p9.level === 19 && p9.story.ch5Complete && p9.job === 'warrior', 'v8→v9 플레이어 복원 정상');
 const m9c = sandbox.Save.migrate({ v: 8, level: 19, story: { ch: 6, ch5Complete: true, ch6Started: true, ch6Complete: true, cleared: [1, 2, 3, 4, 5, 6], guitar: 3 } });
-ok(m9c.v === 13 && m9c.story.ch === 6 && m9c.story.ch6Complete && m9c.story.title === '단풍나무 아래의 연주자' && m9c.story.guitar === 3,
+ok(m9c.v === 14 && m9c.story.ch === 6 && m9c.story.ch6Complete && m9c.story.title === '단풍나무 아래의 연주자' && m9c.story.guitar === 3,
   'v8→v9: 6장 완료 세이브는 칭호·기타 3단계 복원', [m9c.story.ch, m9c.story.title]);
 
 /* 프롤로그 첫 입력 */
@@ -3288,7 +3288,7 @@ const v9Save = {
   story: { ch: 5, cleared: [1, 2, 3, 4, 5], pieces: { ember: true, water: true, lullaby: true, chorus: true, tide: true }, guitar: 2, ch5Complete: true }
 };
 const m10 = sandbox.Save.migrate(JSON.parse(JSON.stringify(v9Save)));
-ok(m10.v === 13 && m10.level === 19 && m10.job === 'warrior' && m10.meso === 24827, 'v9 → v10: Lv.19 전사·메소 보존');
+ok(m10.v === 14 && m10.level === 19 && m10.job === 'warrior' && m10.meso === 24827, 'v9 → v10: Lv.19 전사·메소 보존');
 ok(m10.equip.weapon === 'steel_sword' && m10.equip.hat === null && m10.equip.ring === null && m10.equip.cape === null,
   'v9 → v10: 장비 슬롯이 반지·망토까지 확장되고 기존 장비 유지');
 ok(m10.job2 === null && m10.story.ch === 5 && m10.story.ch5Complete, 'v9 → v10: 2차 직업 없음 · 5장 완료 유지');
@@ -3917,8 +3917,8 @@ const wiz3 = new Player({ level: 25, job: 'mage', job2: 'wizard', job3: 'archmag
 ok(Math.abs(wiz3.cdrMult - (1 - 0.2 - 0.12)) < 1e-9 && Math.abs(wiz3.mpRegen - (0.5 + 1.3 + 1.2)) < 1e-9,
   '아크메이지 — 쿨타임 -12% · MP 회복 +1.2/초', [wiz3.cdrMult, wiz3.mpRegen]);
 const save3c = new Player({ level: 25, job: 'warrior', job2: 'knight', job3: 'paladin' }).toSave();
-ok(save3c.v === 13 && save3c.job3 === 'paladin' && new Player(save3c).job3 === 'paladin',
-  '세이브 v13에 job3 저장·복원');
+ok(save3c.v === 14 && save3c.job3 === 'paladin' && new Player(save3c).job3 === 'paladin',
+  '세이브 v14에 job3 저장·복원');
 
 /* U 궁극기 3종 */
 G.paused = false; G.transition = null; G.fish.state = 'idle';
@@ -3982,9 +3982,9 @@ setP.inv.tide_sword = 1; setP.toggleEquip('tide_sword');
 ok(setP.setCount('chrono') === 3 && setP.setActive.length === 1, '부위를 바꾸면 4세트 효과가 꺼진다');
 
 /* ---------- (6) 세이브 v12 · 제7장 ---------- */
-ok(sandbox.Save.VERSION === 13, '세이브 버전 v13');
+ok(sandbox.Save.VERSION === 14, '세이브 버전 v14');
 const mig11 = sandbox.Save.migrate({ v: 10, level: 25, job: 'warrior', job2: 'knight', job3: 'paladin', story: {} });
-ok(mig11.v === 13 && mig11.job3 === 'paladin', 'v11 → v12 → v13 승격에서 3차 직업 유지');
+ok(mig11.v === 14 && mig11.job3 === 'paladin', 'v11 → v12 → v14 승격에서 3차 직업 유지');
 const migBad3 = sandbox.Save.migrate({ v: 10, level: 25, job: 'archer', job2: 'ranger', job3: 'paladin', story: {} });
 ok(migBad3.job3 === null, '짝이 안 맞는 job3은 버린다');
 const oldStory11 = sandbox.Save.migrate({ v: 10, level: 19, job: 'warrior', story: { ch: 6, ch6Started: true, ch6Complete: true, cleared: [1, 2, 3, 4, 5, 6] } });
@@ -4140,7 +4140,7 @@ const workerSrcHome = fsMod.readFileSync(require('path').join(__dirname, '..', '
 ok(/my_home/.test(workerSrcHome) && /home_room/.test(workerSrcHome), 'worker 맵 화이트리스트에 my_home · home_room');
 
 /* --- 세이브 v12 기본값 --- */
-ok(sandbox.Save.VERSION === 13, '세이브 버전 13');
+ok(sandbox.Save.VERSION === 14, '세이브 버전 13');
 const freshHome = new Player({ level: 1 });
 ok(freshHome.home && Array.isArray(freshHome.home.garden) && freshHome.home.garden.length === HOME_PLOTS &&
   freshHome.home.garden.every(x => x === null), 'v1 세이브 → 빈 집 · 빈 텃밭 병합');
@@ -4236,10 +4236,10 @@ const tlist = Trophy.list(trophyP);
 ok(tlist.find(t => t.id === 'arka').unlocked && tlist.find(t => t.id === 'luka').unlocked, '도감 기록으로 트로피 해금');
 ok(!tlist.find(t => t.id === 'kingslime').unlocked && !tlist.find(t => t.id === 'cronos').unlocked, '미처치 보스는 잠김');
 const tb = Trophy.bonus(trophyP);
-ok(tb.atk === 2 && Math.abs(tb.crit - 0.02) < 1e-9, '트로피 보너스 합산 (공격력 +2 · 크리 +2%p)', tb);
+ok(tb.atk === 5 && Math.abs(tb.crit - 0.03) < 1e-9, '트로피 보너스 합산 (공격력 +5 · 크리 +3%p)', tb);
 const atkNoTrophy = new Player({ level: 19 });
 atkNoTrophy.codex = sandbox.normalizeDex(null);
-ok(Math.round(trophyP.atk - atkNoTrophy.atk) === 5, '도감·트로피 보너스가 실제 공격력에 반영 (트로피 +2 · 도감 +3)', trophyP.atk - atkNoTrophy.atk);
+ok(Math.round(trophyP.atk - atkNoTrophy.atk) === 10, '도감·트로피 보너스가 실제 공격력에 반영 (트로피 +5 · 도감 +5)', trophyP.atk - atkNoTrophy.atk);
 trophyP.story = sandbox.normalizeStory({ cleared: [1, 2, 3] });
 ok(Trophy.list(trophyP).find(t => t.id === 'kingslime').unlocked, '3장 클리어 기록으로 킹슬라임 트로피 해금');
 ok(Trophy.fresh(trophyP, 'arka') === true, '처음 보는 트로피 대사 표시');
@@ -4375,7 +4375,7 @@ ok(G.player.mapId === 'my_home' && G.player.home.garden[1].seed === 'golden_mush
 
 
 /* ==========================================================================
-   (10) 4단계 — 보스 크기 대폭 확대 · 확장 맵 현지 NPC · 지역 의뢰 (v13)
+   (10) 4단계 — 보스 크기 대폭 확대 · 확장 맵 현지 NPC · 지역 의뢰 (v14)
    ========================================================================== */
 console.log('\n[35] 보스 크기 확대 / 확장 맵 현지 NPC · 지역 스토리');
 
@@ -4505,18 +4505,18 @@ G.player.quests = sandbox.normalizeQuestState({});
 ok(['coast_lantern', 'cloud_letters', 'clock_gears'].every(id => QuestSystem.status(QuestSystem.quest(id)).id !== 'locked'),
   '7장 세이브에서 해안·구름 길·시계탑 현지 의뢰가 열린다');
 
-/* --- 세이브 v13 마이그레이션 --- */
+/* --- 세이브 v14 마이그레이션 --- */
 const v12Save = { v: 12, level: 19, job: 'warrior', exp: 0, hp: 464, mp: 138, meso: 24827,
   equip: { weapon: 'steel_sword' }, inv: { steel_sword: 1 },
   story: { ch: 7, ch5Complete: true, ch6Started: true, ch6Complete: true, ch7Started: true, cleared: [1,2,3,4,5,6] } };
 const migratedV12 = sandbox.Save.migrate(JSON.parse(JSON.stringify(v12Save)));
-ok(migratedV12.v === 13 && migratedV12.level === 19 && migratedV12.meso === 24827, 'v12 세이브 → v13 승격 (Lv.19 · 메소 보존)');
+ok(migratedV12.v === 14 && migratedV12.level === 19 && migratedV12.meso === 24827, 'v12 세이브 → v14 승격 (Lv.19 · 메소 보존)');
 ok(migratedV12.region && migratedV12.region.seen && Object.keys(migratedV12.region.seen).length === 0,
   'v1~v12 세이브는 현지 NPC 기록을 빈 값으로 병합');
 const regionSave = new Player(Object.assign({}, migratedV12, { region: { seen: { starwatcher: true, bogus: true }, talk: { starwatcher: 3, lighthouse: -2 } } })).toSave();
-ok(regionSave.v === 13 && regionSave.region.seen.starwatcher === true && regionSave.region.seen.bogus === undefined &&
+ok(regionSave.v === 14 && regionSave.region.seen.starwatcher === true && regionSave.region.seen.bogus === undefined &&
   regionSave.region.talk.starwatcher === 3 && regionSave.region.talk.lighthouse === undefined,
-  '현지 NPC 기록을 v13 세이브에 저장하고 알 수 없는 값은 버린다');
+  '현지 NPC 기록을 v14 세이브에 저장하고 알 수 없는 값은 버린다');
 
 /* --- 실서버 렌더 스모크: 커진 보스가 있는 맵 --- */
 let bossRenderErr = null;
@@ -4535,6 +4535,206 @@ try {
 } catch (e) { bossRenderErr = e; }
 ok(!bossRenderErr, '보스 맵 4곳 · 고원 NPC 렌더 예외 없음 (발밑 groundY 유지)',
   bossRenderErr && (bossRenderErr.message + ' @ ' + (bossRenderErr.stack || '').split('\n')[1]));
+
+
+console.log('\n[36] v14 — 내실 중심 성장 (AP 폐지 · 스펙 내역 · 밸런스)');
+
+/* --- (1) 자유 스탯(AP) 제거 --- */
+const lvP = new Player({ level: 1 });
+const apGained = [];
+for (let i = 0; i < 8; i++) {
+  lvP.exp = lvP.expNeed;
+  const lvBefore = lvP.level, hpBefore = lvP.maxHp, atkBefore = lvP.atk;
+  lvP.gainExp(0, G);
+  apGained.push({ lv: lvP.level, dHp: lvP.maxHp - hpBefore, dAtk: lvP.atk - atkBefore });
+  if (lvP.level !== lvBefore + 1) throw new Error('levelup failed');
+}
+ok(lvP.level === 9, 'Lv.1 → Lv.9까지 레벨업', lvP.level);
+ok(lvP.ap === undefined && lvP.str === undefined && lvP.dex === undefined && lvP.hpBonus === undefined,
+  '플레이어에 ap·str·dex·hpBonus 필드가 없다 (자유 스탯 폐지)', Object.keys(lvP).filter(k => /^(ap|str|dex|hpBonus)$/.test(k)));
+ok(apGained.every(r => r.dHp === 14), '레벨업마다 최대HP +14 (기본 성장)', apGained.map(r => r.dHp));
+ok(lvP.atk === sandbox.baseAtkFor(9), 'Lv.9 기본 공격력은 baseAtkFor(9)와 같다 (장비 없음)', [lvP.atk, sandbox.baseAtkFor(9)]);
+const lvSave = lvP.toSave();
+ok(lvSave.v === 14 && lvSave.legacy && lvSave.legacy.points === 0 &&
+  lvSave.ap === undefined && lvSave.str === undefined && lvSave.hpBonus === undefined,
+  'toSave에 legacy만 남고 ap·str·hpBonus는 저장하지 않는다', Object.keys(lvSave).filter(k => /^(ap|str|dex|hpBonus)$/.test(k)));
+
+/* --- (2) 스탯 창: AP + 버튼 대신 내실 기여도 표 --- */
+const growthHtml = sandbox.UI.statsEl.innerHTML;
+ok(growthHtml.includes('내실 기여도') && statHtml.includes('id="st-growth"') && statHtml.includes('st-growth-atk'),
+  '스탯 창에 내실 기여도 표가 있다');
+ok(!growthHtml.includes('data-alloc') && !statHtml.includes('남은 AP') && !statHtml.includes('AP는 레벨업마다'),
+  '스탯 창에서 AP + 버튼·AP 안내 문구가 사라졌다');
+ok(typeof sandbox.UI.alloc === 'undefined', 'UI.alloc(AP 분배) 메서드 제거');
+
+/* --- (3) 내실 기여도 내역 — 합이 실제 공격력·최대HP와 같다 --- */
+const dexMid = { monsters: { slime: 3, mushroom: 2, pig: 1, star_sprite: 1, crystal_golem: 1 }, loot: { herb: 1, maple_berry: 1, slime_gel: 1, mush_cap: 1, ribbon: 1, star_shard: 1 } };
+const bdCases = [
+  ['Lv1 맨몸', { level: 1 }],
+  ['Lv9 해안', { level: 9, job: 'warrior', equip: { weapon: 'pearl_sword', hat: 'mush_hat' }, inv: { pearl_sword: 1, mush_hat: 1 }, enh: { pearl_sword: 1 }, codex: dexMid, town: { lv: 1 } }],
+  ['Lv19 시계탑', { level: 19, job: 'warrior', job2: 'knight', equip: { weapon: 'tide_sword', hat: 'captain_hat', ring: 'ring_star', cape: 'cape_guardian' }, inv: { tide_sword: 1, captain_hat: 1, ring_star: 1, cape_guardian: 1 }, enh: { tide_sword: 3 }, codex: dexMid, town: { lv: 2 }, buffs: [{ kind: 'atk', value: 12, time: 40, max: 60, name: '황금 잉어 회', color: '#ffe06a' }] }],
+  ['Lv25 성소', { level: 25, job: 'warrior', job2: 'knight', job3: 'paladin', equip: { weapon: 'chrono_sword', hat: 'chrono_hat', ring: 'chrono_ring', cape: 'chrono_cape' }, inv: { chrono_sword: 1, chrono_hat: 1, chrono_ring: 1, chrono_cape: 1 }, enh: { chrono_sword: 7 }, codex: Object.assign({}, dexMid, { monsters: { slime: 3, mushroom: 2, pig: 1, star_sprite: 1, crystal_golem: 1, mist_crab: 1, wraith_sailor: 1, cloud_spirit: 1, sky_knight: 1, clock_doll: 1 } }), town: { lv: 3 } }]
+];
+let bdOk = true, bdRows = [];
+for (const [label, data] of bdCases) {
+  const p = new Player(data);
+  const bd = p.statBreakdown();
+  const sumAtk = bd.rows.reduce((n, r) => n + r.atk, 0);
+  const sumHp = bd.rows.reduce((n, r) => n + r.hp, 0);
+  if (sumAtk !== Math.round(p.atk) || sumHp !== p.maxHp || bd.atk !== sumAtk || bd.hp !== sumHp) bdOk = false;
+  if (bd.rows.length !== 9) bdOk = false;
+  bdRows.push({ label, atk: Math.round(p.atk), sumAtk, hp: p.maxHp, sumHp });
+}
+ok(bdOk, '내실 기여도 9행의 합 = 총 공격력·최대HP (기본/장비·강화/장신구·세트/도감/트로피/모닥불/요리·버프/직업/이전 수련)', bdRows);
+const bdKeys = bdCases.map(([, data]) => new Player(data).statBreakdown().rows.map(r => r.key).join(','));
+ok(bdKeys.every(k => k === 'base,equip,opt,dex,trophy,town,buff,job,legacy'), '내실 기여도 행 순서 고정', bdKeys[0]);
+
+/* --- (4) 모닥불(마을 업그레이드) 영구 보너스 --- */
+const town1 = new Player({ level: 10 });
+const town2 = new Player({ level: 10, town: { lv: 2 } });
+const town3 = new Player({ level: 10, town: { lv: 3 } });
+ok(town2.atk - town1.atk === 4 && town2.maxHp - town1.maxHp === 25, '모닥불 2단계 — 공격력 +4 · 최대HP +25', [town2.atk - town1.atk, town2.maxHp - town1.maxHp]);
+ok(town3.atk - town1.atk === 8 && town3.maxHp - town1.maxHp === 55, '모닥불 3단계 — 공격력 +8 · 최대HP +55', [town3.atk - town1.atk, town3.maxHp - town1.maxHp]);
+ok(Town.bonus(3).atk === 8 && sandbox.TOWN_UPGRADES[2].benefit.includes('영구'), '모닥불 단계별 영구 보너스 정의');
+ok(new Player({ level: 10, town: { lv: 3 } }).statBreakdown().rows.find(r => r.key === 'town').atk === 8,
+  '스탯 내역의 모닥불 행에 영구 보너스가 잡힌다');
+
+/* --- (5) v14 마이그레이션 — 찍어 둔 AP·스탯 정규화 --- */
+const oldApSave = {
+  v: 13, level: 19, exp: 373, str: 4, dex: 4, ap: 120, hpBonus: 0, meso: 24827,
+  potions: { hp: 13, mp: 3, hp_big: 0 },
+  inv: { pearl_sword: 1, guardian_hat: 1 }, equip: { weapon: 'pearl_sword', hat: 'guardian_hat', ring: null, cape: null },
+  enh: { pearl_sword: 1 }, enhBoost: 0, job: 'warrior', job2: null, job3: null,
+  codex: { monsters: { slime: 25, mushroom: 4 }, fish: { pearl: 3, golden_carp: 1 }, loot: { slime_gel: 12, herb: 3, star_shard: 1, sea_glass: 2, fog_shell: 2, ghost_coin: 2, mush_cap: 1 }, bosses: { boss2: 1, boss3: 2 } },
+  town: { lv: 1 }, hp: 464, mp: 138, mapId: 'town', x: 161, y: 452, deaths: 7
+};
+const migAp = sandbox.Save.migrate(JSON.parse(JSON.stringify(oldApSave)));
+ok(migAp.v === 14 && migAp.level === 19 && migAp.meso === 24827 && migAp.deaths === 7, 'v13 → v14 승격 (Lv.19 · 메소 · 사망 기록 보존)');
+ok(migAp.str === undefined && migAp.dex === undefined && migAp.ap === undefined && migAp.hpBonus === undefined,
+  'v14 마이그레이션이 ap·str·dex·hpBonus를 지운다');
+ok(migAp.legacy && migAp.legacy.points === 120 && migAp.legacy.atk === 4 && migAp.legacy.hp === 48,
+  '남은 AP 120점 → 이전 수련 기록 (공격력 +4 · 최대HP +48)', migAp.legacy);
+const migApP = new Player(migAp);
+ok(migApP.atk >= 60 && migApP.atk <= 68 && migApP.maxHp >= 480 && migApP.maxHp <= 560,
+  'Lv.19 전사 세이브가 새 밸런스에서도 같은 급의 전투력 (공격력 60~68 · HP 480~560)', [Math.round(migApP.atk), migApP.maxHp]);
+ok(migApP.equip.weapon === 'pearl_sword' && migApP.enhLevel('pearl_sword') === 1 && migApP.codex.bosses.boss3 === 2,
+  '장비·강화·도감은 그대로 보존');
+const overSave = sandbox.Save.migrate({ v: 13, level: 19, str: 504, dex: 200, ap: 300, hpBonus: 9, meso: 100 });
+ok(overSave.legacy.points === 150 && overSave.legacy.atk === 6 && overSave.legacy.hp === 60,
+  '과투자 세이브도 상한 150점까지만 환산 (공격력 +6 · 최대HP +60)', overSave.legacy);
+const freshSave = sandbox.Save.migrate({ v: 5, level: 3, str: 4, dex: 4, ap: 0, hpBonus: 0 });
+ok(freshSave.legacy.points === 0 && freshSave.legacy.atk === 0, '투자 없는 옛 세이브는 이전 수련 기록 0');
+ok(sandbox.Save.VERSION === 14, '세이브 버전 v14', sandbox.Save.VERSION);
+
+/* --- (6) 내실이 곧 스펙 — 장비 강화·도감·트로피·요리 --- */
+const rawP = new Player({ level: 19 });
+const enh7 = new Player({ level: 19, equip: { weapon: 'steel_sword' }, inv: { steel_sword: 1 }, enh: { steel_sword: 7 } });
+ok(enh7.atk - rawP.atk === ITEMS.steel_sword.atk + 21, '+7 강화 무기 — 기본 공격력 + 강화 +21', enh7.atk - rawP.atk);
+const foodP = new Player({ level: 19 });
+foodP.applyBuff({ kind: 'atk', value: 14, time: 90 }, sandbox.FOODS.maple_strawberry_pie);
+ok(foodP.atk - rawP.atk === 14 && foodP.statBreakdown().rows.find(r => r.key === 'buff').atk === 14,
+  '요리 버프가 공격력과 내실 내역에 반영 (+14)');
+const trophyP2 = new Player({ level: 19 });
+trophyP2.codex = sandbox.normalizeDex({ bosses: { boss: 1, boss2: 1, boss3: 1, boss4: 1 } });
+ok(trophyP2.trophyBonus.atk === 8 && trophyP2.statBreakdown().rows.find(r => r.key === 'trophy').atk >= 8,
+  '보스 트로피 4종 — 공격력 +8 (아르카 +5 · 크로노스 +3)', trophyP2.trophyBonus);
+
+/* --- (7) 밸런스 — 내실 스펙 곡선 대비 몹 처치 시간 --- */
+const COMBO_DPS = 3.6 / 0.92;   // 3연타(0.92초) 합계 배율 3.6
+function ttkOf(p, type) { return MONSTER_TYPES[type].hp / (p.atk * COMBO_DPS); }
+const ttkBuilds = [
+  { label: '언덕 주황버섯', p: new Player({ level: 4, equip: { weapon: 'wood_sword', hat: 'maple_hat' }, inv: { wood_sword: 1, maple_hat: 1 } }), type: 'mushroom', min: 0.5, max: 2.6 },
+  { label: '고원 별빛 정령', p: new Player({ level: 8, job: 'warrior', equip: { weapon: 'steel_sword', hat: 'mush_hat' }, inv: { steel_sword: 1, mush_hat: 1 }, enh: { steel_sword: 1 } }), type: 'star_sprite', min: 0.6, max: 3.0 },
+  { label: '해안 안개 소라게', p: new Player({ level: 10, job: 'warrior', equip: { weapon: 'pearl_sword', hat: 'mush_hat' }, inv: { pearl_sword: 1, mush_hat: 1 }, enh: { pearl_sword: 2 }, codex: dexMid }), type: 'mist_crab', min: 0.6, max: 3.0 },
+  { label: '구름 길 하늘 기사', p: new Player({ level: 18, job: 'warrior', equip: { weapon: 'pearl_sword', hat: 'mush_hat', ring: 'ring_pearl', cape: 'cape_traveler' }, inv: { pearl_sword: 1, mush_hat: 1, ring_pearl: 1, cape_traveler: 1 }, enh: { pearl_sword: 3 }, codex: dexMid, town: { lv: 2 } }), type: 'sky_knight', min: 0.8, max: 4.0 },
+  { label: '시계탑 수호병', p: new Player({ level: 24, job: 'warrior', job2: 'knight', equip: { weapon: 'tide_sword', hat: 'captain_hat', ring: 'ring_star', cape: 'cape_guardian' }, inv: { tide_sword: 1, captain_hat: 1, ring_star: 1, cape_guardian: 1 }, enh: { tide_sword: 4 }, codex: dexMid, town: { lv: 3 } }), type: 'clock_guard', min: 1.2, max: 5.0 }
+];
+const ttkRows = ttkBuilds.map(b => ({ label: b.label, atk: Math.round(b.p.atk), t: +ttkOf(b.p, b.type).toFixed(2), band: `${b.min}~${b.max}` }));
+ok(ttkBuilds.every(b => { const t = ttkOf(b.p, b.type); return t >= b.min && t <= b.max; }),
+  '일반 몹 처치 시간이 권장 스펙에서 0.5~5.0초 (한 콤보~네 콤보)', ttkRows);
+const bossCases = [
+  { label: '킹슬라임', lv: 6, type: 'boss', min: 8, max: 30 },
+  { label: '아르카', lv: 12, type: 'boss2', min: 10, max: 35 },
+  { label: '루카', lv: 16, type: 'boss3', min: 12, max: 40 },
+  { label: '크로노스', lv: 28, type: 'boss4', min: 14, max: 50 }
+];
+const bossRows = bossCases.map(b => {
+  const p = new Player({ level: b.lv, job: 'warrior', job2: b.lv >= 15 ? 'knight' : null, job3: b.lv >= 25 ? 'paladin' : null });
+  return { label: b.label, lv: b.lv, t: +ttkOf(p, b.type).toFixed(1), band: `${b.min}~${b.max}` };
+});
+ok(bossCases.every((b, i) => bossRows[i].t >= b.min && bossRows[i].t <= b.max),
+  '보스 4종 처치 시간이 8~50초 (기본 공격만 기준 — 스킬 포함하면 더 짧다)', bossRows);
+ok(MONSTER_TYPES.boss.hp === 1000 && MONSTER_TYPES.boss2.hp === 1950 && MONSTER_TYPES.boss3.hp === 2900 && MONSTER_TYPES.boss4.hp === 6000,
+  '보스 체력 곡선 1000 → 1950 → 2900 → 6000');
+ok(new Player({ level: 25 }).atk * 3 > new Player({ level: 1 }).atk * 3 &&
+  new Player({ level: 19, str: 504, dex: 4, ap: 0 }).atk <= new Player({ level: 19 }).atk + 6,
+  'AP 과투자 세이브도 내실 상한(+6)을 넘지 못한다');
+
+/* --- (8) 내실 기여도 툴팁 --- */
+const tipGrowth = sandbox.UI.tipHtml('growth:equip');
+ok(tipGrowth.includes('장비 · 강화') && tipGrowth.includes('공격력') && tipGrowth.includes('강화는 단계당'),
+  '내실 기여도 행 툴팁 — 장비·강화 내역', tipGrowth.slice(0, 80));
+const tipTown = sandbox.UI.tipHtml('growth:town');
+ok(tipTown.includes('모닥불') && tipTown.includes('메소'), '모닥불 행 툴팁 — 다음 단계 비용', tipTown.slice(0, 80));
+
+
+console.log('\n[37] v38 — 배경 화풍 통일 (라테일풍 2D 애니메이션)');
+
+/* WebP 헤더에서 실제 픽셀 크기를 읽는다 (VP8 손실 / VP8L 무손실 / VP8X 확장) */
+function webpSize(buf) {
+  if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WEBP') return null;
+  const kind = buf.toString('ascii', 12, 16);
+  if (kind === 'VP8 ') {
+    return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+  }
+  if (kind === 'VP8L') {
+    const b0 = buf[21], b1 = buf[22], b2 = buf[23], b3 = buf[24];
+    return { w: 1 + (((b1 & 0x3f) << 8) | b0), h: 1 + (((b3 & 0x0f) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6)) };
+  }
+  if (kind === 'VP8X') {
+    return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+  }
+  return null;
+}
+const BG_MAPS = ['town', 'hill', 'highland', 'coast', 'cloud_road', 'clocktower', 'sanctum', 'home'];
+const BG_PAIRS = [['town', 'town'], ['hill', 'hill'], ['highland', 'highland'], ['coast', 'coast'], ['cloud_road', 'cloud_road'], ['clocktower', 'clocktower'], ['sanctum', 'sanctum'], ['my_home', 'home']];
+const bgRows = [];
+let bgOk = true;
+for (const id of BG_MAPS) {
+  const key = 'bg-' + id;
+  const rel = ART_ASSETS[key];
+  if (!rel) { bgOk = false; bgRows.push([key, 'asset 없음']); continue; }
+  const fp = path.join(__dirname, '..', 'public', rel);
+  if (!fs.existsSync(fp)) { bgOk = false; bgRows.push([key, '파일 없음']); continue; }
+  const size = webpSize(fs.readFileSync(fp));
+  const kb = Math.round(fs.statSync(fp).size / 1024);
+  if (!size || size.w !== 1600 || size.h !== 900) { bgOk = false; bgRows.push([key, size]); continue; }
+  if (kb < 60 || kb > 420) bgOk = false;
+  bgRows.push([key, `${size.w}x${size.h}`, kb]);
+}
+ok(bgOk, '배경 원화 8종이 1600×900 WebP(60~420KB)로 존재 — 마을·언덕·고원·해안·구름길·시계탑·성소·집', bgRows);
+ok(BG_PAIRS.every(([mapKey, bgName]) => MAPS[mapKey] && MAPS[mapKey].bgArt === bgName), '맵 8곳이 각자의 배경 원화를 가리킨다', BG_PAIRS.filter(([mapKey, bgName]) => !MAPS[mapKey] || MAPS[mapKey].bgArt !== bgName));
+ok(ART_ASSETS['bg-coast'] === 'assets/bg-coast.webp' && MAPS.coast.bgArt === 'coast',
+  '안개 단풍 해안도 원화 배경으로 통일 (절차적 바다 대신)');
+ok(sandbox.Art.hasArtBackground(MAPS.coast) === false &&
+  (() => { sandbox.Art.images['bg-coast'] = { complete: true, naturalWidth: 1600, naturalHeight: 900, width: 1600, height: 900 };
+    const r = sandbox.Art.hasArtBackground(MAPS.coast); delete sandbox.Art.images['bg-coast']; return r; })(),
+  '해안 원화가 로드되면 hasArtBackground가 켜진다');
+
+let bgRenderErr = null;
+try {
+  for (const [mapKey, bgName] of BG_PAIRS) {
+    sandbox.Art.images['bg-' + bgName] = { complete: true, naturalWidth: 1600, naturalHeight: 900, width: 1600, height: 900 };
+    sandbox.Art.drawBackground(ctx, MAPS[mapKey], { x: 200 }, 0.8);
+    sandbox.Art.drawGround(ctx, MAPS[mapKey], { x: 200 }, 0.8);
+  }
+  for (const [, bgName] of BG_PAIRS) delete sandbox.Art.images['bg-' + bgName];
+} catch (e) { bgRenderErr = e; }
+ok(!bgRenderErr, '배경 8종 위에 지면을 그려도 예외 없음', bgRenderErr && bgRenderErr.message);
+
+/* 원본(raw)도 저장소에 남아 있다 — 같은 화풍으로 다시 자를 수 있게 */
+ok(BG_MAPS.every(id => fs.existsSync(path.join(__dirname, '..', 'docs', 'art', 'bg-' + id + '-raw.png'))),
+  'docs/art에 배경 원본 8종 보관');
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);
