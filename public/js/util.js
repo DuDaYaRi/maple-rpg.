@@ -732,7 +732,7 @@ const KEYMAP = {
   KeyQ: 'bark', KeyE: 'melody',
   KeyR: 'js1', KeyT: 'js2', KeyY: 'js3', KeyU: 'js4', KeyB: 'dex', KeyJ: 'job',
   KeyH: 'home',
-  KeyM: 'multi', Enter: 'chat', NumpadEnter: 'chat',
+  KeyM: 'multi', KeyN: 'bonds', Enter: 'chat', NumpadEnter: 'chat',
   Numpad1: 'hp', Numpad2: 'mp', Numpad3: 'food'
 };
 

@@ -626,7 +626,6 @@ const Game = {
         this.addFloat(sp.x, sp.y - 90, '접힌 악보 표지', '#ffe9a6', 15);
         say('가죽끈에 묶인 악보 표지 — 할아버지 이름만 보입니다', '#ffe9a6');
         Sound.play('gather');
-        if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch1score');
       } else {
         say('악보 표지의 접힌 윗부분은 아직 굳어 있습니다', '#ffe9b8');
       }

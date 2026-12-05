@@ -5223,6 +5223,12 @@ ok(sandbox.CUTSCENE_SCENES.ch1.lines.some(l => String(l.text).includes('재만 �
 ok(sandbox.CUTSCENE_SCENES.ch2.lines.some(l => String(l.text).includes('왼손')), '2장 왼손에 맞는 낚싯대 끈 복선');
 ok(sandbox.CUTSCENE_SCENES.ch4.lines.some(l => String(l.text).includes('운지 숫자 4')), '4장 운지 두 획 복선');
 
+ok(sandbox.KEYMAP.KeyN === 'bonds', 'N 키 = 인연 창');
+const queueSrc = fs.readFileSync(path.join(root, 'main.js'), 'utf8') + fs.readFileSync(path.join(root, 'ui.js'), 'utf8');
+const queued = [...queueSrc.matchAll(/queueScene\('([a-z0-9_]+)'\)/g)].map(m => m[1]);
+ok(queued.every(id => !!sandbox.CUTSCENE_SCENES[id]), '예약하는 컷신 id가 모두 존재', queued.filter(id => !sandbox.CUTSCENE_SCENES[id]));
+ok(sandbox.CUTSCENE_ORDER.every(id => !!sandbox.CUTSCENE_SCENES[id]), '다시보기 목록 컷신 id가 모두 존재');
+
 /* 41.4 매각 D-day · 세이브 마이그레이션 */
 const d0 = sandbox.defaultStory();
 ok(d0.deadline === 7 && d0.hinge === 0 && d0.bonds && d0.bondEvents, '새 게임 story 기본값 (D-7 · 인연 빈 기록)');
