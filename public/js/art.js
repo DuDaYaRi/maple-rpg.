@@ -7717,9 +7717,11 @@ const Art = {
         ctx.fill();
         /* 플레이어 시트/도트 실루엣 — 두 번 그려 윤곽을 살린다 */
         if (e.snap) {
-          ctx.globalAlpha = 0.62 * a;
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 0.55 * a;
           this.drawPlayer(ctx, sx, e.y, e.snap, e.t || 0);
-          ctx.globalAlpha = 0.26 * a;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.30 * a;
           this.drawPlayer(ctx, sx + (e.facing || 1) * 1.5, e.y - 1, e.snap, e.t || 0);
         }
         /* 진행 방향 속도선 2줄 */
