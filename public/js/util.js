@@ -30,7 +30,7 @@ const SAVE_KEY = 'maple-rpg-save-v1';
 const SAVE_CODE_PREFIX = 'MAPLE1';
 
 const Save = {
-  VERSION: 10,
+  VERSION: 11,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -128,6 +128,10 @@ const Save = {
     if (typeof JOBS2 !== 'undefined') {
       out.job2 = (out.job2 && JOBS2[out.job2] && JOBS2[out.job2].base === out.job) ? out.job2 : null;
     } else out.job2 = out.job2 || null;
+    /* v11: 3차 전직(job3) — 2차 직업과 짝이 맞을 때만 유지 */
+    if (typeof JOBS3 !== 'undefined') {
+      out.job3 = (out.job3 && JOBS3[out.job3] && out.job2 && JOBS3[out.job3].base === out.job2) ? out.job3 : null;
+    } else out.job3 = out.job3 || null;
     return out;
   },
 
@@ -624,6 +628,34 @@ const Sound = {
           this.tone({ type: 'sine', f0: f, dur: 0.7, vol: 0.1, delay: 0.4 + i * 0.05 }));
         break;
       }
+      /* ---------- 3차: 시간의 수호자 크로노스 · 선율 공명 ---------- */
+      case 'chronowarn': {
+        /* 멈춘 초침 — 낮은 종소리 두 번 + 느려지는 기계음 */
+        [196, 196].forEach((f, i) => {
+          this.tone({ type: 'sine', f0: f, dur: 1.1, vol: 0.18, delay: i * 0.42 });
+          this.tone({ type: 'sine', f0: f * 2, dur: 0.5, vol: 0.07, delay: i * 0.42 });
+        });
+        this.tone({ type: 'triangle', f0: 440, f1: 110, dur: 0.9, vol: 0.12, delay: 0.12 });
+        break;
+      }
+      case 'chronoscast': {
+        /* 톱니가 맞물리는 소리 — 짧은 금속 클릭 연속 + 상승음 */
+        for (let i = 0; i < 4; i++) {
+          this.noise({ dur: 0.05, vol: 0.16, freq: 1600 + i * 220, delay: i * 0.06 });
+          this.tone({ type: 'square', f0: 620 + i * 90, dur: 0.05, vol: 0.08, delay: i * 0.06 });
+        }
+        this.tone({ type: 'triangle', f0: 392, f1: 784, dur: 0.22, vol: 0.12, delay: 0.24 });
+        break;
+      }
+      case 'resonance': {
+        /* 선율이 시간에 닿는 순간 — 맑은 종의 화음 + 긴 여운 */
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+          this.tone({ type: 'sine', f0: f, dur: 1.5, vol: 0.15, delay: i * 0.05 });
+          this.tone({ type: 'triangle', f0: f * 2, dur: 0.7, vol: 0.05, delay: i * 0.05 });
+        });
+        this.noise({ dur: 0.5, vol: 0.1, freq: 2600, delay: 0.1 });
+        break;
+      }
       case 'save':
         this.tone({ type: 'sine', f0: 880, dur: 0.1, vol: 0.16 });
         this.tone({ type: 'sine', f0: 1320, dur: 0.14, vol: 0.13, delay: 0.07 });
@@ -645,7 +677,7 @@ const KEYMAP = {
   Digit1: 'hp', Digit2: 'mp', Digit3: 'food',
   KeyI: 'stats', KeyK: 'craft', KeyL: 'quest', KeyF: 'interact', Escape: 'close',
   KeyQ: 'bark', KeyE: 'melody',
-  KeyR: 'js1', KeyT: 'js2', KeyY: 'js3', KeyB: 'dex', KeyJ: 'job',
+  KeyR: 'js1', KeyT: 'js2', KeyY: 'js3', KeyU: 'js4', KeyB: 'dex', KeyJ: 'job',
   KeyM: 'multi', Enter: 'chat', NumpadEnter: 'chat',
   Numpad1: 'hp', Numpad2: 'mp', Numpad3: 'food'
 };
@@ -664,7 +696,7 @@ const Input = {
       if (this.isTextTarget(e.target)) return;
       const act = KEYMAP[e.code];
       if (act) {
-        if (['left', 'right', 'up', 'down', 'jump', 'attack', 'skill', 'hp', 'mp', 'food', 'interact', 'bark', 'melody', 'js1', 'js2', 'js3', 'dex', 'job', 'quest'].includes(act)) {
+        if (['left', 'right', 'up', 'down', 'jump', 'attack', 'skill', 'hp', 'mp', 'food', 'interact', 'bark', 'melody', 'js1', 'js2', 'js3', 'js4', 'dex', 'job', 'quest'].includes(act)) {
           e.preventDefault();
         }
         if (!this.down.has(act)) this.justDown.add(act);

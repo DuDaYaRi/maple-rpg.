@@ -27,6 +27,21 @@ const MONSTER_TYPES = {
     name: '망령 선원', hp: 190, exp: 50, dmg: 20, speed: 54, w: 40, h: 58, meso: [34, 58], potion: 0.28,
     ranged: { cd: 2.8, speed: 260, dmg: 16 }
   },
+  /* ---------- 3차: 구름 위의 단풍 길 · 잊혀진 시계탑 ---------- */
+  cloud_spirit: {
+    name: '구름 정령', hp: 250, exp: 74, dmg: 23, speed: 48, w: 42, h: 38, meso: [44, 78], potion: 0.32,
+    ranged: { cd: 2.3, speed: 310, dmg: 19 }
+  },
+  sky_knight: {
+    name: '하늘 기사', hp: 340, exp: 96, dmg: 28, speed: 54, w: 46, h: 56, meso: [56, 96], potion: 0.34
+  },
+  clock_doll: {
+    name: '태엽 인형', hp: 400, exp: 112, dmg: 30, speed: 42, w: 40, h: 56, meso: [62, 108], potion: 0.34,
+    ranged: { cd: 2.6, speed: 300, dmg: 24 }
+  },
+  clock_guard: {
+    name: '시계탑 수호병', hp: 580, exp: 152, dmg: 36, speed: 34, w: 54, h: 66, meso: [80, 140], potion: 0.38
+  },
   boss: {
     name: '킹슬라임', hp: 900, exp: 480, dmg: 22, speed: 58, w: 118, h: 86,
     meso: [0, 0], potion: 0, boss: true
@@ -38,6 +53,10 @@ const MONSTER_TYPES = {
   boss3: {
     name: '유령 선장 루카', hp: 2600, exp: 1500, dmg: 30, speed: 48, w: 108, h: 118,
     meso: [0, 0], potion: 0, boss: true, tier: 3
+  },
+  boss4: {
+    name: '시간의 수호자 크로노스', hp: 5200, exp: 3200, dmg: 42, speed: 50, w: 104, h: 112,
+    meso: [0, 0], potion: 0, boss: true, tier: 4, raid: true
   }
 };
 
@@ -148,11 +167,58 @@ const ITEMS = {
     name: '조류의 망토', slot: 'cape', atk: 2, hp: 30, rare: 2, icon: 'cape_tide', craftOnly: true,
     opt: { cdr: 0.10, killMp: 8 },
     desc: '밀물과 썰물의 결을 수놓은 망토. 쏟아내는 기술이 조금 더 빨리 돌아온다.'
+  },
+  /* ---------- 3차: 협동 레이드 세트 「시간의 수호자」 ---------- */
+  chrono_sword: {
+    name: '시간의 수호자 대검', slot: 'weapon', atk: 54, hp: 30, rare: 3, kind: 'sword', icon: 'sword_chrono',
+    set: 'chrono', raidOnly: true,
+    desc: '크로노스의 모래시계 심장에서 벼려낸 대검. 한 번의 베기가 잠깐의 시간을 멈춘다.'
+  },
+  chrono_hat: {
+    name: '시간의 수호자 관', slot: 'hat', atk: 14, hp: 95, rare: 3, icon: 'hat_chrono',
+    set: 'chrono', raidOnly: true,
+    desc: '시계 태엽을 엮어 만든 관. 쓰면 초침 소리가 아주 느리게 들린다.'
+  },
+  chrono_ring: {
+    name: '시간의 반지', slot: 'ring', atk: 7, hp: 35, rare: 3, icon: 'ring_chrono',
+    set: 'chrono', raidOnly: true,
+    opt: { crit: 0.08, cdr: 0.06 },
+    desc: '안쪽에 작은 시계판이 새겨진 반지. 쏟아내는 기술이 조금 빨리 돌아온다.'
+  },
+  chrono_cape: {
+    name: '시간의 망토', slot: 'cape', atk: 3, hp: 80, rare: 3, icon: 'cape_chrono',
+    set: 'chrono', raidOnly: true,
+    opt: { def: 0.06, move: 0.06 },
+    desc: '별빛 모래가 흐르는 망토. 걸음을 내딛는 순간이 한 박자 길어진다.'
+  }
+};
+
+/* 장비 세트 — 같은 set id를 2개/4개 착용하면 효과가 켜진다 */
+const ITEM_SETS = {
+  chrono: {
+    id: 'chrono', name: '시간의 수호자', color: '#ffe6a0',
+    pieces: ['chrono_sword', 'chrono_hat', 'chrono_ring', 'chrono_cape'],
+    bonuses: [
+      { need: 2, text: '공격력 +12 · 최대HP +60', bonus: { atk: 12, hp: 60 } },
+      { need: 4, text: '스킬 쿨타임 -12% · 받는 피해 -8% · 치명타 +6%p', bonus: { cdr: 0.12, def: 0.08, crit: 0.06 } }
+    ]
   }
 };
 
 /* 장비 슬롯 — 무기 · 모자 · 반지 · 망토 */
 const EQUIP_SLOTS = ['weapon', 'hat', 'ring', 'cape'];
+/** 세트별로 지금 켜진 효과 (없으면 빈 배열) */
+function setBonusesFor(pieces) {
+  const out = [];
+  for (const id of Object.keys(ITEM_SETS)) {
+    const set = ITEM_SETS[id];
+    const n = (pieces || []).filter(p => set.pieces.includes(p)).length;
+    for (const b of set.bonuses) {
+      if (n >= b.need) out.push(Object.assign({ set: id, need: b.need, text: b.text }, b.bonus));
+    }
+  }
+  return out;
+}
 const EQUIP_SLOT_LABEL = { weapon: '무기', hat: '모자', ring: '반지', cape: '망토' };
 /* 특수 옵션 표시 이름 */
 const OPT_KIND = {
@@ -196,7 +262,10 @@ const MATERIALS = {
   fog_shell: { name: '안개 조가비', short: '안개 조가비', color: '#c4e8e5', icon: 'mat_shell', desc: '해안의 안개가 맺힌 조가비. 안쪽에서 낮은 노래가 들린다' },
   ghost_coin: { name: '유령 동전', short: '유령 동전', color: '#c4d8ff', icon: 'mat_ghost_coin', desc: '난파선의 오래된 동전. 표면에 선원의 이름이 새겨져 있다' },
   sea_glass: { name: '바다 유리', short: '바다 유리', color: '#83d9d0', icon: 'mat_sea_glass', desc: '파도에 닳아 둥글어진 유리 조각. 푸른빛이 은은하다' },
-  drift_score: { name: '표류 악보', short: '표류 악보', color: '#ffe2a1', icon: 'mat_score', desc: '바다에서 건져 올린 악보. 조류의 뱃노래가 적혀 있다' }
+  drift_score: { name: '표류 악보', short: '표류 악보', color: '#ffe2a1', icon: 'mat_score', desc: '바다에서 건져 올린 악보. 조류의 뱃노래가 적혀 있다' },
+  cloud_veil: { name: '구름 베일', short: '구름 베일', color: '#d8f2ff', icon: 'mat_veil', desc: '구름 정령이 흘리는 부드러운 천 조각. 손에 잡히지 않을 듯 가볍다' },
+  gear_cog: { name: '태엽 톱니', short: '태엽 톱니', color: '#e2b45a', icon: 'mat_cog', desc: '시계탑의 인형과 수호병에게서 떨어진 작은 톱니바퀴' },
+  time_shard: { name: '시간의 파편', short: '시간의 파편', color: '#ffe6a0', icon: 'mat_time', desc: '멈춘 순간이 굳어 생긴 파편. 들여다보면 초침이 아주 느리게 움직인다' }
 };
 
 /* 요리·제작품: 먹으면 버프가 걸리는 음식 (FOODS) */
@@ -571,6 +640,55 @@ function job2For(jobId) {
   const found = JOB2_IDS.find(id => JOBS2[id].base === jobId);
   return found || null;
 }
+
+/* ============================================================
+   3차 — 3차 전직 (Lv.25)
+     2차 직업을 이어받아 패시브와 고유 궁극기(U)를 얻는다.
+   ============================================================ */
+const JOB3_LEVEL = 25;
+
+const JOBS3 = {
+  paladin: {
+    id: 'paladin', base: 'knight', root: 'warrior', name: '팔라딘', tag: '성역 · 심판', color: '#ffe6a0',
+    icon: 'job3_paladin',
+    desc: '빛으로 땅을 봉헌하는 성기사. 쓰러질수록 더 단단해지고, 하늘의 심판을 내려 전장을 정리합니다.',
+    passive: { hp: 200, atk: 12, def: 0.10 },
+    passiveText: '최대HP +200 · 공격력 +12 · 받는 피해 -10%',
+    ultimate: {
+      id: 'sanctuary', name: '천상의 심판', key: 'U', mp: 55, cd: 26, color: '#fff2c0',
+      desc: '하늘에서 빛의 기둥을 내려 주변을 정화하고, 큰 피해와 함께 HP를 회복합니다. 잠깐 무적입니다.'
+    }
+  },
+  bowmaster: {
+    id: 'bowmaster', base: 'ranger', root: 'archer', name: '보우마스터', tag: '폭풍 · 연사', color: '#bfffe0',
+    icon: 'job3_bowmaster',
+    desc: '바람의 궤적을 그대로 쏘는 활의 대가. 한 번의 호흡으로 폭풍 같은 화살을 쏟아 냅니다.',
+    passive: { atk: 10, crit: 0.12, move: 0.08 },
+    passiveText: '공격력 +10 · 치명타 +12%p · 이동속도 +8%',
+    ultimate: {
+      id: 'tempest', name: '폭풍의 화살', key: 'U', mp: 52, cd: 24, color: '#d8ffe8',
+      desc: '전방으로 18발의 화살을 폭풍처럼 쏟아 냅니다. 화살마다 바람이 엇갈려 궤적이 퍼집니다.'
+    }
+  },
+  archmage: {
+    id: 'archmage', base: 'wizard', root: 'mage', name: '아크메이지', tag: '성좌 · 창세', color: '#dcc8ff',
+    icon: 'job3_archmage',
+    desc: '별자리를 통째로 끌어내리는 대마법사. 마력이 끊이지 않고, 하늘에서 성좌가 떨어집니다.',
+    passive: { atk: 14, mpRegen: 1.2, cdr: 0.12 },
+    passiveText: '공격력 +14 · MP 회복 +1.2/초 · 스킬 쿨타임 -12%',
+    ultimate: {
+      id: 'starlight', name: '성좌 강림', key: 'U', mp: 60, cd: 28, color: '#e0d0ff',
+      desc: '전방에 다섯 개의 별을 떨어뜨려 넓은 범위를 연속으로 폭발시킵니다.'
+    }
+  }
+};
+
+const JOB3_IDS = ['paladin', 'bowmaster', 'archmage'];
+/** 2차 직업 id → 3차 전직 id */
+function job3For(job2Id) {
+  const found = JOB3_IDS.find(id => JOBS3[id].base === job2Id);
+  return found || null;
+}
 /** 상점에서 파는 장신구 */
 const SHOP_ACCESSORIES = ['ring_maple', 'cape_traveler'];
 
@@ -617,7 +735,11 @@ const DEX = {
       star_sprite: { name: '별빛 정령', desc: '별빛 단풍 고원을 떠도는 작은 정령. 손끝에서 별을 쏜다.' },
       crystal_golem: { name: '수정 골렘', desc: '고원 깊은 곳의 수정이 굳어 깨어난 골렘. 느리지만 단단하다.' },
       mist_crab: { name: '안개 소라게', desc: '젖은 조가비를 등에 지고 해안을 걷는다. 발자국에 작은 물결이 남는다.' },
-      wraith_sailor: { name: '망령 선원', desc: '난파선의 기억을 되풀이하는 선원. 유령 불꽃과 돌진을 쓴다.' }
+      wraith_sailor: { name: '망령 선원', desc: '난파선의 기억을 되풀이하는 선원. 유령 불꽃과 돌진을 쓴다.' },
+      cloud_spirit: { name: '구름 정령', desc: '구름 위의 단풍 길을 떠도는 솜사탕 같은 정령. 작은 별을 굴려 쏜다.' },
+      sky_knight: { name: '하늘 기사', desc: '구름 길을 지키는 작은 기사. 창을 세우고 곧게 돌진한다.' },
+      clock_doll: { name: '태엽 인형', desc: '잊혀진 시계탑을 걷는 태엽 인형. 등에 단 열쇠가 아직 돌아간다.' },
+      clock_guard: { name: '시계탑 수호병', desc: '황동과 강철로 빚은 자동 기사. 느리지만 한 번 휘두르면 무겁다.' }
     }
   },
   fish: {
@@ -641,7 +763,10 @@ const DEX = {
       fog_shell: { name: '안개 조가비', desc: '바닷가 안개가 내려앉은 조가비.' },
       ghost_coin: { name: '유령 동전', desc: '난파선의 선원이 남긴 낡은 동전.' },
       sea_glass: { name: '바다 유리', desc: '파도가 오래 다듬은 푸른 유리.' },
-      drift_score: { name: '표류 악보', desc: '조류의 뱃노래가 적힌 젖은 악보.' }
+      drift_score: { name: '표류 악보', desc: '조류의 뱃노래가 적힌 젖은 악보.' },
+      cloud_veil: { name: '구름 베일', desc: '구름 정령이 흘리는 가벼운 천 조각.' },
+      gear_cog: { name: '태엽 톱니', desc: '시계탑의 인형과 수호병에게서 떨어진 톱니바퀴.' },
+      time_shard: { name: '시간의 파편', desc: '멈춘 순간이 굳어 생긴 파편. 초침이 느리게 움직인다.' }
     }
   },
   bosses: {
@@ -649,7 +774,8 @@ const DEX = {
     entries: {
       boss: { name: '킹슬라임', desc: '버섯 숲 깊은 곳의 지배자. 지진 파동과 쿵 찍기를 쓴다.' },
       boss2: { name: '별빛 수호자 아르카', desc: '별이 잠든 제단을 지키는 수호자. 별빛 탄막과 장판으로 길을 막는다.' },
-      boss3: { name: '유령 선장 루카', desc: '난파된 해적선의 선장. 닻과 뱃노래로 오래된 안개를 지킨다.' }
+      boss3: { name: '유령 선장 루카', desc: '난파된 해적선의 선장. 닻과 뱃노래로 오래된 안개를 지킨다.' },
+      boss4: { name: '시간의 수호자 크로노스', desc: '성소 제단을 지키는 시간의 수호자. 진자와 톱니, 멈춘 순간으로 길을 막는다.' }
     }
   }
 };
@@ -716,9 +842,14 @@ const MONSTER_LOOT = {
   crystal_golem: [['star_shard', 0.8, 1, 2], ['pearl', 0.16, 1, 1]],
   mist_crab: [['fog_shell', 0.82, 1, 2], ['sea_glass', 0.24, 1, 1]],
   wraith_sailor: [['ghost_coin', 0.78, 1, 2], ['drift_score', 0.12, 1, 1]],
+  cloud_spirit: [['cloud_veil', 0.8, 1, 2], ['star_shard', 0.2, 1, 1]],
+  sky_knight: [['star_shard', 0.7, 1, 2], ['cloud_veil', 0.22, 1, 1]],
+  clock_doll: [['gear_cog', 0.85, 1, 2], ['pearl', 0.14, 1, 1]],
+  clock_guard: [['gear_cog', 0.9, 2, 3], ['time_shard', 0.16, 1, 1]],
   boss: [['pearl', 1, 1, 1], ['slime_gel', 1, 2, 3]],
   boss2: [['star_shard', 1, 3, 4], ['pearl', 1, 2, 2], ['golden_carp', 0.5, 1, 1]],
-  boss3: [['ghost_coin', 1, 3, 5], ['fog_shell', 1, 2, 3], ['sea_glass', 0.8, 1, 2]]
+  boss3: [['ghost_coin', 1, 3, 5], ['fog_shell', 1, 2, 3], ['sea_glass', 0.8, 1, 2]],
+  boss4: [['time_shard', 1, 4, 6], ['gear_cog', 1, 3, 5], ['cloud_veil', 1, 2, 3]]
 };
 
 function rollLoot(type) {
@@ -740,9 +871,14 @@ const EQUIP_DROPS = {
   crystal_golem: { chance: 0.16, items: [['flame_sword', 2], ['guardian_hat', 3], ['steel_sword', 2]] },
   mist_crab: { chance: 0.06, items: [['tide_sword', 1]] },
   wraith_sailor: { chance: 0.08, items: [['tide_sword', 1]] },
+  cloud_spirit: { chance: 0.09, items: [['ring_star', 2], ['cape_tide', 1], ['starlight_sword', 1]] },
+  sky_knight: { chance: 0.11, items: [['starlight_sword', 2], ['ring_star', 2], ['star_crown', 1]] },
+  clock_doll: { chance: 0.11, items: [['ring_star', 2], ['cape_tide', 2], ['star_crown', 1]] },
+  clock_guard: { chance: 0.15, items: [['starlight_sword', 2], ['star_crown', 2], ['chrono_ring', 1]] },
   boss: { chance: 1, items: [['king_crown', 1]] },
   boss2: { chance: 1, items: [['star_crown', 1]] },
-  boss3: { chance: 1, items: [['captain_hat', 1]] }
+  boss3: { chance: 1, items: [['captain_hat', 1]] },
+  boss4: { chance: 1, items: [['chrono_hat', 2], ['chrono_ring', 2], ['chrono_sword', 1], ['chrono_cape', 1]] }
 };
 
 function rollEquip(type) {
@@ -934,6 +1070,7 @@ const MAPS = {
     portals: [
       { x: 44, y: 388, w: 72, h: 64, to: 'hill', tx: 1800, ty: 452, label: '초록버섯의 언덕' },
       { x: 1650, y: 190, w: 72, h: 64, to: 'star_boss', tx: 120, ty: 452, label: '별이 잠든 제단', danger: true },
+      { x: 2100, y: 388, w: 72, h: 64, to: 'cloud_road', tx: 150, ty: 452, label: '구름 위의 단풍 길' },
       { x: 2380, y: 388, w: 72, h: 64, to: 'coast', tx: 130, ty: 452, label: '안개 단풍 해안' }
     ],
     npcs: [],
@@ -957,6 +1094,7 @@ const MAPS = {
     deco: [
       { type: 'sign', x: 180, y: 452, text: '← 언덕' },
       { type: 'sign', x: 1600, y: 254, text: '↑ 별의 제단' },
+      { type: 'sign', x: 2020, y: 452, text: '구름 길 →' },
       { type: 'lamp', x: 900, y: 452 },
       { type: 'lamp', x: 1700, y: 452 }
     ],
@@ -1078,6 +1216,169 @@ const MAPS = {
     ],
     start: { x: 120, y: 452 },
     hint: '유령 선장 루카의 공격을 피하고, HP 15% 이하에서 E로 답하세요'
+  },
+  /* ============================================================
+     3차 — 신규 고레벨 지역
+       구름 위의 단풍 길(Lv.20~28) → 잊혀진 시계탑(Lv.28~36) → 성소 제단(레이드)
+     ============================================================ */
+  cloud_road: {
+    id: 'cloud_road',
+    name: '구름 위의 단풍 길',
+    bgArt: 'cloud_road',
+    width: 2900,
+    seed: 64127,
+    groundY: 452,
+    sky: ['#7fc8f2', '#bfe9ff', '#ffe8cc'],
+    grass: '#d98a54', grassDark: '#a85f36', grassHi: '#f0b078',
+    soilTop: '#b98a63', soilBottom: '#6e523f', soilMid: '#94705a',
+    hillFar: '#cfe4f2', hillMid: '#b8d6ea',
+    fog: 'rgba(255,246,230,0.5)',
+    ambient: 'leaves',
+    recommendedLevel: 20,
+    platforms: [
+      { x: 0, y: 452, w: 2900, h: 30, ground: true },
+      { x: 240, y: 356, w: 380, h: 14 },
+      { x: 720, y: 300, w: 420, h: 14 },
+      { x: 1180, y: 366, w: 440, h: 14 },
+      { x: 1500, y: 262, w: 400, h: 14 },
+      { x: 2020, y: 340, w: 420, h: 14 },
+      { x: 2440, y: 268, w: 330, h: 14 }
+    ],
+    ladders: [
+      { x: 300, top: 356, bottom: 452 },
+      { x: 790, top: 300, bottom: 356 },
+      { x: 1250, top: 366, bottom: 452 },
+      { x: 1580, top: 262, bottom: 366 },
+      { x: 2090, top: 340, bottom: 452 },
+      { x: 2500, top: 268, bottom: 340 }
+    ],
+    portals: [
+      { x: 36, y: 388, w: 72, h: 64, to: 'highland', tx: 2120, ty: 452, label: '별빛 단풍 고원' },
+      { x: 2790, y: 388, w: 72, h: 64, to: 'clocktower', tx: 140, ty: 452, label: '잊혀진 시계탑', danger: true }
+    ],
+    npcs: [],
+    gathers: [],
+    spawns: [
+      { type: 'cloud_spirit', x: 460, y: 356 },
+      { type: 'sky_knight', x: 640, y: 452 },
+      { type: 'cloud_spirit', x: 880, y: 300 },
+      { type: 'sky_knight', x: 1080, y: 452 },
+      { type: 'cloud_spirit', x: 1320, y: 366 },
+      { type: 'sky_knight', x: 1620, y: 262 },
+      { type: 'cloud_spirit', x: 1880, y: 452 },
+      { type: 'sky_knight', x: 2180, y: 340 },
+      { type: 'cloud_spirit', x: 2520, y: 268 }
+    ],
+    deco: [
+      { type: 'sign', x: 170, y: 452, text: '← 고원' },
+      { type: 'sign', x: 2700, y: 452, text: '시계탑 →' },
+      { type: 'lamp', x: 980, y: 452 },
+      { type: 'lamp', x: 1960, y: 452 }
+    ],
+    start: { x: 150, y: 452 },
+    hint: 'Lv.20+ 권장 · 구름 정령의 별을 피하고 정상을 지나 오른쪽 시계탑으로'
+  },
+  clocktower: {
+    id: 'clocktower',
+    name: '잊혀진 시계탑',
+    bgArt: 'clocktower',
+    width: 1900,
+    seed: 51893,
+    groundY: 452,
+    sky: ['#101a2c', '#1c2c46', '#33465c'],
+    grass: '#b98a54', grassDark: '#8a5f38', grassHi: '#d8b074',
+    soilTop: '#6b4a30', soilBottom: '#3d2a1b', soilMid: '#57402c',
+    hillFar: '#24374c', hillMid: '#1c2c3e',
+    vine: '#3d3346', vineHi: '#5a4a60',
+    fog: 'rgba(180,200,230,0.22)',
+    ambient: 'spores',
+    night: true,
+    recommendedLevel: 28,
+    platforms: [
+      { x: 0, y: 452, w: 1900, h: 30, ground: true },
+      { x: 80, y: 356, w: 520, h: 16 },
+      { x: 700, y: 356, w: 520, h: 16 },
+      { x: 1320, y: 356, w: 520, h: 16 },
+      { x: 260, y: 268, w: 480, h: 16 },
+      { x: 900, y: 268, w: 440, h: 16 },
+      { x: 1440, y: 268, w: 400, h: 16 },
+      { x: 560, y: 182, w: 700, h: 16 }
+    ],
+    ladders: [
+      { x: 340, top: 356, bottom: 452 },
+      { x: 820, top: 356, bottom: 452 },
+      { x: 1440, top: 356, bottom: 452 },
+      { x: 300, top: 268, bottom: 356 },
+      { x: 960, top: 268, bottom: 356 },
+      { x: 1500, top: 268, bottom: 356 },
+      { x: 620, top: 182, bottom: 268 },
+      { x: 1180, top: 182, bottom: 268 }
+    ],
+    portals: [
+      { x: 36, y: 388, w: 72, h: 64, to: 'cloud_road', tx: 2760, ty: 452, label: '구름 위의 단풍 길' },
+      { x: 1760, y: 118, w: 72, h: 64, to: 'sanctum', tx: 130, ty: 452, label: '성소 제단', danger: true }
+    ],
+    npcs: [],
+    gathers: [],
+    spawns: [
+      { type: 'clock_doll', x: 480, y: 356 },
+      { type: 'clock_guard', x: 780, y: 452 },
+      { type: 'clock_doll', x: 980, y: 356 },
+      { type: 'clock_guard', x: 1360, y: 356 },
+      { type: 'clock_doll', x: 560, y: 268 },
+      { type: 'clock_guard', x: 1120, y: 268 },
+      { type: 'clock_doll', x: 1560, y: 268 },
+      { type: 'clock_guard', x: 900, y: 182 }
+    ],
+    deco: [
+      { type: 'sign', x: 150, y: 452, text: '← 구름 길' },
+      { type: 'sign', x: 1660, y: 268, text: '↑ 성소 제단' },
+      { type: 'lamp', x: 700, y: 452 },
+      { type: 'lamp', x: 1200, y: 356 }
+    ],
+    start: { x: 140, y: 452 },
+    hint: 'Lv.28+ 권장 · 사다리로 층을 올라가 보세요 · 가장 위 오른쪽 포탈 = 성소 제단'
+  },
+  sanctum: {
+    id: 'sanctum',
+    name: '성소 제단',
+    bgArt: 'sanctum',
+    width: 1600,
+    seed: 90217,
+    groundY: 452,
+    sky: ['#1a1440', '#2c2470', '#5a4a9a'],
+    grass: '#e4dcc0', grassDark: '#b8ac86', grassHi: '#fff6dc',
+    soilTop: '#cfc6ae', soilBottom: '#8f8772', soilMid: '#b8ae94',
+    hillFar: '#5a5a9a', hillMid: '#44447e',
+    fog: 'rgba(210,220,255,0.28)',
+    ambient: 'spores',
+    night: true,
+    aurora: true,
+    recommendedLevel: 30,
+    platforms: [
+      { x: 0, y: 452, w: 1600, h: 30, ground: true },
+      { x: 70, y: 336, w: 300, h: 14 },
+      { x: 1230, y: 336, w: 300, h: 14 },
+      { x: 640, y: 250, w: 320, h: 14 }
+    ],
+    ladders: [
+      { x: 280, top: 336, bottom: 452 },
+      { x: 1290, top: 336, bottom: 452 },
+      { x: 700, top: 250, bottom: 336 }
+    ],
+    portals: [
+      { x: 36, y: 388, w: 72, h: 64, to: 'clocktower', tx: 1690, ty: 182, label: '잊혀진 시계탑' }
+    ],
+    npcs: [],
+    gathers: [],
+    spawns: [{ type: 'boss4', x: 1080, y: 452 }],
+    deco: [
+      { type: 'sign', x: 160, y: 452, text: '← 후퇴' },
+      { type: 'lamp', x: 400, y: 452 },
+      { type: 'lamp', x: 1200, y: 452 }
+    ],
+    start: { x: 120, y: 452 },
+    hint: '시간의 수호자 크로노스 — 멈춘 시간에는 E 선율로 공명하고, HP 12%에서 연주로 마무리하세요'
   }
 };
 
@@ -1154,6 +1455,8 @@ class Player {
     this.job = (d.job && typeof JOBS !== 'undefined' && JOBS[d.job]) ? d.job : null;
     /* 3-1단계: 2차 전직 — 1차 직업과 짝이 맞을 때만 */
     this.job2 = (this.job && d.job2 && typeof JOBS2 !== 'undefined' && JOBS2[d.job2] && JOBS2[d.job2].base === this.job) ? d.job2 : null;
+    /* 3차 전직 — 2차 직업과 짝이 맞을 때만 */
+    this.job3 = (this.job2 && d.job3 && typeof JOBS3 !== 'undefined' && JOBS3[d.job3] && JOBS3[d.job3].base === this.job2) ? d.job3 : null;
     this.enh = {};
     if (d.enh && typeof d.enh === 'object' && !Array.isArray(d.enh)) {
       for (const k of Object.keys(d.enh)) {
@@ -1163,7 +1466,7 @@ class Player {
     }
     this.enhBoost = Math.max(0, Math.min(999, Math.floor(Number(d.enhBoost) || 0)));
     this.codex = (typeof normalizeDex === 'function') ? normalizeDex(d.codex) : defaultDex();
-    this.jsCd = [0, 0, 0];
+    this.jsCd = [0, 0, 0, 0];
     this.dashT = 0;
     this.dashHits = null;
     this.teleFlash = 0;
@@ -1241,15 +1544,39 @@ class Player {
   /* ---------- 5단계: 직업 / 강화 / 도감 ---------- */
   get jobData() { return (this.job && typeof JOBS !== 'undefined') ? JOBS[this.job] : null; }
   get job2Data() { return (this.job2 && typeof JOBS2 !== 'undefined') ? JOBS2[this.job2] : null; }
-  get jobName() { const j2 = this.job2Data; if (j2) return j2.name; const j = this.jobData; return j ? j.name : '초보자'; }
-  get jobColor() { const j2 = this.job2Data; if (j2) return j2.color; const j = this.jobData; return j ? j.color : '#d8b87c'; }
-  get jobTag() { const j2 = this.job2Data; if (j2) return j2.tag; const j = this.jobData; return j ? j.tag : '단풍 RPG'; }
+  get job3Data() { return (this.job3 && typeof JOBS3 !== 'undefined') ? JOBS3[this.job3] : null; }
+  get jobName() {
+    const j3 = this.job3Data; if (j3) return j3.name;
+    const j2 = this.job2Data; if (j2) return j2.name;
+    const j = this.jobData; return j ? j.name : '초보자';
+  }
+  get jobColor() {
+    const j3 = this.job3Data; if (j3) return j3.color;
+    const j2 = this.job2Data; if (j2) return j2.color;
+    const j = this.jobData; return j ? j.color : '#d8b87c';
+  }
+  get jobTag() {
+    const j3 = this.job3Data; if (j3) return j3.tag;
+    const j2 = this.job2Data; if (j2) return j2.tag;
+    const j = this.jobData; return j ? j.tag : '단풍 RPG';
+  }
   /** 지금 쓸 수 있는 스킬 (1차 2개 + 2차 1개) — HUD 슬롯 R·T·Y */
   get skillList() {
     const base = this.jobData ? this.jobData.skills.slice() : [];
     const j2 = this.job2Data;
     return j2 ? base.concat([j2.skill]) : base;
   }
+  /** 3차 궁극기 — HUD 슬롯 U (3차 전직 전에는 null) */
+  get ultimateSkill() { const j3 = this.job3Data; return j3 ? j3.ultimate : null; }
+  /* ---------- 3차 전직 패시브 ---------- */
+  get job3Passive() { const j3 = this.job3Data; return (j3 && j3.passive) ? j3.passive : {}; }
+  get job3Atk() { return this.job3Passive.atk || 0; }
+  get job3Hp() { return this.job3Passive.hp || 0; }
+  get job3Crit() { return this.job3Passive.crit || 0; }
+  get job3Def() { return this.job3Passive.def || 0; }
+  get job3Cdr() { return this.job3Passive.cdr || 0; }
+  get job3MpRegen() { return this.job3Passive.mpRegen || 0; }
+  get job3Move() { return this.job3Passive.move || 0; }
   get attackStyle() { return this.job === 'archer' ? 'bow' : this.job === 'mage' ? 'staff' : 'sword'; }
   get jobAtk() { const j = this.jobData; return j ? (j.bonus.atk || 0) : 0; }
   get jobHp() { const j = this.jobData; return j ? (j.bonus.hp || 0) : 0; }
@@ -1263,16 +1590,38 @@ class Player {
   get job2Def() { return this.job2Passive.def || 0; }
   get job2Cdr() { return this.job2Passive.cdr || 0; }
   get job2MpRegen() { return this.job2Passive.mpRegen || 0; }
-  /** 이동속도 배율 (장신구 + 2차 패시브) */
-  get moveSpeed() { return MOVE_SPEED * (1 + this.optTotal.move + (this.job2Passive.move || 0)); }
+  /** 장비 중인 세트 피스 */
+  get setPieces() {
+    const ids = [];
+    for (const slot of EQUIP_SLOTS) {
+      const it = ITEMS[this.equip[slot]];
+      if (it && it.set) ids.push(this.equip[slot]);
+    }
+    return ids;
+  }
+  /** 지금 켜진 세트 효과 목록 */
+  get setActive() { return (typeof setBonusesFor === 'function') ? setBonusesFor(this.setPieces) : []; }
+  /** 세트 효과 합산 (atk · hp · crit · cdr · def · move) */
+  setStat(kind) {
+    let n = 0;
+    for (const b of this.setActive) n += Number(b[kind]) || 0;
+    return n;
+  }
+  setCount(setId) {
+    const set = (typeof ITEM_SETS !== 'undefined') ? ITEM_SETS[setId] : null;
+    if (!set) return 0;
+    return this.setPieces.filter(id => set.pieces.includes(id)).length;
+  }
+  /** 이동속도 배율 (장신구 + 2·3차 패시브 + 세트) */
+  get moveSpeed() { return MOVE_SPEED * (1 + this.optTotal.move + (this.job2Passive.move || 0) + this.job3Move + this.setStat('move')); }
   /** 스킬 쿨타임 배율 (1 = 그대로) */
-  get cdrMult() { return clamp(1 - (this.optTotal.cdr + this.job2Cdr), 0.4, 1); }
+  get cdrMult() { return clamp(1 - (this.optTotal.cdr + this.job2Cdr + this.job3Cdr + this.setStat('cdr')), 0.4, 1); }
   /** 크리티컬 피해 배율 */
   get critDmgMult() { return 1.7 + this.optTotal.critDmg; }
   /** 1초당 MP 자연 회복 */
-  get mpRegen() { return 0.5 + this.job2MpRegen; }
-  /** 받는 피해 감소율 (버프 · 2차 패시브 · 장신구) */
-  get damageReduction() { return clamp(this.buffDef + this.job2Def + this.optTotal.def, 0, 0.65); }
+  get mpRegen() { return 0.5 + this.job2MpRegen + this.job3MpRegen; }
+  /** 받는 피해 감소율 (버프 · 2·3차 패시브 · 장신구 · 세트) */
+  get damageReduction() { return clamp(this.buffDef + this.job2Def + this.job3Def + this.optTotal.def + this.setStat('def'), 0, 0.65); }
   enhLevel(id) { return (id && this.enh[id]) || 0; }
   /** 도감 달성 보상 합산 */
   dexBonus(kind) {
@@ -1304,10 +1653,10 @@ class Player {
   get dexAtk() { return this.dexBonus('atk'); }
   get dexHp() { return this.dexBonus('hp'); }
   get dexCrit() { return this.dexBonus('crit'); }
-  get maxHp() { return 60 + (this.level - 1) * 14 + this.hpBonus * 12 + this.jobHp + this.job2Hp + this.dexHp + this.equipHp + this.buffHp + this.optTotal.hp; }
+  get maxHp() { return 60 + (this.level - 1) * 14 + this.hpBonus * 12 + this.jobHp + this.job2Hp + this.job3Hp + this.setStat('hp') + this.dexHp + this.equipHp + this.buffHp + this.optTotal.hp; }
   get maxMp() { return 30 + (this.level - 1) * 6 + this.jobMp; }
-  get atk() { return 6 + this.str * 2 + this.dex * 0.6 + this.jobAtk + this.job2Atk + this.dexAtk + this.equipAtk + this.buffAtk + this.optTotal.atk; }
-  get critChance() { return clamp(0.12 + this.buffCrit + this.jobCrit + this.job2Crit + this.dexCrit + this.optTotal.crit, 0, 0.85); }
+  get atk() { return 6 + this.str * 2 + this.dex * 0.6 + this.jobAtk + this.job2Atk + this.job3Atk + this.setStat('atk') + this.dexAtk + this.equipAtk + this.buffAtk + this.optTotal.atk; }
+  get critChance() { return clamp(0.12 + this.buffCrit + this.jobCrit + this.job2Crit + this.job3Crit + this.setStat('crit') + this.dexCrit + this.optTotal.crit, 0, 0.85); }
   get expNeed() { return expNeedFor(this.level); }
 
   /** 강화 단계별 누적 추가 능력치 */
@@ -1324,8 +1673,8 @@ class Player {
     const before = this.maxHp;
     const baseChanged = this.job !== jobId;
     this.job = jobId;
-    if (baseChanged) this.job2 = null;
-    this.jsCd = [0, 0, 0];
+    if (baseChanged) { this.job2 = null; this.job3 = null; }
+    this.jsCd = [0, 0, 0, 0];
     if (this.maxHp > before) this.hp += this.maxHp - before;   // 늘어난 최대HP만큼 회복
     this.hp = Math.min(this.hp, this.maxHp);
     return true;
@@ -1336,8 +1685,21 @@ class Player {
     const j2 = (typeof JOBS2 !== 'undefined') ? JOBS2[job2Id] : null;
     if (!j2 || !this.job || j2.base !== this.job) return false;
     const before = this.maxHp;
+    if (this.job2 !== job2Id) this.job3 = null;
     this.job2 = job2Id;
-    this.jsCd = [0, 0, 0];
+    this.jsCd = [0, 0, 0, 0];
+    if (this.maxHp > before) this.hp += this.maxHp - before;
+    this.hp = Math.min(this.hp, this.maxHp);
+    return true;
+  }
+
+  /** 3차 전직 — 2차 직업의 다음 단계만, Lv.25 이상 */
+  setJob3(job3Id) {
+    const j3 = (typeof JOBS3 !== 'undefined') ? JOBS3[job3Id] : null;
+    if (!j3 || !this.job2 || j3.base !== this.job2) return false;
+    const before = this.maxHp;
+    this.job3 = job3Id;
+    this.jsCd = [0, 0, 0, 0];
     if (this.maxHp > before) this.hp += this.maxHp - before;
     this.hp = Math.min(this.hp, this.maxHp);
     return true;
@@ -1836,7 +2198,7 @@ class Player {
       ap: this.ap, hpBonus: this.hpBonus, meso: this.meso, potions: this.potions,
       inv: this.inv, equip: this.equip, mats: this.mats, foods: this.foods, buffs,
       story: this.story, quests: this.quests,
-      job: this.job, job2: this.job2, enh: this.enh, enhBoost: this.enhBoost, codex: this.codex,
+      job: this.job, job2: this.job2, job3: this.job3, enh: this.enh, enhBoost: this.enhBoost, codex: this.codex,
       town: normalizeTown(this.town), petCos: normalizePetCos(this.petCos),
       hp: Math.round(this.hp), mp: Math.round(this.mp),
       mapId: this.mapId, x: Math.round(this.x), y: Math.round(this.y),
@@ -1892,6 +2254,15 @@ class Monster {
     this.b3phase = 'idle';
     this.b3Timer = 0;
     this.b3Cd = 2.0;
+    /* 3차 레이드 보스 — 시간의 수호자 크로노스 */
+    this.b4phase = 'idle';
+    this.b4Timer = 0;
+    this.b4Cd = rand(1.8, 2.6);
+    this.b4Tier = 1;
+    this.resTimer = 0;      // E 선율 공명을 기다리는 창(초)
+    this.resonated = 0;     // 이번 공명에서 받은 선율 횟수
+    this.resDone = {};      // 70% / 42% 공명 1회씩
+    this.b4Stun = 0;        // 공명 보상 — 짧은 시간 정지
     this.rage = false;
     this.hover = Math.random() * 6.28;
     /* 검수 반영 — 보스 진정/계승 분기: HP 임계값에서 공격을 멈추고 기타 선율(E)을 기다린다 */
@@ -1923,6 +2294,18 @@ class Monster {
       }
       return;
     }
+    /* 3차 레이드 보스 — 선율 공명 창: 공격을 멈추고 E 를 기다린다 */
+    if (this.state === 'resonate') {
+      this.resTimer = Math.max(0, this.resTimer - dt);
+      this.pose = 'cast';
+      this.vx = approach(this.vx, 0, 900 * dt);
+      this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      this.land(game);
+      if (this.resTimer <= 0) this.endResonance(game);
+      return;
+    }
     if (this.isBoss) {
       /* HP 임계값에 닿았는지 매 프레임 확인 — 연주 입력을 기다리는 진정 상태로 */
       if (!this.calmReady && this.hp <= this.maxHp * this.calmRatio) {
@@ -1931,6 +2314,7 @@ class Monster {
       }
       if (this.type === 'boss2') this.updateBoss2(dt, game);
       else if (this.type === 'boss3') this.updateBoss3(dt, game);
+      else if (this.type === 'boss4') this.updateBoss4(dt, game);
       else this.updateBoss(dt, game);
       return;
     }
@@ -1979,6 +2363,53 @@ class Monster {
             dmg: this.cfg.ranged.dmg, r: 9, color: '#bff2ff', kind: 'star'
           });
           Sound.play('bosscast');
+        }
+      } else if (this.type === 'cloud_spirit') {
+        /* 구름 정령 — 거리를 두고 떠다니며 작은 별을 쏜다 */
+        const keep = dist < 145 ? -0.72 : 0.74;
+        this.vx = approach(this.vx, this.facing * this.cfg.speed * keep, 320 * dt);
+        this.shotCd -= dt;
+        if (this.shotCd <= 0 && dist < 430 && Math.abs(p.y - this.y) < 140) {
+          this.shotCd = rand(1.9, 2.9);
+          game.spawnBolt({
+            x: this.x + this.facing * 16, y: this.y - this.h * 0.55,
+            vx: this.facing * this.cfg.ranged.speed,
+            vy: clamp((p.y - 40 - (this.y - this.h * 0.55)) * 0.5, -100, 100),
+            dmg: this.cfg.ranged.dmg, r: 8, color: '#d8f2ff', kind: 'star'
+          });
+          Sound.play('bosscast');
+        }
+      } else if (this.type === 'clock_doll') {
+        /* 태엽 인형 — 톱니를 굴려 쏘고, 가까우면 물러난다 */
+        const keep = dist < 155 ? -0.55 : 0.6;
+        this.vx = approach(this.vx, this.facing * this.cfg.speed * keep, 300 * dt);
+        this.shotCd -= dt;
+        if (this.shotCd <= 0 && dist < 400 && Math.abs(p.y - this.y) < 150) {
+          this.shotCd = rand(2.2, 3.2);
+          game.spawnBolt({
+            x: this.x + this.facing * 14, y: this.y - this.h * 0.55,
+            vx: this.facing * this.cfg.ranged.speed,
+            vy: clamp((p.y - 42 - (this.y - this.h * 0.55)) * 0.55, -110, 110),
+            dmg: this.cfg.ranged.dmg, r: 9, color: '#ffd06a', kind: 'gear'
+          });
+          Sound.play('boss2cast');
+        }
+      } else if (this.type === 'sky_knight') {
+        /* 하늘 기사 — 창을 앞세우고 곧게 돌진 */
+        this.charge = Math.min(1, this.charge + dt * 0.9);
+        this.vx = approach(this.vx, this.facing * (this.cfg.speed + 60), 380 * dt);
+      } else if (this.type === 'clock_guard') {
+        /* 시계탑 수호병 — 느리지만 묵직하게 다가와 내리친다 */
+        this.vx = approach(this.vx, this.facing * this.cfg.speed, 200 * dt);
+        this.shotCd -= dt;
+        if (this.shotCd <= 0 && dist < 130 && this.onGround && !p.dead) {
+          this.shotCd = rand(3.0, 4.0);
+          this.pose = 'slam';
+          this.slamFlash = 0.3;
+          game.spawnZone({ x: p.x, y: map.groundY, r: 66, dmg: this.cfg.dmg - 6, delay: 0.62, color: '#e2b45a' });
+          game.shake(5);
+          Sound.play('quake');
+          game.addFloat(this.x, this.y - this.h - 16, '내리치기!', '#e2b45a', 12);
         }
       } else if (this.type === 'wraith_sailor') {
         this.dashCd -= dt;
@@ -2357,6 +2788,251 @@ class Monster {
     this.b3phase = 'idle'; this.b3Cd = this.rage ? rand(2.0, 2.6) : rand(2.8, 3.5);
   }
 
+  /* ============================================================
+     3차 레이드 보스 — 시간의 수호자 크로노스
+       · 3단계 패턴: 진자 강타 → 톱니 탄막 → 시간 장판 → 태엽 인형 소환
+       · HP 70% / 42% 에서 시간을 멈추고 E 선율 공명을 기다린다
+       · HP 12% 에서는 진정 상태 — E 로 마무리해야 한다
+     ============================================================ */
+  updateBoss4(dt, game) {
+    const p = game.player;
+    const map = MAPS[p.mapId];
+    if (this.hurtTimer > 0) this.hurtTimer -= dt;
+    if (this.slamFlash > 0) this.slamFlash = Math.max(0, this.slamFlash - dt);
+    if (this.b4Stun > 0) this.b4Stun = Math.max(0, this.b4Stun - dt);
+    const dx = p.x - this.x;
+    const dist = Math.abs(dx);
+    if (!p.dead) this.facing = dx >= 0 ? 1 : -1;
+
+    const ratio = this.maxHp > 0 ? this.hp / this.maxHp : 1;
+    if (this.b4Tier < 2 && ratio <= 0.55) {
+      this.b4Tier = 2;
+      this.rage = true;
+      this.b4phase = 'idle';
+      this.b4Cd = 0.8;
+      Sound.play('chronowarn');
+      game.addFloat(this.x, this.y - this.h - 30, '시간이 빨라집니다!', '#ffe6a0', 17);
+      game.shake(7);
+    }
+    if (this.b4Tier < 3 && ratio <= 0.28) {
+      this.b4Tier = 3;
+      this.b4phase = 'idle';
+      this.b4Cd = 0.6;
+      Sound.play('chronowarn');
+      game.addFloat(this.x, this.y - this.h - 30, '초침이 미쳐 갑니다!', '#ffd06a', 18);
+      game.shake(9);
+      game.addEffect({ type: 'pillar', x: this.x, y: this.y, life: 1.2, maxLife: 1.2, color: '#ffe6a0' });
+    }
+    /* HP 70% / 42% — 시간 정지 + 선율 공명 창 */
+    if (!this.resDone.a && ratio <= 0.7) {
+      this.resDone.a = true;
+      this.enterResonance(game);
+      return;
+    }
+    if (!this.resDone.b && ratio <= 0.42) {
+      this.resDone.b = true;
+      this.enterResonance(game);
+      return;
+    }
+
+    if (this.b4Stun > 0) {
+      this.pose = 'crouch';
+      this.vx = approach(this.vx, 0, 900 * dt);
+    } else if (this.b4phase === 'idle') {
+      this.pose = 'stand';
+      const speed = this.cfg.speed * (this.b4Tier >= 2 ? 1.25 : 1);
+      const want = dist > 300 ? this.facing * speed : (dist < 190 ? -this.facing * speed * 0.7 : 0);
+      this.vx = approach(this.vx, want, 280 * dt);
+      this.b4Cd -= dt;
+      if (this.b4Cd <= 0 && !p.dead && !game.transition) this.chooseBoss4Pattern(game, dist);
+    } else {
+      this.pose = (this.b4phase === 'pendulum_wind' || this.b4phase === 'rewind_wind') ? 'crouch' : 'cast';
+      this.vx = approach(this.vx, 0, 900 * dt);
+      this.b4Timer -= dt;
+      if (this.b4Timer <= 0) {
+        if (this.b4phase === 'pendulum_wind') this.doBoss4Pendulum(game);
+        else if (this.b4phase === 'gear_wind') this.doBoss4Gears(game);
+        else if (this.b4phase === 'zone_wind') this.doBoss4Zones(game);
+        else if (this.b4phase === 'summon_wind') this.doBoss4Summon(game);
+        else this.doBoss4Rewind(game);
+      }
+    }
+    this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.land(game);
+    this.x = clamp(this.x, 70, map.width - 70);
+  }
+
+  chooseBoss4Pattern(game, dist) {
+    const minions = game.monsters.filter(m => m !== this && m.minion && m.state !== 'dead').length;
+    const r = Math.random();
+    const tier = this.b4Tier;
+    let pattern;
+    if (minions < 2 && r < 0.14) pattern = 'summon';
+    else if (tier >= 3) pattern = r < 0.32 ? 'pendulum' : r < 0.56 ? 'gear' : r < 0.78 ? 'rewind' : 'zone';
+    else if (tier === 2) pattern = r < 0.28 ? 'pendulum' : r < 0.54 ? 'gear' : r < 0.74 ? 'rewind' : 'zone';
+    else pattern = dist < 190 && r < 0.5 ? 'pendulum' : r < 0.55 ? 'gear' : r < 0.8 ? 'zone' : 'summon';
+    this.pattern = pattern;
+    const haste = tier >= 3 ? 0.66 : tier === 2 ? 0.82 : 1;
+    if (pattern === 'pendulum') {
+      this.b4phase = 'pendulum_wind'; this.b4Timer = 0.85 * haste;
+      Sound.play('chronowarn'); game.addFloat(this.x, this.y - this.h - 26, '시계 진자 강타!', '#ffe6a0', 15);
+    } else if (pattern === 'gear') {
+      this.b4phase = 'gear_wind'; this.b4Timer = 0.6 * haste;
+      Sound.play('chronoscast'); game.addFloat(this.x, this.y - this.h - 26, '톱니 탄막!', '#ffd06a', 15);
+    } else if (pattern === 'zone') {
+      this.b4phase = 'zone_wind'; this.b4Timer = 0.72 * haste;
+      Sound.play('magic'); game.addFloat(this.x, this.y - this.h - 26, '멈춘 순간!', '#c8a8ff', 15);
+    } else if (pattern === 'rewind') {
+      this.b4phase = 'rewind_wind'; this.b4Timer = 0.66 * haste;
+      Sound.play('chronoscast'); game.addFloat(this.x, this.y - this.h - 26, '시간 역행!', '#8fd8ff', 15);
+    } else {
+      this.b4phase = 'summon_wind'; this.b4Timer = 0.78 * haste;
+      Sound.play('bosscast'); game.addFloat(this.x, this.y - this.h - 26, '태엽 인형 소환!', '#e2b45a', 14);
+    }
+  }
+
+  doBoss4Pendulum(game) {
+    this.pose = 'slam';
+    this.slamFlash = 0.4;
+    this.b4phase = 'idle';
+    this.b4Cd = (this.b4Tier >= 3 ? rand(1.1, 1.6) : rand(1.8, 2.5));
+    game.emitShockwave(this.x, this.y, this.cfg.dmg, true);
+    game.addEffect({ type: 'slam', x: this.x, y: this.y, life: 0.8, maxLife: 0.8, big: true, color: '#ffe6a0' });
+    game.addEffect({ type: 'shockRing', x: this.x, y: this.y - 10, life: 0.55, maxLife: 0.55, r: 120, color: '#ffe6a0' });
+    game.addSparkle(this.x, this.y - 20, '#ffe6a0', 20);
+    Sound.play('quake');
+    game.shake(15);
+  }
+
+  doBoss4Gears(game) {
+    const p = game.player;
+    const sy = this.y - this.h * 0.62;
+    const n = this.b4Tier >= 3 ? 9 : this.b4Tier === 2 ? 7 : 5;
+    const base = Math.atan2((p.y - 40) - sy, p.x - this.x);
+    const spread = this.b4Tier >= 3 ? 0.16 : 0.14;
+    for (let i = 0; i < n; i++) {
+      const ang = base + (i - (n - 1) / 2) * spread;
+      const sp = this.b4Tier >= 3 ? 380 : 330;
+      game.spawnBolt({
+        x: this.x + Math.cos(ang) * 30, y: sy,
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        dmg: this.cfg.dmg - 8, r: 10, color: '#ffd06a', kind: 'gear'
+      });
+    }
+    game.addEffect({ type: 'ring', x: this.x, y: sy, life: 0.45, maxLife: 0.45 });
+    Sound.play('chronoscast');
+    game.shake(4);
+    this.b4phase = 'idle';
+    this.b4Cd = this.b4Tier >= 3 ? rand(1.2, 1.8) : rand(1.9, 2.7);
+  }
+
+  doBoss4Zones(game) {
+    const p = game.player;
+    const map = MAPS[p.mapId];
+    const spots = this.b4Tier >= 3 ? [0, -170, 170, -340, 340] : this.b4Tier === 2 ? [0, -160, 160] : [0, -140, 140];
+    for (const off of spots) {
+      const x = clamp(p.x + off, 60, map.width - 60);
+      game.spawnZone({ x, y: map.groundY, r: 62, dmg: this.cfg.dmg - 4, delay: this.b4Tier >= 3 ? 0.62 : 0.82, color: '#c8a8ff' });
+    }
+    game.addEffect({ type: 'magicCircle', x: p.x, y: map.groundY - 6, life: 0.8, maxLife: 0.8, r: 70, color: '#c8a8ff' });
+    Sound.play('magic');
+    this.b4phase = 'idle';
+    this.b4Cd = this.b4Tier >= 3 ? rand(1.4, 2.0) : rand(2.1, 2.9);
+  }
+
+  doBoss4Summon(game) {
+    const map = MAPS[game.player.mapId];
+    const n = this.b4Tier >= 2 ? 2 : 1;
+    for (let i = 0; i < n; i++) {
+      const x = clamp(this.x + rand(-190, 190), 80, map.width - 80);
+      const m = new Monster('clock_doll', x, map.groundY);
+      m.minion = true;
+      game.monsters.push(m);
+      game.addSparkle(x, map.groundY - 34, '#ffd06a', 14);
+    }
+    Sound.play('bosscast');
+    this.b4phase = 'idle';
+    this.b4Cd = rand(2.6, 3.4);
+  }
+
+  doBoss4Rewind(game) {
+    const p = game.player;
+    const map = MAPS[p.mapId];
+    const fromX = this.x;
+    game.addEffect({ type: 'shockRing', x: fromX, y: this.y - 40, life: 0.4, maxLife: 0.4, r: 60, color: '#8fd8ff' });
+    game.addSparkle(fromX, this.y - 40, '#8fd8ff', 14);
+    this.x = clamp(p.x + (p.x > map.width / 2 ? -170 : 170), 80, map.width - 80);
+    this.y = map.groundY;
+    this.vy = 0;
+    this.onGround = true;
+    this.facing = p.x > this.x ? 1 : -1;
+    game.addEffect({ type: 'shockRing', x: this.x, y: this.y - 40, life: 0.4, maxLife: 0.4, r: 60, color: '#8fd8ff' });
+    for (const off of [-90, 90]) {
+      game.spawnZone({ x: clamp(this.x + off, 60, map.width - 60), y: map.groundY, r: 54, dmg: this.cfg.dmg - 10, delay: 0.55, color: '#8fd8ff' });
+    }
+    Sound.play('teleport');
+    this.b4phase = 'idle';
+    this.b4Cd = rand(1.5, 2.2);
+  }
+
+  /** 시간 정지 — 6초 동안 공격을 멈추고 E 선율 공명을 기다린다 */
+  enterResonance(game) {
+    if (this.calmReady || this.state === 'dead') return false;
+    this.state = 'resonate';
+    this.resTimer = 6.0;
+    this.resonated = 0;
+    this.pose = 'cast';
+    this.vx = 0;
+    this.b4phase = 'idle';
+    if (game) {
+      game.hazards = [];
+      if (typeof Sound !== 'undefined') Sound.play('chronowarn');
+      if (typeof UI !== 'undefined') UI.toast('크로노스가 시간을 멈췄습니다 — E 기타 선율로 공명하세요', '#ffe6a0');
+      if (typeof game.addFloat === 'function') game.addFloat(this.x, this.y - this.h - 34, '♪ E · 공명', '#ffe6a0', 19);
+      game.addEffect({ type: 'melody', x: this.x, y: this.y - this.h / 2, life: 1.2, maxLife: 1.2, radius: 130, color: '#ffe6a0' });
+    }
+    return true;
+  }
+
+  /** 공명 창이 끝났을 때 — 선율을 받지 못하면 시간을 되감아 일부 회복 */
+  endResonance(game) {
+    if (this.state !== 'resonate') return false;
+    this.state = this.calmed ? 'calm' : 'walk';
+    if (!this.calmed && game) {
+      const heal = Math.round(this.maxHp * 0.03);
+      this.hp = Math.min(this.maxHp, this.hp + heal);
+      if (typeof game.addFloat === 'function') game.addFloat(this.x, this.y - this.h - 30, '시간이 되감깁니다', '#c8a8ff', 14);
+      if (typeof UI !== 'undefined') UI.toast('공명하지 못했습니다 — 크로노스가 초침을 되감았습니다', '#c8a8ff');
+    }
+    this.b4phase = 'idle';
+    this.b4Cd = rand(1.0, 1.8);
+    return true;
+  }
+
+  /** E 선율 공명 — 큰 피해 + 잠시 시간 정지(3초 경직) */
+  resonateByMelody(game) {
+    if (this.state !== 'resonate') return false;
+    this.resonated++;
+    const dmg = Math.max(1, Math.round(this.maxHp * 0.08));
+    this.hp = Math.max(1, this.hp - dmg);
+    game.addDamage(this.x, this.y - this.h - 16, dmg, true, '#ffe6a0');
+    game.addEffect({ type: 'shockRing', x: this.x, y: this.y - this.h / 2, life: 0.6, maxLife: 0.6, r: 110, color: '#ffe6a0' });
+    game.addEffect({ type: 'pillar', x: this.x, y: this.y, life: 0.9, maxLife: 0.9, color: '#ffe6a0' });
+    game.addSparkle(this.x, this.y - this.h / 2, '#ffe6a0', 26);
+    game.addFloat(this.x, this.y - this.h - 48, '공명!', '#fff2c0', 20);
+    game.shake(6);
+    if (typeof Sound !== 'undefined') Sound.play('resonance');
+    this.state = 'walk';
+    this.b4Stun = 3.0;
+    this.resTimer = 0;
+    this.b4phase = 'idle';
+    this.b4Cd = 1.2;
+    if (this.hp <= this.maxHp * this.calmRatio) this.enterCalm(game);
+    return true;
+  }
+
   chooseBossPattern(game, dist) {
     const r = Math.random();
     const minions = game.monsters.filter(m => m !== this && m.minion && m.state !== 'dead').length;
@@ -2457,13 +3133,15 @@ class Monster {
     if (ghost) Net.forwardHit(this, dmg, fromX, kind, crit, opts);
     const knock = opts.knock || 1;
     const step = opts.step || 1;
+    const wasResonating = this.state === 'resonate';
     this.hp -= dmg;
     if (this.isBoss && !this.calmReady && this.hp <= this.maxHp * this.calmRatio) {
       if (ghost) this.hp = Math.max(1, Math.ceil(this.maxHp * this.calmRatio));
       else this.enterCalm(game);
       return;
     }
-    this.state = this.isBoss ? 'walk' : 'hurt';
+    /* 공명 창(state 'resonate')은 맞아도 유지 — E 를 기다리는 시간을 빼앗지 않는다 */
+    this.state = (wasResonating ? 'resonate' : (this.isBoss ? 'walk' : 'hurt'));
     this.hurtTimer = this.isBoss ? 0.12 : 0.26;
     const kb = (kind === 'skill' ? 220 : 150) * knock;
     this.vx = (fromX < this.x ? 1 : -1) * kb * (this.isBoss ? 0.18 : 1);

@@ -48,7 +48,15 @@ const ICON_SVG = {
   mat_shell: `<svg viewBox="0 0 32 32"><path d="M5 24 Q7 9 16 7 Q25 9 27 24 Z" fill="#89aaa7"/><path d="M8 23 Q10 13 16 11 Q22 13 24 23" fill="#c6ded4"/><path d="M12 22 L13 13 M16 22 L16 10 M20 22 L19 13" stroke="#6d9492" stroke-width="1.5"/><circle cx="12" cy="18" r="1.2" fill="#f1fff0"/></svg>`,
   mat_ghost_coin: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#627f9b"/><circle cx="16" cy="16" r="9" fill="#a8c2d2"/><circle cx="16" cy="16" r="6" fill="#738da2"/><path d="M13 12 Q16 9 19 12 L18 17 L14 17 Z M13 20 L16 18 L19 20" fill="none" stroke="#e8f8f6" stroke-width="1.5"/></svg>`,
   mat_sea_glass: `<svg viewBox="0 0 32 32"><path d="M6 23 L9 9 L20 4 L26 17 L18 27 Z" fill="#56aeb0"/><path d="M9 20 L12 10 L19 7 L23 17 L17 24 Z" fill="#a6e6df"/><path d="M12 11 L19 7 L16 16 Z" fill="#effff0" opacity=".8"/><path d="M17 17 L23 17 L18 24 Z" fill="#5ac4c4"/></svg>`,
-  mat_score: `<svg viewBox="0 0 32 32"><path d="M7 5 L24 7 L26 26 L8 24 Z" fill="#e9d9ad"/><path d="M11 11 Q14 8 17 12 Q20 15 23 11" fill="none" stroke="#75859a" stroke-width="1.4"/><path d="M11 17 L21 18 M11 21 L19 22" stroke="#9a7c54" stroke-width="1.2"/><circle cx="16" cy="13" r="2" fill="#a8c8d0"/></svg>`
+  mat_score: `<svg viewBox="0 0 32 32"><path d="M7 5 L24 7 L26 26 L8 24 Z" fill="#e9d9ad"/><path d="M11 11 Q14 8 17 12 Q20 15 23 11" fill="none" stroke="#75859a" stroke-width="1.4"/><path d="M11 17 L21 18 M11 21 L19 22" stroke="#9a7c54" stroke-width="1.2"/><circle cx="16" cy="13" r="2" fill="#a8c8d0"/></svg>`,
+  /* 3차 — 시간의 수호자 세트 · 시계탑 재료 */
+  sword_chrono: `<svg viewBox="0 0 32 32"><g transform="rotate(38 16 16)"><rect x="13" y="1" width="6" height="19" rx="1" fill="#ffe6a0" opacity=".5"/><rect x="14" y="2" width="4" height="18" fill="#fff8e0"/><rect x="15.5" y="2" width="1.5" height="18" fill="#d8b866"/><rect x="10" y="19.5" width="12" height="3.2" rx="1" fill="#c9a24a"/><circle cx="16" cy="21" r="2.4" fill="#fff2c0"/><path d="M16 18.6 L16 21 L17.6 22.2" stroke="#8a6a2a" stroke-width="1" fill="none"/><rect x="14" y="22.7" width="4" height="7" rx="1.2" fill="#4a3a2a"/><path d="M16 1 L17 3.6 L19.6 4.6 L17 5.6 L16 8.2 L15 5.6 L12.4 4.6 L15 3.6 Z" fill="#ffffff"/></g></svg>`,
+  hat_chrono: `<svg viewBox="0 0 32 32"><path d="M5 24 L5 10 L10.5 15 L16 6 L21.5 15 L27 10 L27 24 Z" fill="#e8d5a0"/><rect x="5" y="22.4" width="22" height="4.6" rx="1.6" fill="#c9a24a"/><circle cx="16" cy="15" r="5.6" fill="#fff6dc" stroke="#b88f3a" stroke-width="1.4"/><path d="M16 10.6 L16 15 L19 17" stroke="#8a6a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M8 12 L9 14 L11 14.6 L9 15.4 L8 17.4 L7 15.4 L5 14.6 L7 14 Z" fill="#ffe6a0"/></svg>`,
+  ring_chrono: `<svg viewBox="0 0 32 32"><circle cx="16" cy="19" r="8" fill="none" stroke="#c9a24a" stroke-width="3.2"/><circle cx="16" cy="19" r="8" fill="none" stroke="#fff2c0" stroke-width="1" opacity=".85"/><circle cx="16" cy="9" r="6" fill="#fff8e0" stroke="#b88f3a" stroke-width="1.4"/><path d="M16 4.6 L16 9 L19 11" stroke="#8a6a2a" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="16" cy="9" r="1.2" fill="#8a6a2a"/></svg>`,
+  cape_chrono: `<svg viewBox="0 0 32 32"><path d="M11 5 Q16 3 21 5 L25 27 Q16 30 7 27 Z" fill="#f2ecdc"/><path d="M11 5 L16 26 L21 5 Z" fill="#fffaf0" opacity=".85"/><path d="M9 12 Q16 9 23 12" stroke="#d8b866" stroke-width="1.6" fill="none"/><path d="M7 27 Q16 30 25 27" stroke="#b88f3a" stroke-width="1.8" fill="none"/><circle cx="16" cy="19" r="3.4" fill="#ffe6a0" stroke="#b88f3a" stroke-width="1"/><path d="M16 16.8 L16 19 L17.6 20" stroke="#8a6a2a" stroke-width="1.1" fill="none"/><rect x="13.4" y="3" width="5.2" height="3" rx="1.4" fill="#ffe6a0"/></svg>`,
+  mat_veil: `<svg viewBox="0 0 32 32"><path d="M5 19 Q8 9 16 9 Q24 9 27 19 Q21 22 16 22 Q11 22 5 19 Z" fill="#d8f2ff"/><path d="M8 18 Q11 12 16 12 Q21 12 24 18 Q20 20 16 20 Q12 20 8 18 Z" fill="#ffffff" opacity=".9"/><path d="M5 22 Q11 25 16 24 Q21 25 27 22" stroke="#a8d4e8" stroke-width="1.4" fill="none"/><circle cx="11" cy="16" r="1.2" fill="#bfe4f4"/><circle cx="21" cy="15" r="1" fill="#bfe4f4"/></svg>`,
+  mat_cog: `<svg viewBox="0 0 32 32"><g transform="translate(16 16)"><g fill="#c9a24a"><rect x="-2.6" y="-15" width="5.2" height="6" rx="1"/><rect x="-2.6" y="9" width="5.2" height="6" rx="1"/><rect x="-15" y="-2.6" width="6" height="5.2" rx="1"/><rect x="9" y="-2.6" width="6" height="5.2" rx="1"/><rect x="-12.6" y="-12.6" width="6" height="6" rx="1" transform="rotate(45 -9.6 -9.6)"/><rect x="6.6" y="-12.6" width="6" height="6" rx="1" transform="rotate(-45 9.6 -9.6)"/><rect x="-12.6" y="6.6" width="6" height="6" rx="1" transform="rotate(-45 -9.6 9.6)"/><rect x="6.6" y="6.6" width="6" height="6" rx="1" transform="rotate(45 9.6 9.6)"/></g><circle cx="0" cy="0" r="11" fill="#e8c46a"/><circle cx="0" cy="0" r="7.4" fill="#fff2c0"/><circle cx="0" cy="0" r="3.2" fill="#8a6a2a"/></g></svg>`,
+  mat_time: `<svg viewBox="0 0 32 32"><path d="M16 2 L22 9 L26 18 L18 28 L10 28 L5 18 L9 9 Z" fill="#ffe6a0"/><path d="M16 6 L20 11 L23 18 L17 24 L12 24 L9 18 L12 11 Z" fill="#fff8e0"/><circle cx="16" cy="16" r="5" fill="none" stroke="#c9a24a" stroke-width="1.4"/><path d="M16 12 L16 16 L19 17.6" stroke="#8a6a2a" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M27 5 L28 7 L30 7.8 L28 8.6 L27 10.8 L26 8.6 L24 7.8 L26 7 Z" fill="#ffffff"/></svg>`
 };
 
 /* 생성 초상화 경로 — art.js의 에셋 표를 따른다 (없으면 기본 경로) */
@@ -135,6 +143,7 @@ const UI = {
           <div class="row"><span>치명타</span><b id="st-crit">12%</b></div>
           <div class="row"><span>특수 옵션</span><b id="st-opt">없음</b></div>
           <div class="row equip-row"><span>장비 보너스</span><b id="st-eq">없음</b></div>
+          <div class="row"><span>세트 효과</span><b id="st-set">없음</b></div>
           <div class="row"><span>직업 보너스</span><b id="st-jobbonus">-</b></div>
           <div class="row"><span>칭호</span><b id="st-title">-</b></div>
           <div class="row"><span>도감 보너스</span><b id="st-dexbonus">-</b></div>
@@ -232,6 +241,7 @@ const UI = {
           <div class="eq-icon-row"><div class="eq-icon">${ICON_SVG[it.icon] || ''}</div>${jobOnlyTag(it.job)}</div>
           <div class="eq-name">${lv ? `<b class="enh-num">+${lv}</b> ` : ''}${it.name}</div>
           <div class="eq-stat">${this.equipStatText(p, id)}</div>
+          ${it.set && typeof ITEM_SETS !== 'undefined' && ITEM_SETS[it.set] ? `<div class="eq-opt eq-set">세트 · ${ITEM_SETS[it.set].name}</div>` : ''}
           ${it.opt ? `<div class="eq-opt">특수 옵션</div>` : ''}
           <span class="eq-off">클릭=해제</span>`;
       } else {
@@ -309,7 +319,7 @@ const UI = {
       const it = ITEMS[id];
       const eq = p.equip[it.slot] === id;
       html += `
-        <div class="slot item rare${it.rare}${eq ? ' equipped' : ''}" data-item="${id}" title="${ENHANCE.label(id, p.enhLevel(id))} · ${this.equipStatText(p, id)}">
+        <div class="slot item rare${it.rare}${eq ? ' equipped' : ''}" data-item="${id}" title="${ENHANCE.label(id, p.enhLevel(id))} · ${this.equipStatText(p, id)}${it.set && typeof ITEM_SETS !== 'undefined' && ITEM_SETS[it.set] ? ' · 세트 ' + ITEM_SETS[it.set].name : ''}">
           <div class="item-ic">${ICON_SVG[it.icon] || ''}</div>
           <span>${p.inv[id]}</span>
           ${jobOnlyTag(it.job)}
@@ -410,9 +420,13 @@ const UI = {
     if (opts.killMp) optParts.push(`처치MP ${opts.killMp}`);
     set('st-opt', optParts.length ? optParts.join(' · ') : '없음');
     const j2 = p.job2Data;
+    const j3 = p.job3Data;
     set('st-jobbonus', p.jobData
-      ? `${p.jobData.bonusText}${j2 ? `  /  ${j2.passiveText}` : ''}`
+      ? `${p.jobData.bonusText}${j2 ? `  /  ${j2.passiveText}` : ''}${j3 ? `  /  ${j3.passiveText}` : ''}`
       : `Lv.${JOB_LEVEL}부터 전직 가능`);
+    const setParts = p.setActive.map(b => b.text);
+    const setEl = document.getElementById('st-set');
+    if (setEl) setEl.textContent = setParts.length ? setParts.join('  /  ') : '없음';
     set('st-title', (p.story && p.story.title) ? p.story.title : '-');
     const dexB = p.dexBonusTotal();
     set('st-dexbonus', dexB ? `${dexB} (${p.dexTotal()}종)` : '없음');
@@ -618,6 +632,40 @@ const UI = {
       }
     }
 
+    /* 3차 — 3차 전직 카드 (2차 직업을 고른 뒤에만) */
+    let thirdHtml = '';
+    if (p.job2 && typeof JOBS3 !== 'undefined') {
+      const j3id = job3For(p.job2);
+      const j3 = j3id ? JOBS3[j3id] : null;
+      if (j3) {
+        const cur3 = p.job3 === j3.id;
+        const canJob3 = p.level >= JOB3_LEVEL;
+        thirdHtml = `
+          <div class="job3-section">
+            <div class="job2-head">
+              <b>3차 전직</b>
+              <span>${canJob3 ? `${p.job2Data.name} → ${j3.name}` : `Lv.${JOB3_LEVEL}부터 가능 (현재 Lv.${p.level})`}</span>
+            </div>
+            <div class="job-card job3-card${cur3 ? ' current' : ''}${canJob3 ? '' : ' locked'}" style="--jc:${j3.color}">
+              <div class="job-head">
+                <div class="job-emblem">${this.jobEmblem(j3.id)}</div>
+                <div class="job-name">${j3.name}</div>
+                <div class="job-tag">${j3.tag}</div>
+              </div>
+              <p class="job-desc">${j3.desc}</p>
+              <div class="job-bonus">패시브 · ${j3.passiveText}</div>
+              <ul class="job-skills">
+                <li><b class="sk-key ult">${j3.ultimate.key}</b> <span class="sk-name">${j3.ultimate.name}</span>
+                  <span class="sk-meta">MP ${j3.ultimate.mp} · ${j3.ultimate.cd}초</span><br><em>${j3.ultimate.desc}</em></li>
+              </ul>
+              ${cur3
+                ? '<button class="job-pick" disabled>3차 전직 완료</button>'
+                : `<button class="job-pick" data-job3="${j3.id}"${canJob3 ? '' : ' disabled'}>${canJob3 ? '3차 전직하기' : `Lv.${JOB3_LEVEL} 필요`}</button>`}
+            </div>
+          </div>`;
+      }
+    }
+
     body.innerHTML = `
       <div class="job-top">
         <span class="job-lv">LV ${p.level}</span>
@@ -626,7 +674,8 @@ const UI = {
       </div>
       <div class="job-cards">${cards}</div>
       ${secondHtml}
-      <p class="tip">직업 스킬은 <b>R</b>·<b>T</b>, 2차 전직 스킬은 <b>Y</b> 키로 사용합니다. HUD 슬롯에 쿨타임이 표시되고, 언제든 다시 전직할 수 있습니다.</p>`;
+      ${thirdHtml}
+      <p class="tip">직업 스킬은 <b>R</b>·<b>T</b>, 2차 전직 스킬은 <b>Y</b>, 3차 궁극기는 <b>U</b> 키로 사용합니다. HUD 슬롯에 쿨타임이 표시되고, 언제든 다시 전직할 수 있습니다.</p>`;
     body.querySelectorAll('[data-job]').forEach(b => {
       if (!b.addEventListener) return;
       b.addEventListener('click', () => this.game.chooseJob(b.dataset.job));
@@ -634,6 +683,10 @@ const UI = {
     body.querySelectorAll('[data-job2]').forEach(b => {
       if (!b.addEventListener) return;
       b.addEventListener('click', () => this.game.chooseJob2(b.dataset.job2));
+    });
+    body.querySelectorAll('[data-job3]').forEach(b => {
+      if (!b.addEventListener) return;
+      b.addEventListener('click', () => this.game.chooseJob3(b.dataset.job3));
     });
   },
 
@@ -643,6 +696,9 @@ const UI = {
     if (id === 'knight') return `<svg viewBox="0 0 40 40"><path d="M9 33 L27 9 L33 9 L33 15 L15 39 Z" fill="#fff4d6"/><rect x="27" y="5" width="8" height="4" rx="1" fill="#ffd06a"/><path d="M20 4 L22 9 L27 11 L22 13 L20 18 L18 13 L13 11 L18 9 Z" fill="#ffe6a0"/><path d="M14 10 L26 34" stroke="#ffd06a" stroke-width="2.4" opacity=".5"/></svg>`;
     if (id === 'ranger') return `<svg viewBox="0 0 40 40"><path d="M9 5 Q33 20 9 35" stroke="#8cf0b8" stroke-width="3" fill="none"/><path d="M9 6 L9 34" stroke="#eafff2" stroke-width="1.4"/><path d="M7 20 L36 20" stroke="#bfffe0" stroke-width="1.6"/><path d="M36 20 L30 16 L30 24 Z" fill="#bfffe0"/><path d="M18 6 L19 10 L23 11 L19 12 L18 16 L17 12 L13 11 L17 10 Z" fill="#ffffff"/></svg>`;
     if (id === 'wizard') return `<svg viewBox="0 0 40 40"><path d="M20 3 L23 14 L34 20 L23 26 L20 37 L17 26 L6 20 L17 14 Z" fill="#c8a8ff"/><circle cx="20" cy="20" r="4.6" fill="#ffffff"/><path d="M8 8 L10 12 L14 14 L10 16 L8 20 L6 16 L2 14 L6 12 Z" fill="#e8d8ff"/></svg>`;
+    if (id === 'paladin') return `<svg viewBox="0 0 40 40"><path d="M20 2 L24 10 L33 12 L26 19 L28 29 L20 25 L12 29 L14 19 L7 12 L16 10 Z" fill="#ffe6a0"/><path d="M20 8 L23 18 L20 32 L17 18 Z" fill="#ffffff"/><circle cx="20" cy="17" r="3" fill="#fff8d8"/></svg>`;
+    if (id === 'bowmaster') return `<svg viewBox="0 0 40 40"><path d="M8 4 Q36 20 8 36" stroke="#bfffe0" stroke-width="3.4" fill="none"/><path d="M8 5 L8 35" stroke="#f0fff6" stroke-width="1.5"/><path d="M4 20 L37 20" stroke="#ffffff" stroke-width="1.8"/><path d="M37 20 L30 15 L30 25 Z" fill="#ffffff"/><path d="M20 3 L21 8 L26 9 L21 10 L20 15 L19 10 L14 9 L19 8 Z" fill="#d8ffe8"/></svg>`;
+    if (id === 'archmage') return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="13" fill="none" stroke="#dcc8ff" stroke-width="2"/><path d="M20 4 L22 15 L33 20 L22 25 L20 36 L18 25 L7 20 L18 15 Z" fill="#dcc8ff"/><circle cx="20" cy="20" r="4" fill="#ffffff"/><circle cx="33" cy="8" r="2" fill="#f0e4ff"/><circle cx="7" cy="32" r="2" fill="#f0e4ff"/></svg>`;
     return `<svg viewBox="0 0 40 40"><path d="M20 4 L24 16 L36 20 L24 24 L20 36 L16 24 L4 20 L16 16 Z" fill="#c8a8ff"/><circle cx="20" cy="20" r="4" fill="#ffffff"/></svg>`;
   },
 
@@ -1782,8 +1838,8 @@ const UI = {
     this.bar(ctx, 150, y0 + 44, 198, 10, expRatio, '#c99a16', '#ffe066',
       'EXP', `${Math.round(expRatio * 100)}%`);
 
-    // 퀵슬롯 (1/2/3 · Q 은동이 · E 기타 선율 · R/T/Y 직업 스킬)
-    const CW = 40;
+    // 퀵슬롯 (1/2/3 · Q 은동이 · E 기타 선율 · R/T/Y 직업 스킬 · U 궁극기)
+    const CW = 36;
     const slot = (sx, kind, key, count, cd) => {
       ctx.fillStyle = '#0f0a06';
       ctx.fillRect(sx, y0 + 10, CW, CW);
@@ -1820,20 +1876,23 @@ const UI = {
       this.rects.push({ x: sx, y: y0 + 10, w: CW, h: CW, action: kind === 'food' ? 'food' : (kind === 'bark' || kind === 'melody') ? kind : (kind === 'js' ? (cd && cd.action ? cd.action : 'js') : 'potion:' + kind) });
     };
     const foodTotal = Object.keys(p.foods).reduce((n, id) => n + (p.foods[id] || 0), 0);
-    slot(348, 'hp', '1', p.potions.hp);
-    slot(388, 'mp', '2', p.potions.mp);
-    slot(428, 'food', '3', foodTotal);
-    slot(468, 'bark', 'Q', '', g.pet ? { left: g.pet.barkCd, max: 6.5 } : null);
-    slot(508, 'melody', 'E', '', { left: g.melodyCd || 0, max: g.melodyCdMax || 9 });
-    /* 5단계 · 3-1단계: 직업 스킬 슬롯 (R · T · Y) */
+    const X0 = 344, GAP = 36;
+    slot(X0, 'hp', '1', p.potions.hp);
+    slot(X0 + GAP, 'mp', '2', p.potions.mp);
+    slot(X0 + GAP * 2, 'food', '3', foodTotal);
+    slot(X0 + GAP * 3, 'bark', 'Q', '', g.pet ? { left: g.pet.barkCd, max: 6.5 } : null);
+    slot(X0 + GAP * 4, 'melody', 'E', '', { left: g.melodyCd || 0, max: g.melodyCdMax || 9 });
+    /* 5단계 · 3-1단계: 직업 스킬 슬롯 (R · T · Y) · 3차 궁극기 (U) */
     const jobSkills = p.skillList;
     const lockedSkill = { name: '전직 필요', mp: 0, id: 'charge', cd: 1 };
     const sk0 = jobSkills[0] || lockedSkill;
     const sk1 = jobSkills[1] || lockedSkill;
     const sk2 = jobSkills[2] || null;
-    slot(548, 'js', 'R', '', { left: p.jsCd[0], max: sk0.cd || 1, skill: sk0.id || 'charge', color: p.jobColor, action: 'js1', locked: !jobSkills.length });
-    slot(588, 'js', 'T', '', { left: p.jsCd[1], max: sk1.cd || 1, skill: sk1.id || 'whirl', color: p.jobColor, action: 'js2', locked: !jobSkills.length });
-    slot(628, 'js', 'Y', '', { left: p.jsCd[2], max: (sk2 && sk2.cd) || 1, skill: (sk2 && sk2.id) || 'judgment', color: sk2 ? (sk2.color || p.jobColor) : '#6b6b6b', action: 'js3', locked: !sk2 });
+    const ult = p.ultimateSkill;
+    slot(X0 + GAP * 5, 'js', 'R', '', { left: p.jsCd[0], max: sk0.cd || 1, skill: sk0.id || 'charge', color: p.jobColor, action: 'js1', locked: !jobSkills.length });
+    slot(X0 + GAP * 6, 'js', 'T', '', { left: p.jsCd[1], max: sk1.cd || 1, skill: sk1.id || 'whirl', color: p.jobColor, action: 'js2', locked: !jobSkills.length });
+    slot(X0 + GAP * 7, 'js', 'Y', '', { left: p.jsCd[2], max: (sk2 && sk2.cd) || 1, skill: (sk2 && sk2.id) || 'judgment', color: sk2 ? (sk2.color || p.jobColor) : '#6b6b6b', action: 'js3', locked: !sk2 });
+    slot(X0 + GAP * 8, 'js', 'U', '', { left: p.jsCd[3], max: (ult && ult.cd) || 1, skill: (ult && ult.id) || 'sanctuary', color: ult ? (ult.color || p.jobColor) : '#6b6b6b', action: 'js4', locked: !ult, ult: !!ult });
 
     // 메소
     ctx.save();
@@ -1885,6 +1944,7 @@ const UI = {
         js1: p.skillList[0] ? `${p.skillList[0].name} (R)` : '직업 스킬 (R) · 전직 필요',
         js2: p.skillList[1] ? `${p.skillList[1].name} (T)` : '직업 스킬 (T) · 전직 필요',
         js3: p.skillList[2] ? `${p.skillList[2].name} (Y)` : `2차 전직 스킬 (Y) · Lv.${JOB2_LEVEL}`,
+        js4: p.ultimateSkill ? `${p.ultimateSkill.name} (U)` : `3차 궁극기 (U) · Lv.${typeof JOB3_LEVEL !== 'undefined' ? JOB3_LEVEL : 25}`,
         multi: '협동 멀티플레이 (M) — 친구와 같은 맵에서 함께' };
       for (const r of this.rects) {
         if (this.mouse.x >= r.x && this.mouse.x <= r.x + r.w && this.mouse.y >= r.y && this.mouse.y <= r.y + r.h) {

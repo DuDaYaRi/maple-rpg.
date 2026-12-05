@@ -641,6 +641,16 @@ const Net = {
       return;
     }
 
+    if (m.t === 'reson') {
+      if (!this.isAuthorityFor(m.map)) return;
+      if (!this.game || m.map !== this.game.player.mapId) return;
+      const mon = this.findMonster(m.sid);
+      if (mon && mon.state === 'resonate' && typeof mon.resonateByMelody === 'function') {
+        mon.resonateByMelody(this.game);
+      }
+      return;
+    }
+
     if (m.t === 'mob') {
       if (this.isAuthorityFor(m.map)) return;
       if (!this.game || m.map !== this.game.player.mapId) return;
@@ -808,7 +818,8 @@ const Net = {
       list.push([
         sid, m.type, Math.round(m.x), Math.round(m.y),
         Math.round(m.hp), Math.round(m.maxHp), m.state,
-        m.facing || 1, m.pose || '', +((m.anim || 0)).toFixed(2), m.calmReady ? 1 : 0
+        m.facing || 1, m.pose || '', +((m.anim || 0)).toFixed(2), m.calmReady ? 1 : 0,
+        m.state === 'resonate' ? 1 : 0, +(Number(m.resTimer) || 0).toFixed(1), m.b4Tier || 0
       ]);
     }
     this.send({ t: 'mob', map, list });
@@ -832,6 +843,9 @@ const Net = {
       const pose = row[8] || '';
       const anim = Number(row[9]) || 0;
       const calm = !!row[10];
+      const reson = !!row[11];
+      const resTimer = Number(row[12]) || 0;
+      const tier = Number(row[13]) || 0;
       alive.add(sid);
       let m = this.findMonster(sid);
       if (!m) {
@@ -841,7 +855,10 @@ const Net = {
         m.netX = x; m.netY = y;
         m.maxHp = maxHp;
         m.hp = state === 'dead' ? 0 : hp;
-        m.state = state === 'dead' ? 'dead' : (state === 'calm' ? 'calm' : 'walk');
+        m.state = state === 'dead' ? 'dead' : (state === 'calm' ? 'calm' : (reson ? 'resonate' : 'walk'));
+        m.resTimer = resTimer;
+        m.calmReady = calm;
+        if (tier) m.b4Tier = tier;
         m.deadTimer = state === 'dead' ? 0.6 : 0;
         m.facing = facing;
         g.monsters.push(m);
@@ -860,6 +877,10 @@ const Net = {
       } else if (state === 'calm') {
         m.state = 'calm';
         m.hp = hp;
+      } else if (reson) {
+        m.state = 'resonate';
+        m.resTimer = resTimer;
+        m.hp = hp;
       } else {
         /* 스냅샷 HP 는 원칙적으로 내려가기만 한다(타격 예측 유지).
            다만 내 예측으로 0 이 된 몬스터가 상대 쪽에선 살아 있으면 되살린다. */
@@ -867,6 +888,7 @@ const Net = {
       }
       if (!calm) m.calmReady = false;
       else m.calmReady = true;
+      if (tier) m.b4Tier = tier;
       m.facing = facing;
       if (pose) m.pose = pose;
       m.anim = anim;
@@ -915,6 +937,14 @@ const Net = {
     if (!this.isAuthorityFor(map)) return;
     if (!this.peersOnMap(map)) return;
     this.send({ t: 'kill', sid: this.ensureSid(m), map });
+  },
+
+  /** 친구가 멈춘 시간에 공명했다 — 그 맵을 맡은 사람에게 알린다 */
+  shareResonate(m) {
+    if (!this.active || !m || !m.netRemote) return;
+    const g = this.game;
+    if (!g || !g.player) return;
+    this.send({ t: 'reson', sid: this.ensureSid(m), map: g.player.mapId });
   },
 
   /** 친구가 연주로 보스를 진정시켰다 — 그 맵을 맡은 사람에게 알린다 */

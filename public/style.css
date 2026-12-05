@@ -751,8 +751,12 @@ html, body {
 }
 .save-open-btn { margin-top: 0.35em; background: linear-gradient(180deg, #e6f2ff, #c9dcf0); }
 
-/* 2차 전직 카드 */
-.job2-section { margin-top: 0.9em; }
+/* 2차 · 3차 전직 카드 */
+.job2-section, .job3-section { margin-top: 0.9em; }
+.job3-card { border-color: var(--jc, #ffe6a0); box-shadow: inset 0 0 0.6em rgba(255, 230, 160, 0.35); }
+.job3-card.locked { opacity: 0.82; }
+.job3-card.current { box-shadow: inset 0 0 0.9em rgba(255, 216, 120, 0.75); }
+.sk-key.ult { background: linear-gradient(180deg, #8a6a1e, #4a3410); color: #fff2c0; box-shadow: 0 0 0.4em rgba(255, 216, 120, 0.6); }
 .job2-head {
   display: flex; align-items: baseline; gap: 0.6em;
   margin-bottom: 0.45em; padding-bottom: 0.25em;

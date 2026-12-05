@@ -1,0 +1,19 @@
+{
+  "image": "mob-clock_doll-latale-sheet.png",
+  "cols": 4,
+  "cellW": 80,
+  "cellH": 116,
+  "anchor": [
+    40.0,
+    112.0
+  ],
+  "lift": 0,
+  "bodySrcMax": 578,
+  "scaleToCell": 0.19,
+  "feetFinal": [
+    112,
+    112,
+    112,
+    112
+  ]
+}

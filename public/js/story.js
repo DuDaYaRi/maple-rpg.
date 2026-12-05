@@ -173,6 +173,28 @@ const STORY_CHAPTERS = [
     clearTitle: '제6장 클리어',
     clearLine1: '빈 소절이 채워지고, 마을의 노래가 완성되었습니다.',
     clearLine2: '칭호 「단풍나무 아래의 연주자」를 얻었습니다.'
+  },
+  {
+    n: 7,
+    title: '구름 너머의 시계탑',
+    ribbon: '구름 너머의 시계탑',
+    where: '구름 위의 단풍 길 · 잊혀진 시계탑 · 성소 제단',
+    campfire: '마지막 소절을 채운 밤, 고원 너머에서 낮은 초침 소리가 들려옵니다. 구름 위의 단풍 길 끝에 잊혀진 시계탑이 서 있고, 그 위의 시간이 멈춰 있습니다.',
+    campfireRepeat: '구름 너머의 초침 소리는 아직 멈춰 있습니다. 시계탑 꼭대기의 성소 제단에서 누군가 기다리고 있어요. 은동이가 귀를 세우고 있어요.',
+    hint: '고원 오른쪽 구름 길로 올라가 시계탑을 지나 성소 제단에 닿으세요.',
+    goals: [
+      { id: 'cloudVisit', text: '구름 위의 단풍 길에 도착하기', need: 1, get: (s) => s.cloudVisited ? 1 : 0 },
+      { id: 'clockVisit', text: '잊혀진 시계탑 꼭대기에 닿기', need: 1, get: (s) => s.clockVisited ? 1 : 0 },
+      { id: 'boss4', text: '시간의 수호자 크로노스와 공명하기', need: 1, get: (s) => s.ch7Boss || 0 }
+    ],
+    npc: {
+      healer: '고원 너머에서 초침 소리가 들려요. 마을의 시계는 오래전에 멈췄는데, 저 소리는 아직 살아 있네요.',
+      shop: '구름 길은 발밑이 흔들린다네. 포션은 넉넉히, 그리고 돌아올 길도 잊지 말게.'
+    },
+    piece: null,
+    clearTitle: '제7장 클리어',
+    clearLine1: '멈춰 있던 초침이 다시 움직입니다.',
+    clearLine2: '시간의 수호자 세트를 손에 넣을 길이 열렸습니다.'
   }
 ];
 
@@ -208,6 +230,14 @@ const BOSS_CALM = {
     float: '노래가 닿았습니다',
     guide: '기타 선율(E)로 루카를 진정시키세요',
     color: '#9bd8df'
+  },
+  boss4: {
+    ratio: 0.12,
+    prompt: '기타 선율로 멈춘 시간에 공명해 보세요',
+    toast: '크로노스가 시간을 다시 흘려보냅니다',
+    float: '시간이 다시 흐릅니다',
+    guide: '기타 선율(E)로 크로노스와 공명하세요',
+    color: '#ffe6a0'
   }
 };
 
@@ -221,7 +251,10 @@ function defaultStory() {
     coastVisited: false, coastClues: 0, tidePlayed: 0, ch5IntroSeen: false, coastIntroSeen: false, ch5Complete: false, ch5AfterwordSeen: false,
     /* 2단계 — 컷신 · 표정 · 제6장 */
     ch1IntroSeen: false, ch6IntroSeen: false, ch6Started: false, ch6Complete: false,
-    scoreFound: false, memorySrc: {}, finalPlay: 0, title: ''
+    scoreFound: false, memorySrc: {}, finalPlay: 0, title: '',
+    /* 3차 — 제7장 「구름 너머의 시계탑」 */
+    ch7Started: false, ch7Complete: false, ch7IntroSeen: false, ch7HintSeen: false,
+    cloudVisited: false, clockVisited: false, ch7Boss: 0
   };
 }
 
@@ -277,15 +310,24 @@ function normalizeStory(raw) {
   out.title = typeof raw.title === 'string' ? raw.title.slice(0, 40) : '';
   if (out.ch6Complete) out.title = out.title || '단풍나무 아래의 연주자';
   out.bloomSeen = !!raw.bloomSeen || out.bloom >= 2;
+  /* 제7장 — 6장 이후 구름 너머 시계탑 (없던 세이브는 기본값) */
+  out.ch7Complete = !!raw.ch7Complete;
+  out.ch7Started = !!raw.ch7Started || out.ch7Complete;
+  out.ch7IntroSeen = !!raw.ch7IntroSeen || out.ch7Complete;
+  out.ch7HintSeen = !!raw.ch7HintSeen || out.ch7Started;
+  out.cloudVisited = !!raw.cloudVisited || out.ch7Complete;
+  out.clockVisited = !!raw.clockVisited || out.ch7Complete;
+  out.ch7Boss = out.ch7Complete ? 1 : (Math.floor(Number(raw.ch7Boss)) > 0 ? 1 : 0);
   out.ending = !!raw.ending || out.cleared.includes(4) || out.ch5Complete;
   const maxCleared = out.cleared.length ? out.cleared[out.cleared.length - 1] : 0;
-  const limit = out.ch6Started ? 6 : 5;
+  const limit = out.ch7Started ? 7 : out.ch6Started ? 6 : 5;
   out.ch = Math.min(limit, Math.max(out.ch, maxCleared + 1));
   /* v5 엔딩 세이브는 4장까지 완료한 뒤 5장을 시작하도록 연다. */
   if (out.ending && !out.ch5Complete) out.ch = 5;
   /* 5장까지 마친 세이브는 모닥불에서 제6장 컷신을 본 뒤에 6장이 열린다. */
   if (out.ch5Complete && !out.ch6Started) out.ch = 5;
-  if (out.ch6Started) out.ch = 6;
+  if (out.ch7Started) out.ch = 7;
+  else if (out.ch6Started) out.ch = 6;
   return out;
 }
 
@@ -323,7 +365,7 @@ const Story = {
       try { prog = Number(g.get(st)) || 0; } catch (e) { prog = 0; }
       const ch = chapter || this.chapter();
       const done = (st.ending && ch.n < 5) || (ch.n === 5 && st.ch5Complete) ||
-        (ch.n === 6 && st.ch6Complete) || prog >= g.need;
+        (ch.n === 6 && st.ch6Complete) || (ch.n === 7 && st.ch7Complete) || prog >= g.need;
       return { id: g.id, text: g.text, need: g.need, prog: done ? g.need : Math.min(g.need, prog), done };
     });
   },
@@ -394,6 +436,19 @@ const Story = {
   onBossCalmed() {
     const s = this.state();
     const bossType = arguments.length ? arguments[0] : 'boss';
+    if (bossType === 'boss4') {
+      if (s.ch !== 7 || s.ch7Complete) return false;
+      if (!s.ch7Boss) {
+        s.ch7Boss = 1;
+        if (typeof Game !== 'undefined' && Game.player) {
+          Game.addSparkle(Game.player.x, Game.player.y - 52, '#ffe6a0', 26);
+          Game.addFloat(Game.player.x, Game.player.y - 100, '시간이 다시 흐릅니다', '#ffe6a0', 17);
+        }
+        if (typeof UI !== 'undefined') UI.toast('제7장 목표 — 크로노스와 공명했습니다', '#ffe6a0');
+      }
+      this.check();
+      return true;
+    }
     if (bossType === 'boss3' && s.ch === 5 && !s.ch5Complete) {
       s.boss3 = (s.boss3 || 0) + 1;
       if (!s.pieces.tide) {
@@ -425,6 +480,51 @@ const Story = {
 
   onMapVisit(mapId) {
     const s = this.state();
+    /* 제7장 — 고원에서 구름 길로 가는 안내 (6장 완료 후 1회) */
+    if (mapId === 'highland' && s.ch6Complete && !s.ch7Started && !s.ch7HintSeen) {
+      s.ch7HintSeen = true;
+      const banner = {
+        t: 5.2, max: 5.2, style: 'start', title: '구름 너머의 초침 소리',
+        lines: ['고원 오른쪽 끝에 구름 위로 이어지는 길이 열렸습니다. 길 끝의 잊혀진 시계탑에서 낮은 종소리가 들려옵니다.']
+      };
+      if (typeof Game !== 'undefined') {
+        if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+        Game.saveGame();
+      }
+      return true;
+    }
+    /* 제7장 — 구름 길·시계탑 도착. 6장을 마친 세이브는 여기서 7장 컷신을 연다 */
+    if ((mapId === 'cloud_road' || mapId === 'clocktower') && s.ch6Complete && !s.ch7Started) {
+      if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch7');
+      else this.startCh7();
+      return true;
+    }
+    if (s.ch === 7 && !s.ch7Complete) {
+      if (mapId === 'cloud_road' && !s.cloudVisited) {
+        s.cloudVisited = true;
+        const banner = {
+          t: 5.0, max: 5.0, style: 'start', title: '구름 위의 단풍 길',
+          lines: ['구름이 발밑에서 천천히 흐릅니다. 길 끝에서 멈춘 초침 소리가 들려옵니다.']
+        };
+        if (typeof Game !== 'undefined') {
+          if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+        }
+        this.check();
+        return true;
+      }
+      if (mapId === 'clocktower' && !s.clockVisited) {
+        s.clockVisited = true;
+        const banner = {
+          t: 5.0, max: 5.0, style: 'start', title: '잊혀진 시계탑',
+          lines: ['쉬지 않는 톱니 소리 위로, 꼭대기에서 아주 낮은 종이 울립니다. 성소 제단이 가깝습니다.']
+        };
+        if (typeof Game !== 'undefined') {
+          if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+        }
+        this.check();
+        return true;
+      }
+    }
     if (s.ch === 5 && mapId === 'coast' && !s.ch5Complete) {
       s.coastVisited = true;
       if (!s.coastIntroSeen) {
@@ -484,7 +584,8 @@ const Story = {
   /* ---------------- 완료 ---------------- */
   check() {
     const s = this.state();
-    if (s.ch6Complete) return false;
+    if (s.ch7Complete) return false;
+    if (s.ch6Complete && !s.ch7Started) return false;
     if (s.ending && s.ch < 5) return false;
     const ch = this.chapter();
     if (!ch) return false;
@@ -507,6 +608,7 @@ const Story = {
     if (ch.n === 4) { s.ending = true; s.ch = 5; s.ch5IntroSeen = true; }
     else if (ch.n === 5) { s.ending = true; s.ch5Complete = true; s.ch5AfterwordSeen = false; s.ch6IntroSeen = true; s.ch = 5; }
     else if (ch.n === 6) { /* 제6장은 complete6()이 전담 */ }
+    else if (ch.n === 7) { s.ch7Complete = true; s.ch = 7; s.ch7Boss = 1; s.cloudVisited = true; s.clockVisited = true; }
     else s.ch = ch.n + 1;
     s.greet = {}; s.hunt = 0; s.deliver = 0; s.fish = 0; s.play = 0; s.boss = 0; s.chorus = 0;
     s.fireRead = 0;
@@ -540,8 +642,12 @@ const Story = {
       }
       /* 2단계 — 다음 장 안내는 단순 리본 대신 전용 컷신 대사창으로 이어 간다.
          클리어 배너가 끝난 뒤 자동으로 큐에서 재생된다. */
-      const nextId = ch.n < 6 ? 'ch' + (ch.n + 1) : null;
-      if (nextId && typeof Cutscene !== 'undefined') Cutscene.queueScene(nextId);
+      if (ch.n === 7) {
+        if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch7end');
+      } else {
+        const nextId = ch.n < 6 ? 'ch' + (ch.n + 1) : null;
+        if (nextId && typeof Cutscene !== 'undefined') Cutscene.queueScene(nextId);
+      }
       Sound.play('story');
       Game.saveGame();
     }
@@ -574,7 +680,34 @@ const Story = {
       this.save();
       return 'ch6';
     }
+    /* 제6장을 마친 뒤 모닥불 — 구름 너머 시계탑 이야기를 연다 */
+    if (s.ch6Complete && !s.ch7Started && !s.ch7IntroSeen) {
+      s.ch7IntroSeen = true;
+      this.save();
+      return 'ch7';
+    }
     return null;
+  },
+
+  /* ---------------- 3차: 제7장 — 구름 너머의 시계탑 ---------------- */
+  /** 6장 이후 모닥불/구름 길에서 호출 — 제7장을 열고 목표를 시작한다 */
+  startCh7() {
+    const s = this.state();
+    if (s.ch7Started) { s.ch = 7; return false; }
+    if (!s.ch6Complete) return false;
+    s.ch7Started = true;
+    s.ch7IntroSeen = true;
+    s.ch = 7;
+    const banner = {
+      t: 5.4, max: 5.4, style: 'start', title: '제7장 · 구름 너머의 시계탑',
+      lines: ['고원 너머 구름 길 끝에 잊혀진 시계탑이 서 있습니다. 그 위에서 멈춘 시간이 낮게 울리고 있어요.']
+    };
+    if (typeof Game !== 'undefined') {
+      if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+      Game.saveGame();
+    }
+    this.save();
+    return true;
   },
 
   canFindScore() {
@@ -695,6 +828,13 @@ const Story = {
   campfireLine(opts) {
     const o = opts || {};
     const s = this.state();
+    if (s.ch === 7 && s.ch7Complete) {
+      return '멈춰 있던 시계가 다시 걷기 시작했습니다. 은동이가 초침 소리에 고개를 갸웃하고, 모닥불은 천천히 타오릅니다.';
+    }
+    if (s.ch === 7) return this.chapter().campfire;
+    if (s.ch6Complete && !s.ch7Started) {
+      return '악보의 마지막 소절이 채워졌습니다. 그런데 고원 너머, 구름 길 끝에서 아주 낮은 초침 소리가 들려옵니다. 아직 채우지 못한 이야기가 남아 있는 듯합니다.';
+    }
     if (s.ch === 6 && s.ch6Complete) {
       return '악보의 마지막 소절이 채워졌습니다. 은동이가 불가에 누워 꼬리를 흔들고, 마을은 오늘도 조용히 노래합니다.';
     }
@@ -735,7 +875,7 @@ const Story = {
     const s = this.state();
     const ch = this.chapter();
     if (!ch) return '';
-    if (s.ch === 6) return (ch.npc && ch.npc[npcId]) || '';
+    if (s.ch === 6 || s.ch === 7) return (ch.npc && ch.npc[npcId]) || '';
     if (s.ch === 5 && !s.ch5Complete) return (ch.npc && ch.npc[npcId]) || '';
     if (s.ending) {
       const set = NPC_ENDING_LINES[npcId];

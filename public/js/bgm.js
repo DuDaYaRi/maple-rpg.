@@ -328,6 +328,59 @@ BGM_TRACKS.town_warm = Object.assign({}, BGM_TRACKS.town, {
   })
 });
 
+/* ============================================================
+   3차 — 구름 위의 단풍 길 · 잊혀진 시계탑 · 성소 제단
+     고원/난파선/보스 테마의 변주로 새 지역의 공기를 만든다.
+   ============================================================ */
+BGM_TRACKS.cloud_road = Object.assign({}, BGM_TRACKS.highland, {
+  id: 'cloud_road',
+  name: '구름 위의 단풍 길',
+  desc: '별빛 고원의 변주 — 구름 위로 떠오르는 밝은 종소리',
+  bpm: 92,
+  mix: 1.55,
+  arp: { rate: 2, offset: 1, seq: [0, 2, 1, 3], oct: 2, v: 0.05, dur: 0.5, wave: 'triangle', filt: 3800 },
+  pad: { v: 0.05, attack: 1.0, release: 1.8, filt: 1000 },
+  melody: BGM_TRACKS.highland.melody.map(function (n) {
+    return [n[0], n[1], n[2] + 12, (n[3] || 0.18) * 0.9];
+  })
+});
+
+BGM_TRACKS.clocktower = Object.assign({}, BGM_TRACKS.shipwreck, {
+  id: 'clocktower',
+  name: '잊혀진 시계탑',
+  desc: '뱃노래 왈츠의 변주 — 톱니가 맞물리는 3박자',
+  bpm: 100,
+  mix: 1.3,
+  arp: { rate: 3, offset: 1, seq: [0, 1, 2, 3], oct: 1, v: 0.032, dur: 0.16, wave: 'square', filt: 2100 },
+  perc: { kick: [0], snare: [6], hat: [3, 6, 9], v: 0.4 },
+  melody: BGM_TRACKS.shipwreck.melody.map(function (n) {
+    return [n[0], n[1], n[2] - 2, (n[3] || 0.18) * 0.95];
+  })
+});
+
+BGM_TRACKS.sanctum = Object.assign({}, BGM_TRACKS.boss, {
+  id: 'sanctum',
+  name: '성소 제단 · 시간의 수호자',
+  desc: '보스 테마의 변주 — 느려지는 초침과 낮은 종',
+  bpm: 96,
+  mix: 1.35,
+  pad: { v: 0.05, attack: 0.6, release: 1.2, filt: 800 },
+  melody: BGM_TRACKS.boss.melody.map(function (n) {
+    return [n[0], n[1], n[2] + 2, (n[3] || 0.18) * 1.02];
+  })
+});
+
+BGM_TRACKS.sanctum_calm = Object.assign({}, BGM_TRACKS.boss_calm, {
+  id: 'sanctum_calm',
+  name: '멈춘 시간의 선율',
+  desc: '크로노스가 시간을 멈춘 동안 — 아주 느린 초침 소리',
+  bpm: 56,
+  mix: 1.45,
+  melody: BGM_TRACKS.boss_calm.melody.map(function (n) {
+    return [n[0], n[1], n[2] + 2, (n[3] || 0.18) * 0.8];
+  })
+});
+
 /* ---------- BGM 엔진 ---------- */
 const BGM = {
   TRACKS: BGM_TRACKS,
@@ -354,6 +407,9 @@ const BGM = {
     if (mapId === 'shipwreck') return o.calm ? 'shipwreck_calm' : 'shipwreck';
     if (mapId === 'coast') return 'coast';
     if (mapId === 'boss' || mapId === 'star_boss') return o.calm ? 'boss_calm' : 'boss';
+    if (mapId === 'sanctum') return o.calm ? 'sanctum_calm' : 'sanctum';
+    if (mapId === 'cloud_road') return 'cloud_road';
+    if (mapId === 'clocktower') return 'clocktower';
     if (mapId === 'highland') return 'highland';
     if (mapId === 'hill' || mapId === 'field') return 'field';
     return o.warm ? 'town_warm' : 'town';
