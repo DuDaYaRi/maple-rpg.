@@ -124,6 +124,8 @@ const UI = {
     document.addEventListener('keydown', (e) => {
       if (e.code === 'Escape') this.closePanel();
     });
+    /* 창을 열기 전에도 DOM 값이 실제 플레이어와 맞도록 한 번 채운다 */
+    if (this.game && this.game.player) this.refresh();
   },
 
   /* ---------------- 스탯 / 인벤토리 창 ---------------- */
@@ -1924,7 +1926,8 @@ const UI = {
     } else {
       ctx.fillStyle = 'rgba(255,240,214,0.45)';
       ctx.font = `10px ${FONT}`;
-      ctx.fillText(p.job2 ? `${p.job2Data.name} · J 전직` : 'I 스탯 · J 전직', 670, y0 + 56);
+      const stageName = p.job3Data ? p.job3Data.name : (p.job2Data ? p.job2Data.name : '');
+      ctx.fillText(stageName ? `${stageName} · J 전직` : 'I 스탯 · J 전직', 670, y0 + 56);
     }
     ctx.restore();
 
