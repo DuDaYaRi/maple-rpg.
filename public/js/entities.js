@@ -97,6 +97,19 @@ const MONSTER_TYPES = {
   boss4: {
     name: '시간의 수호자 크로노스', hp: 6000, exp: 3200, dmg: 46, speed: 50, w: 134, h: 218,
     meso: [0, 0], potion: 0, boss: true, tier: 4, raid: true
+  },
+  /* 2단계 — 거점 수호 보스 3종 (라테일풍 2.2~2.9배 체격) */
+  boss_water: {
+    name: '수문지기 골잠이', hp: 2400, exp: 1180, dmg: 30, speed: 34, w: 158, h: 164,
+    meso: [0, 0], potion: 0, boss: true, tier: 2
+  },
+  boss_whale: {
+    name: '안개고래 등불등', hp: 3400, exp: 1560, dmg: 33, speed: 44, w: 156, h: 132,
+    meso: [0, 0], potion: 0, boss: true, tier: 3
+  },
+  boss_mail: {
+    name: '봉투지기 호롱', hp: 3000, exp: 1420, dmg: 32, speed: 42, w: 196, h: 156,
+    meso: [0, 0], potion: 0, boss: true, tier: 3
   }
 };
 
@@ -208,6 +221,17 @@ const ITEMS = {
     opt: { cdr: 0.10, killMp: 8 },
     desc: '밀물과 썰물의 결을 수놓은 망토. 쏟아내는 기술이 조금 더 빨리 돌아온다.'
   },
+  /* ---------- 2단계: 인연 선물 장신구 (거점 수호자 첫 정화) ---------- */
+  tag_return: {
+    name: '귀항 등패', slot: 'cape', atk: 2, hp: 30, rare: 2, icon: 'cape_tide',
+    opt: { def: 0.04, move: 0.02 },
+    desc: '노을이 건넨 등패. 안개 속에서도 돌아올 쪽을 잃지 않는다.'
+  },
+  ring_return: {
+    name: '반송끈 반지', slot: 'ring', atk: 3, hp: 10, rare: 2, icon: 'ring_star',
+    opt: { killMp: 8 },
+    desc: '이솔이 엮어 준 반송끈 반지. 편지가 돌아오듯 마력이 천천히 돌아온다.'
+  },
   /* ---------- 3차: 협동 레이드 세트 「시간의 수호자」 ---------- */
   chrono_sword: {
     name: '시간의 수호자 대검', slot: 'weapon', atk: 54, hp: 30, rare: 3, kind: 'sword', icon: 'sword_chrono',
@@ -300,6 +324,10 @@ const MATERIALS = {
   pearl: { name: '빛나는 진주', short: '진주', color: '#e8fbff', icon: 'mat_pearl', desc: '물속에서 빛나는 진주' },
   star_shard: { name: '별빛 조각', short: '별빛 조각', color: '#b6c8ff', icon: 'mat_star', desc: '별빛 단풍 고원에 떨어진 별의 파편. 장비 강화에 쓰인다' },
   fog_shell: { name: '안개 조가비', short: '안개 조가비', color: '#c4e8e5', icon: 'mat_shell', desc: '해안의 안개가 맺힌 조가비. 안쪽에서 낮은 노래가 들린다' },
+  /* 2단계 — 거점 재료 (잔뿌리골 · 물때포구 · 구름 정거장) */
+  reed_fiber: { name: '갈대 섬유', short: '갈대 섬유', color: '#c8d88a', icon: 'mat_herb', desc: '잔뿌리골 갈대를 벗겨 낸 단단한 섬유. 배수로를 엮는 데 쓴다' },
+  tide_glass: { name: '물때 유리', short: '물때 유리', color: '#93d8cf', icon: 'mat_shell', desc: '썰물이 남긴 유리 조각. 물때 자국이 파도처럼 겹쳐 있다' },
+  envelope_paper: { name: '봉투 종이', short: '봉투 종이', color: '#f0e2c8', icon: 'mat_star', desc: '구름 정거장에 날아온 봉투의 종이. 아직 주소가 남아 있다' },
   ghost_coin: { name: '유령 동전', short: '유령 동전', color: '#c4d8ff', icon: 'mat_ghost_coin', desc: '난파선의 오래된 동전. 표면에 선원의 이름이 새겨져 있다' },
   sea_glass: { name: '바다 유리', short: '바다 유리', color: '#83d9d0', icon: 'mat_sea_glass', desc: '파도에 닳아 둥글어진 유리 조각. 푸른빛이 은은하다' },
   drift_score: { name: '표류 악보', short: '표류 악보', color: '#ffe2a1', icon: 'mat_score', desc: '바다에서 건져 올린 악보. 조류의 뱃노래가 적혀 있다' },
@@ -583,7 +611,7 @@ function normalizeHome(raw) {
      · 별빛 고원 · 안개 해안 · 구름 길 · 시계탑의 현지 NPC 대화 진행
      · v1~v12 세이브는 빈 기록으로 병합된다
    ============================================================ */
-const REGION_NPC_TYPES = ['starwatcher', 'lighthouse', 'postman', 'clockwright'];
+const REGION_NPC_TYPES = ['starwatcher', 'lighthouse', 'postman', 'clockwright', 'danbi', 'hyeonbok', 'isol', 'sundeok'];
 
 function normalizeRegion(raw) {
   const out = { seen: {}, talk: {} };
@@ -1128,7 +1156,10 @@ const DEX = {
       boss: { name: '킹슬라임', desc: '버섯 숲 깊은 곳의 지배자. 지진 파동과 쿵 찍기를 쓴다.' },
       boss2: { name: '별빛 수호자 아르카', desc: '별이 잠든 제단을 지키는 수호자. 별빛 탄막과 장판으로 길을 막는다.' },
       boss3: { name: '유령 선장 루카', desc: '난파된 해적선의 선장. 닻과 뱃노래로 오래된 안개를 지킨다.' },
-      boss4: { name: '시간의 수호자 크로노스', desc: '성소 제단을 지키는 시간의 수호자. 진자와 톱니, 멈춘 순간으로 길을 막는다.' }
+      boss4: { name: '시간의 수호자 크로노스', desc: '성소 제단을 지키는 시간의 수호자. 진자와 톱니, 멈춘 순간으로 길을 막는다.' },
+      boss_water: { name: '수문지기 골잠이', desc: '잔뿌리골 본수로를 지키는 거대한 두꺼비. 수문을 눌러 물을 독차지한다.' },
+      boss_whale: { name: '안개고래 등불등', desc: '안개 해안을 도는 고래. 등을 밝혀 배를 집으로 데려간다고 믿는다.' },
+      boss_mail: { name: '봉투지기 호롱', desc: '구름 정거장의 봉투 수호자. 밀린 우편을 발신인에게 돌려보내려 한다.' }
     }
   }
 };
@@ -1233,7 +1264,10 @@ const MONSTER_LOOT = {
   boss: [['pearl', 1, 1, 1], ['slime_gel', 1, 2, 3]],
   boss2: [['star_shard', 1, 3, 4], ['pearl', 1, 2, 2], ['golden_carp', 0.5, 1, 1]],
   boss3: [['ghost_coin', 1, 3, 5], ['fog_shell', 1, 2, 3], ['sea_glass', 0.8, 1, 2]],
-  boss4: [['time_shard', 1, 4, 6], ['gear_cog', 1, 3, 5], ['cloud_veil', 1, 2, 3]]
+  boss4: [['time_shard', 1, 4, 6], ['gear_cog', 1, 3, 5], ['cloud_veil', 1, 2, 3]],
+  boss_water: [['reed_fiber', 1, 3, 5], ['herb', 1, 2, 3], ['pearl', 0.5, 1, 1]],
+  boss_whale: [['tide_glass', 1, 3, 5], ['sea_glass', 1, 2, 3], ['fog_shell', 0.8, 1, 2]],
+  boss_mail: [['envelope_paper', 1, 3, 5], ['cloud_veil', 1, 2, 3], ['gear_cog', 0.6, 1, 2]]
 };
 
 function rollLoot(type, mult) {
@@ -1364,7 +1398,8 @@ const MAPS = {
     portals: [
       { x: 52, y: 388, w: 72, h: 64, to: 'town', tx: 1570, ty: 452, label: '단풍마을' },
       { x: 1538, y: 182, w: 72, h: 64, to: 'boss', tx: 120, ty: 452, label: '버섯 숲 깊은 곳', danger: true },
-      { x: 1854, y: 388, w: 72, h: 64, to: 'highland', tx: 140, ty: 452, label: '별빛 단풍 고원' }
+      { x: 1854, y: 388, w: 72, h: 64, to: 'highland', tx: 140, ty: 452, label: '별빛 단풍 고원' },
+      { x: 1970, y: 388, w: 72, h: 64, to: 'root_village', tx: 160, ty: 452, label: '잔뿌리골' }
     ],
     npcs: [],
     gathers: [
@@ -1559,7 +1594,8 @@ const MAPS = {
     ],
     portals: [
       { x: 34, y: 388, w: 72, h: 64, to: 'highland', tx: 2310, ty: 452, label: '별빛 단풍 고원' },
-      { x: 2490, y: 388, w: 72, h: 64, to: 'shipwreck', tx: 120, ty: 452, label: '난파된 해적선', danger: true }
+      { x: 2490, y: 388, w: 72, h: 64, to: 'shipwreck', tx: 120, ty: 452, label: '난파된 해적선', danger: true },
+      { x: 230, y: 292, w: 72, h: 64, to: 'tide_port', tx: 160, ty: 452, label: '물때포구' }
     ],
     npcs: [
       { id: 'noeul', name: '등대지기 노을', x: 1630, y: 452, type: 'lighthouse' }
@@ -1653,7 +1689,8 @@ const MAPS = {
     ],
     portals: [
       { x: 36, y: 388, w: 72, h: 64, to: 'highland', tx: 2120, ty: 452, label: '별빛 단풍 고원' },
-      { x: 2790, y: 388, w: 72, h: 64, to: 'clocktower', tx: 140, ty: 452, label: '잊혀진 시계탑', danger: true }
+      { x: 2790, y: 388, w: 72, h: 64, to: 'clocktower', tx: 140, ty: 452, label: '잊혀진 시계탑', danger: true },
+      { x: 1420, y: 302, w: 72, h: 64, to: 'mail_stop', tx: 160, ty: 452, label: '바람우편정거장' }
     ],
     npcs: [
       { id: 'haram', name: '하늘 우편배달부 하람', x: 1720, y: 452, type: 'postman' }
@@ -1719,6 +1756,10 @@ const MAPS = {
     portals: [
       { x: 36, y: 388, w: 72, h: 64, to: 'cloud_road', tx: 2760, ty: 452, label: '구름 위의 단풍 길' },
       { x: 1760, y: 118, w: 72, h: 64, to: 'sanctum', tx: 130, ty: 452, label: '성소 제단', danger: true }
+    ],
+    storyProps: [
+      { id: 'bell', x: 900, y: 182, label: '계절종' },
+      { id: 'scoreTable', x: 700, y: 182, label: '종루의 악보대' }
     ],
     npcs: [
       { id: 'dodam', name: '태엽장이 도담', x: 1150, y: 356, type: 'clockwright' }
@@ -1828,7 +1869,8 @@ const MAPS = {
     /* v15 — 시나리오 1단계: 오두막 문 · 매각 상자 */
     storyProps: [
       { id: 'door', x: 500, y: 452, label: '문짝 · 경첩' },
-      { id: 'boxes', x: 640, y: 452, label: '매각 상자' }
+      { id: 'boxes', x: 640, y: 452, label: '매각 상자' },
+      { id: 'buyerCar', x: 1180, y: 452, label: '매수인의 차' }
     ],
     start: { x: 130, y: 452 },
     hint: '문 앞에서 ↑ 집 안으로 · 텃밭 앞에서 ↑ · H 내 집 가구/텃밭/트로피'
@@ -1874,6 +1916,286 @@ const MAPS = {
     ],
     start: { x: 150, y: 452 },
     hint: '가구 앞에서 ↑ 또는 H · 트로피 선반에서 ↑ · 왼쪽으로 나가면 마당'
+  },
+  /* ============================================================
+       2단계 — 신규 거점 3곳 · 보스 거점 3곳 (5~8장)
+         bg 원화: bg-root_village / bg-tide_port / bg-mail_stop
+     ============================================================ */
+  root_village: {
+    id: 'root_village',
+    name: '잔뿌리골',
+    bgArt: 'root_village',
+    width: 2300,
+    seed: 52071,
+    groundY: 452,
+    sky: ['#8fd0ee', '#c8ecf5', '#f2fbe6'],
+    grass: '#5fbf6c', grassDark: '#3f9a52', grassHi: '#8ede88',
+    soilTop: '#8e6742', soilBottom: '#5a3f28',
+    hillFar: '#a9d9b8', hillMid: '#7fc79a',
+    fog: 'rgba(220,248,232,0.32)',
+    ambient: 'leaves',
+    recommendedLevel: 6,
+    platforms: [
+      { x: 0, y: 452, w: 2300, h: 30, ground: true },
+      { x: 240, y: 356, w: 380, h: 14 },
+      { x: 700, y: 300, w: 340, h: 14 },
+      { x: 1150, y: 366, w: 420, h: 14 },
+      { x: 1680, y: 300, w: 380, h: 14 }
+    ],
+    ladders: [
+      { x: 300, top: 356, bottom: 452 },
+      { x: 760, top: 300, bottom: 356 },
+      { x: 1220, top: 366, bottom: 452 },
+      { x: 1740, top: 300, bottom: 366 }
+    ],
+    portals: [
+      { x: 36, y: 388, w: 72, h: 64, to: 'hill', tx: 1900, ty: 452, label: '초록버섯의 언덕' },
+      { x: 2180, y: 388, w: 72, h: 64, to: 'root_boss', tx: 120, ty: 452, label: '본수로 수문', danger: true }
+    ],
+    npcs: [
+      { id: 'danbi', name: '수로지기 단비', x: 520, y: 452, type: 'danbi' }
+    ],
+    gathers: [
+      { kind: 'herb', x: 360, y: 356 },
+      { kind: 'reed_fiber', x: 820, y: 300 },
+      { kind: 'reed_fiber', x: 1290, y: 366 },
+      { kind: 'maple_berry', x: 1820, y: 300 }
+    ],
+    spawns: [
+      { type: 'slime', x: 700, y: 452 },
+      { type: 'mushroom', x: 1000, y: 452 },
+      { type: 'slime', x: 1420, y: 452 },
+      { type: 'pig', x: 1780, y: 452 }
+    ],
+    deco: [
+      { type: 'sign', x: 150, y: 452, text: '← 언덕' },
+      { type: 'sign', x: 2050, y: 452, text: '수문 →' },
+      { type: 'sign', x: 430, y: 452, text: '수로지기 단비' },
+      { type: 'fence', x: 900, y: 452, n: 4 },
+      { type: 'lamp', x: 1300, y: 452 }
+    ],
+    storyProps: [
+      { id: 'rootSluice', x: 1560, y: 452, label: '갈라진 물길' },
+      { id: 'saplings', x: 780, y: 452, label: '어린 묘목' }
+    ],
+    start: { x: 150, y: 452 },
+    hint: 'Lv.6+ 권장 · 단비에게 ↑로 말 걸기 · 물길을 따라 오른쪽 수문으로'
+  },
+  root_boss: {
+    id: 'root_boss',
+    name: '잔뿌리골 · 본수로 수문',
+    bgArt: 'root_village',
+    width: 1400,
+    seed: 52072,
+    groundY: 452,
+    sky: ['#6fbfa8', '#a8e0c8', '#e6fbe8'],
+    grass: '#4fa86a', grassDark: '#357a4c', grassHi: '#7fd08a',
+    soilTop: '#7a5a3c', soilBottom: '#4a3524',
+    fog: 'rgba(200,240,230,0.28)',
+    ambient: 'spores',
+    platforms: [
+      { x: 0, y: 452, w: 1400, h: 30, ground: true },
+      { x: 90, y: 330, w: 260, h: 14 },
+      { x: 1060, y: 330, w: 260, h: 14 },
+      { x: 540, y: 252, w: 320, h: 14 }
+    ],
+    ladders: [
+      { x: 250, top: 330, bottom: 452 },
+      { x: 1130, top: 330, bottom: 452 }
+    ],
+    portals: [{ x: 36, y: 388, w: 72, h: 64, to: 'root_village', tx: 2100, ty: 452, label: '잔뿌리골' }],
+    npcs: [],
+    spawns: [{ type: 'boss_water', x: 980, y: 452 }],
+    deco: [
+      { type: 'sign', x: 150, y: 452, text: '← 마을' }
+    ],
+    start: { x: 120, y: 452 },
+    hint: '물빛의 낮은 박으로 골잠이를 진정시키세요 (E)'
+  },
+  tide_port: {
+    id: 'tide_port',
+    name: '물때포구',
+    bgArt: 'tide_port',
+    width: 2500,
+    seed: 61409,
+    groundY: 452,
+    sky: ['#4a6a80', '#8aa8b4', '#d8c8b0'],
+    grass: '#5a7f7c', grassDark: '#3c5c5c', grassHi: '#8fb4a8',
+    soilTop: '#8a7a64', soilBottom: '#4a4a48',
+    hillFar: '#5f7f8c', hillMid: '#486872',
+    fog: 'rgba(208,226,224,0.50)',
+    ambient: 'mist',
+    recommendedLevel: 8,
+    platforms: [
+      { x: 0, y: 452, w: 2500, h: 30, ground: true },
+      { x: 300, y: 356, w: 360, h: 14 },
+      { x: 760, y: 272, w: 380, h: 14 },
+      { x: 1250, y: 350, w: 420, h: 14 },
+      { x: 1780, y: 272, w: 360, h: 14 }
+    ],
+    ladders: [
+      { x: 380, top: 356, bottom: 452 },
+      { x: 840, top: 272, bottom: 356 },
+      { x: 1320, top: 350, bottom: 452 },
+      { x: 1840, top: 272, bottom: 350 }
+    ],
+    portals: [
+      { x: 36, y: 388, w: 72, h: 64, to: 'coast', tx: 1300, ty: 350, label: '안개 단풍 해안' },
+      { x: 2060, y: 388, w: 72, h: 64, to: 'tide_reef', tx: 120, ty: 452, label: '암초 앞 바다', danger: true },
+      { x: 2380, y: 388, w: 72, h: 64, to: 'shipwreck', tx: 120, ty: 452, label: '난파된 해적선', danger: true }
+    ],
+    npcs: [
+      { id: 'sundeok', name: '선착장 관리인 순덕', x: 470, y: 452, type: 'sundeok' },
+      { id: 'hyeonbok', name: '인양공 현복', x: 900, y: 452, type: 'hyeonbok' }
+    ],
+    gathers: [
+      { kind: 'sea_glass', x: 420, y: 356 },
+      { kind: 'tide_glass', x: 900, y: 272 },
+      { kind: 'fog_shell', x: 1400, y: 350 },
+      { kind: 'tide_glass', x: 1900, y: 272 }
+    ],
+    spawns: [
+      { type: 'mist_crab', x: 700, y: 452 },
+      { type: 'wraith_sailor', x: 1150, y: 452 },
+      { type: 'mist_crab', x: 1600, y: 452 },
+      { type: 'wraith_sailor', x: 1980, y: 452 }
+    ],
+    deco: [
+      { type: 'sign', x: 150, y: 452, text: '← 해안' },
+      { type: 'sign', x: 1960, y: 452, text: '암초 →' },
+      { type: 'sign', x: 800, y: 452, text: '인양공 현복' },
+      { type: 'buoy', x: 1180, y: 452 },
+      { type: 'anchor', x: 2200, y: 452 },
+      { type: 'lighthouse', x: 2350, y: 452 },
+      { type: 'lamp', x: 640, y: 452 }
+    ],
+    storyProps: [
+      { id: 'tideLantern1', x: 1120, y: 452, label: '육지 유도등 1' },
+      { id: 'tideLantern2', x: 1520, y: 452, label: '육지 유도등 2' },
+      { id: 'tideLantern3', x: 1920, y: 452, label: '육지 유도등 3' }
+    ],
+    start: { x: 150, y: 452 },
+    hint: 'Lv.8+ 권장 · 순덕·현복에게 ↑로 말 걸기 · 유도등 세 개를 밝히세요'
+  },
+  tide_reef: {
+    id: 'tide_reef',
+    name: '물때포구 · 암초 앞 바다',
+    bgArt: 'tide_port',
+    width: 1500,
+    seed: 61410,
+    groundY: 452,
+    sky: ['#2e4658', '#5a7f90', '#9fb4b4'],
+    grass: '#4a6a6c', grassDark: '#2f4a50', grassHi: '#7fa0a0',
+    soilTop: '#6a6a62', soilBottom: '#3a3a38',
+    fog: 'rgba(190,214,216,0.52)',
+    ambient: 'mist',
+    platforms: [
+      { x: 0, y: 452, w: 1500, h: 30, ground: true },
+      { x: 120, y: 340, w: 300, h: 14 },
+      { x: 1050, y: 340, w: 320, h: 14 },
+      { x: 560, y: 250, w: 380, h: 14 }
+    ],
+    ladders: [
+      { x: 260, top: 340, bottom: 452 },
+      { x: 1120, top: 340, bottom: 452 }
+    ],
+    portals: [{ x: 36, y: 388, w: 72, h: 64, to: 'tide_port', tx: 2000, ty: 452, label: '물때포구' }],
+    npcs: [],
+    spawns: [{ type: 'boss_whale', x: 980, y: 452 }],
+    deco: [{ type: 'sign', x: 150, y: 452, text: '← 포구' }],
+    start: { x: 120, y: 452 },
+    hint: '뱃노래로 등대 신호에 응답하세요 (E)'
+  },
+  mail_stop: {
+    id: 'mail_stop',
+    name: '바람우편정거장',
+    bgArt: 'mail_stop',
+    width: 2200,
+    seed: 72511,
+    groundY: 452,
+    sky: ['#9fc8e8', '#d8e8f4', '#fff0d0'],
+    grass: '#c8a070', grassDark: '#9a7448', grassHi: '#e6c090',
+    soilTop: '#a8845e', soilBottom: '#6a5238',
+    hillFar: '#cfe0ee', hillMid: '#b8d0e6',
+    fog: 'rgba(255,240,220,0.46)',
+    ambient: 'leaves',
+    recommendedLevel: 20,
+    platforms: [
+      { x: 0, y: 452, w: 2200, h: 30, ground: true },
+      { x: 280, y: 356, w: 360, h: 14 },
+      { x: 740, y: 270, w: 380, h: 14 },
+      { x: 1240, y: 350, w: 400, h: 14 },
+      { x: 1720, y: 272, w: 360, h: 14 }
+    ],
+    ladders: [
+      { x: 350, top: 356, bottom: 452 },
+      { x: 810, top: 270, bottom: 356 },
+      { x: 1310, top: 350, bottom: 452 },
+      { x: 1780, top: 272, bottom: 350 }
+    ],
+    portals: [
+      { x: 36, y: 388, w: 72, h: 64, to: 'cloud_road', tx: 2700, ty: 452, label: '구름 위의 단풍 길' },
+      { x: 1880, y: 388, w: 72, h: 64, to: 'mail_storm', tx: 120, ty: 452, label: '폭풍 우편함', danger: true },
+      { x: 2090, y: 388, w: 72, h: 64, to: 'clocktower', tx: 140, ty: 452, label: '잊혀진 시계탑', danger: true }
+    ],
+    npcs: [
+      { id: 'isol', name: '반송 담당 이솔', x: 520, y: 452, type: 'isol' },
+      { id: 'haram', name: '하늘 우편배달부 하람', x: 980, y: 452, type: 'postman' }
+    ],
+    gathers: [
+      { kind: 'envelope_paper', x: 420, y: 356 },
+      { kind: 'envelope_paper', x: 860, y: 270 },
+      { kind: 'cloud_veil', x: 1360, y: 350 }
+    ],
+    spawns: [
+      { type: 'cloud_spirit', x: 700, y: 452 },
+      { type: 'sky_knight', x: 1120, y: 452 },
+      { type: 'cloud_spirit', x: 1520, y: 452 }
+    ],
+    deco: [
+      { type: 'sign', x: 150, y: 452, text: '← 구름 길' },
+      { type: 'sign', x: 1780, y: 452, text: '시계탑 →' },
+      { type: 'sign', x: 420, y: 452, text: '반송 담당 이솔' },
+      { type: 'lamp', x: 1180, y: 452 },
+      { type: 'lamp', x: 1620, y: 452 }
+    ],
+    storyProps: [
+      { id: 'envelope1', x: 1150, y: 452, label: '날린 봉투 1' },
+      { id: 'envelope2', x: 1500, y: 452, label: '날린 봉투 2' },
+      { id: 'envelope3', x: 1750, y: 300, label: '날린 봉투 3' },
+      { id: 'postbox', x: 1300, y: 452, label: '반송함' }
+    ],
+    start: { x: 150, y: 452 },
+    hint: 'Lv.20+ 권장 · 이솔·하람에게 ↑로 말 걸기 · 봉투를 주워 말리세요'
+  },
+  mail_storm: {
+    id: 'mail_storm',
+    name: '바람우편정거장 · 폭풍 우편함',
+    bgArt: 'mail_stop',
+    width: 1400,
+    seed: 72512,
+    groundY: 452,
+    sky: ['#7a8fa8', '#b8c8d8', '#e8e0d0'],
+    grass: '#b08c60', grassDark: '#846648', grassHi: '#d8b088',
+    soilTop: '#94744f', soilBottom: '#5e4830',
+    fog: 'rgba(240,236,226,0.44)',
+    ambient: 'mist',
+    platforms: [
+      { x: 0, y: 452, w: 1400, h: 30, ground: true },
+      { x: 100, y: 340, w: 280, h: 14 },
+      { x: 1040, y: 340, w: 280, h: 14 },
+      { x: 540, y: 250, w: 340, h: 14 }
+    ],
+    ladders: [
+      { x: 240, top: 340, bottom: 452 },
+      { x: 1100, top: 340, bottom: 452 }
+    ],
+    portals: [{ x: 36, y: 388, w: 72, h: 64, to: 'mail_stop', tx: 1800, ty: 452, label: '바람우편정거장' }],
+    npcs: [],
+    spawns: [{ type: 'boss_mail', x: 980, y: 452 }],
+    deco: [{ type: 'sign', x: 150, y: 452, text: '← 정거장' }],
+    start: { x: 120, y: 452 },
+    hint: '출발 박과 돌아오는 박을 이어 호롱을 진정시키세요 (E)'
   }
 };
 
@@ -2200,6 +2522,12 @@ class Player {
   get bondCritDmg() { return this.bondBonus('critDmg'); }
   get bondHeal() { return this.bondBonus('heal'); }
   get bondShop() { return this.bondBonus('shop'); }
+  get bondMp() { return this.bondBonus('mp'); }
+  get bondMpRegen() { return this.bondBonus('mpRegen'); }
+  get bondMove() { return this.bondBonus('move'); }
+  get bondCdr() { return this.bondBonus('cdr'); }
+  get bondDef() { return this.bondBonus('def'); }
+  get bondSight() { return this.bondBonus('sight'); }
   /* ---------- v14 내실 중심 성장 ---------- */
   get baseAtk() { return baseAtkFor(this.level); }
   get baseHp() { return baseHpFor(this.level); }
@@ -2307,15 +2635,15 @@ class Player {
     return this.setPieces.filter(id => set.pieces.includes(id)).length;
   }
   /** 이동속도 배율 (장신구 + 2·3차 패시브 + 세트) */
-  get moveSpeed() { return MOVE_SPEED * (1 + this.optTotal.move + this.buffMove + (this.job2Passive.move || 0) + this.job3Move + this.setStat('move')); }
+  get moveSpeed() { return MOVE_SPEED * (1 + this.optTotal.move + this.buffMove + (this.job2Passive.move || 0) + this.job3Move + this.setStat('move') + this.bondMove); }
   /** 스킬 쿨타임 배율 (1 = 그대로) */
-  get cdrMult() { return clamp(1 - (this.optTotal.cdr + this.job2Cdr + this.job3Cdr + this.setStat('cdr')), 0.4, 1); }
+  get cdrMult() { return clamp(1 - (this.optTotal.cdr + this.job2Cdr + this.job3Cdr + this.setStat('cdr') + this.bondCdr), 0.4, 1); }
   /** 크리티컬 피해 배율 */
   get critDmgMult() { return 1.7 + this.optTotal.critDmg + this.bondCritDmg; }
   /** 1초당 MP 자연 회복 */
-  get mpRegen() { return 0.5 + this.job2MpRegen + this.job3MpRegen; }
+  get mpRegen() { return 0.5 + this.job2MpRegen + this.job3MpRegen + this.bondMpRegen; }
   /** 받는 피해 감소율 (버프 · 2·3차 패시브 · 장신구 · 세트) */
-  get damageReduction() { return clamp(this.buffDef + this.job2Def + this.job3Def + this.optTotal.def + this.setStat('def'), 0, 0.65); }
+  get damageReduction() { return clamp(this.buffDef + this.job2Def + this.job3Def + this.optTotal.def + this.setStat('def') + this.bondDef, 0, 0.65); }
   enhLevel(id) { return (id && this.enh[id]) || 0; }
   /** 도감 달성 보상 합산 */
   dexBonus(kind) {
@@ -2348,7 +2676,7 @@ class Player {
   get dexHp() { return this.dexBonus('hp'); }
   get dexCrit() { return this.dexBonus('crit'); }
   get maxHp() { return this.baseHp + this.jobHp + this.job2Hp + this.job3Hp + this.setStat('hp') + this.dexHp + this.equipHp + this.buffHp + this.optTotal.hp + this.trophyBonus.hp + this.townBonus.hp + this.legacyHp + this.bondHp; }
-  get maxMp() { return 30 + (this.level - 1) * 6 + this.jobMp; }
+  get maxMp() { return 30 + (this.level - 1) * 6 + this.jobMp + this.bondMp; }
   get atk() { return this.baseAtk + this.jobAtk + this.job2Atk + this.job3Atk + this.setStat('atk') + this.dexAtk + this.equipAtk + this.buffAtk + this.optTotal.atk + this.trophyBonus.atk + this.townBonus.atk + this.legacyAtk; }
   get critChance() { return clamp(0.12 + this.buffCrit + this.jobCrit + this.job2Crit + this.job3Crit + this.setStat('crit') + this.dexCrit + this.optTotal.crit + this.trophyBonus.crit + this.bondCrit, 0, 0.85); }
   get expNeed() { return expNeedFor(this.level); }
@@ -3069,8 +3397,8 @@ class Monster {
         this.enterCalm(game);
         return;
       }
-      if (this.type === 'boss2') this.updateBoss2(dt, game);
-      else if (this.type === 'boss3') this.updateBoss3(dt, game);
+      if (this.type === 'boss2' || this.type === 'boss_whale') this.updateBoss2(dt, game);
+      else if (this.type === 'boss3' || this.type === 'boss_mail') this.updateBoss3(dt, game);
       else if (this.type === 'boss4') this.updateBoss4(dt, game);
       else this.updateBoss(dt, game);
       return;

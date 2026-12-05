@@ -106,11 +106,21 @@ const ART_ASSETS = {
   'cutin-cronos': 'assets/cutin-cronos.webp',
   /* 3번 — 유준의 오두막 마당 */
   'bg-home': 'assets/bg-home.webp',
+  /* 2단계 — 신규 거점 배경 (5~8장) */
+  'bg-root_village': 'assets/bg-root_village.webp',
+  'bg-tide_port': 'assets/bg-tide_port.webp',
+  'bg-mail_stop': 'assets/bg-mail_stop.webp',
   /* 4단계 — 확장 맵 현지 NPC 초상화 */
   'portrait-soha': 'assets/portrait-soha.webp',
   'portrait-noeul': 'assets/portrait-noeul.webp',
   'portrait-haram': 'assets/portrait-haram.webp',
-  'portrait-dodam': 'assets/portrait-dodam.webp'
+  'portrait-dodam': 'assets/portrait-dodam.webp',
+  /* 2단계 — 신규 NPC 4인 · 은동이 초상화 */
+  'portrait-danbi': 'assets/portrait-danbi.webp',
+  'portrait-hyeonbok': 'assets/portrait-hyeonbok.webp',
+  'portrait-isol': 'assets/portrait-isol.webp',
+  'portrait-sundeok': 'assets/portrait-sundeok.webp',
+  'portrait-eundong': 'assets/portrait-eundong.webp'
 };
 
 /* ============================================================
@@ -120,7 +130,9 @@ const ART_ASSETS = {
    ============================================================ */
 const TILE_DIR = 'assets/tiles/';
 const TILE_SET_IDS = ['town', 'hill', 'boss', 'highland', 'star_boss', 'coast', 'shipwreck',
-  'cloud_road', 'clocktower', 'sanctum', 'my_home', 'home_room'];
+  'cloud_road', 'clocktower', 'sanctum', 'my_home', 'home_room',
+  /* 2단계 — 잔뿌리골(풀밭) · 물때포구(모래) · 구름 정거장(나무 마루) */
+  'root_village', 'root_boss', 'tide_port', 'tide_reef', 'mail_stop', 'mail_storm'];
 /* 밧줄 사다리를 쓰는 지역 — 바닷가·난파선·구름 길 */
 const TILE_ROPE_SETS = { coast: 1, shipwreck: 1, cloud_road: 1 };
 /* 생성 일러스트 소품 (의뢰 게시판은 images 생성기로 만든 스프라이트) */
@@ -264,6 +276,23 @@ const NPC_SHEET_CONFIG = {
   clockwright: {
     path: 'assets/npc-dodam-latale-sheet.png',
     cellW: 129, cellH: 173, anchorX: 73.67, anchorY: 171.00
+  },
+  /* 2단계 — 잔뿌리골 · 물때포구 · 구름 정거장 NPC 4인 */
+  danbi: {
+    path: 'assets/npc-danbi-latale-sheet.png',
+    cellW: 92, cellH: 179, anchorX: 45.80, anchorY: 169.00
+  },
+  hyeonbok: {
+    path: 'assets/npc-hyeonbok-latale-sheet.png',
+    cellW: 79, cellH: 176, anchorX: 39.20, anchorY: 169.00
+  },
+  isol: {
+    path: 'assets/npc-isol-latale-sheet.png',
+    cellW: 72, cellH: 177, anchorX: 36.10, anchorY: 169.00
+  },
+  sundeok: {
+    path: 'assets/npc-sundeok-latale-sheet.png',
+    cellW: 78, cellH: 191, anchorX: 39.20, anchorY: 169.00
   }
 };
 
@@ -274,13 +303,18 @@ const NPC_GLOW = {
   starwatcher: { sheet: [2, 96], fallback: [0, 78], r: 14, color: '190,214,255' },
   lighthouse: { sheet: [18, 44], fallback: [16, 34], r: 22, color: '150,255,220' },
   postman: { sheet: [16, 62], fallback: [14, 52], r: 12, color: '255,236,190' },
-  clockwright: { sheet: [22, 58], fallback: [18, 48], r: 16, color: '255,200,110' }
+  clockwright: { sheet: [22, 58], fallback: [18, 48], r: 16, color: '255,200,110' },
+  danbi: { sheet: [14, 62], fallback: [0, 52], r: 14, color: '168,224,160' },
+  hyeonbok: { sheet: [12, 38], fallback: [10, 30], r: 18, color: '255,214,150' },
+  isol: { sheet: [10, 54], fallback: [8, 44], r: 12, color: '240,216,255' },
+  sundeok: { sheet: [16, 44], fallback: [14, 36], r: 16, color: '160,214,196' }
 };
 
 /* NPC 이름표 색 — 대화 역할별로 다르게 */
 const NPC_TAG_COLOR = {
   healer: '#b6ffd4', shop: '#ffd98a',
-  starwatcher: '#cfe4ff', lighthouse: '#9bd8df', postman: '#ffe0a8', clockwright: '#ffd06a'
+  starwatcher: '#cfe4ff', lighthouse: '#9bd8df', postman: '#ffe0a8', clockwright: '#ffd06a',
+  danbi: '#a8e0a0', hyeonbok: '#c8d8e8', isol: '#f0d8ff', sundeok: '#8fcbb8'
 };
 
 const MOB_SHEET_CONFIG = {
@@ -346,6 +380,19 @@ const MOB_SHEET_CONFIG = {
   boss4: {
     path: 'assets/mob-boss4-latale-sheet.png',
     cellW: 213, cellH: 254, anchorX: 106.5, anchorY: 232, scale: 2.1
+  },
+  /* 2단계 — 거점 수호 보스 3종 (체격 2.2~2.9배) */
+  boss_water: {
+    path: 'assets/mob-boss_water-latale-sheet.png',
+    cellW: 200, cellH: 221, anchorX: 100, anchorY: 217, scale: 2.15
+  },
+  boss_whale: {
+    path: 'assets/mob-boss_whale-latale-sheet.png',
+    cellW: 162, cellH: 214, anchorX: 81, anchorY: 192, scale: 2.25
+  },
+  boss_mail: {
+    path: 'assets/mob-boss_mail-latale-sheet.png',
+    cellW: 301, cellH: 229, anchorX: 150.5, anchorY: 211, scale: 2.1
   }
 };
 
@@ -1489,7 +1536,15 @@ const REGION_NPC_PALETTE = {
   postman: { hair: ['#5a3a1c', '#7a5228', '#a0743c', '#c89a5a'], robe: ['#2a4a6e', '#3a6490', '#5a8ab8', '#9cc4e0'],
     trim: '#f4e8cc', scarf: '#f4e8cc', hood: false, prop: 'satchel' },
   clockwright: { hair: ['#6a2a1c', '#8a4028', '#b45a34', '#d88a5a'], robe: ['#2e241c', '#4a3a2a', '#6e5238', '#9a7a54'],
-    trim: '#c9a24a', scarf: '#e8dcc0', hood: false, prop: 'key' }
+    trim: '#c9a24a', scarf: '#e8dcc0', hood: false, prop: 'key' },
+  danbi: { hair: ['#3a2818', '#5a4028', '#8a6a44', '#b89068'], robe: ['#3a5a2e', '#4f7a3c', '#6f9a52', '#a8c47a'],
+    trim: '#c8b48a', scarf: '#a8e0a0', hood: false, prop: 'spade' },
+  hyeonbok: { hair: ['#6a6a68', '#9a9a94', '#c8c8c0', '#f0f0ea'], robe: ['#2a3038', '#3a4450', '#556270', '#8a98a4'],
+    trim: '#c8a04a', scarf: '#4a6a8a', hood: false, prop: 'lantern' },
+  isol: { hair: ['#4a3018', '#6a4a28', '#96703f', '#c8a070'], robe: ['#22303e', '#33465a', '#4a6478', '#8aa2b4'],
+    trim: '#e8d8a8', scarf: '#f0d8ff', hood: false, prop: 'satchel' },
+  sundeok: { hair: ['#5a5a56', '#8a8a84', '#b8b8b0', '#e8e8de'], robe: ['#1e3a36', '#2c5450', '#3f6f68', '#7aa898'],
+    trim: '#c8a04a', scarf: '#8fcbb8', hood: false, prop: 'rope' }
 };
 
 function sd_npc(npc, t) {
@@ -4071,6 +4126,95 @@ const Art = {
       for (let i = 0; i < 4; i++) pxRect(ctx, x - 34 + i * 18, y - 14, 4, 5, '#3a2a1c');
       pxRect(ctx, x - 44, y - 20, 3, 18, '#5b3f26');
       pxRect(ctx, x + 41, y - 20, 3, 18, '#5b3f26');
+    } else if (d.type === 'saplings') {
+      /* 단비의 어린 묘목 — 작은 나무 세 그루와 물길 표시 */
+      for (let i = 0; i < 3; i++) {
+        const bx = x - 26 + i * 26;
+        pxRect(ctx, bx - 2, y - 22, 4, 22, '#6b4a2d');
+        ctx.fillStyle = '#7fd08a';
+        ctx.beginPath(); ctx.ellipse(bx, y - 30, 12, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#5fbf6c';
+        ctx.beginPath(); ctx.ellipse(bx + 4, y - 25, 8, 6, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 0.5;
+      pxRect(ctx, x - 44, y - 3, 88, 3, '#8fd8ff');
+      ctx.globalAlpha = 1;
+    } else if (d.type === 'rootSluice') {
+      /* 갈라진 물길 — 돌로 막힌 수로와 새어 나오는 물 */
+      pxRect(ctx, x - 40, y - 10, 80, 10, '#7a6a58');
+      for (let i = 0; i < 5; i++) pxRect(ctx, x - 36 + i * 16, y - 26 - (i % 2) * 6, 16, 18, '#9a8a72');
+      const seep = Math.sin(t * 2.0) * 2;
+      ctx.globalAlpha = 0.6;
+      pxRect(ctx, x - 40, y - 4 + seep, 80, 3, '#8fd8ff');
+      ctx.globalAlpha = 1;
+    } else if (d.type === 'tideLantern1' || d.type === 'tideLantern2' || d.type === 'tideLantern3') {
+      /* 육지 유도등 — 철제 기둥 위의 둥근 등불 */
+      pxRect(ctx, x - 3, y - 54, 6, 54, '#5a6a70');
+      pxRect(ctx, x - 9, y - 58, 18, 5, '#48585e');
+      const lit = (typeof Game !== 'undefined' && Game.player && Game.player.story && (Game.player.story.lanterns || 0) > 0);
+      const glow = 0.35 + Math.sin(t * 3) * 0.08;
+      ctx.globalAlpha = glow;
+      ctx.fillStyle = lit ? '#ffe6a0' : '#7a8a90';
+      ctx.beginPath(); ctx.arc(x, y - 66, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = lit ? '#fff2c8' : '#9aa8ac';
+      ctx.beginPath(); ctx.arc(x, y - 66, 8, 0, Math.PI * 2); ctx.fill();
+    } else if (d.type === 'envelope1' || d.type === 'envelope2' || d.type === 'envelope3') {
+      /* 바람에 날린 봉투 */
+      const bob = Math.sin(t * 2.4 + d.x) * 5;
+      ctx.save();
+      ctx.translate(x, y - 46 + bob);
+      ctx.rotate(Math.sin(t * 1.6 + d.x) * 0.18);
+      pxRect(ctx, -13, -9, 26, 18, '#f4ead2');
+      pxRect(ctx, -13, -9, 26, 2, '#d8c8a8');
+      ctx.strokeStyle = '#c8b48a';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-13, -9); ctx.lineTo(0, 1); ctx.lineTo(13, -9); ctx.stroke();
+      ctx.restore();
+    } else if (d.type === 'postbox') {
+      /* 반송함 — 뚜껑이 뜯긴 붉은 우편함 */
+      pxRect(ctx, x - 16, y - 44, 32, 44, '#a8483c');
+      pxRect(ctx, x - 18, y - 50, 36, 8, '#7f3228');
+      pxRect(ctx, x - 11, y - 34, 22, 4, '#3a2018');
+      pxRect(ctx, x + 10, y - 28, 6, 10, '#c8a04a');
+    } else if (d.type === 'bell') {
+      /* 계절종 — 종루에 매달린 큰 종 */
+      pxRect(ctx, x - 2, y - 96, 4, 40, '#5a4a32');
+      ctx.fillStyle = '#c8a04a';
+      ctx.beginPath();
+      ctx.moveTo(x - 26, y - 34);
+      ctx.quadraticCurveTo(x - 24, y - 70, x, y - 74);
+      ctx.quadraticCurveTo(x + 24, y - 70, x + 26, y - 34);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e0c078';
+      ctx.beginPath(); ctx.ellipse(x, y - 32, 28, 7, 0, 0, Math.PI * 2); ctx.fill();
+      pxRect(ctx, x - 5, y - 26, 10, 8, '#8a6a2a');
+    } else if (d.type === 'scoreTable') {
+      /* 종루의 악보대 — 경사진 받침과 펼친 악보 두 장 */
+      pxRect(ctx, x - 26, y - 30, 4, 30, '#6b4a2d');
+      pxRect(ctx, x + 22, y - 30, 4, 30, '#6b4a2d');
+      ctx.save();
+      ctx.translate(x, y - 34);
+      ctx.rotate(-0.16);
+      pxRect(ctx, -28, -18, 56, 20, '#efe0bd');
+      pxRect(ctx, -28, -18, 56, 2, '#c8b48a');
+      for (let i = 0; i < 4; i++) pxRect(ctx, -24, -13 + i * 4, 48, 1, '#a89a7c');
+      pxRect(ctx, -1, -18, 2, 20, '#b09a76');
+      ctx.restore();
+    } else if (d.type === 'buyerCar') {
+      /* 매수인의 차 — 마당에 들어온 낡은 승용차 */
+      const body = '#4a5a6a';
+      pxRect(ctx, x - 46, y - 26, 92, 20, body);
+      pxRect(ctx, x - 30, y - 44, 56, 20, '#5a6a7a');
+      pxRect(ctx, x - 24, y - 40, 22, 12, '#b8d8e8');
+      pxRect(ctx, x + 2, y - 40, 22, 12, '#b8d8e8');
+      for (const wx of [-28, 26]) {
+        ctx.fillStyle = '#1a2028';
+        ctx.beginPath(); ctx.arc(x + wx, y - 6, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#8a9aa8';
+        ctx.beginPath(); ctx.arc(x + wx, y - 6, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      pxRect(ctx, x + 42, y - 20, 6, 5, '#ffe6a0');
     } else if (d.type === 'sluice') {
       /* 잠긴 수문 — 나무 기둥 두 개와 물이 넘치는 널빤지 */
       pxRect(ctx, x - 30, y - 62, 8, 62, '#6b4a2d');

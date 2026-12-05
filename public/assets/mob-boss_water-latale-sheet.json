@@ -1,0 +1,19 @@
+{
+  "image": "mob-boss_water-latale-sheet.png",
+  "cols": 4,
+  "cellW": 200,
+  "cellH": 221,
+  "anchor": [
+    100.0,
+    217.0
+  ],
+  "lift": 0,
+  "bodySrcMax": 383,
+  "scaleToCell": 0.548,
+  "feetFinal": [
+    217,
+    217,
+    217,
+    217
+  ]
+}

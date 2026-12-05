@@ -12,8 +12,10 @@ const MELODY_PIECES = {
   water: { name: '물빛 음표', short: '물빛', color: '#8fd8ff' },
   lullaby: { name: '버섯 숲의 자장가', short: '자장가', color: '#c8a8ff' },
   chorus: { name: '마을의 합주', short: '합주', color: '#ffe06a' },
+  star: { name: '잠든 별의 멜로디', short: '잠든 별', color: '#cfe4ff' },
   tide: { name: '조류의 뱃노래', short: '뱃노래', color: '#9bd8df' },
-  finale: { name: '남은 악보의 선율', short: '남은 악보', color: '#ff9e6a' }
+  finale: { name: '남은 악보의 선율', short: '남은 악보', color: '#ff9e6a' },
+  memory: { name: '돌아온 기억의 선율', short: '기억', color: '#ffd6a0' }
 };
 
 /* ============================================================
@@ -34,7 +36,7 @@ const BOND_NPCS = [
     tiers: [
       { name: '손을 맡긴 사이', effect: '받는 치유 +10%', cond: '1장 · 경첩에 긁힌 손' },
       { name: '같은 숨을 듣는 사이', effect: '받는 치유 +25%', cond: '3장 · 잠든 숲의 숨' },
-      { name: '쓰러진 이를 깨우는 손', effect: '도전당 1회 HP 25% 부활', cond: '8장 · 그날 밤의 고백 (2단계)' }
+      { name: '쓰러진 이를 깨우는 손', effect: '도전당 1회 HP 25% 부활', cond: '8장 · 그날 밤의 고백' }
     ]
   },
   {
@@ -42,19 +44,19 @@ const BOND_NPCS = [
     tiers: [
       { name: '첫 외상', effect: '상점 할인 5%', cond: '1장 · 매각 사진과 저녁 자리' },
       { name: '수리 재료를 나눈 사이', effect: '상점 할인 15%', cond: '4장 · 보면대 다리' },
-      { name: '장부의 마지막 장', effect: '일반 몬스터 재료 +15% 추첨', cond: '8장 · 장부 (2단계)' }
+      { name: '장부의 마지막 장', effect: '일반 몬스터 재료 +15% 추첨', cond: '8장 · 장부' }
     ]
   },
   {
     id: 'soha', name: '소하', role: '별지기', portrait: 'portrait-soha', color: '#cfe4ff', open: true,
     tiers: [
       { name: '첫 합주', effect: '치명타 확률 +5%p', cond: '4장 · 은동이의 한 박' },
-      { name: '별병을 건넨 사이', effect: '치명타 피해 +30%p', cond: '5장 · 별병 (2단계)' },
+      { name: '별병을 건넨 사이', effect: '치명타 피해 +30%p', cond: '5장 · 별병' },
       { name: '별지도', effect: '유효타 4회 뒤 확정 치명', cond: '9장 · 별지도 (2단계)' }
     ]
   },
   {
-    id: 'eundongi', name: '은동이', role: '펫 · 마을의 첫 청중', portrait: null, color: '#ffe0b0', open: true,
+    id: 'eundongi', name: '은동이', role: '펫 · 마을의 첫 청중', portrait: 'portrait-eundong', color: '#ffe0b0', open: true,
     tiers: [
       { name: '새 이름표', effect: '처치 시 HP +8', cond: '1장 · 재 아래의 첫 화음' },
       { name: '문턱에서 기다리는 사이', effect: '최대 HP +120', cond: '9장 · 연습판 (2단계)' },
@@ -62,43 +64,43 @@ const BOND_NPCS = [
     ]
   },
   {
-    id: 'noeul', name: '노을', role: '등대지기', portrait: 'portrait-noeul', color: '#9bd8df', open: false,
+    id: 'noeul', name: '노을', role: '등대지기', portrait: 'portrait-noeul', color: '#9bd8df', open: true,
     tiers: [
-      { name: '발밑의 돌', effect: '시야 +2m', cond: '6장 · 유도등 (2단계)' },
-      { name: '귀항등 아래', effect: '받는 피해 8% 감소', cond: '6장 · 첫 출항 (2단계)' },
-      { name: '불빛을 놓쳐도', effect: '안개 속 첫 피격 50% 감소', cond: '9장 · 귀항 (2단계)' }
+      { name: '발밑의 돌', effect: '시야 +2m', cond: '6장 · 유도등' },
+      { name: '귀항등 아래', effect: '받는 피해 8% 감소', cond: '6장 · 등불등' },
+      { name: '불빛을 놓쳐도', effect: '안개 속 첫 피격 50% 감소', cond: '9장 · 귀항' }
     ]
   },
   {
-    id: 'haram', name: '하람', role: '하늘 우편배달부', portrait: 'portrait-haram', color: '#ffe0a8', open: false,
+    id: 'haram', name: '하람', role: '하늘 우편배달부', portrait: 'portrait-haram', color: '#ffe0a8', open: true,
     tiers: [
-      { name: '능선을 넘는 발', effect: '이동 +8%', cond: '7장 · 폭풍 (2단계)' },
-      { name: '지름길', effect: '경험치 +15%', cond: '9장 · 마지막 배달 (2단계)' },
-      { name: '함께 적은 이름', effect: '마을을 나선 뒤 이동 +20', cond: '12장 · 새 주소 (2단계)' }
+      { name: '능선을 넘는 발', effect: '이동 +8%', cond: '7장 · 폭풍' },
+      { name: '지름길', effect: '경험치 +15%', cond: '9장 · 마지막 배달' },
+      { name: '함께 적은 이름', effect: '마을을 나선 뒤 이동 +20', cond: '12장 · 새 주소' }
     ]
   },
   {
-    id: 'dodam', name: '도담', role: '태엽장이', portrait: 'portrait-dodam', color: '#ffd06a', open: false,
+    id: 'dodam', name: '도담', role: '태엽장이', portrait: 'portrait-dodam', color: '#ffd06a', open: true,
     tiers: [
-      { name: '작은 태엽', effect: '쿨타임 +5%p', cond: '7장 · 종 (2단계)' },
-      { name: '손을 떼고 지켜보기', effect: '쿨타임 +10%p', cond: '9장 · 초침 (2단계)' },
-      { name: '저절로 풀리는 박', effect: '보스 공명 시 쿨타임 3초 감소', cond: '11장 · 빈 박 (2단계)' }
+      { name: '작은 태엽', effect: '쿨타임 +5%p', cond: '7장 · 종' },
+      { name: '손을 떼고 지켜보기', effect: '쿨타임 +10%p', cond: '9장 · 초침' },
+      { name: '저절로 풀리는 박', effect: '보스 공명 시 쿨타임 3초 감소', cond: '11장 · 빈 박' }
     ]
   },
   {
-    id: 'danbi', name: '단비', role: '묘목·수로지기', portrait: null, color: '#a8e0a0', open: false,
+    id: 'danbi', name: '단비', role: '묘목·수로지기', portrait: 'portrait-danbi', color: '#a8e0a0', open: true,
     tiers: [
-      { name: '발 디딜 곳', effect: '최대 HP +5%', cond: '2장 · 대피 (2단계)' },
-      { name: '물길을 나눈 사이', effect: '최대 HP +15%', cond: '2장 · 수문 (2단계)' },
-      { name: '첫 묘목', effect: '최대 HP +30% · 12% 보호막', cond: '9장 · 첫 묘목 (2단계)' }
+      { name: '발 디딜 곳', effect: '최대 HP +5%', cond: '잔뿌리골 · 대피' },
+      { name: '물길을 나눈 사이', effect: '최대 HP +15%', cond: '잔뿌리골 · 수문' },
+      { name: '첫 묘목', effect: '최대 HP +30% · 12% 보호막', cond: '9장 · 첫 묘목' }
     ]
   },
   {
-    id: 'isol', name: '이솔', role: '반송 담당', portrait: null, color: '#f0d8ff', open: false,
+    id: 'isol', name: '이솔', role: '반송 담당', portrait: 'portrait-isol', color: '#f0d8ff', open: true,
     tiers: [
-      { name: '반송함의 뚜껑', effect: '최대 MP +20', cond: '7장 · 봉투 (2단계)' },
-      { name: '젖은 편지를 말린 사이', effect: 'MP 회복 +0.3/초', cond: '7장 · 반송 (2단계)' },
-      { name: '편지가 갈 곳', effect: '스킬 쿨타임 -15% (8초)', cond: '12장 · 첫 편지 (2단계)' }
+      { name: '반송함의 뚜껑', effect: '최대 MP +20', cond: '7장 · 봉투' },
+      { name: '젖은 편지를 말린 사이', effect: 'MP 회복 +0.3/초', cond: '7장 · 반송' },
+      { name: '편지가 갈 곳', effect: '스킬 쿨타임 -15% (8초)', cond: '12장 · 첫 편지' }
     ]
   }
 ];
@@ -140,6 +142,61 @@ const BOND_EVENTS = [
     line1: '소하가 은동이의 한 박을 별병에 담아 들려줍니다. "방금, 딱 들어왔어요."',
     line2: '첫 합주를 마친 사이가 되었습니다 — 치명타 확률 +5%p.',
     when: (s) => (s.chorus || 0) > 0
+  },
+  /* ---------------- 2단계 — 5~8장 인연 사건 ---------------- */
+  {
+    id: 'soha2', npc: 'soha', tier: 2, ch: 5, title: '인연 · 소하',
+    line1: '소하가 자기 별병을 유준의 손에 쥐여 줍니다. "하나는 비어 있어야 하니까요."',
+    line2: '별병을 건넨 사이가 되었습니다 — 치명타 피해 +30%p.',
+    when: (s) => (s.arka || 0) > 0
+  },
+  {
+    id: 'danbi1', npc: 'danbi', tier: 1, ch: 5, title: '인연 · 단비',
+    line1: '단비가 젖은 밭에 발 디딜 돌을 하나씩 놓아 줍니다. "여기부터 오세요."',
+    line2: '물길을 함께 걷는 사이가 되었습니다 — 최대 HP +5%.',
+    when: (s) => (s.rootVisit || 0) > 0
+  },
+  {
+    id: 'danbi2', npc: 'danbi', tier: 2, ch: 5, title: '인연 · 단비',
+    line1: '골잠이가 수문을 받쳐 주고, 단비가 갈라진 물길에 흙을 덮습니다.',
+    line2: '물길을 나눈 사이가 되었습니다 — 최대 HP +15%.',
+    when: (s) => (s.rootBoss || 0) > 0
+  },
+  {
+    id: 'noeul1', npc: 'noeul', tier: 1, ch: 6, title: '인연 · 노을',
+    line1: '노을이 안개 속 발밑의 돌을 짚어 줍니다. "여기, 딛고 가세요."',
+    line2: '길을 함께 밝힌 사이가 되었습니다 — 안개 속 시야 +2m.',
+    when: (s) => (s.lanterns || 0) >= 3
+  },
+  {
+    id: 'noeul2', npc: 'noeul', tier: 2, ch: 6, title: '인연 · 노을',
+    line1: '귀항등 아래에서 노을과 나란히 바람을 막습니다. 등불이 흔들리지 않습니다.',
+    line2: '바람을 함께 막은 사이가 되었습니다 — 받는 피해 8% 감소.',
+    when: (s) => (s.whale || 0) > 0
+  },
+  {
+    id: 'haram1', npc: 'haram', tier: 1, ch: 7, title: '인연 · 하람',
+    line1: '하람이 급한 우편을 품에 넣고 능선을 넘어 봉투를 받아 냅니다.',
+    line2: '능선을 함께 넘은 사이가 되었습니다 — 이동속도 +8%.',
+    when: (s) => (s.envelopes || 0) >= 3
+  },
+  {
+    id: 'isol1', npc: 'isol', tier: 1, ch: 7, title: '인연 · 이솔',
+    line1: '이솔이 반송함의 뚜껑을 함께 열고, 젖은 봉투부터 골라 냅니다.',
+    line2: '반송함을 함께 연 사이가 되었습니다 — 최대 MP +20.',
+    when: (s) => (s.mailBoss || 0) > 0
+  },
+  {
+    id: 'isol2', npc: 'isol', tier: 2, ch: 7, title: '인연 · 이솔',
+    line1: '이솔과 젖은 편지를 한 장씩 펴서 말립니다. 주소가 다시 읽힙니다.',
+    line2: '편지를 함께 편 사이가 되었습니다 — MP 회복 +0.3/초.',
+    when: (s) => (s.envelopes || 0) >= 3 && (s.mailBoss || 0) > 0
+  },
+  {
+    id: 'dodam1', npc: 'dodam', tier: 1, ch: 7, title: '인연 · 도담',
+    line1: '도담이 작은 태엽을 유준 손에 쥐여 주고, 초침을 함께 지켜봅니다.',
+    line2: '태엽을 함께 감은 사이가 되었습니다 — 스킬 쿨타임 -5%p.',
+    when: (s) => (s.bellHeard || 0) > 0
   }
 ];
 
@@ -261,71 +318,98 @@ const STORY_CHAPTERS = [
   },
   {
     n: 5,
-    title: '안개 너머의 뱃노래',
-    ribbon: '안개 너머의 뱃노래',
-    where: '안개 단풍 해안 · 난파된 해적선',
-    campfire: '바다에서 오래된 악보가 돌아왔습니다. 조가비와 표류물을 모아, 안개 속 선장에게 노래를 들려주어야 합니다.',
-    campfireRepeat: '안개 너머에서 뱃노래가 들립니다. 조가비가 모이면 다시 바닷길을 함께 살펴봅시다. 은동이도 곁에서 귀를 기울입니다.',
-    afterword: '모닥불 곁에 악보를 펴자, 마리와 덕팔이 조용히 자리를 잡았습니다. 은동이는 무릎 사이에 얼굴을 묻었습니다.',
-    hint: '해안에 도착해 안개 조가비와 표류 악보를 모아 보세요.',
+    title: '잠든 별의 무게',
+    ribbon: '잠든 별의 무게',
+    where: '별빛 단풍 고원 · 별이 잠든 제단',
+    campfire: '합주가 끝난 밤, 고원의 별이 하나 비어 있습니다. 소하가 그 자리에 손을 얹고, 유준은 별빛을 모으러 갑니다.',
+    campfireRepeat: '고원의 별은 아직 잠들어 있습니다. 별빛 조각과 별빛 정령을 살펴보면 제단이 조금씩 밝아질 것입니다.',
+    afterword: '모닥불 곁에 별병을 내려놓자 물이 잔잔해집니다. 은동이가 병 가장자리에 코를 대고, 마리와 덕팔이 조용히 자리를 잡습니다.',
+    hint: '고원에서 별빛 조각과 정령을 살핀 뒤 제단으로.',
     goals: [
-      { id: 'coastVisit', text: '안개 단풍 해안에 도착하기', need: 1, get: (s) => s.coastVisited ? 1 : 0 },
-      { id: 'coastClues', text: '안개 조가비와 표류 악보 단서 3개 모으기', need: 3, get: (s) => s.coastClues || 0 },
-      { id: 'boss3', text: '유령 선장 루카 진정시키기', need: 1, get: (s) => s.boss3 || 0 },
-      { id: 'tidePlayed', text: '모닥불에서 조류의 뱃노래 연주하기', need: 1, get: (s) => s.tidePlayed || 0 }
+      { id: 'starShard', text: '별빛 조각 3개 모으기', need: 3, get: (s) => s.starShards || 0 },
+      { id: 'starSprite', text: '별빛 정령 4마리 달래기', need: 4, get: (s) => s.starKills || 0 },
+      { id: 'arka', text: '별이 잠든 제단에서 아르카와 공명하기', need: 1, get: (s) => s.arka || 0 }
     ],
     npc: {
-      healer: '바다 쪽에서 오래된 노래가 들려요. 조가비와 악보를 찾으면 무슨 일인지 알 수 있을 거예요.',
-      shop: '파도가 밀어 올린 물건은 제 주인을 기억한다네. 표류 악보도 그 선장을 찾고 있을지 몰라.'
+      healer: '고원의 별이 하나 비어 있다고요? 소하가 걱정하고 있어요. 별은 세는 게 아니라 들어 보는 거래요.',
+      shop: '별빛 조각은 고원 흙에 스민 거라네. 정령들이 성격이 세니, 노래로 먼저 인사하게.'
     },
-    piece: 'tide',
+    piece: 'star',
     clearTitle: '제5장 클리어',
-    clearLine1: '모닥불 곁에서 뱃노래가 천천히 이어집니다.',
-    clearLine2: '안개 너머의 기억도 마을의 노래가 되었습니다.'
+    clearLine1: '잠든 별이 유준의 화음에만 눈을 뜹니다.',
+    clearLine2: '제단의 별을 빌렸습니다 — 「잠든 별」 획득!'
   },
   {
     n: 6,
-    title: '단풍나무 아래 남은 악보',
-    ribbon: '남은 악보',
-    where: '수호 단풍나무 아래',
-    /* 6-1 · 72자 */
-    campfire: '단풍나무 아래에서 찾은 악보가 모닥불 곁에 펼쳐져 있습니다. 마지막 소절이 비어 있어요. 할아버지의 기억을 모아 채워 봅시다.',
-    hint: '수호 단풍나무 아래에서 오래된 악보를 찾아보세요.',
+    title: '배가 돌아오는 쪽',
+    ribbon: '배가 돌아오는 쪽',
+    where: '안개 단풍 해안 · 물때포구 · 난파된 해적선',
+    campfire: '별병을 품고 돌아온 밤, 바다 쪽에서 낮은 뱃노래가 들립니다. 안개 너머로 배 한 척이 길을 잃고 있습니다.',
+    campfireRepeat: '물때포구의 등불은 아직 안개에 잠겨 있습니다. 유도등 세 개만 밝히면 고래도 방향을 알아볼 것입니다.',
+    afterword: '모닥불 곁에 젖은 악보를 말리며, 마리와 덕팔이 그날 이후의 삼 년을 조심스럽게 꺼냅니다.',
+    hint: '해안에서 포구로 가 현복을 만나고, 유도등 셋을 밝히세요.',
     goals: [
-      { id: 'scoreFound', text: '수호 단풍나무 아래에서 악보 찾기', need: 1, get: (s) => s.scoreFound ? 1 : 0 },
-      { id: 'memory', text: '할아버지의 기억 세 조각 모으기', need: 3, get: (s) => Object.keys(s.memorySrc || {}).length },
-      { id: 'finalPlay', text: '모닥불에서 마지막 선율 완성하기', need: 1, get: (s) => s.finalPlay || 0 }
+      { id: 'tideVisit', text: '물때포구에 도착하기', need: 1, get: (s) => s.tideVisit || 0 },
+      { id: 'wetScore', text: '현복에게서 젖은 마지막 장 받기', need: 1, get: (s) => s.wetScore || 0 },
+      { id: 'lanterns', text: '육지 유도등 3개 밝히기', need: 3, get: (s) => s.lanterns || 0 },
+      { id: 'whale', text: '안개고래 등불등 진정시키기', need: 1, get: (s) => s.whale || 0 },
+      { id: 'luca', text: '유령 선장 루카의 뱃노래에 답하기', need: 1, get: (s) => s.boss3 || 0 }
     ],
     npc: {
-      healer: '단풍나무 아래에서 뭔가 찾으셨나요? 할아버지가 마지막까지 아끼던 자리예요.',
-      shop: '수호 단풍나무 아래는 함부로 밟지 말게. 오래된 것이 잠들어 있으니 말이야.'
+      healer: '안개가 오늘은 유난히 짙어요. 등대지기 노을 씨가 배를 들이지 말라고 했대요.',
+      shop: '고래가 길을 안다는 말, 나도 들었네. 포구 사람들은 그걸 믿고 배를 띄우지.'
     },
-    piece: 'finale',
+    piece: 'tide',
     clearTitle: '제6장 클리어',
-    clearLine1: '빈 소절이 채워지고, 마을의 노래가 완성되었습니다.',
-    clearLine2: '칭호 「단풍나무 아래의 연주자」를 얻었습니다.'
+    clearLine1: '유도등 세 개가 안개를 밀어내고, 배가 돌아옵니다.',
+    clearLine2: '루카가 닻을 거두었습니다 — 「뱃노래」 획득!'
   },
   {
     n: 7,
-    title: '구름 너머의 시계탑',
-    ribbon: '구름 너머의 시계탑',
-    where: '구름 위의 단풍 길 · 잊혀진 시계탑 · 성소 제단',
-    campfire: '마지막 소절을 채운 밤, 고원 너머에서 낮은 초침 소리가 들려옵니다. 구름 위의 단풍 길 끝에 잊혀진 시계탑이 서 있고, 그 위의 시간이 멈춰 있습니다.',
-    campfireRepeat: '구름 너머의 초침 소리는 아직 멈춰 있습니다. 시계탑 꼭대기의 성소 제단에서 누군가 기다리고 있습니다. 은동이가 귀를 세우고 있습니다.',
-    hint: '고원 오른쪽 구름 길로 올라가 시계탑을 지나 성소 제단에 닿으세요.',
+    title: '돌아온 종이',
+    ribbon: '돌아온 종이',
+    where: '구름 위의 단풍 길 · 바람우편정거장 · 잊혀진 시계탑',
+    campfire: '젖은 악보가 마른 밤, 구름 길 위에서 우편함이 열렸습니다. 봉투가 지금 전부 바람에 날리고 있습니다.',
+    campfireRepeat: '정거장의 반송함은 아직 젖어 있습니다. 봉투를 하나씩 주워 말리면 종의 여섯 번째 박이 들려옵니다.',
+    afterword: '말린 악보를 펴자 두 장의 종이가 서로를 부릅니다. 아직 붙이지는 못했습니다.',
+    hint: '구름 정거장에서 봉투를 받고, 시계탑에서 종을 들으세요.',
     goals: [
-      { id: 'cloudVisit', text: '구름 위의 단풍 길에 도착하기', need: 1, get: (s) => s.cloudVisited ? 1 : 0 },
-      { id: 'clockVisit', text: '잊혀진 시계탑 꼭대기에 닿기', need: 1, get: (s) => s.clockVisited ? 1 : 0 },
-      { id: 'boss4', text: '시간의 수호자 크로노스와 공명하기', need: 1, get: (s) => s.ch7Boss || 0 }
+      { id: 'mailVisit', text: '바람우편정거장에 도착하기', need: 1, get: (s) => s.mailVisit || 0 },
+      { id: 'envelopes', text: '폭풍에 날린 봉투 3개 받아 내기', need: 3, get: (s) => s.envelopes || 0 },
+      { id: 'mailBoss', text: '봉투지기 호롱 진정시키기', need: 1, get: (s) => s.mailBoss || 0 },
+      { id: 'bell', text: '시계탑에서 종의 여섯 번째 박 듣기', need: 1, get: (s) => s.bellHeard || 0 }
     ],
     npc: {
-      healer: '고원 너머에서 초침 소리가 들려요. 마을의 시계는 오래전에 멈췄는데, 저 소리는 아직 살아 있네요.',
-      shop: '구름 길은 발밑이 흔들린다네. 포션은 넉넉히, 그리고 돌아올 길도 잊지 말게.'
+      healer: '구름 길 위에서 우편함이 열렸대요. 하람 씨가 혼자 봉투를 좇고 있다고 들었어요.',
+      shop: '시계탑 종은 여섯 번까지만 울린다네. 일곱 번째 박은 누군가 막아 두었지.'
     },
-    piece: null,
+    piece: 'finale',
     clearTitle: '제7장 클리어',
-    clearLine1: '멈춰 있던 초침이 다시 움직입니다.',
-    clearLine2: '시간의 수호자 세트를 손에 넣을 길이 열렸습니다.'
+    clearLine1: '종이 여섯 번 울리고 일곱 번째가 비었습니다.',
+    clearLine2: '두 장의 종이가 손 안에서 맞물립니다.'
+  },
+  {
+    n: 8,
+    title: '내가 치지 않은 음',
+    ribbon: '내가 치지 않은 음',
+    where: '잊혀진 시계탑 · 별이 잠든 제단 · 유준의 오두막',
+    campfire: '시계탑에서 돌아온 밤, 재가 아직 붉습니다. 매수인은 오늘 옵니다. 오두막 상자는 아직 마당에 놓여 있습니다.',
+    campfireRepeat: '매수인의 차가 곧 마당에 옵니다. 오두막 마당으로 가서, 남길 것과 보낼 것을 천천히 정해야 합니다.',
+    afterword: '집은 팔지 않았습니다. 덕팔이 장부의 마지막 장을 펴고, 마리가 그 옆에 이름을 적습니다.',
+    hint: '시계탑에서 악보를 맞추고, 오두막에서 매수인을 돌려보내세요.',
+    goals: [
+      { id: 'ch8Score', text: '종루에서 두 장의 악보 맞추기', need: 1, get: (s) => s.ch8Score || 0 },
+      { id: 'ch8Vial', text: '별병을 열고 그날의 기억 되찾기', need: 1, get: (s) => s.ch8Vial || 0 },
+      { id: 'ch8Buyer', text: '오두막에서 매수인 돌려보내기', need: 1, get: (s) => s.ch8Buyer || 0 }
+    ],
+    npc: {
+      healer: '오늘 매수인이 온다면서요. …마을 사람들은 다 알고 있어요. 아무 말도 못 했지만요.',
+      shop: '장부 마지막 장은 비워 뒀네. 거기에 뭐라고 적힐지, 나도 아직 궁금하구먼.'
+    },
+    piece: 'memory',
+    clearTitle: '제8장 클리어',
+    clearLine1: '빈 의자 옆에 상자가 다시 쌓였습니다.',
+    clearLine2: '집은 팔지 않았습니다 — 「돌아온 기억」 획득!'
   }
 ];
 
@@ -369,6 +453,31 @@ const BOSS_CALM = {
     float: '시간이 다시 흐릅니다',
     guide: '기타 선율(E)로 크로노스와 공명하세요',
     color: '#ffe6a0'
+  },
+  /* 2단계 — 거점 수호 보스 3종 (E 진정/정화) */
+  boss_water: {
+    ratio: 0.18,
+    prompt: '물빛의 낮은 박을 들려주세요',
+    toast: '골잠이가 수문을 제 앞발로 받쳐 줍니다',
+    float: '물길이 나뉩니다',
+    guide: '기타 선율(E)로 골잠이를 진정시키세요',
+    color: '#8fd8ff'
+  },
+  boss_whale: {
+    ratio: 0.15,
+    prompt: '뱃노래로 등대 신호에 응답해 보세요',
+    toast: '등불등이 포구 불빛을 확인하고 몸을 돌립니다',
+    float: '고래가 길을 비춥니다',
+    guide: '기타 선율(E)로 등불등에게 답하세요',
+    color: '#b8e8ff'
+  },
+  boss_mail: {
+    ratio: 0.15,
+    prompt: '출발 박과 돌아오는 박을 이어 보세요',
+    toast: '호롱이 제 발밑의 봉투부터 주워 돌려줍니다',
+    float: '반송이 시작됩니다',
+    guide: '기타 선율(E)로 호롱을 진정시키세요',
+    color: '#f0d8ff'
   }
 };
 
@@ -382,55 +491,69 @@ function defaultStory() {
     rest: 0, played: 0,
     /* 검수 반영본에서 늘어난 진행 표시 (없던 세이브는 기본값) */
     fireRead: 0, npcSeen: {}, highland: false, bloomSeen: false,
-    coastVisited: false, coastClues: 0, tidePlayed: 0, ch5IntroSeen: false, coastIntroSeen: false, ch5Complete: false, ch5AfterwordSeen: false,
+    coastVisited: false, coastClues: 0, tidePlayed: 0, ch5IntroSeen: false, coastIntroSeen: false, ch5AfterwordSeen: false,
     /* 2단계 — 컷신 · 표정 · 제6장 */
     ch1IntroSeen: false, ch6IntroSeen: false, ch6Started: false, ch6Complete: false,
     scoreFound: false, memorySrc: {}, finalPlay: 0, title: '',
     /* 3차 — 제7장 「구름 너머의 시계탑」 */
     ch7Started: false, ch7Complete: false, ch7IntroSeen: false, ch7HintSeen: false,
-    cloudVisited: false, clockVisited: false, ch7Boss: 0
+    cloudVisited: false, clockVisited: false, ch7Boss: 0,
+    /* v16 — 시나리오 2단계: 5~8장 (잠든 별 · 물때포구 · 구름 정거장 · 8장 반전) */
+    ch5Started: false, ch5Complete: false, starShards: 0, starKills: 0, arka: 0,
+    tideVisit: 0, wetScore: 0, lanterns: 0, whale: 0,
+    mailVisit: 0, envelopes: 0, mailBoss: 0, bellHeard: 0,
+    ch8Started: false, ch8Complete: false, ch8Score: 0, ch8Vial: 0, ch8Buyer: 0,
+    rootVisit: 0, rootBoss: 0, flashbackSeen: false,
+    revealed: { ch8: false },
+    ch6AfterwordSeen: false, ch7AfterwordSeen: false, ch8AfterwordSeen: false
   };
 }
 
+/* 세이브 v16 — 5~8장으로 장 번호를 재편한다.
+   · v15 이하 세이브의 옛 5장(해안·루카) 완료 → 새 5장 완료로 이어받는다.
+   · 옛 6장(남은 악보)·7장(시계탑) 완료 → 새 7장 완료로 이어받고,
+     반전(8장)은 어떤 경우에도 미리 열지 않는다 (스포일러 방지). */
 function normalizeStory(raw) {
   const out = defaultStory();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-  const ch = Math.floor(Number(raw.ch));
-  const maxCh = (raw.ch6Started || raw.ch6Complete) ? 6 : 5;
-  if (ch >= 1 && ch <= maxCh) out.ch = ch;
-  if (raw.greet && typeof raw.greet === 'object' && !Array.isArray(raw.greet)) {
-    for (const k of Object.keys(raw.greet)) if (raw.greet[k]) out.greet[k] = true;
-  }
-  for (const k of ['hunt', 'deliver', 'fish', 'play', 'boss', 'boss3', 'chorus', 'rest', 'played', 'coastClues', 'tidePlayed', 'finalPlay']) {
+  const numKeys = [
+    'hunt', 'deliver', 'fish', 'play', 'boss', 'boss3', 'chorus', 'rest', 'played',
+    'coastClues', 'tidePlayed', 'finalPlay', 'ch7Boss',
+    'starShards', 'starKills', 'arka', 'tideVisit', 'wetScore', 'lanterns', 'whale',
+    'mailVisit', 'envelopes', 'mailBoss', 'bellHeard', 'ch8Score', 'ch8Vial', 'ch8Buyer',
+    'rootVisit', 'rootBoss'
+  ];
+  for (const k of numKeys) {
     const n = Math.floor(Number(raw[k]));
     if (n > 0) out[k] = n;
+  }
+  if (raw.greet && typeof raw.greet === 'object' && !Array.isArray(raw.greet)) {
+    for (const k of Object.keys(raw.greet)) if (raw.greet[k]) out.greet[k] = true;
   }
   if (raw.pieces && typeof raw.pieces === 'object' && !Array.isArray(raw.pieces)) {
     for (const k of Object.keys(MELODY_PIECES)) if (raw.pieces[k]) out.pieces[k] = true;
   }
   if (Array.isArray(raw.cleared)) {
     out.cleared = raw.cleared.map(n => Math.floor(Number(n)))
-      .filter(n => n >= 1 && n <= 6)
+      .filter(n => n >= 1 && n <= 8)
       .filter((n, i, a) => a.indexOf(n) === i)
       .sort((a, b) => a - b);
   }
   const fireRead = Math.floor(Number(raw.fireRead));
-  if (fireRead >= 1 && fireRead <= 5) out.fireRead = fireRead;
+  if (fireRead >= 1 && fireRead <= 8) out.fireRead = fireRead;
   if (raw.npcSeen && typeof raw.npcSeen === 'object' && !Array.isArray(raw.npcSeen)) {
-    for (const k of ['healer', 'shop']) {
+    for (const k of Object.keys(raw.npcSeen)) {
       const n = Math.floor(Number(raw.npcSeen[k]));
-      if (n > 0) out.npcSeen[k] = n;
+      if (n > 0) out.npcSeen[k] = Math.min(99, n);
     }
   }
   out.highland = !!raw.highland;
   out.coastVisited = !!raw.coastVisited;
   out.ch5IntroSeen = !!raw.ch5IntroSeen;
   out.coastIntroSeen = !!raw.coastIntroSeen;
-  out.ch5Complete = !!raw.ch5Complete || out.cleared.includes(5);
   out.ch5AfterwordSeen = !!raw.ch5AfterwordSeen;
   out.guitar = Number(raw.guitar) >= 3 ? 3 : Number(raw.guitar) >= 2 ? 2 : 1;
   out.bloom = Number(raw.bloom) >= 2 ? 2 : 1;
-  /* 제6장 — 5장 이후 에필로그 심화 (없던 세이브는 기본값) */
   out.ch1IntroSeen = !!raw.ch1IntroSeen;
   out.ch6Complete = !!raw.ch6Complete;
   out.ch6Started = !!raw.ch6Started || out.ch6Complete;
@@ -442,12 +565,9 @@ function normalizeStory(raw) {
   }
   out.finalPlay = out.ch6Complete ? 1 : (Math.floor(Number(raw.finalPlay)) > 0 ? 1 : 0);
   out.title = typeof raw.title === 'string' ? raw.title.slice(0, 40) : '';
-  if (out.ch6Complete) out.title = out.title || '단풍나무 아래의 연주자';
   out.bloomSeen = !!raw.bloomSeen || out.bloom >= 2;
-  /* v15 — 매각 D-day · 오두막 사건 · 인연(부록 B-2) 기본값 병합 */
   for (const k of ['hinge', 'salePhoto', 'scoreCover', 'firstChord', 'practice', 'sluice']) {
-    const n = Math.floor(Number(raw[k]));
-    out[k] = n > 0 ? 1 : 0;
+    out[k] = Math.floor(Number(raw[k])) > 0 ? 1 : 0;
   }
   out.letterSeen = !!raw.letterSeen;
   out.bonds = {};
@@ -461,26 +581,69 @@ function normalizeStory(raw) {
   if (raw.bondEvents && typeof raw.bondEvents === 'object' && !Array.isArray(raw.bondEvents)) {
     for (const ev of BOND_EVENTS) if (raw.bondEvents[ev.id]) out.bondEvents[ev.id] = true;
   }
-  /* 제7장 — 6장 이후 구름 너머 시계탑 (없던 세이브는 기본값) */
   out.ch7Complete = !!raw.ch7Complete;
   out.ch7Started = !!raw.ch7Started || out.ch7Complete;
   out.ch7IntroSeen = !!raw.ch7IntroSeen || out.ch7Complete;
   out.ch7HintSeen = !!raw.ch7HintSeen || out.ch7Started;
   out.cloudVisited = !!raw.cloudVisited || out.ch7Complete;
   out.clockVisited = !!raw.clockVisited || out.ch7Complete;
-  out.ch7Boss = out.ch7Complete ? 1 : (Math.floor(Number(raw.ch7Boss)) > 0 ? 1 : 0);
-  out.ending = !!raw.ending || out.cleared.includes(4) || out.ch5Complete;
-  const maxCleared = out.cleared.length ? out.cleared[out.cleared.length - 1] : 0;
-  const limit = out.ch7Started ? 7 : out.ch6Started ? 6 : 5;
-  out.ch = Math.min(limit, Math.max(out.ch, maxCleared + 1));
-  /* v5 엔딩 세이브는 4장까지 완료한 뒤 5장을 시작하도록 연다. */
-  if (out.ending && !out.ch5Complete) out.ch = 5;
-  /* 5장까지 마친 세이브는 모닥불에서 제6장 컷신을 본 뒤에 6장이 열린다. */
-  if (out.ch5Complete && !out.ch6Started) out.ch = 5;
-  if (out.ch7Started) out.ch = 7;
-  else if (out.ch6Started) out.ch = 6;
-  /* 매각 D-day — 메인 장을 넘길 때만 하루씩 줄어든다 (생활 플레이로는 흐르지 않음) */
-  out.deadline = (out.ch >= 1 && out.ch <= 4) ? Math.max(1, 8 - out.ch) : 0;
+
+  /* ---- v16: 장 번호 재편 · 5~8장 진행 병합 ---- */
+  out.ch5Started = !!raw.ch5Started;
+  out.ch5Complete = !!raw.ch5Complete;
+  out.ch5Started = out.ch5Started || out.ch5Complete;
+  out.ch8Started = !!raw.ch8Started;
+  out.ch8Complete = !!raw.ch8Complete;
+  out.ch8Started = out.ch8Started || out.ch8Complete;
+  out.flashbackSeen = !!raw.flashbackSeen;
+  out.ch6AfterwordSeen = !!raw.ch6AfterwordSeen;
+  out.ch7AfterwordSeen = !!raw.ch7AfterwordSeen;
+  out.ch8AfterwordSeen = !!raw.ch8AfterwordSeen;
+  out.revealed = { ch8: !!(raw.revealed && raw.revealed.ch8) };
+  /* 반전은 8장 완료로만 참이 된다 */
+  if (out.ch8Complete) out.revealed.ch8 = true;
+  /* 옛 5장(해안·루카) 완료 → 새 5장 완료 */
+  if (raw.ch5Complete && !out.ch5Complete) {
+    out.ch5Complete = true;
+    out.ch5Started = true;
+    if (!out.cleared.includes(5)) out.cleared.push(5);
+  }
+  /* 옛 7장(시계탑·크로노스) 완료 → 새 7장 완료로 이어받는다 (8장은 열지 않는다) */
+  if (raw.ch7Complete) {
+    out.ch7Complete = true;
+    out.ch7Started = true;
+    out.ch6Started = true;
+    out.ch5Complete = true;
+    out.ch5Started = true;
+    for (const n of [1, 2, 3, 4, 5, 6, 7]) if (!out.cleared.includes(n)) out.cleared.push(n);
+  }
+  if (out.ch7Complete) {
+    if (!out.cleared.includes(7)) out.cleared.push(7);
+    out.ch6Started = true;
+    out.ch5Complete = true;
+    if (!out.cleared.includes(5)) out.cleared.push(5);
+  }
+  out.cleared.sort((a, b) => a - b);
+  /* 보상 조각 — 완료한 장에 맞춰 되살린다 */
+  if (out.ch5Complete) out.pieces.star = true;
+  if (out.ch7Complete) out.pieces.finale = true;
+  if (out.ch8Complete) { out.pieces.memory = true; out.title = out.title || '한 박 너머'; out.guitar = 3; }
+  out.ending = !!raw.ending || out.cleared.includes(4) || out.ch5Started;
+
+  const clearedMax = out.cleared.length ? out.cleared[out.cleared.length - 1] : 0;
+  let ch;
+  if (out.ch8Started || out.ch8Complete) ch = 8;
+  else if (out.ch7Started) ch = 7;
+  else if (out.ch6Started) ch = 6;
+  else if (out.ch5Started || out.ch5Complete) ch = 5;
+  else {
+    ch = Math.floor(Number(raw.ch));
+    if (!(ch >= 1 && ch <= 4)) ch = Math.max(1, Math.min(4, clearedMax + 1));
+  }
+  /* 4장까지 마친(ending) 세이브는 5장부터 시작한다 */
+  if (out.ending && ch < 5 && out.cleared.includes(4)) ch = 5;
+  out.ch = clamp(ch, 1, 8);
+  out.deadline = out.ch <= 4 ? Math.max(1, 8 - out.ch) : (out.ch <= 7 ? 8 - out.ch : (out.ch === 8 && !out.ch8Complete ? -1 : 0));
   return out;
 }
 
@@ -524,8 +687,18 @@ const Story = {
     if (kind === 'shop') return t('deokpal') >= 2 ? 0.15 : t('deokpal') >= 1 ? 0.05 : 0;
     if (kind === 'crit') return t('soha') >= 1 ? 0.05 : 0;
     if (kind === 'critDmg') return t('soha') >= 2 ? 0.30 : 0;
-    if (kind === 'hp') return t('eundongi') >= 2 ? 120 : 0;
+    if (kind === 'hp') {
+      /* 은동이 2단계 +120 · 단비 1/2/3단계 5/15/30% (기준 1,000) */
+      const danbiHp = t('danbi') >= 3 ? 300 : t('danbi') >= 2 ? 150 : t('danbi') >= 1 ? 50 : 0;
+      return (t('eundongi') >= 2 ? 120 : 0) + danbiHp;
+    }
     if (kind === 'killHp') return t('eundongi') >= 1 ? 8 : 0;
+    if (kind === 'mp') return t('isol') >= 1 ? 20 : 0;
+    if (kind === 'mpRegen') return t('isol') >= 2 ? 0.3 : 0;
+    if (kind === 'move') return t('haram') >= 1 ? 0.08 : 0;
+    if (kind === 'cdr') return t('dodam') >= 1 ? 0.05 : 0;
+    if (kind === 'def') return t('noeul') >= 2 ? 0.08 : 0;
+    if (kind === 'sight') return t('noeul') >= 1 ? 2 : 0;
     return 0;
   },
 
@@ -573,7 +746,7 @@ const Story = {
     const gained = [];
     for (const ev of BOND_EVENTS) {
       if (s.bondEvents[ev.id]) continue;
-      if (s.ch !== ev.ch) continue;
+      if (s.ch < ev.ch) continue;
       if ((s.bonds[ev.npc] || 0) + 1 !== ev.tier) continue;
       let ok = false;
       try { ok = !!ev.when(s); } catch (e) { ok = false; }
@@ -615,10 +788,60 @@ const Story = {
     return true;
   },
 
-  /** 매수인 방문까지 남은 날 (0 = 이미 지났거나 5장 이후) */
+  /** 2단계 — 거점 이야기 지점 · 8장 진행 깃발 */
+  progress(id) {
+    const s = this.state();
+    const say = (text, color) => { if (typeof UI !== 'undefined') UI.toast(text, color || '#ffe9b8'); };
+    if (id === 'lantern') {
+      if (s.ch !== 6 || s.ch6Complete || s.lanterns >= 3) return false;
+      s.lanterns = Math.min(3, (s.lanterns || 0) + 1);
+      say(`육지 유도등 ${s.lanterns}/3 — 안개가 조금 걷힙니다`, '#ffe6a0');
+      if (typeof Game !== 'undefined' && Game.player) {
+        Game.addSparkle(Game.player.x, Game.player.y - 60, '#ffe6a0', 20);
+        Game.addEffect({ type: 'pillar', x: Game.player.x, y: Game.player.y, life: 1.0, maxLife: 1.0, color: '#ffe6a0' });
+      }
+    } else if (id === 'envelope') {
+      if (s.ch !== 7 || s.ch7Complete || s.envelopes >= 3) return false;
+      s.envelopes = Math.min(3, (s.envelopes || 0) + 1);
+      say(`젖은 봉투 ${s.envelopes}/3 — 주소가 조금씩 읽힙니다`, '#f0d8ff');
+      if (typeof Game !== 'undefined' && Game.player) Game.addSparkle(Game.player.x, Game.player.y - 60, '#f0d8ff', 16);
+    } else if (id === 'bell') {
+      if (s.ch !== 7 || s.ch7Complete || s.bellHeard) return false;
+      s.bellHeard = 1;
+      say('종이 여섯 번 울리고, 일곱 번째 자리에서 추가 멈춥니다', '#ffe6a0');
+      if (typeof Game !== 'undefined' && Game.player) {
+        Game.shake(3);
+        Game.addEffect({ type: 'shockRing', x: Game.player.x, y: Game.player.y - 40, life: 0.8, maxLife: 0.8, r: 60, color: '#ffe6a0' });
+      }
+    } else if (id === 'wetScore') {
+      if (s.wetScore) return false;
+      s.wetScore = 1;
+    } else if (id === 'ch8Score') {
+      if (s.ch !== 8 || s.ch8Score) return false;
+      s.ch8Score = 1;
+    } else if (id === 'ch8Vial') {
+      if (s.ch !== 8 || s.ch8Vial) return false;
+      s.ch8Vial = 1;
+      s.flashbackSeen = true;
+    } else if (id === 'ch8Buyer') {
+      if (s.ch !== 8 || s.ch8Buyer) return false;
+      s.ch8Buyer = 1;
+    } else {
+      return false;
+    }
+    this.checkBondEvents();
+    this.check();
+    this.save();
+    return true;
+  },
+
+  /** 매수인 방문까지 남은 날 (5~7장 3·2·1, 8장 당일 = -1, 그 외 0) */
   dday() {
     const s = this.state();
-    return (s.ch >= 1 && s.ch <= 4) ? Math.max(1, 8 - s.ch) : 0;
+    if (s.ch >= 5 && s.ch <= 7) return 8 - s.ch;
+    if (s.ch === 8 && !s.ch8Complete) return -1;
+    if (s.ch >= 1 && s.ch <= 4) return Math.max(1, 8 - s.ch);
+    return 0;
   },
 
   bossCalm(bossType) { return BOSS_CALM[bossType] || BOSS_CALM.boss; },
@@ -629,8 +852,9 @@ const Story = {
       let prog = 0;
       try { prog = Number(g.get(st)) || 0; } catch (e) { prog = 0; }
       const ch = chapter || this.chapter();
-      const done = (st.ending && ch.n < 5) || (ch.n === 5 && st.ch5Complete) ||
-        (ch.n === 6 && st.ch6Complete) || (ch.n === 7 && st.ch7Complete) || prog >= g.need;
+      const done = (st.ending && ch.n < 5) ||
+        (ch.n === 5 && st.ch5Complete) || (ch.n === 6 && st.ch6Complete) ||
+        (ch.n === 7 && st.ch7Complete) || (ch.n === 8 && st.ch8Complete) || prog >= g.need;
       return { id: g.id, text: g.text, need: g.need, prog: done ? g.need : Math.min(g.need, prog), done };
     });
   },
@@ -677,6 +901,11 @@ const Story = {
 
   onKill(type) {
     const s = this.state();
+    if (s.ch === 5 && !s.ch5Complete && type === 'star_sprite') {
+      s.starKills = (s.starKills || 0) + 1;
+      this.check();
+      return true;
+    }
     if (s.ch !== 1 || s.ending) return;
     if (type === 'boss') return;
     this.bump('hunt', 1);
@@ -704,6 +933,53 @@ const Story = {
   onBossCalmed() {
     const s = this.state();
     const bossType = arguments.length ? arguments[0] : 'boss';
+    /* 2단계 — 거점 수호 보스 3종 */
+    if (bossType === 'boss_water') {
+      s.rootBoss = 1;
+      if (typeof Game !== 'undefined' && Game.player) {
+        Game.addFloat(Game.player.x, Game.player.y - 100, '물길이 나뉩니다', '#8fd8ff', 17);
+        Game.addSparkle(Game.player.x, Game.player.y - 52, '#8fd8ff', 26);
+      }
+      if (typeof UI !== 'undefined') UI.toast('골잠이가 수문을 제 앞발로 받쳐 줍니다', '#8fd8ff');
+      this.checkBondEvents(); this.check(); this.save();
+      return true;
+    }
+    if (bossType === 'boss_whale') {
+      if (s.ch === 6 && !s.ch6Complete) {
+        s.whale = 1;
+        if (typeof Game !== 'undefined' && Game.player) {
+          Game.addFloat(Game.player.x, Game.player.y - 100, '고래가 길을 비춥니다', '#b8e8ff', 17);
+          Game.addSparkle(Game.player.x, Game.player.y - 52, '#b8e8ff', 26);
+        }
+        if (typeof UI !== 'undefined') UI.toast('등불등이 암초의 위치를 비춥니다', '#b8e8ff');
+        this.check();
+      }
+      this.checkBondEvents(); this.save();
+      return true;
+    }
+    if (bossType === 'boss_mail') {
+      if (s.ch === 7 && !s.ch7Complete) s.mailBoss = 1;
+      if (typeof Game !== 'undefined' && Game.player) {
+        Game.addFloat(Game.player.x, Game.player.y - 100, '반송이 시작됩니다', '#f0d8ff', 17);
+        Game.addSparkle(Game.player.x, Game.player.y - 52, '#f0d8ff', 26);
+      }
+      if (typeof UI !== 'undefined') UI.toast('호롱이 제 발밑의 봉투부터 주워 돌려줍니다', '#f0d8ff');
+      this.checkBondEvents(); this.check(); this.save();
+      return true;
+    }
+    /* 제5장 — 잠든 별: 아르카와 공명 */
+    if (bossType === 'boss2' && s.ch === 5 && !s.ch5Complete) {
+      s.arka = 1;
+      if (!s.pieces.star) {
+        s.pieces.star = true;
+        if (typeof Game !== 'undefined' && Game.player) {
+          Game.addFloat(Game.player.x, Game.player.y - 96, '잠든 별의 멜로디', MELODY_PIECES.star.color, 16);
+          Game.addSparkle(Game.player.x, Game.player.y - 52, MELODY_PIECES.star.color, 26);
+        }
+      }
+      this.checkBondEvents(); this.check(); this.save();
+      return true;
+    }
     if (bossType === 'boss4') {
       if (s.ch !== 7 || s.ch7Complete) return false;
       if (!s.ch7Boss) {
@@ -717,7 +993,7 @@ const Story = {
       this.check();
       return true;
     }
-    if (bossType === 'boss3' && s.ch === 5 && !s.ch5Complete) {
+    if (bossType === 'boss3' && s.ch === 6 && !s.ch6Complete) {
       s.boss3 = (s.boss3 || 0) + 1;
       if (!s.pieces.tide) {
         s.pieces.tide = true;
@@ -749,65 +1025,50 @@ const Story = {
 
   onMapVisit(mapId) {
     const s = this.state();
-    /* 제7장 — 고원에서 구름 길로 가는 안내 (6장 완료 후 1회) */
-    if (mapId === 'highland' && s.ch6Complete && !s.ch7Started && !s.ch7HintSeen) {
-      s.ch7HintSeen = true;
-      const banner = {
-        t: 5.2, max: 5.2, style: 'start', title: '구름 너머의 초침 소리',
-        lines: ['고원 오른쪽 끝에 구름 위로 이어지는 길이 열렸습니다. 길 끝의 잊혀진 시계탑에서 낮은 종소리가 들려옵니다.']
-      };
-      if (typeof Game !== 'undefined') {
+    /* 2단계 — 신규 거점 3곳 도착 */
+    if (mapId === 'root_village') {
+      const first = !s.rootVisit;
+      s.rootVisit = 1;
+      if (first && typeof Game !== 'undefined') {
+        const banner = {
+          t: 5.0, max: 5.0, style: 'start', title: '잔뿌리골',
+          lines: ['언덕 아래 수로와 갈대밭 사이에 묘목 농가가 있습니다. 단비가 삽을 든 채 고개를 듭니다.']
+        };
         if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
-        Game.saveGame();
       }
-      return true;
+      this.checkBondEvents(); this.check(); this.save();
+      return first;
     }
-    /* 제7장 — 구름 길·시계탑 도착. 6장을 마친 세이브는 여기서 7장 컷신을 연다 */
-    if ((mapId === 'cloud_road' || mapId === 'clocktower') && s.ch6Complete && !s.ch7Started) {
-      if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch7');
-      else this.startCh7();
-      return true;
+    if (mapId === 'tide_port') {
+      const first = !s.tideVisit;
+      s.tideVisit = 1;
+      if (first && typeof Game !== 'undefined') {
+        const banner = {
+          t: 5.0, max: 5.0, style: 'start', title: '물때포구',
+          lines: ['부표 줄이 끊겨 암초 쪽으로 떠내려갔습니다. 순덕이 손을 흔들고, 현복이 기름천을 듭니다.']
+        };
+        if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+      }
+      this.check(); this.save();
+      return first;
     }
-    if (s.ch === 7 && !s.ch7Complete) {
-      if (mapId === 'cloud_road' && !s.cloudVisited) {
-        s.cloudVisited = true;
+    if (mapId === 'mail_stop') {
+      const first = !s.mailVisit;
+      s.mailVisit = 1;
+      if (first && typeof Game !== 'undefined') {
         const banner = {
-          t: 5.0, max: 5.0, style: 'start', title: '구름 위의 단풍 길',
-          lines: ['구름이 발밑에서 천천히 흐릅니다. 길 끝에서 멈춘 초침 소리가 들려옵니다.']
+          t: 5.0, max: 5.0, style: 'start', title: '바람우편정거장',
+          lines: ['반송함 뚜껑이 뜯겨 있고, 봉투가 구름 아래로 흩날립니다. 이솔이 젖은 편지를 폅니다.']
         };
-        if (typeof Game !== 'undefined') {
-          if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
-        }
-        this.check();
-        return true;
+        if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
       }
-      if (mapId === 'clocktower' && !s.clockVisited) {
-        s.clockVisited = true;
-        const banner = {
-          t: 5.0, max: 5.0, style: 'start', title: '잊혀진 시계탑',
-          lines: ['쉬지 않는 톱니 소리 위로, 꼭대기에서 아주 낮은 종이 울립니다. 성소 제단이 가깝습니다.']
-        };
-        if (typeof Game !== 'undefined') {
-          if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
-        }
-        this.check();
-        return true;
-      }
+      this.check(); this.save();
+      return first;
     }
-    if (s.ch === 5 && mapId === 'coast' && !s.ch5Complete) {
-      s.coastVisited = true;
-      if (!s.coastIntroSeen) {
-        s.coastIntroSeen = true;
-        const banner = {
-          t: 5.2, max: 5.2, style: 'start', title: '안개 단풍 해안',
-          lines: ['안개가 바다와 마을 사이에 낮게 내려앉았습니다. 조가비 곁에서 오래된 악보 한 장이 파도에 흔들립니다.']
-        };
-        if (typeof Game !== 'undefined') {
-          if (Game.storyBanner) Game.storyBannerNext = banner;
-          else Game.storyBanner = banner;
-        }
-      }
-      this.check();
+    /* 7장을 마친 뒤 시계탑·성소 쪽에 서면 8장이 이어진다 */
+    if ((mapId === 'clocktower' || mapId === 'sanctum') && s.ch7Complete && !s.ch8Started) {
+      if (typeof Cutscene !== 'undefined') Cutscene.play('ch8', { after: () => this.startCh8() });
+      else this.startCh8();
       return true;
     }
     return false;
@@ -831,10 +1092,17 @@ const Story = {
 
   onGather(kind) {
     const s = this.state();
-    if (s.ch !== 5 || s.ch5Complete || (kind !== 'fog_shell' && kind !== 'drift_score')) return false;
-    s.coastClues = (s.coastClues || 0) + 1;
-    this.check();
-    return true;
+    if (s.ch === 5 && !s.ch5Complete && kind === 'star_shard') {
+      s.starShards = Math.min(9, (s.starShards || 0) + 1);
+      this.check();
+      return true;
+    }
+    if (s.ch === 5 && !s.ch5Complete && (kind === 'fog_shell' || kind === 'drift_score')) {
+      s.coastClues = Math.min(9, (s.coastClues || 0) + 1);
+      this.check();
+      return true;
+    }
+    return false;
   },
 
   /** 3-5 — 마을로 돌아와 단풍나무가 2단계로 피어나는 순간 */
@@ -853,14 +1121,15 @@ const Story = {
   /* ---------------- 완료 ---------------- */
   check() {
     const s = this.state();
-    if (s.ch7Complete) return false;
+    if (s.ch8Complete) return false;
+    if (s.ch7Complete && !s.ch8Started) return false;
     if (s.ch6Complete && !s.ch7Started) return false;
+    if (s.ch5Complete && !s.ch6Started) return false;
     if (s.ending && s.ch < 5) return false;
     const ch = this.chapter();
     if (!ch) return false;
     const gs = this.goals(ch, s);
     if (gs.length && gs.every(g => g.done)) {
-      if (ch.n === 6) { this.complete6(); return true; }
       this.complete(ch);
       return true;
     }
@@ -869,16 +1138,41 @@ const Story = {
 
   complete(ch) {
     const s = this.state();
-    if (s.cleared.includes(ch.n) || (ch.n === 5 && s.ch5Complete)) return false;
+    if (!ch) return false;
+    if (s.cleared.includes(ch.n)) return false;
     s.cleared.push(ch.n);
     if (ch.piece && MELODY_PIECES[ch.piece]) s.pieces[ch.piece] = true;
     if (ch.n === 2) s.guitar = 2;
     if (ch.n === 3) { s.bloom = 2; s.bloomSeen = false; }
-    if (ch.n === 4) { s.ending = true; s.ch = 5; s.ch5IntroSeen = true; }
-    else if (ch.n === 5) { s.ending = true; s.ch5Complete = true; s.ch5AfterwordSeen = false; s.ch6IntroSeen = true; s.ch = 5; }
-    else if (ch.n === 6) { /* 제6장은 complete6()이 전담 */ }
-    else if (ch.n === 7) { s.ch7Complete = true; s.ch = 7; s.ch7Boss = 1; s.cloudVisited = true; s.clockVisited = true; }
-    else s.ch = ch.n + 1;
+    if (ch.n === 4) {
+      s.ending = true; s.ch = 5; s.ch5IntroSeen = false;
+      if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch5');
+    }
+    else if (ch.n === 5) {
+      /* 5장 완료 → 모닥불(또는 자동)에서 6장 컷신이 이어진다 */
+      s.ending = true; s.ch5Complete = true; s.ch = 5;
+      if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch6');
+    }
+    else if (ch.n === 6) {
+      s.ch6Complete = true; s.ch = 6;
+      if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch7');
+    }
+    else if (ch.n === 7) {
+      s.ch7Complete = true; s.ch = 7; s.ch7Boss = 1; s.cloudVisited = true; s.clockVisited = true;
+      /* 제7장 클리어 = 일곱 번째 박 확인 → 제8장이 즉시 이어진다 */
+      if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch8');
+    }
+    else if (ch.n === 8) {
+      s.ch8Complete = true; s.revealed = s.revealed || {};
+      s.revealed.ch8 = true; s.ch = 8; s.ch8Buyer = 1;
+      s.title = s.title || '한 박 너머';
+      s.guitar = 3;
+      if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch8end');
+    }
+    else {
+      s.ch = ch.n + 1;
+      if (ch.n >= 1 && ch.n <= 3 && typeof Cutscene !== 'undefined') Cutscene.queueScene('ch' + (ch.n + 1));
+    }
     s.greet = {}; s.hunt = 0; s.deliver = 0; s.fish = 0; s.play = 0; s.boss = 0; s.chorus = 0;
     s.hinge = 0; s.salePhoto = 0; s.scoreCover = 0; s.firstChord = 0; s.practice = 0; s.sluice = 0;
     s.fireRead = 0;
@@ -910,67 +1204,53 @@ const Story = {
         Game.addSparkle(Game.player.x, Game.player.y - 46, piece.color, 26);
         Game.addEffect({ type: 'pillar', x: Game.player.x, y: Game.player.y, life: 1.2, maxLife: 1.2, color: piece.color });
       }
-      /* 2단계 — 다음 장 안내는 단순 리본 대신 전용 컷신 대사창으로 이어 간다.
-         클리어 배너가 끝난 뒤 자동으로 큐에서 재생된다. */
-      if (ch.n === 7) {
-        if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch7end');
-      } else {
-        const nextId = ch.n < 6 ? 'ch' + (ch.n + 1) : null;
-        if (nextId && typeof Cutscene !== 'undefined') Cutscene.queueScene(nextId);
-      }
       Sound.play('story');
       Game.saveGame();
     }
     return true;
   },
 
-  /* ---------------- 2단계: 제6장 · 에필로그 심화 ---------------- */
-  /** 5장 완료 뒤 모닥불에서 제6장 컷신을 본 다음 호출 */
+  /* ---------------- 2단계: 5~8장 시작 ---------------- */
+  startCh5() {
+    const s = this.state();
+    if (s.ch5Complete) { s.ch = 5; return false; }
+    s.ch5Started = true;
+    s.ending = true;
+    s.ch = 5;
+    this.save();
+    return true;
+  },
+
   startCh6() {
     const s = this.state();
     if (s.ch6Complete) { s.ch = 6; return false; }
     if (!s.ch5Complete) return false;
     s.ch6Started = true;
-    s.ch6IntroSeen = true;
+    s.ch5AfterwordSeen = true;
     s.ch = 6;
     this.save();
     return true;
   },
 
-  /** 모닥불 상호작용 때 재생할 컷신이 있는가 (1장 도입 · 5장 이후 6장 도입) */
-  beginCampfireCutscene() {
-    const s = this.state();
-    if (s.ch === 1 && !s.ch1IntroSeen) {
-      s.ch1IntroSeen = true;
-      this.save();
-      return 'ch1';
-    }
-    if (s.ch5Complete && !s.ch6Started && !s.ch6IntroSeen) {
-      s.ch6IntroSeen = true;
-      this.save();
-      return 'ch6';
-    }
-    /* 제6장을 마친 뒤 모닥불 — 구름 너머 시계탑 이야기를 연다 */
-    if (s.ch6Complete && !s.ch7Started && !s.ch7IntroSeen) {
-      s.ch7IntroSeen = true;
-      this.save();
-      return 'ch7';
-    }
-    return null;
-  },
-
-  /* ---------------- 3차: 제7장 — 구름 너머의 시계탑 ---------------- */
-  /** 6장 이후 모닥불/구름 길에서 호출 — 제7장을 열고 목표를 시작한다 */
   startCh7() {
     const s = this.state();
-    if (s.ch7Started) { s.ch = 7; return false; }
+    if (s.ch7Complete) { s.ch = 7; return false; }
     if (!s.ch6Complete) return false;
     s.ch7Started = true;
-    s.ch7IntroSeen = true;
     s.ch = 7;
+    this.save();
+    return true;
+  },
+
+  startCh8() {
+    const s = this.state();
+    if (s.ch8Complete) { s.ch = 8; return false; }
+    if (!s.ch7Complete) return false;
+    s.ch8Started = true;
+    s.ch = 8;
     const banner = {
-      t: 5.4, max: 5.4, style: 'start', title: '제7장 · 구름 너머의 시계탑',
-      lines: ['고원 너머 구름 길 끝에 잊혀진 시계탑이 서 있습니다. 그 위에서 멈춘 시간이 낮게 울리고 있어요.']
+      t: 5.4, max: 5.4, style: 'start', title: '제8장 · 내가 치지 않은 음',
+      lines: ['종이 여섯 번 울리고 일곱 번째 자리가 비었습니다. 오늘, 매수인이 오두막에 옵니다.']
     };
     if (typeof Game !== 'undefined') {
       if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
@@ -980,109 +1260,35 @@ const Story = {
     return true;
   },
 
-  canFindScore() {
+  /* ---------------- 모닥불 도입 컷신 ---------------- */
+  /** 모닥불 상호작용 때 재생할 컷신이 있는가 (1장 도입 · 5~8장 도입) */
+  beginCampfireCutscene() {
     const s = this.state();
-    return s.ch === 6 && !s.ch6Complete && !s.scoreFound;
-  },
-
-  /** 수호 단풍나무 아래 상호작용 — 악보 발견 컷신 */
-  findScore() {
-    const s = this.state();
-    if (!this.canFindScore()) return false;
-    if (typeof Cutscene !== 'undefined') {
-      Cutscene.play('discover', { after: () => this.onScoreFoundCh6() });
-    } else {
-      this.onScoreFoundCh6();
+    if (s.ch === 1 && !s.ch1IntroSeen) {
+      s.ch1IntroSeen = true;
+      this.save();
+      return 'ch1';
     }
-    this.save();
-    return true;
-  },
-
-  onScoreFoundCh6() {
-    const s = this.state();
-    if (s.scoreFound || s.ch !== 6) return false;
-    s.scoreFound = true;
-    if (typeof Game !== 'undefined' && Game.player) {
-      const gd = MAPS.town.guardian || { x: Game.player.x, y: Game.player.y };
-      Game.addSparkle(gd.x, gd.y - 60, '#ffb45a', 26);
-      Game.addEffect({ type: 'pillar', x: gd.x, y: gd.y, life: 1.2, maxLife: 1.2, color: '#ffd06a' });
-      Game.addFloat(gd.x, gd.y - 120, '오래된 악보', '#ffe9a6', 16);
+    /* 4장을 마친 뒤 모닥불 — 잠든 별(5장) 이야기를 연다 */
+    if (s.ending && !s.ch5Started && !s.ch5Complete) {
+      s.ch5Started = true;
+      s.ch = 5;
+      this.save();
+      return 'ch5';
     }
-    if (typeof UI !== 'undefined') UI.toast('단풍나무 아래에서 오래된 악보를 찾았습니다', '#ffe9a6');
-    this.check();
-    this.save();
-    return true;
-  },
-
-  /** 제6장 — 마리 · 덕팔 · 모닥불에서 할아버지의 기억을 하나씩 회수 */
-  ch6Memory(source) {
-    const s = this.state();
-    if (s.ch !== 6 || s.ch6Complete || !s.scoreFound) return '';
-    const line = CH6_MEMORIES[source];
-    if (!line) return '';
-    s.memorySrc = s.memorySrc || {};
-    if (s.memorySrc[source]) return '';
-    s.memorySrc[source] = true;
-    const n = Object.keys(s.memorySrc).length;
-    if (typeof UI !== 'undefined') UI.toast(`할아버지의 기억 ${n}/3`, '#ffe9a6');
-    if (typeof Game !== 'undefined' && Game.player) {
-      Game.addSparkle(Game.player.x, Game.player.y - 46, '#ffe9a6', 14);
+    /* 5장을 마친 뒤 모닥불 — 배가 돌아오는 쪽(6장) */
+    if (s.ch5Complete && !s.ch6Started) {
+      s.ch6IntroSeen = true;
+      this.save();
+      return 'ch6';
     }
-    this.check();
-    this.save();
-    return line;
-  },
-
-  memoryCount() {
-    const s = this.state();
-    return Math.min(3, Object.keys(s.memorySrc || {}).length);
-  },
-
-  canFinale6() {
-    const s = this.state();
-    return s.ch === 6 && !s.ch6Complete && !!s.scoreFound && this.memoryCount() >= 3;
-  },
-
-  /** 모닥불에서 마지막 선율을 완성 — 엔딩 컷신 뒤 complete6() */
-  finale6() {
-    const s = this.state();
-    if (!this.canFinale6()) return false;
-    if (typeof Cutscene !== 'undefined') Cutscene.play('finale', { after: () => this.complete6() });
-    else this.complete6();
-    return true;
-  },
-
-  complete6() {
-    const s = this.state();
-    if (s.ch6Complete) return false;
-    s.ch6Started = true;
-    s.ch6Complete = true;
-    s.ch = 6;
-    s.scoreFound = true;
-    s.finalPlay = 1;
-    s.memorySrc = s.memorySrc || {};
-    s.pieces.finale = true;
-    s.guitar = 3;
-    s.title = s.title || '단풍나무 아래의 연주자';
-    if (!s.cleared.includes(6)) s.cleared.push(6);
-    if (typeof Game !== 'undefined' && Game.player) {
-      Game.chapterFlash = 1.4;
-      Game.shake(4);
-      Game.addSparkle(Game.player.x, Game.player.y - 60, '#ffe06a', 34);
-      Game.addFloat(Game.player.x, Game.player.y - 110, '칭호 · 단풍나무 아래의 연주자', '#ffe06a', 18);
-      for (let i = 0; i < 18; i++) {
-        Game.addEffect({
-          type: 'confetti', x: Game.player.x + rand(-160, 160), y: rand(40, 160),
-          life: rand(2.0, 3.2), maxLife: 3.2,
-          vx: rand(-18, 18), vy: rand(28, 64), spin: rand(0.4, 1.2),
-          color: pick(['#ffb45a', '#ffe06a', '#ff8a6a', '#c8a8ff'])
-        });
-      }
-      Sound.play('ending');
-      Game.saveGame();
+    /* 6장을 마친 뒤 모닥불 — 돌아온 종이(7장) */
+    if (s.ch6Complete && !s.ch7Started && !s.ch7IntroSeen) {
+      s.ch7IntroSeen = true;
+      this.save();
+      return 'ch7';
     }
-    if (typeof UI !== 'undefined') UI.toast('칭호 획득 · 단풍나무 아래의 연주자', '#ffe06a');
-    return true;
+    return null;
   },
 
   /* ---------------- 모닥불 · NPC 대사 ---------------- */
@@ -1091,6 +1297,7 @@ const Story = {
     const s = this.state();
     s.fireRead = this.chapter().n;
     if (s.ch5Complete) s.ch5AfterwordSeen = true;
+    if (s.ch8Complete) s.ch8AfterwordSeen = true;
     return s.fireRead;
   },
 
@@ -1098,25 +1305,24 @@ const Story = {
   campfireLine(opts) {
     const o = opts || {};
     const s = this.state();
-    if (s.ch === 7 && s.ch7Complete) {
-      return '멈춰 있던 시계가 다시 걷기 시작했습니다. 은동이가 초침 소리에 고개를 갸웃하고, 모닥불은 천천히 타오릅니다.';
-    }
-    if (s.ch === 7) return this.chapter().campfire;
-    if (s.ch6Complete && !s.ch7Started) {
-      return '악보의 마지막 소절이 채워졌습니다. 그런데 고원 너머, 구름 길 끝에서 아주 낮은 초침 소리가 들려옵니다. 아직 채우지 못한 이야기가 남아 있는 듯합니다.';
-    }
-    if (s.ch === 6 && s.ch6Complete) {
-      return '악보의 마지막 소절이 채워졌습니다. 은동이가 불 곁에 누워 꼬리를 흔들고, 마을은 오늘도 조용히 노래합니다.';
-    }
-    if (s.ch === 6) {
-      return this.chapter().campfire;
-    }
-    if (s.ch === 5 && !s.ch5Complete) {
+    /* 2단계 — 5~8장 (반전 전후 문구를 가른다) */
+    if (s.ch >= 5 && s.ch <= 8) {
       const ch = this.chapter();
-      if (ch.campfireRepeat && s.fireRead === ch.n) return ch.campfireRepeat;
-      return ch.campfire;
+      if (s.ch === 8 && s.ch8Complete && s.ch8AfterwordSeen) {
+        /* 8장 후일담을 한 번 본 뒤에는 시간대·고원 4종 내레이션 */
+        if (s.highland || o.highland) return CAMPFIRE_ENDING_LINES.highland;
+        const hour = o.hour === undefined ? new Date().getHours() : Number(o.hour);
+        if (hour >= 5 && hour < 11) return CAMPFIRE_ENDING_LINES.morning;
+        if (hour >= 20 || hour < 5) return CAMPFIRE_ENDING_LINES.night;
+        return CAMPFIRE_ENDING_LINES.base;
+      }
+      if (s.ch === 8 && s.ch8Complete) return ch.afterword || ch.campfire;
+      if (s.ch === 7 && s.ch7Complete && !s.ch8Started) return ch.afterword || ch.campfire;
+      if (s.ch === 6 && s.ch6Complete && !s.ch7Started) return ch.afterword || ch.campfire;
+      if (s.ch === 5 && s.ch5Complete && !s.ch6Started) return ch.afterword || ch.campfire;
+      if (ch && ch.campfireRepeat && s.fireRead === ch.n) return ch.campfireRepeat;
+      return ch ? ch.campfire : '';
     }
-    if (s.ch === 5 && s.ch5Complete && !s.ch5AfterwordSeen) return this.chapter().afterword || '';
     if (s.ending) {
       if (s.highland || o.highland) return CAMPFIRE_ENDING_LINES.highland;
       const hour = o.hour === undefined ? new Date().getHours() : Number(o.hour);
@@ -1147,8 +1353,7 @@ const Story = {
     const s = this.state();
     const ch = this.chapter();
     if (!ch) return '';
-    if (s.ch === 6 || s.ch === 7) return (ch.npc && ch.npc[npcId]) || '';
-    if (s.ch === 5 && !s.ch5Complete) return (ch.npc && ch.npc[npcId]) || '';
+    if (s.ch >= 5 && !s.ch8Complete) return (ch.npc && ch.npc[npcId]) || '';
     if (s.ending) {
       const set = NPC_ENDING_LINES[npcId];
       if (!set) return '';
@@ -1177,7 +1382,7 @@ const Story = {
       if (typeof UI !== 'undefined') UI.toast('아직 연주할 멜로디 조각이 없습니다', '#ffe9b8');
       return false;
     }
-    if (s.ch === 5 && !s.ch5Complete && !s.pieces.tide) {
+    if (s.ch === 6 && !s.ch6Complete && !s.pieces.tide) {
       if (typeof UI !== 'undefined') UI.toast('루카의 뱃노래 조각을 먼저 찾아보세요', '#9bd8df');
       return false;
     }
@@ -1196,8 +1401,7 @@ const Story = {
       }
       Game.addSparkle(cf.x, cf.y - 30, firstChord ? '#ffb45a' : '#ffe9a6', 16);
     }
-    if (s.ch === 5 && !s.ch5Complete) this.bump('tidePlayed', 1);
-    else if (s.ch === 1) this.flag('firstChord');
+    if (s.ch === 1) this.flag('firstChord');
     else this.bump('play', 1);
     return true;
   },
@@ -1219,6 +1423,8 @@ const Story = {
   /** NPC 초상화 표정 — 대화 맥락(장 · 엔딩 · 제6장)에 따라 바뀐다 */
   npcExpression(npcId) {
     const s = this.state();
+    if (s.revealed && s.revealed.ch8) return npcId === 'shop' ? 'laugh' : 'happy';
+    if (s.ch8Started) return npcId === 'shop' ? 'serious' : 'worry';
     if (s.ch6Complete) return npcId === 'shop' ? 'laugh' : 'happy';
     if (s.ch === 6) return 'base';
     if (s.ch === 3 || s.ch === 5) return npcId === 'shop' ? 'serious' : 'worry';
@@ -1241,7 +1447,8 @@ const Story = {
       deadline: this.dday(),
       bonds: this.bondList(),
       bondGauge: this.bondGauge(),
-      ch6Complete: !!s.ch6Complete,
+      ch8Complete: !!s.ch8Complete,
+      revealed: !!(s.revealed && s.revealed.ch8),
       title: s.title || ''
     };
   }
@@ -1306,6 +1513,79 @@ const REGION_NPC_STORY = {
       '하늘 기사에게 길을 비켜 가는 법을 알려 드릴까요? 창을 세우면 돌진해 온다는 것만 기억하세요.'
     ],
     hint: '구름 베일과 하늘 기사의 창을 살펴봐 주세요.'
+  },
+  /* ---------------- 2단계 — 신규 거점 NPC 4인 ---------------- */
+  danbi: {
+    quest: 'root_rescue',
+    role: '잔뿌리골의 묘목·수로지기',
+    color: '#a8e0a0',
+    portrait: 'portrait-danbi',
+    pages: [
+      '여기 물길은 언덕 아래 밭까지 이어져요. 골잠이가 수문을 지키고, 저는 묘목을 지키고요.',
+      '새벽에 아래 둑이 터졌어요. 그래도 골잠이가 나쁜 애는 아니에요. 어린 묘목에 물을 몰아주려던 거니까요.',
+      '사람부터 높은 둑으로 옮기면, 그다음엔 수문을 번갈아 열 수 있어요. 양쪽 다 조금씩 나눠 가지면 되니까요.',
+      '제 밭 몫부터 이웃에 돌려 왔어요. 물은 나누면 줄어드는 게 아니라, 다음 철에 다시 오더라고요.',
+      '첫 묘목이 뿌리를 내리면, 그때 오두막에도 한 그루 옮겨 드릴게요.'
+    ],
+    repeat: [
+      '물길은 아직 조금씩 새고 있어요. 그래도 아침보다는 나아졌죠?',
+      '갈대 섬유는 물길을 엮는 데 좋아요. 필요하면 가져가세요.'
+    ],
+    hint: '갈대 섬유를 모아 물길을 엮어 주세요.'
+  },
+  hyeonbok: {
+    quest: 'tide_beacon',
+    role: '물때포구의 인양공',
+    color: '#c8d8e8',
+    portrait: 'portrait-hyeonbok',
+    pages: [
+      '…손을 멈추고 듣는 편이에요. 바다에서는 그게 제일 빠르거든요.',
+      '건진 물건은 주인에게 돌려주는 게 제 일이에요. 삼 년 전에도 배 틈에서 종이 한 장을 건졌습니다.',
+      '물에 젖어 글씨는 다 번졌는데, 끝자락에 오선이 보이더군요. 주인을 못 찾아서 여기 두었어요.',
+      '오늘 부표 줄이 끊겼어요. 저 고래가 길을 잘못 알아서 배가 암초 쪽으로 들어가고 있습니다.',
+      '유도등 세 개만 밝히면, 저 고래도 포구 불빛을 확인할 거예요.'
+    ],
+    repeat: [
+      '…부표 줄은 다시 묶어 두었어요. 아직은 손이 느리네요.',
+      '젖은 물건은 천천히 말려야 해요. 종이도, 사람도요.'
+    ],
+    hint: '육지 유도등 세 개를 밝혀 주세요.'
+  },
+  isol: {
+    quest: 'mail_letters',
+    role: '바람우편정거장의 반송 담당',
+    color: '#f0d8ff',
+    portrait: 'portrait-isol',
+    pages: [
+      '반송함에 들어온 편지는 발신인에게 돌려보내요. 답장이 올 수 없는 편지도 여기에는 많아요.',
+      '어머니에게 쓴 편지들은 제가 첫 반송함에 따로 두었어요. 돌려보내면 다시 쓸 수 없으니까요.',
+      '오늘 폭풍이 우편함 뚜껑을 뜯어 냈어요. 한꺼번에 띄운 봉투가 돌풍에 찢기고 있습니다.',
+      '젖은 종이는 잘못 펴면 결이 상해요. 아래쪽에서 받아서, 한 통씩 말려 주세요.',
+      '편지가 다시 갈 곳을 찾으면, 제일 먼저 유준 님의 새 주소로 써 볼게요.'
+    ],
+    repeat: [
+      '반송함의 뚜껑을 다시 달았어요. 이번엔 바람이 못 열겠죠.',
+      '봉투 종이는 말려 두면 다시 쓸 수 있어요. 주소만 남아 있다면요.'
+    ],
+    hint: '날아간 봉투를 받아 말려 주세요.'
+  },
+  sundeok: {
+    quest: 'tide_whale',
+    role: '물때포구의 선착장 관리인',
+    color: '#8fcbb8',
+    portrait: 'portrait-sundeok',
+    pages: [
+      '출항은 못 해. 부표가 없으면 다 암초야.',
+      '선원들이 다 돌아오기 전엔 나도 물러서지 않아. 그게 내 일이야.',
+      '부표 줄이 해진 건 알고 있었어. 조업을 하루 더 내보낸 건 내 판단이었고.',
+      '네가 출항을 멈추자고 할 때, 처음엔 화가 났어. 그런데 네 말이 맞았어.',
+      '첫겨울 배에 자리를 하나 남겨 둘게. 배가 돌아오면 같이 타자.'
+    ],
+    repeat: [
+      '부표는 다시 묶었어. 오늘은 출항하지 마.',
+      '고래가 길을 알려 준다는 말, 아직도 반쯤은 못 믿겠어.'
+    ],
+    hint: '출항을 멈추고 유도등을 복구해 주세요.'
   },
   clockwright: {
     quest: 'clock_gears',

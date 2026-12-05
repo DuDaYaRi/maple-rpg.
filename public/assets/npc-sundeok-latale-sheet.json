@@ -1,0 +1,40 @@
+{
+  "image": "npc-sundeok-latale-sheet.png",
+  "cols": 5,
+  "cellW": 78,
+  "cellH": 191,
+  "anchor": [
+    39.21,
+    169.0
+  ],
+  "charHeight": 636,
+  "scaleToCell": 0.267,
+  "feetFinal": [
+    169,
+    169,
+    169,
+    169,
+    169
+  ],
+  "headScales": [
+    1.0,
+    0.92,
+    1.0,
+    0.91,
+    1.0
+  ],
+  "headScores": [
+    1.0,
+    0.726,
+    0.915,
+    0.702,
+    0.91
+  ],
+  "extras": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

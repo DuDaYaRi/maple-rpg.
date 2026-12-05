@@ -1,0 +1,40 @@
+{
+  "image": "npc-danbi-latale-sheet.png",
+  "cols": 5,
+  "cellW": 92,
+  "cellH": 179,
+  "anchor": [
+    45.82,
+    169.0
+  ],
+  "charHeight": 594,
+  "scaleToCell": 0.286,
+  "feetFinal": [
+    169,
+    169,
+    169,
+    169,
+    169
+  ],
+  "headScales": [
+    1.0,
+    0.98,
+    0.99,
+    0.97,
+    1.0
+  ],
+  "headScores": [
+    1.0,
+    0.811,
+    0.906,
+    0.787,
+    0.919
+  ],
+  "extras": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

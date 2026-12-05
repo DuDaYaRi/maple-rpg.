@@ -392,6 +392,49 @@ BGM_TRACKS.sanctum_calm = Object.assign({}, BGM_TRACKS.boss_calm, {
   })
 });
 
+/* ============================================================
+   2단계 — 잔뿌리골 · 물때포구 · 구름 정거장 (5~8장)
+     기존 테마의 변주로 세 거점의 공기를 만든다.
+   ============================================================ */
+BGM_TRACKS.root_village = Object.assign({}, BGM_TRACKS.field, {
+  id: 'root_village',
+  name: '잔뿌리골',
+  desc: '언덕 아래 물길의 변주 — 갈대 사이로 흐르는 잔잔한 3박자',
+  bpm: 84,
+  mix: 1.2,
+  arp: { rate: 4, offset: 1, seq: [0, 2, 1, 3], oct: 1, v: 0.045, dur: 0.42, wave: 'triangle', filt: 2600 },
+  pad: { v: 0.045, attack: 1.1, release: 1.6, filt: 760 },
+  melody: BGM_TRACKS.field.melody.map(function (n) {
+    return [n[0], n[1], n[2] - 2, (n[3] || 0.18) * 1.05];
+  })
+});
+
+BGM_TRACKS.tide_port = Object.assign({}, BGM_TRACKS.coast, {
+  id: 'tide_port',
+  name: '물때포구',
+  desc: '안개 해안의 변주 — 밧줄과 뱃노래가 섞인 느린 4박자',
+  bpm: 76,
+  mix: 1.3,
+  arp: { rate: 3, offset: 0, seq: [0, 1, 3, 2], oct: 1, v: 0.04, dur: 0.5, wave: 'sine', filt: 2200 },
+  pad: { v: 0.055, attack: 1.4, release: 2.0, filt: 700 },
+  melody: BGM_TRACKS.coast.melody.map(function (n) {
+    return [n[0], n[1], n[2] - 1, (n[3] || 0.18) * 1.1];
+  })
+});
+
+BGM_TRACKS.mail_stop = Object.assign({}, BGM_TRACKS.cloud_road, {
+  id: 'mail_stop',
+  name: '바람우편정거장',
+  desc: '구름 길의 변주 — 종이 넘기는 소리와 우편 종',
+  bpm: 96,
+  mix: 1.45,
+  arp: { rate: 2, offset: 1, seq: [0, 2, 3, 1], oct: 2, v: 0.045, dur: 0.34, wave: 'triangle', filt: 3200 },
+  perc: { kick: [0], snare: [], hat: [2, 5, 8, 11], v: 0.28 },
+  melody: BGM_TRACKS.cloud_road.melody.map(function (n) {
+    return [n[0], n[1], n[2] + 2, (n[3] || 0.18) * 0.9];
+  })
+});
+
 /* ---------- BGM 엔진 ---------- */
 const BGM = {
   TRACKS: BGM_TRACKS,
@@ -422,6 +465,11 @@ const BGM = {
     if (mapId === 'sanctum') return o.calm ? 'sanctum_calm' : 'sanctum';
     if (mapId === 'cloud_road') return 'cloud_road';
     if (mapId === 'clocktower') return 'clocktower';
+    /* 2단계 — 신규 거점 */
+    if (mapId === 'root_village') return 'root_village';
+    if (mapId === 'tide_port') return 'tide_port';
+    if (mapId === 'mail_stop') return 'mail_stop';
+    if (mapId === 'root_boss' || mapId === 'tide_reef' || mapId === 'mail_storm') return o.calm ? 'boss_calm' : 'boss';
     if (mapId === 'highland') return 'highland';
     if (mapId === 'hill' || mapId === 'field') return 'field';
     return o.warm ? 'town_warm' : 'town';

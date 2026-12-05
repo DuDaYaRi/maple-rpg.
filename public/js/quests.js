@@ -162,6 +162,58 @@ const QUESTS = [
     rewards: { meso: 1500, exp: 950, mats: { cloud_veil: 2 }, items: { cape_tide: 1 } }, repeatable: false,
     requires: { story: 7 }
   },
+  /* ---------------- 2단계 — 신규 거점 의뢰 6개 (5~8장) ---------------- */
+  {
+    id: 'root_rescue', giver: '수로지기 단비', title: '잠긴 밭의 사람들',
+    desc: '새벽에 아래 둑이 터졌어요. 사람부터 높은 둑으로 옮기고, 갈대 섬유로 물길을 엮어 주세요.',
+    steps: [
+      { kind: 'visit', target: 'root_village', need: 1, text: '잔뿌리골에 도착하기' },
+      { kind: 'gather', target: 'reed_fiber', need: 3, text: '갈대 섬유 3개 모으기' }
+    ],
+    rewards: { meso: 320, exp: 210, mats: { reed_fiber: 2 } }, repeatable: false,
+    requires: { story: 5 }
+  },
+  {
+    id: 'root_sluice', giver: '수로지기 단비', title: '수문을 나누는 노래',
+    desc: '골잠이가 본수로의 물을 독차지하고 있어요. 물빛의 낮은 박을 들려주어 양쪽 수문을 번갈아 열어 주세요.',
+    steps: [{ kind: 'boss', target: 'boss_water', need: 1, text: '수문지기 골잠이 진정시키기' }],
+    rewards: { meso: 780, exp: 520, mats: { reed_fiber: 3 } }, repeatable: false,
+    requires: { story: 5, quests: ['root_rescue'] }
+  },
+  {
+    id: 'tide_beacon', giver: '인양공 현복', title: '꺼진 유도등',
+    desc: '부표 줄이 끊겨 표지가 암초 쪽으로 떠밀렸어요. 육지 유도등 세 개를 밝혀 들어오는 배에 경고해 주세요.',
+    steps: [
+      { kind: 'visit', target: 'tide_port', need: 1, text: '물때포구에 도착하기' },
+      { kind: 'gather', target: 'tide_glass', need: 2, text: '물때 유리 2개 모으기' }
+    ],
+    rewards: { meso: 520, exp: 340, mats: { tide_glass: 2 } }, repeatable: false,
+    requires: { story: 6 }
+  },
+  {
+    id: 'tide_whale', giver: '선착장 관리인 순덕', title: '배가 돌아오는 쪽',
+    desc: '출항은 멈췄어. 저 고래가 포구 불빛을 확인하고 몸을 돌리게, 뱃노래로 신호를 보내 줘.',
+    steps: [{ kind: 'boss', target: 'boss_whale', need: 1, text: '안개고래 등불등 진정시키기' }],
+    rewards: { meso: 980, exp: 700, mats: { tide_glass: 3 }, items: { tag_return: 1 } }, repeatable: false,
+    requires: { story: 6, quests: ['tide_beacon'] }
+  },
+  {
+    id: 'mail_letters', giver: '반송 담당 이솔', title: '폭풍에 날린 봉투',
+    desc: '우편함 뚜껑이 뜯겨 봉투가 전부 날아갔어요. 아래쪽에서 받아 젖은 종이를 펴 주세요.',
+    steps: [
+      { kind: 'visit', target: 'mail_stop', need: 1, text: '바람우편정거장에 도착하기' },
+      { kind: 'gather', target: 'envelope_paper', need: 3, text: '봉투 종이 3장 모으기' }
+    ],
+    rewards: { meso: 900, exp: 620, mats: { envelope_paper: 2 } }, repeatable: false,
+    requires: { story: 7 }
+  },
+  {
+    id: 'mail_post', giver: '반송 담당 이솔', title: '한 통씩 돌려보내기',
+    desc: '호롱이 밀린 우편을 한꺼번에 띄우려 해요. 출발 박과 돌아오는 박을 이어 반송함에 한 통씩 넣어 주세요.',
+    steps: [{ kind: 'boss', target: 'boss_mail', need: 1, text: '봉투지기 호롱 진정시키기' }],
+    rewards: { meso: 1200, exp: 860, mats: { envelope_paper: 3 }, items: { ring_return: 1 } }, repeatable: false,
+    requires: { story: 7, quests: ['mail_letters'] }
+  },
   {
     id: 'clock_gears', giver: '태엽장이 도담', title: '멈춘 초침의 톱니',
     desc: '탑을 걷는 인형과 수호병에게서 떨어진 톱니를 모아 초침을 다시 맞춰 봅시다.',

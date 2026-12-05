@@ -518,7 +518,7 @@ const UI = {
         <div class="bond-face">${r.portrait ? `<img src="assets/${r.portrait}.webp" alt="">` : `<span class="bond-initial">${r.name.slice(0, 1)}</span>`}</div>
         <div class="bond-main">
           <div class="bond-name"><b>${r.name}</b><em>${r.role}</em><span>${pips}</span></div>
-          <div class="bond-tier">${r.tier > 0 ? `${r.tier}단계 · ${r.tierName}` : (r.open ? '아직 모름' : '2단계에서 열립니다')}</div>
+          <div class="bond-tier">${r.tier > 0 ? `${r.tier}단계 · ${r.tierName}` : (r.open ? '아직 모름' : '아직 만나지 못함')}</div>
           <div class="bond-effect">${r.tier > 0 ? r.effect : ''}</div>
           <div class="bond-next">${nextLine}</div>
         </div>
@@ -1240,11 +1240,8 @@ const UI = {
       return `<span class="fire-piece${own ? ' own' : ''}" style="--pc:${meta.color}">
         ${own ? '♪' : '·'} ${meta.short}</span>`;
     }).join('');
-    const canFinale6 = typeof Story !== 'undefined' && Story.canFinale6 && Story.canFinale6();
-    const playLabel = s.ch === 6 ? (s.ch6Complete ? '멜로디 연주' : (canFinale6 ? '마지막 선율' : '멜로디 연주')) : (canFinale ? '합주 열기' : '멜로디 연주');
-    const playSub = s.ch === 6 && !s.ch6Complete
-      ? (canFinale6 ? '남은 악보를 완성합니다' : `할아버지의 기억 ${Story.memoryCount()}/3`)
-      : (canFinale ? '세 조각으로 마을의 합주' : `모은 조각 ${pieceIds.length}개`);
+    const playLabel = canFinale ? '합주 열기' : '멜로디 연주';
+    const playSub = canFinale ? '세 조각으로 마을의 합주' : `모은 조각 ${pieceIds.length}개`;
     const townLv = Town.level(p);
     const townStage = TOWN_UPGRADES[townLv];
     const townNext = Town.next(p);
@@ -1274,7 +1271,7 @@ const UI = {
       ${this.dialogHintHtml()}
       <div class="fire-status">
         <b>제${ch.n}장 · ${ch.title}</b>
-        <span>${s.ch === 6 ? (s.ch6Complete ? '남은 악보 완성 · 자유 플레이' : '제6장 진행 중') : s.ch5Complete ? '뱃노래 완료 · 자유 플레이' : s.ch === 5 && s.ending ? '제5장 진행 중' : s.ending ? '합주 완료 · 자유 플레이' : ch.where}</span>
+        <span>${s.ch >= 5 ? (s.ch8Complete ? '다음 장 준비 중' : ch.where) : s.ending ? '합주 완료 · 자유 플레이' : ch.where}</span>
       </div>
       <ul class="fire-goals">${goalsHtml}</ul>
       <div class="fire-pieces">${pieceHtml}</div>
@@ -1306,23 +1303,17 @@ const UI = {
     if (typeof Story === 'undefined') return null;
     const s = this.game.player.story;
     const ch = Story.chapter();
-    if (s.ch === 6) {
-      const gs6 = Story.goals(ch, s);
-      const left6 = gs6.filter(g => !g.done).length;
+    if (s.ch >= 5) {
+      const gs5 = Story.goals(ch, s);
+      const left5 = gs5.filter(g => !g.done).length;
+      const doneAll = (s.ch === 5 && s.ch5Complete) || (s.ch === 6 && s.ch6Complete) ||
+        (s.ch === 7 && s.ch7Complete) || (s.ch === 8 && s.ch8Complete);
       return [
         { kind: 'say', text: `"${Story.campfireLine()}"` },
-        { kind: 'say', text: `제6장 · ${ch.title} — ${s.ch6Complete ? '남은 악보 완성 · 자유 플레이' : '수호 단풍나무 아래'}` },
-        { kind: 'say', text: left6
-          ? `아직 남은 목표가 ${left6}개 있습니다. 할아버지의 기억은 마리·덕팔·모닥불에 있습니다.`
-          : '마지막 소절을 채울 준비가 되었습니다. 불꽃이 천천히 흔들립니다.' }
-      ];
-    }
-    if (s.ch === 5 && s.ch5Complete && !s.ch5AfterwordSeen) {
-      return [
-        { kind: 'say', text: `"${ch.afterword}"` },
-        { kind: 'story', text: '"마리: 내일도 이 노래를 함께 부를 수 있겠네요."' },
-        { kind: 'story', text: '"덕팔: 장구는 내가 맡지. 마지막 박자는 은동이가 정하면 되겠구먼."' },
-        { kind: 'say', text: '"덕팔은 장구를 내려놓고 웃었습니다. 은동이는 불 곁에 몸을 말았습니다."' }
+        { kind: 'say', text: `제${ch.n}장 · ${ch.title} — ${doneAll ? '이 장 완료 · 다음 장 준비 중' : ch.where}` },
+        { kind: 'say', text: doneAll
+          ? '이번 이야기의 목표를 모두 마쳤습니다. 불꽃이 조용히 다음 장을 기다립니다.'
+          : (left5 ? `아직 남은 목표가 ${left5}개 있습니다. 불 앞에서 숨을 고르고 다시 나서 볼까요.` : '이번 장의 목표를 모두 마쳤습니다. 불꽃이 조용히 흔들립니다.') }
       ];
     }
     const gs = Story.goals(ch, s);
@@ -1870,6 +1861,8 @@ const UI = {
     const lines = firstTalk ? story.pages : story.repeat;
     if (typeof QuestSystem !== 'undefined') QuestSystem.event('talk', npc.id, 1);
     RegionStory.noteTalk(npc.type);
+    /* 2단계 — 현지 NPC와의 대화로 열리는 인연 사건 */
+    if (typeof Story !== 'undefined' && Story.checkBondEvents) Story.checkBondEvents();
     const pages = lines.map(text => ({ kind: 'story', text: `"${text}"` }));
     this.beginDialog(pages, () => this.renderLocal(npc));
     this.renderLocal(npc);
@@ -3581,11 +3574,15 @@ const UI = {
     ctx.lineWidth = 1.6;
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 
-    const title = s.ch === 6
-      ? (s.ch6Complete ? '남은 악보 완성 · 자유 플레이' : `제6장 · ${ch.title}`)
-      : s.ch === 5
-        ? (s.ch5Complete ? '뱃노래 완료 · 자유 플레이' : `제5장 · ${ch.title}`)
-        : s.ending ? '합주 완료 · 자유 플레이' : `제${ch.n}장 · ${ch.title}`;
+    const title = s.ch === 8
+      ? (s.ch8Complete ? '제8장 완료 · 다음 장 준비 중' : `제8장 · ${ch.title}`)
+      : s.ch === 7
+        ? (s.ch7Complete ? '제7장 완료 · 다음 장 준비 중' : `제7장 · ${ch.title}`)
+        : s.ch === 6
+          ? (s.ch6Complete ? '제6장 완료 · 다음 장 준비 중' : `제6장 · ${ch.title}`)
+          : s.ch === 5
+            ? (s.ch5Complete ? '제5장 완료 · 다음 장 준비 중' : `제5장 · ${ch.title}`)
+            : s.ending ? '합주 완료 · 자유 플레이' : `제${ch.n}장 · ${ch.title}`;
     ctx.textAlign = 'left';
     ctx.font = `bold 11px ${FONT}`;
     ctx.fillStyle = '#ffe9b8';
@@ -3593,10 +3590,17 @@ const UI = {
     ctx.textAlign = 'right';
     ctx.font = `10px ${NUM_FONT}`;
     ctx.fillStyle = 'rgba(255,233,184,0.55)';
-    const chapterMark = s.ch === 6 ? (s.ch6Complete ? 'STORY' : `CH 6/6`) : s.ch === 5 && !s.ch5Complete ? 'CH 5/6' : s.ending ? 'STORY' : `CH ${ch.n}/6`;
+    const chapterMark = s.ch >= 5 ? (s.ch8Complete ? 'STORY' : `CH ${s.ch}/8`) : s.ending ? 'STORY' : `CH ${ch.n}/8`;
     const dday = (typeof Story.dday === 'function') ? Story.dday() : 0;
-    if (dday > 0) {
-      /* v15 — 매각 D-day (제1~4장에서만 흐른다) */
+    if (dday === -1) {
+      /* v16 — 매수인 방문 당일 */
+      ctx.fillStyle = '#ff7a5a';
+      ctx.font = `bold 10px ${NUM_FONT}`;
+      ctx.fillText('D-DAY', x + w - 9, y + 15);
+      ctx.fillStyle = 'rgba(255,233,184,0.5)';
+      ctx.fillText(chapterMark, x + w - 46, y + 15);
+    } else if (dday > 0) {
+      /* v15 — 매각 D-day (1~7장에서만 흐른다) */
       ctx.fillStyle = '#ffb45a';
       ctx.font = `bold 10px ${NUM_FONT}`;
       ctx.fillText(`D-${dday}`, x + w - 9, y + 15);

@@ -105,9 +105,12 @@ const Game = {
     }
     UI.toast(MAPS[this.player.mapId].hint, '#dcefff');
     if (this.player.story) {
-      if (this.player.mapId === 'town' && this.player.story.ch === 5 && !this.player.story.ch5IntroSeen) {
-        Story.onReturnToTown();
-      } else if (this.player.story.ch < 5 && !this.player.story.ending) {
+      const st = this.player.story;
+      if (st.ch >= 5 && !st.ch8Complete) {
+        /* 5~8장 — 불러온 장의 안내를 한 번 보여 준다 */
+        const ch = Story.chapter();
+        this.storyBanner = { t: 4.2, max: 4.2, style: 'start', title: `제${ch.n}장 · ${Story.ribbon()}`, lines: [ch.hint] };
+      } else if (st.ch < 5 && !st.ending) {
         const ch = Story.chapter();
         this.storyBanner = { t: 4.2, max: 4.2, style: 'start', title: `제${ch.n}장 · ${Story.ribbon()}`, lines: [ch.hint] };
       }
@@ -327,17 +330,6 @@ const Game = {
         Input.justDown.delete('up'); Input.down.delete('up');
         Input.justDown.delete('interact'); Input.down.delete('interact');
         this.tryCampfire();
-        return;
-      }
-    }
-
-    /* ---------- 2단계: 제6장 — 수호 단풍나무 아래에서 악보 찾기 ---------- */
-    if (!this.transition && (Input.pressed('up') || Input.pressed('interact')) && typeof Story !== 'undefined') {
-      const gd = this.nearGuardian();
-      if (gd && Story.canFindScore()) {
-        Input.justDown.delete('up'); Input.down.delete('up');
-        Input.justDown.delete('interact'); Input.down.delete('interact');
-        Story.findScore();
         return;
       }
     }
@@ -642,6 +634,92 @@ const Game = {
       } else {
         say('할아버지의 연습판입니다. 건반 하나가 아직 따뜻합니다', '#ffe9b8');
       }
+      return true;
+    }
+    /* ---------------- 2단계 — 거점 이야기 지점 · 8장 ---------------- */
+    if (sp.id === 'saplings') {
+      say(st.rootBoss ? '골잠이가 물을 나눠 준 뒤, 어린 묘목이 다시 초록을 올렸습니다' : '단비가 지키는 어린 묘목입니다. 물이 모자라 잎이 조금 처져 있습니다', '#a8e0a0');
+      return true;
+    }
+    if (sp.id === 'rootSluice') {
+      if (st.rootBoss) say('열린 수문으로 물이 밭과 수로로 나뉘어 흐릅니다', '#8fd8ff');
+      else say('골잠이가 수문을 제 앞발로 누르고 있습니다. 물빛의 낮은 박을 들려주세요', '#8fd8ff');
+      return true;
+    }
+    if (sp.id === 'tideLantern1' || sp.id === 'tideLantern2' || sp.id === 'tideLantern3') {
+      if (ch === 6 && !st.ch6Complete && (st.lanterns || 0) < 3) {
+        if (Story.progress('lantern')) {
+          this.addFloat(sp.x, sp.y - 96, '유도등이 밝아집니다', '#ffe6a0', 15);
+          this.addSparkle(sp.x, sp.y - 40, '#ffe6a0', 24);
+          Sound.play('enhance');
+        }
+      } else if ((st.lanterns || 0) >= 3) {
+        say('유도등 세 개가 안개 너머로 길을 비춥니다', '#ffe6a0');
+      } else {
+        say('아직 꺼진 유도등입니다. 제6장에서 뱃노래로 밝힐 수 있습니다', '#c8d8e8');
+      }
+      return true;
+    }
+    if (sp.id === 'envelope1' || sp.id === 'envelope2' || sp.id === 'envelope3') {
+      if (ch === 7 && !st.ch7Complete && (st.envelopes || 0) < 3) {
+        if (Story.progress('envelope')) {
+          this.addFloat(sp.x, sp.y - 90, '젖은 봉투를 받았습니다', '#f0d8ff', 15);
+          Sound.play('gather');
+        }
+      } else if ((st.envelopes || 0) >= 3) {
+        say('받아 낸 봉투는 이솔의 반송함에 가지런히 놓였습니다', '#f0d8ff');
+      } else {
+        say('바람에 날린 봉투입니다. 제7장에서 받아 낼 수 있습니다', '#c8d8e8');
+      }
+      return true;
+    }
+    if (sp.id === 'postbox') {
+      say(st.mailBoss ? '반송함이 닫혀 있습니다. 이솔이 한 통씩 주소를 확인합니다' : '뚜껑이 뜯긴 반송함입니다. 봉투가 아직 숨을 죽이고 있습니다', '#f0d8ff');
+      return true;
+    }
+    if (sp.id === 'bell') {
+      if (ch === 7 && !st.ch7Complete && !st.bellHeard) {
+        if (Story.progress('bell')) {
+          this.addFloat(sp.x, sp.y - 92, '여섯 번째 박', '#ffe6a0', 16);
+          this.addSparkle(sp.x, sp.y - 40, '#ffe6a0', 26);
+          Sound.play('story');
+        }
+      } else if (st.bellHeard) {
+        say('일곱 번째 자리는 비어 있습니다. 추가 허공에서 조용히 멈춰 있습니다', '#ffe6a0');
+      } else {
+        say('삐뚤어진 계절종입니다. 종을 들을 수 있는 때가 아닙니다', '#c8d8e8');
+      }
+      return true;
+    }
+    if (sp.id === 'scoreTable') {
+      if (ch === 8 && !st.ch8Score) {
+        if (typeof Cutscene !== 'undefined') {
+          Cutscene.play('ch8reveal', { after: () => {
+            Story.progress('ch8Score');
+            Story.progress('ch8Vial');
+            if (typeof UI !== 'undefined') UI.toast('맞춘 악보와 돌아온 기억을 얻었습니다', '#ffd6a0');
+          } });
+        } else {
+          Story.progress('ch8Score'); Story.progress('ch8Vial');
+        }
+        return true;
+      }
+      if (st.ch8Score) {
+        say(st.revealed && st.revealed.ch8 ? '「외할아버지께 — 유준」. 헌정란이 손끝에 닿습니다' : '두 장의 악보가 맞물려 있습니다', '#ffd6a0');
+      } else {
+        say('종루의 악보대입니다. 두 장의 종이를 맞출 수 있는 때가 아닙니다', '#c8d8e8');
+      }
+      return true;
+    }
+    if (sp.id === 'buyerCar') {
+      if (ch === 8 && !st.ch8Buyer && st.ch8Score) {
+        if (typeof Cutscene !== 'undefined') {
+          Cutscene.play('ch8refuse', { after: () => { Story.progress('ch8Buyer'); } });
+        } else Story.progress('ch8Buyer');
+        return true;
+      }
+      if (st.ch8Buyer) say('매수인의 차는 이미 마을을 떠났습니다', '#ffe9b8');
+      else say('아직 매수인의 차가 오지 않았습니다', '#c8d8e8');
       return true;
     }
     if (sp.id === 'sluice') {
@@ -1914,7 +1992,7 @@ const Game = {
   /** 기타 선율로 보스를 진정(킹슬라임) / 계승(아르카)으로 마무리 */
   calmBoss(m) {
     if (!m || !m.calmReady || m.calmed) return false;
-    if (this.bossPeace) this.bossPeace[m.type === 'boss2' ? 'star_boss' : m.type === 'boss3' ? 'shipwreck' : m.type === 'boss4' ? 'sanctum' : 'boss'] = true;
+    if (this.bossPeace) this.bossPeace[m.type === 'boss2' ? 'star_boss' : m.type === 'boss3' ? 'shipwreck' : m.type === 'boss4' ? 'sanctum' : m.type === 'boss_water' ? 'root_boss' : m.type === 'boss_whale' ? 'tide_reef' : m.type === 'boss_mail' ? 'mail_storm' : 'boss'] = true;
     const meta = (typeof Story !== 'undefined') ? Story.bossCalm(m.type) : null;
     m.calmed = true;
     m.calmTimer = 0.9;
@@ -2170,6 +2248,7 @@ const Game = {
 
   /* ---------------- 보스 처치 ---------------- */
   onBossKilled(m) {
+    if (m.type === 'boss_water' || m.type === 'boss_whale' || m.type === 'boss_mail') { this.onHubBossKilled(m); return; }
     if (m.type === 'boss2') { this.onBoss2Killed(m); return; }
     if (m.type === 'boss3') { this.onBoss3Killed(m); return; }
     if (m.type === 'boss4') { this.onBoss4Killed(m); return; }
@@ -2243,6 +2322,55 @@ const Game = {
     }, 2400);
   },
 
+  /* ---------------- 2단계 — 거점 수호 보스 (골잠이·등불등·호롱) ---------------- */
+  onHubBossKilled(m) {
+    const calm = !!m.calmed;
+    const meta = (typeof Story !== 'undefined') ? Story.bossCalm(m.type) : null;
+    const mapKey = m.type === 'boss_water' ? 'root_boss' : m.type === 'boss_whale' ? 'tide_reef' : 'mail_storm';
+    if (this.bossPeace) this.bossPeace[mapKey] = true;
+    this.recordCodex('bosses', m.type);
+    if (typeof QuestSystem !== 'undefined') QuestSystem.event('boss', m.type, 1);
+    this.bossDefeat = calm ? 3.0 : 3.2;
+    this.levelFlash = calm ? 0.8 : 1.4;
+    if (calm) { this.shake(3); Sound.play('guitar2'); }
+    else { this.shake(14); Sound.play('bossdie'); }
+    UI.toast(calm ? (meta ? meta.toast : `${m.name}이 조용해집니다`) : `${m.name} 처치!`, calm ? (meta ? meta.color : '#ffe06a') : '#ffe06a');
+    this.addFloat(m.x, m.y - m.h - 40, calm ? (meta ? meta.float : '진정') : 'DOWN!', calm ? (meta ? meta.color : '#ffe06a') : '#ffe06a', calm ? 20 : 22);
+    if (calm) {
+      for (let i = 0; i < 16; i++) {
+        this.addEffect({
+          type: 'note', x: m.x + rand(-50, 50), y: m.y - rand(20, 90),
+          life: rand(1.4, 2.4), maxLife: 2.4,
+          vx: rand(-12, 12), vy: -26 - rand(0, 20),
+          color: pick(['#ffe06a', '#c8a8ff', '#8fd8ff']), note: i
+        });
+      }
+      this.addSparkle(m.x, m.y - m.h / 2, meta ? meta.color : '#ffe06a', 24);
+    } else {
+      for (let i = 0; i < 5; i++) {
+        this.addEffect({ type: 'levelup', x: m.x + rand(-40, 40), y: m.y + rand(-30, 10), life: 1.2 + i * 0.1, maxLife: 1.2 + i * 0.1 });
+      }
+      this.addSparkle(m.x, m.y - m.h / 2, '#ffe06a', 42);
+    }
+    /* 인연 선물 — 첫 정화 보상 */
+    if (calm) {
+      const gift = m.type === 'boss_whale' ? 'tag_return' : m.type === 'boss_mail' ? 'ring_return' : null;
+      if (gift) this.drops.push(new Drop('equip', m.x + 8, m.y - 50, 0, gift));
+    }
+    for (let i = 0; i < 20; i++) {
+      this.drops.push(new Drop('meso', m.x + rand(-40, 40), m.y - 20 - rand(0, 30), randInt(50, 100)));
+    }
+    for (const l of rollLoot(m.type)) this.drops.push(new Drop('mat', m.x + rand(-30, 30), m.y - 30, l.n, l.id));
+    const p = this.player;
+    p.gainExp(m.cfg.exp, this);
+    if (typeof Story !== 'undefined') Story.onBossCalmed(m.type);
+    m.removeAt = this.time + 2.4;
+    setTimeout(() => {
+      const i = this.monsters.indexOf(m);
+      if (i >= 0 && m.state === 'dead') this.monsters.splice(i, 1);
+    }, 2600);
+  },
+
   /* ---------------- 2차 보스: 별빛 수호자 아르카 ---------------- */
   onBoss2Killed(m) {
     /* 검수 반영 — 아르카는 쓰러지는 대신 무기를 거두고 길을 연다(계승) */
@@ -2259,6 +2387,7 @@ const Game = {
       Sound.play('boss2die');
     }
     this.recordCodex('bosses', 'boss2');
+    if (typeof QuestSystem !== 'undefined') QuestSystem.event('boss', 'boss2', 1);
     UI.toast(calm ? meta.toast : '별빛 수호자 아르카를 쓰러뜨렸습니다! 별의 제단이 조용해집니다', calm ? meta.color : '#cfe4ff');
     this.addFloat(m.x, m.y - m.h - 40, calm ? meta.float : 'STAR GUARDIAN DOWN!', calm ? meta.color : '#cfe4ff', calm ? 20 : 21);
     if (calm) {
@@ -2867,6 +2996,18 @@ const Game = {
       if (['saleBox', 'shoeRack', 'practiceBoard', 'sluice'].includes(d.type)) Art.storyProp(ctx, d, cam, this.time);
     }
 
+    /* 2단계 — 신규 거점 이야기 지점 (수문·묘목·유도등·봉투·반송함·종·악보대·매수인 차) */
+    if (map.storyProps) {
+      const st = this.player.story || {};
+      for (const sp of map.storyProps) {
+        if (!['rootSluice', 'saplings', 'tideLantern1', 'tideLantern2', 'tideLantern3',
+          'envelope1', 'envelope2', 'envelope3', 'postbox', 'bell', 'scoreTable', 'buyerCar'].includes(sp.id)) continue;
+        if (sp.id === 'buyerCar' && !(st.ch === 8 && !st.ch8Buyer)) continue;
+        if (/^tideLantern/.test(sp.id) && !(st.lanterns || 0)) { /* 꺼진 등도 그린다 */ }
+        Art.storyProp(ctx, { type: sp.id, x: sp.x, y: sp.y }, cam, this.time);
+      }
+    }
+
     if (map.id === 'town') Art.townDecor(ctx, map, cam, this.time, this.player.town.lv);
 
     // 채집 포인트
@@ -3008,7 +3149,9 @@ const Game = {
     }
 
     /* v15 — 가까운 이야기 지점의 안내 (문짝·신발장·연습판·수문) */
-    const sp = this.nearStoryPoint();
+    const spNear = this.nearStoryPoint();
+    const storyNow = this.player.story || {};
+    const sp = (spNear && spNear.id === 'buyerCar' && !(storyNow.ch === 8 && !storyNow.ch8Buyer && storyNow.ch8Score)) ? null : spNear;
     if (sp && !this.cutin) {
       const sx = sp.x - cam.x;
       const label = sp.id === 'door'

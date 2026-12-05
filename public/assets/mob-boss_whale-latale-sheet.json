@@ -1,0 +1,19 @@
+{
+  "image": "mob-boss_whale-latale-sheet.png",
+  "cols": 4,
+  "cellW": 162,
+  "cellH": 214,
+  "anchor": [
+    81.0,
+    192.0
+  ],
+  "lift": 18,
+  "bodySrcMax": 414,
+  "scaleToCell": 0.459,
+  "feetFinal": [
+    192,
+    192,
+    192,
+    192
+  ]
+}

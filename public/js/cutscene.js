@@ -105,113 +105,131 @@ const CUTSCENE_SCENES = {
     ]
   },
 
-  /* ---------------- 5장 ---------------- */
+  /* ---------------- 5장 도입 (모닥불) ---------------- */
   ch5: {
-    id: 'ch5',
-    chapter: 5,
-    kicker: 'CHAPTER 5',
-    title: '안개 너머의 뱃노래',
-    bg: 'bg-highland',
-    tint: 'rgba(40,70,90,0.40)',
+    id: 'ch5', chapter: 5, kicker: 'CHAPTER 5', title: '잠든 별의 무게',
+    bg: 'bg-highland', tint: 'rgba(40,44,90,0.40)',
     lines: [
-      { who: '나레이션', text: '합주가 끝난 밤, 바다에서 낡은 악보가 돌아왔습니다. 안개 너머에서 낮은 뱃노래가 들립니다.' },
-      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'serious', side: 'left', text: '파도가 밀어 올린 물건은 주인을 기억한다네. 저 선장도 누군가를 기다리겠지.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '조가비와 표류 악보를 모으면… 그 노래에 답할 수 있을까요.' },
-      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '안개는 길을 삼키지만, 소리는 삼키지 못해요. 조심히 다녀오세요.' },
-      { who: '나레이션', text: '제5장 · 안개 너머의 뱃노래 — 조가비가 모인 해안으로 가는 길이 열립니다.' }
+      { who: '나레이션', text: '합주가 끝난 밤, 고원의 별가루가 마을까지 내려왔습니다. 소하가 별병 세 개를 나란히 세웁니다.' },
+      { who: '소하', portrait: 'portrait-soha', expr: 'base', side: 'left', text: '별은 세는 게 아니라, 들어 보는 거예요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '들으면… 뭐가 달라져요?' },
+      { who: '소하', portrait: 'portrait-soha', expr: 'base', side: 'left', text: '지금은 하나가 비어 있어요. 소리가 안 나요.' },
+      { who: '나레이션', text: '네 번째 병은 조용합니다. 소하가 그 자리에 손을 얹자, 별빛이 손등을 타고 흐릅니다.' },
+      { who: '소하', portrait: 'portrait-soha', expr: 'base', side: 'left', text: '아르카는 잊는 것의 편함을 지켜요. 별빛을 모아 가면, 물어볼 수 있을 거예요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '제5장 · 잠든 별의 무게. 이번엔 제가 먼저 물어볼게요.' }
     ]
   },
 
-  /* ---------------- 6장 도입 ---------------- */
+  /* ---------------- 6장 도입 (모닥불) ---------------- */
   ch6: {
-    id: 'ch6',
-    chapter: 6,
-    kicker: 'CHAPTER 6',
-    title: '단풍나무 아래 남은 악보',
-    bg: 'cutscene-score',
-    tint: 'rgba(255,180,100,0.06)',
+    id: 'ch6', chapter: 6, kicker: 'CHAPTER 6', title: '배가 돌아오는 쪽',
+    bg: 'bg-coast', tint: 'rgba(40,70,90,0.40)',
     lines: [
-      { who: '나레이션', text: '유령 선장 루카가 닻을 거두고 안개가 걷혔습니다. 마을로 돌아온 유준의 손에는 오래된 악보가 들려 있습니다.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '이건… 할아버지 필체예요. 마지막 소절이 비어 있어.' },
-      { who: '마리', portrait: 'portrait-mari', expr: 'base', side: 'left', text: '할아버지가 마지막으로 치던 노래래요. 악보를 다 채우지 못했다고 하셨죠.' },
-      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'base', side: 'left', text: '수호 단풍나무 아래에 뭔가 묻어 두셨다는 말, 나도 들었네. 한번 찾아보게.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '제6장 · 단풍나무 아래 남은 악보. …이번엔 제가 마지막 소절을 채워 볼게요.' }
+      { who: '나레이션', text: '별병을 품고 돌아온 밤, 바다에서 낮은 뱃노래가 들려옵니다. 안개 너머로 배 한 척이 길을 잃었습니다.' },
+      { who: '노을', portrait: 'portrait-noeul', expr: 'base', side: 'left', text: '오늘은 배를 들이지 마세요. 저 고래가 길을 잘못 알아요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '고래가… 길을 알려준다고요?' },
+      { who: '노을', portrait: 'portrait-noeul', expr: 'base', side: 'left', text: '집으로 데려간다고, 믿고 있어요.' },
+      { who: '나레이션', text: '안개 너머로 거대한 등이 지나갑니다. 그 뒤를 따라오는 어선의 등불이 하나, 둘.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '물때포구로 가 볼게요. 배가 돌아올 길을 먼저 만들고요.' },
+      { who: '나레이션', text: '제6장 · 배가 돌아오는 쪽 — 해안에서 포구로, 그리고 난파선으로 가는 길이 열립니다.' }
     ]
   },
 
-  /* ---------------- 6장 · 악보 발견 ---------------- */
-  discover: {
-    id: 'discover',
-    chapter: 6,
-    kicker: 'CHAPTER 6',
-    title: '단풍나무 아래에서',
-    bg: 'cutscene-score',
-    tint: 'rgba(255,200,120,0.12)',
-    lines: [
-      { who: '나레이션', text: '수호 단풍나무 뿌리 사이, 마른 잎에 싸인 통 하나가 묻혀 있습니다. 뚜껑 안쪽에 할아버지의 글씨가 있습니다.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '"손자가 오면, 나머지를 들려주게." …이 악보, 절반만 채워져 있어.' },
-      { who: '은동이', text: '은동이가 악보 위에 코를 얹고, 아주 작게 짖습니다. 멍.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '할아버지의 기억을 모아야겠어. 마리도, 덕팔도, 모닥불도 이 소절을 알고 있을 거야.' }
-    ]
-  },
-
-  /* ---------------- 7장 도입 (구름 너머의 시계탑) ---------------- */
+  /* ---------------- 7장 도입 (모닥불) ---------------- */
   ch7: {
-    id: 'ch7',
-    chapter: 7,
-    kicker: 'CHAPTER 7',
-    title: '구름 너머의 시계탑',
-    bg: 'bg-cloud_road',
-    tint: 'rgba(255,190,120,0.08)',
+    id: 'ch7', chapter: 7, kicker: 'CHAPTER 7', title: '돌아온 종이',
+    bg: 'bg-cloud_road', tint: 'rgba(255,190,120,0.10)',
     lines: [
-      { who: '나레이션', text: '마지막 소절을 채운 밤, 고원 너머에서 아주 낮은 초침 소리가 들려옵니다. 마을의 시계는 오래전에 멈췄는데, 저 소리는 아직 살아 있습니다.' },
-      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '구름 위에 길이 하나 열렸어요. 할아버지가 노래에 적어 두었던 「구름 너머의 시계탑」… 진짜 있었네요.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '시간이 멈춘 곳에 누군가 기다리고 있다는 거군요. 이번엔 제가 먼저 인사할게요.' },
-      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'serious', side: 'left', text: '구름 길은 발밑이 흔들린다네. 그리고 시계탑 꼭대기의 수호자는 시간을 다루지. 함부로 대하지 말게.' },
-      { who: '은동이', text: '은동이가 구름 길 끝을 향해 짧게 짖고, 꼬리를 세워 앞장섭니다. 멍!' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '제7장 · 구름 너머의 시계탑. 멈춘 초침에도 노래는 닿을 거예요.' }
+      { who: '나레이션', text: '젖은 악보를 말린 밤, 구름 길 위에서 우편함이 열렸습니다. 봉투가 전부 바람에 날리고 있습니다.' },
+      { who: '하람', portrait: 'portrait-haram', expr: 'base', side: 'left', text: '우편함이 열렸어요! 봉투가 전부 날아가요!' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '아래쪽에서 받을게요. 뛰어 내려가요!' },
+      { who: '나레이션', text: '두 사람이 바람 아래쪽으로 내려갑니다. 봉투가 잎처럼 흩날리고, 은동이가 하나를 물고 옵니다.' },
+      { who: '이솔', portrait: 'portrait-isol', expr: 'base', side: 'left', text: '반송함이 터졌어요. 전부 발신인에게 돌려보내려고요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '돌려보내기 전에, 한 통씩 읽어 봐요.' },
+      { who: '나레이션', text: '제7장 · 돌아온 종이 — 구름 정거장에서 봉투를 받고, 시계탑의 여섯 번째 박을 들으러 갑니다.' }
     ]
   },
 
-  /* ---------------- 7장 클리어 (시간이 다시 흐르며) ---------------- */
-  ch7end: {
-    id: 'ch7end',
-    chapter: 7,
-    kicker: 'CHAPTER 7',
-    title: '다시 걷는 초침',
-    bg: 'cutscene-ensemble',
-    tint: 'rgba(255,214,150,0.10)',
+  /* ---------------- 8장 도입 (제7장 직후 · 종루) ---------------- */
+  ch8: {
+    id: 'ch8', chapter: 8, kicker: 'CHAPTER 8', title: '내가 치지 않은 음',
+    bg: 'cutscene-score', tint: 'rgba(255,180,100,0.08)',
     lines: [
-      { who: '나레이션', text: '마지막 음이 성소 제단에 닿자, 멈춰 있던 초침이 아주 천천히 다시 걷기 시작합니다. 톱니 사이로 별빛 모래가 흐릅니다.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'happy', side: 'right', text: '…들리세요? 시간이 다시 숨을 쉬고 있어요.' },
-      { who: '크로노스', text: '오래 기다렸다, 조율자여. 네 노래는 멈춘 것까지도 다시 흐르게 하는구나.' },
-      { who: '마리', portrait: 'portrait-mari', expr: 'happy', side: 'left', text: '시계탑이 빛나고 있어요. 마을의 시계도, 이제는 같은 박자로 걸을 거예요.' },
-      { who: '나레이션', text: '제7장 · 구름 너머의 시계탑 — 시간의 수호자가 길을 비켜 주었습니다. 성소 제단에는 다시 도전할 수 있습니다.' }
+      { who: '나레이션', text: '종이 여섯 번 울리고, 일곱 번째 자리에서 추가 허공에 떨다가 멈춥니다. 아래 광장의 재도 같은 박에 붉어집니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '표지랑… 이 장이, 붙어요.' },
+      { who: '이솔', portrait: 'portrait-isol', expr: 'base', side: 'left', text: '섬유 결이 같아요. 원래 한 장이었어요.' },
+      { who: '나레이션', text: '두 장의 종이가 손 안에서 맞물립니다. 가려져 있던 헌정란이 드러납니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '「외할아버지께 — 유준」… 제가 쓴 거예요?' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '그 곡, 할아버지가 받으신 곡이에요.' },
+      { who: '나레이션', text: '유준이 운지 숫자 4를 손끝으로 짚습니다. 자기 습관대로 세로획이 두 번 그어져 있습니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '…오늘, 매수인이 온다고 했죠. 종루에서 내려갈게요.' }
     ]
   },
 
-  /* ---------------- 엔딩 · 마지막 선율 ---------------- */
-  finale: {
-    id: 'finale',
-    chapter: 6,
-    kicker: 'FINALE',
-    title: '단풍나무 아래의 연주자',
-    bg: 'cutscene-ensemble',
-    tint: 'rgba(255,170,70,0.08)',
+  /* ---------------- 8장 반전 · 빈 박 (3단계 공개 + 90초 플래시백) ---------------- */
+  ch8reveal: {
+    id: 'ch8reveal', chapter: 8, kicker: 'CHAPTER 8 · 진실', title: '빈 박',
+    bg: 'cutscene-score', tint: 'rgba(255,160,90,0.10)',
     lines: [
-      { who: '나레이션', text: '세 사람과 한 마리가 수호 단풍나무 아래에 모였습니다. 오래된 악보의 빈 소절에 유준의 손끝이 닿습니다.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '할아버지. 이 소절, 이제 제가 채워도 될까요.' },
-      { who: '나레이션', text: '기타 줄이 울립니다. 마리가 화음을 얹고, 덕팔이 장구를 두드리고, 은동이가 목을 젖힙니다.' },
-      { who: '마리', portrait: 'portrait-mari', expr: 'happy', side: 'left', text: '…들려요. 마을 전체가 같은 노래를 부르고 있어요.' },
-      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'laugh', side: 'left', text: '허허! 이거야말로 진짜 합주구먼. 할아버지도 들으셨겠어.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'happy', side: 'right', text: '…돌아왔어요, 할아버지. 이제 다 채웠어요.' },
-      { who: '나레이션', text: '단풍마을의 멜로디가 완성되었습니다 — 칭호 「단풍나무 아래의 연주자」를 얻었습니다.' }
+      { who: '나레이션', text: '종루. 두 장의 악보가 마지막으로 맞물리고, 오래된 잉크가 조금 번져 있습니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '외할아버지께… 유준. 제 이름이에요.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '그 곡, 할아버지가 받으신 곡이에요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '받으신… 곡이요?' },
+      { who: '나레이션', text: '종루 아래. 초침이 눈금 앞에서 멈춰 있습니다. 광장의 재도 같은 박에 붉어집니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '첫날이요? 무슨 첫날이요.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '첫불이요. 집안 사람이 피워야 하는데…' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '아무도 시작을 못 했어요. 첫날이 안 와서요.' },
+      { who: '나레이션', text: '제단 앞. 소하가 별병을 내밀고, 유준이 스스로 마개를 엽니다.' },
+      { who: '소하', portrait: 'portrait-soha', expr: 'base', side: 'left', text: '지금 열면, 전부 돌아와요. 각오는 하셨어요?' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '…네. 이번엔, 도망 안 갈게요.' },
+      { who: '나레이션', text: '별병 안의 빛이 잠깐 잠들었다가, 삼 년 전의 오후로 되감깁니다.' },
+      { who: '나레이션', text: '마지막 가을. 할아버지가 흔들리는 의자 다리에 나뭇조각을 받치고 앉습니다. 은동이가 의자 밑에 눕습니다.' },
+      { who: '나레이션', text: '유준이 초안을 끝까지 칩니다. 아직 정하지 못한 끝음 자리에서, 한 박 쉽니다.' },
+      { who: '나레이션', text: '할아버지는 그 박까지 듣고 물잔을 미룹니다. 그리고 악보의 빈 자리를 손가락으로 폅니다.' },
+      { who: '할아버지(기억)', text: '마지막 소절은 네가 끝내라. 나는 듣기만 할게.' },
+      { who: '나레이션', text: '같은 저녁, 같은 의자에 겉옷만 남아 있습니다. 마을의 불이 하나씩 꺼집니다.' },
+      { who: '나레이션', text: '유준은 오두막 연습판에서 완성한 음과 박을 짚어 봅니다. 그 소절을 끝까지 듣는 건 은동이뿐입니다.' },
+      { who: '나레이션', text: '단풍나무 앞. 유준이 끝음 직전 현을 손바닥으로 누릅니다. 빈 의자 옆 첫불용 장작은 묶인 채입니다.' },
+      { who: '나레이션', text: '절벽에서 악보가 손을 떠나고, 별병 안의 빛이 잠듭니다. 종에는 마지막 타격음이 없습니다.' },
+      { who: '나레이션', text: '기억이 돌아옵니다. 오늘, 매수인의 차가 오두막 마당으로 들어옵니다.' }
+    ]
+  },
+
+  /* ---------------- 8장 · 매수인을 돌려보내다 ---------------- */
+  ch8refuse: {
+    id: 'ch8refuse', chapter: 8, kicker: 'CHAPTER 8 · 오두막', title: '차 먼저 보내세요',
+    bg: 'cutscene-cabin', tint: 'rgba(255,190,120,0.10)',
+    lines: [
+      { who: '매수인', text: '사진이랑 다르게, 문이 고쳐져 있네요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '됐습니다… 차 먼저 보내세요. 집은 안 팔게요.' },
+      { who: '나레이션', text: '유준이 현관에 내놓았던 상자를 하나씩 안으로 당깁니다. 매수인이 고개를 갸웃하고 차를 돌립니다.' },
+      { who: '나레이션', text: '은동이가 상자 위에 올라가 앉습니다. 마당 끝에서 덕팔이 장부를 안고 서 있습니다.' },
+      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'serious', side: 'left', text: '우리는 그날 밤을 다 봤어. 문 앞에서.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '…왜, 말하지 않았어요?' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '먼저 말하면, 또 도망갈까 봐요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '삼 년을, 여기서 기다린 거예요?' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'happy', side: 'left', text: '네. 그런데 우리, 그게 나쁘지 않았어요.' },
+      { who: '나레이션', text: '덕팔이 장부를 폅니다. 마지막 장에 유준의 이름이 적혀 있고, 옆 칸은 비어 있습니다 — 「첫불」이라고 쓰일 자리.' }
+    ]
+  },
+
+  /* ---------------- 8장 클리어 (다음 장 예고) ---------------- */
+  ch8end: {
+    id: 'ch8end', chapter: 8, kicker: 'CHAPTER 8 · 클리어', title: '빈 소절 하나',
+    bg: 'cutscene-ensemble', tint: 'rgba(255,214,150,0.10)',
+    lines: [
+      { who: '나레이션', text: '집은 팔리지 않았습니다. 마당의 상자는 다시 안으로 들어왔고, 재는 아직 붉습니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '곡은… 아직 안 끝났어요. 마지막 소절이 비어 있어요.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'base', side: 'left', text: '그 소절을 아는 건, 이제 한 명뿐이에요.' },
+      { who: '나레이션', text: '은동이가 고개를 들고, 연습판 쪽을 봅니다. 꼬리가 아주 천천히 흔들립니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '…네가 기억하고 있었구나. 같이 들어 볼까, 은동아.' },
+      { who: '나레이션', text: '제8장 · 내가 치지 않은 음 — 다음 장 「빈 소절」에서 이어집니다.' }
     ]
   }
 };
 
 /* 다시보기 목록 순서 */
-const CUTSCENE_ORDER = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'discover', 'finale', 'ch7', 'ch7end'];
+const CUTSCENE_ORDER = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'ch7', 'ch8', 'ch8reveal', 'ch8refuse', 'ch8end'];
 
 /* 다시보기 카드 문구 */
 const CUTSCENE_LABELS = {
@@ -220,12 +238,13 @@ const CUTSCENE_LABELS = {
   ch2: { name: '제2장', sub: '아래 밭부터' },
   ch3: { name: '제3장', sub: '눈을 감는 박자' },
   ch4: { name: '제4장', sub: '한 박 먼저' },
-  ch5: { name: '제5장', sub: '안개 너머의 뱃노래' },
-  ch6: { name: '제6장', sub: '단풍나무 아래 남은 악보' },
-  discover: { name: '제6장 · 악보', sub: '단풍나무 아래에서' },
-  finale: { name: '피날레', sub: '단풍나무 아래의 연주자' },
-  ch7: { name: '제7장', sub: '구름 너머의 시계탑' },
-  ch7end: { name: '제7장 · 클리어', sub: '다시 걷는 초침' }
+  ch5: { name: '제5장', sub: '잠든 별의 무게' },
+  ch6: { name: '제6장', sub: '배가 돌아오는 쪽' },
+  ch7: { name: '제7장', sub: '돌아온 종이' },
+  ch8: { name: '제8장', sub: '내가 치지 않은 음' },
+  ch8reveal: { name: '제8장 · 진실', sub: '빈 박·삼 년 전' },
+  ch8refuse: { name: '제8장 · 오두막', sub: '차 먼저 보내세요' },
+  ch8end: { name: '제8장 · 클리어', sub: '빈 소절 하나' }
 };
 
 const CUTSCENE_SPEAKER = {
@@ -234,7 +253,17 @@ const CUTSCENE_SPEAKER = {
   '마리': '#b8f0b0',
   '덕팔': '#ffc98a',
   '은동이': '#ffd9a0',
-  '크로노스': '#ffe6a0'
+  '크로노스': '#ffe6a0',
+  '소하': '#cfe4ff',
+  '노을': '#9bd8df',
+  '하람': '#ffe0a8',
+  '도담': '#ffd06a',
+  '단비': '#a8e0a0',
+  '현복': '#c8d8e8',
+  '순덕': '#8fcbb8',
+  '이솔': '#f0d8ff',
+  '할아버지(기억)': '#ffd6a0',
+  '매수인': '#d8c8b0'
 };
 
 const Cutscene = {
@@ -299,11 +328,17 @@ const Cutscene = {
 
   /** 컷신 고유 후처리 — 6장 도입은 어떤 경로로 재생해도 6장을 연다 */
   defaultAfter(id) {
+    if (id === 'ch5') {
+      return () => { if (typeof Story !== 'undefined') Story.startCh5(); };
+    }
     if (id === 'ch6') {
       return () => { if (typeof Story !== 'undefined') Story.startCh6(); };
     }
     if (id === 'ch7') {
       return () => { if (typeof Story !== 'undefined') Story.startCh7(); };
+    }
+    if (id === 'ch8') {
+      return () => { if (typeof Story !== 'undefined') Story.startCh8(); };
     }
     return null;
   },
@@ -401,6 +436,9 @@ const Cutscene = {
     if (id === 'ch1') return true;
     if (id === 'discover') return !!s.ch6Started || max >= 6;
     if (id === 'finale') return !!s.ch6Complete;
+    if (id === 'ch8reveal') return !!s.ch8Complete;
+    if (id === 'ch8refuse') return !!s.ch8Complete;
+    if (id === 'ch8end') return !!s.ch8Complete;
     const n = Number(String(id).replace('ch', ''));
     if (!n) return false;
     /* 현재 진행 중인 장까지 열어 둔다 (5장 완료 세이브는 6장 도입까지) */

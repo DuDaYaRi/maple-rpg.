@@ -37,7 +37,7 @@ const SAVE_KEY = 'maple-rpg-save-v1';
 const SAVE_CODE_PREFIX = 'MAPLE1';
 
 const Save = {
-  VERSION: 15,
+  VERSION: 16,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -129,6 +129,9 @@ const Save = {
       if (!weapon || weapon.slot !== 'weapon' || (weapon.job && weapon.job !== out.job) ||
           (!out.job && weapon.kind !== 'sword')) out.equip.weapon = null;
     }
+    /* v16: 2단계(5~8장) — normalizeStory가 옛 5장(해안) 완료를 새 5장으로,
+       옛 6·7장 완료를 새 7장으로 이어받고 8장 반전은 열지 않는다 (스포일러 방지) */
+    if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story);
     /* v9: 제6장 · 컷신 · 표정 · 칭호 기본값 병합 (5장 완료 세이브는 모닥불에서 6장이 열린다) */
     if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story);
     /* v10: 2차 전직(job2) — 1차 직업과 짝이 맞을 때만 유지 */

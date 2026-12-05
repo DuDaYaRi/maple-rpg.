@@ -1,0 +1,40 @@
+{
+  "image": "npc-hyeonbok-latale-sheet.png",
+  "cols": 5,
+  "cellW": 79,
+  "cellH": 176,
+  "anchor": [
+    39.22,
+    169.0
+  ],
+  "charHeight": 656,
+  "scaleToCell": 0.259,
+  "feetFinal": [
+    169,
+    169,
+    169,
+    169,
+    169
+  ],
+  "headScales": [
+    1.0,
+    0.99,
+    0.99,
+    0.99,
+    0.99
+  ],
+  "headScores": [
+    1.0,
+    0.871,
+    0.86,
+    0.871,
+    0.88
+  ],
+  "extras": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

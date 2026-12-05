@@ -1,0 +1,19 @@
+{
+  "image": "mob-boss_mail-latale-sheet.png",
+  "cols": 4,
+  "cellW": 301,
+  "cellH": 229,
+  "anchor": [
+    150.5,
+    211.0
+  ],
+  "lift": 14,
+  "bodySrcMax": 444,
+  "scaleToCell": 0.45,
+  "feetFinal": [
+    211,
+    211,
+    211,
+    211
+  ]
+}
