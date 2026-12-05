@@ -550,8 +550,8 @@
 .bond-scroll { max-height: 30em; overflow-y: auto; display: flex; flex-direction: column; gap: 0.4em;
   scrollbar-color: #bb9861 #ead9b8; scrollbar-width: thin; padding-right: 0.2em; }
 .bond-card {
-  display: grid; grid-template-columns: 3.2em 1fr; gap: 0.55em; align-items: center;
-  padding: 0.45em 0.55em; border: 0.1em solid #cdb489; border-radius: 0.45em;
+  display: grid; grid-template-columns: 3.2em 1fr; gap: 0.7em; align-items: center;
+  padding: 0.62em 0.7em; border: 0.1em solid #cdb489; border-radius: 0.45em;
   background: linear-gradient(180deg, #fff8e6, #f3e4c6);
   border-left: 0.32em solid var(--bc, #c9a86a);
 }
@@ -561,7 +561,7 @@
   display: flex; align-items: center; justify-content: center; font-size: 1.4em;
   border: 0.12em solid var(--bc, #c9a86a); }
 .bond-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
-.bond-main { display: flex; flex-direction: column; gap: 0.1em; line-height: 1.42; min-width: 0; }
+.bond-main { display: flex; flex-direction: column; gap: 0.3em; line-height: 1.5; min-width: 0; padding: 0.1em 0; }
 .bond-name { display: flex; align-items: baseline; gap: 0.35em; line-height: 1.3; }
 .bond-name b { font-size: 0.98em; color: #3e2a12; }
 .bond-name em { font-style: normal; font-size: 0.74em; color: #8a6d45; }
