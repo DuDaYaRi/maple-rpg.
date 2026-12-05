@@ -340,6 +340,7 @@ const Game = {
       if (Input.pressed('js1')) this.castJobSkill(0);
       if (Input.pressed('js2')) this.castJobSkill(1);
       if (Input.pressed('js3')) this.castJobSkill(2);
+      if (Input.pressed('js4')) this.castJobSkill(3);
     }
 
     /* ---------- 생활 콘텐츠 입력 (채집 · 낚시) ---------- */
@@ -556,7 +557,9 @@ const Game = {
       if (scene) {
         const after = scene === 'ch6'
           ? () => { Story.startCh6(); UI.openCampfire(); }
-          : () => { UI.openCampfire(); };
+          : scene === 'ch7'
+            ? () => { Story.startCh7(); UI.openCampfire(); }
+            : () => { UI.openCampfire(); };
         Cutscene.play(scene, { after });
         return true;
       }
@@ -849,14 +852,16 @@ const Game = {
       Story.onReturnToTown();
     }
     if (mapId !== 'town') this.silhouettes = [];
-    if (mapId === 'boss' || mapId === 'star_boss' || mapId === 'shipwreck') {
+    if (mapId === 'boss' || mapId === 'star_boss' || mapId === 'shipwreck' || mapId === 'sanctum') {
       this.bossIntro = 2.6;
-      /* 4순위 — 보스 등장 컷인 */
+      /* 보스 등장 컷인 */
       this.cutin = mapId === 'boss'
         ? { t: 0, dur: 2.9, key: 'cutin-kingslime', name: '킹슬라임', sub: '버섯 숲의 지배자', color: '#ffd06a', accent: '#ff8a6a' }
         : mapId === 'star_boss'
           ? { t: 0, dur: 2.9, key: 'cutin-arka', name: '별빛 수호자 아르카', sub: '별이 잠든 제단의 수호자', color: '#cfe4ff', accent: '#c8a8ff' }
-          : { t: 0, dur: 3.1, key: 'cutin-captain', name: '유령 선장 루카', sub: '난파된 해적선의 마지막 항해자', color: '#9bd8df', accent: '#627f9b' };
+          : mapId === 'sanctum'
+            ? { t: 0, dur: 3.2, key: 'cutin-cronos', name: '시간의 수호자 크로노스', sub: '멈춘 시간의 성소를 지키는 자', color: '#ffe6a0', accent: '#8fa8ff' }
+            : { t: 0, dur: 3.1, key: 'cutin-captain', name: '유령 선장 루카', sub: '난파된 해적선의 마지막 항해자', color: '#9bd8df', accent: '#627f9b' };
       this.critFlash = 0;
     }
     this.saveGame();
@@ -923,10 +928,19 @@ const Game = {
       Sound.play('deny');
       return false;
     }
-    const skills = p.skillList;
-    const sk = skills[slot];
+    /* 슬롯 3 = 3차 전직 궁극기(U) */
+    const sk = (slot === 3) ? p.ultimateSkill : p.skillList[slot];
     if (!sk) {
-      if (slot === 2) {
+      if (slot === 3) {
+        if (p.job2 && typeof JOB3_LEVEL !== 'undefined' && p.level < JOB3_LEVEL) {
+          UI.toast(`Lv.${JOB3_LEVEL} 3차 전직을 하면 U 궁극기가 열립니다 (J)`, '#ffe6a0');
+        } else if (p.job2) {
+          UI.toast('J 키로 3차 전직을 하면 U 궁극기가 열립니다', '#ffe6a0');
+        } else {
+          UI.toast('2차 전직 후 3차 전직을 하면 U 궁극기가 열립니다 (J)', '#ffd9a0');
+        }
+        Sound.play('deny');
+      } else if (slot === 2) {
         UI.toast(`Lv.${JOB2_LEVEL} 2차 전직을 하면 Y 키 스킬이 열립니다 (J)`, '#ffd9a0');
         Sound.play('deny');
       }
@@ -1063,6 +1077,12 @@ const Game = {
       this.levelFlash = Math.max(this.levelFlash, 0.55);
       this.addFloat(tx, p.y - 124, '별빛 유성!', '#d8c4ff', 19);
       this.spawnZone({ x: tx, y: p.y, r: 118, dmg: p.atk * 4.0, delay: 0.55, magic: true, owner: 'player' });
+    } else if (sk.id === 'sanctuary') {
+      this.castSanctuary(p, map);
+    } else if (sk.id === 'tempest') {
+      this.castTempest(p);
+    } else if (sk.id === 'starlight') {
+      this.castStarlight(p, map);
     }
     this.saveGame();
     return true;
@@ -1256,6 +1276,91 @@ const Game = {
       });
     }
   },
+  /* ============================================================
+     3차 전직 궁극기 (U)
+       · 팔라딘 천상의 심판: 성광 기둥 + 다중 충격 링 + 회복/무적
+       · 보우마스터 폭풍의 화살: 18발 폭풍 연사 + 바람 궤적
+       · 아크메이지 성좌 강림: 별 다섯 개 연속 낙하 폭발
+     ============================================================ */
+  castSanctuary(p, map) {
+    const cy = p.y - 40;
+    const radius = 300;
+    Sound.play('holy');
+    p.invuln = Math.max(p.invuln, 1.5);
+    this.addEffect({ type: 'pillar', x: p.x, y: p.y, life: 1.6, maxLife: 1.6, color: '#fff2c0' });
+    this.addEffect({ type: 'holyCross', x: p.x, y: cy, life: 1.0, maxLife: 1.0, color: '#fffbe6', big: true });
+    this.addEffect({ type: 'magicCircle', x: p.x, y: p.y - 6, life: 0.9, maxLife: 0.9, r: 96, color: '#ffe6a0' });
+    for (let i = 0; i < 3; i++) {
+      this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 6, life: 0.6, maxLife: 0.6, r: 90 + i * 40, color: i % 2 ? '#fff2c0' : '#ffe06a', delay: i * 0.09 });
+    }
+    this.addEffect({ type: 'healWave', x: p.x, y: p.y - 6, life: 1.2, maxLife: 1.2, color: '#fff2c0' });
+    for (let i = 0; i < 18; i++) {
+      this.addEffect({
+        type: 'spark', x: p.x + rand(-40, 40), y: p.y - rand(10, 90),
+        vx: rand(-80, 80), vy: rand(-260, -70),
+        life: rand(0.4, 0.8), maxLife: 0.8, color: i % 2 ? '#ffffff' : '#ffe6a0', len: 10
+      });
+    }
+    let hits = 0;
+    for (const m of this.monsters) {
+      if (m.state === 'dead') continue;
+      if (Math.hypot(m.x - p.x, (m.y - m.h / 2) - cy) <= radius + m.w * 0.3) {
+        m.takeDamage(Math.max(1, Math.round(p.atk * 3.8 * rand(0.95, 1.05))), p.x, 'skill', false, this, { knock: 3.2, step: 3, attr: 'holy' });
+        this.addEffect({ type: 'holyCross', x: m.x, y: m.y - m.h / 2, life: 0.5, maxLife: 0.5, color: '#fff2c0' });
+        hits++;
+      }
+    }
+    const heal = Math.round(p.maxHp * (hits ? 0.28 : 0.15));
+    const before = p.hp;
+    p.hp = Math.min(p.maxHp, p.hp + heal);
+    this.addFloat(p.x, p.y - 86, `+${Math.round(p.hp - before)} HP`, '#7ef29a', 15);
+    this.addFloat(p.x, p.y - 112, '천상의 심판!', '#fff2c0', 20);
+    this.shake(13);
+    this.critFlash = Math.max(this.critFlash, 0.22);
+    this.levelFlash = Math.max(this.levelFlash, 0.7);
+  },
+
+  castTempest(p) {
+    Sound.play('rain');
+    this.addEffect({ type: 'windSpiral', x: p.x + p.facing * 26, y: p.y - 38, life: 0.9, maxLife: 0.9, facing: p.facing });
+    for (let i = 0; i < 5; i++) {
+      this.addEffect({
+        type: 'arrowStreak', x: p.x + p.facing * 22, y: p.y - 44 + rand(-10, 10), facing: p.facing,
+        life: 0.5, maxLife: 0.5, delay: i * 0.06, color: '#d8ffe8'
+      });
+    }
+    this.addEffect({ type: 'ring', x: p.x, y: p.y - 40, life: 0.4, maxLife: 0.4 });
+    this.addFloat(p.x, p.y - 108, '폭풍의 화살!', '#d8ffe8', 20);
+    for (let i = 0; i < 18; i++) {
+      const delay = i * 0.055;
+      this.shots.push({
+        kind: 'arrow', big: i % 4 === 0, x: p.x + p.facing * (20 + 900 * delay), y: p.y - 38 + rand(-14, 14),
+        vx: p.facing * 900, vy: rand(-110, 110), dmg: p.atk * 0.95,
+        life: 1.2, delay, pierce: i % 4 === 0 ? 1 : 0, hits: new Set(), facing: p.facing, attr: 'arrow'
+      });
+    }
+    this.shake(6);
+  },
+
+  castStarlight(p, map) {
+    Sound.play('meteor');
+    this.levelFlash = Math.max(this.levelFlash, 0.6);
+    this.addEffect({ type: 'magicCircle', x: p.x, y: p.y - 6, life: 0.9, maxLife: 0.9, r: 64, color: '#e0d0ff' });
+    this.addFloat(p.x, p.y - 118, '성좌 강림!', '#e0d0ff', 20);
+    for (let i = 0; i < 5; i++) {
+      const off = p.facing * (90 + (i % 3) * 105 + rand(-16, 16));
+      const tx = clamp(p.x + off, 40, map.width - 40);
+      const delay = 0.3 + i * 0.16;
+      this.addEffect({
+        type: 'meteorFall', x: tx - p.facing * 110, y: p.y - 320, vx: p.facing * 110, vy: 640,
+        life: 0.5, maxLife: 0.5, targetY: p.y - 20, color: '#f0e4ff', delay
+      });
+      this.addEffect({ type: 'magicCircle', x: tx, y: p.y - 6, life: 0.9, maxLife: 0.9, r: 84, color: '#e0d0ff', delay, spin: 0.7 });
+      this.spawnZone({ x: tx, y: p.y, r: 92, dmg: p.atk * 2.9, delay, magic: true, owner: 'player' });
+    }
+    this.shake(11);
+  },
+
   /* 별빛 탄막 같은 적 투사체 */
   spawnBolt(o) {
     const hz = {
@@ -1383,6 +1488,37 @@ const Game = {
     UI.closePanel();
     this.saveGame();
     return true;
+  },
+  /* ---------------- 3차: 3차 전직 (Lv.25) ---------------- */
+  chooseJob3(job3Id) {
+    const p = this.player;
+    const j3 = (typeof JOBS3 !== 'undefined') ? JOBS3[job3Id] : null;
+    if (!j3) return false;
+    if (!p.job2 || j3.base !== p.job2) {
+      UI.toast('2차 전직을 마친 뒤에 3차 전직할 수 있습니다 (J)', '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    if (p.level < JOB3_LEVEL) {
+      UI.toast(`Lv.${JOB3_LEVEL}부터 3차 전직할 수 있습니다 (현재 Lv.${p.level})`, '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    p.setJob3(job3Id);
+    Sound.play('job');
+    this.addEffect({ type: 'levelup', x: p.x, y: p.y, life: 1.7, maxLife: 1.7 });
+    this.addEffect({ type: 'pillar', x: p.x, y: p.y, life: 1.7, maxLife: 1.7, color: j3.color });
+    this.addEffect({ type: 'magicCircle', x: p.x, y: p.y - 6, life: 1.0, maxLife: 1.0, r: 78, color: j3.color });
+    this.addEffect({ type: 'holyCross', x: p.x, y: p.y - 44, life: 0.9, maxLife: 0.9, color: j3.color, big: true });
+    this.addSparkle(p.x, p.y - 50, j3.color, 40);
+    this.levelFlash = 1.0;
+    this.shake(5);
+    this.addFloat(p.x, p.y - 108, `3차 전직 · ${j3.name}!`, j3.color, 20);
+    UI.toast(`${j3.name}(으)로 3차 전직했습니다! U 키로 ${j3.ultimate.name}을(를) 쓰세요`, '#ffe9a6');
+    UI.toast(j3.passiveText, j3.color);
+    UI.closePanel();
+    this.saveGame();
+    return true;
   }
 ,
   /* ---------------- 5단계: 장비 강화 ---------------- */
@@ -1488,6 +1624,9 @@ const Game = {
     /* 검수 반영 — HP 임계값에서 멈춘 보스는 마지막 타격이 아니라 연주로 마무리한다 */
     const calm = this.calmTarget();
     if (calm) return this.calmBoss(calm);
+    /* 3차 레이드 — 크로노스가 시간을 멈춘 동안 E 공명 */
+    const reson = this.resonateTarget();
+    if (reson) return this.resonateBoss(reson);
     if (this.melodyCd > 0) {
       UI.toast(`아직 연주할 수 없습니다 · ${this.melodyCd.toFixed(1)}초`, '#8fc4ff');
       Sound.play('deny');
@@ -1557,10 +1696,35 @@ const Game = {
     return null;
   },
 
+  /** 연주 공명을 기다리는 레이드 보스 */
+  resonateTarget() {
+    for (const m of this.monsters) {
+      if (m.isBoss && m.state === 'resonate' && typeof m.resonateByMelody === 'function') return m;
+    }
+    return null;
+  },
+
+  /** E 선율 공명 — 크로노스의 멈춘 시간에 답한다 */
+  resonateBoss(m) {
+    const p = this.player;
+    if (!m || m.state !== 'resonate') return false;
+    p.guitarTimer = 1.3;
+    this.melodyCd = Math.min(this.melodyCd, 1.2);
+    this.melodyCdMax = Math.max(this.melodyCdMax, 9.5);
+    const ok = m.resonateByMelody(this);
+    if (ok) {
+      /* 3-2단계 — 남의 맵 보스라면 맵을 맡은 사람에게 공명을 알린다 */
+      if (typeof Net !== 'undefined' && m.netRemote) Net.shareResonate(m);
+      UI.toast('선율이 시간에 닿았습니다 — 크로노스가 잠시 멈췄습니다', '#ffe6a0');
+      this.saveGame();
+    }
+    return ok;
+  },
+
   /** 기타 선율로 보스를 진정(킹슬라임) / 계승(아르카)으로 마무리 */
   calmBoss(m) {
     if (!m || !m.calmReady || m.calmed) return false;
-    if (this.bossPeace) this.bossPeace[m.type === 'boss2' ? 'star_boss' : m.type === 'boss3' ? 'shipwreck' : 'boss'] = true;
+    if (this.bossPeace) this.bossPeace[m.type === 'boss2' ? 'star_boss' : m.type === 'boss3' ? 'shipwreck' : m.type === 'boss4' ? 'sanctum' : 'boss'] = true;
     const meta = (typeof Story !== 'undefined') ? Story.bossCalm(m.type) : null;
     m.calmed = true;
     m.calmTimer = 0.9;
@@ -1772,6 +1936,7 @@ const Game = {
   onBossKilled(m) {
     if (m.type === 'boss2') { this.onBoss2Killed(m); return; }
     if (m.type === 'boss3') { this.onBoss3Killed(m); return; }
+    if (m.type === 'boss4') { this.onBoss4Killed(m); return; }
     if (this.bossPeace) this.bossPeace.boss = true;
     const storyBoss = (typeof Story !== 'undefined' && this.player.story && this.player.story.ch === 3 && !this.player.story.ending);
     /* 검수 반영 — 연주로 잠재운 경우 bossdie 폭발·큰 흔들림 없이 조용히 */
@@ -1950,6 +2115,58 @@ const Game = {
     }, 2700);
   },
 
+  /* ---------------- 3차 레이드: 시간의 수호자 크로노스 ---------------- */
+  onBoss4Killed(m) {
+    if (this.bossPeace) this.bossPeace.sanctum = true;
+    const calm = !!m.calmed;
+    const meta = (typeof Story !== 'undefined') ? Story.bossCalm('boss4') : null;
+    this.bossDefeat = 4.0;
+    this.levelFlash = calm ? 1.0 : 1.6;
+    this.recordCodex('bosses', 'boss4');
+    if (calm) {
+      this.shake(3);
+      Sound.play('resonance');
+      UI.toast(meta.toast, meta.color);
+      this.addFloat(m.x, m.y - m.h - 44, meta.float, meta.color, 22);
+    } else {
+      this.shake(18);
+      Sound.play('bossdie');
+      UI.toast('시간의 수호자 크로노스가 톱니로 흩어졌습니다', '#ffe6a0');
+      this.addFloat(m.x, m.y - m.h - 44, 'TIME GUARDIAN DOWN!', '#ffe6a0', 21);
+    }
+    this.addEffect({ type: 'pillar', x: m.x, y: m.y, life: 2.6, maxLife: 2.6, color: '#ffe6a0' });
+    this.addEffect({ type: 'holyCross', x: m.x, y: m.y - m.h * 0.5, life: 1.2, maxLife: 1.2, color: '#fff2c0', big: true });
+    for (let i = 0; i < 10; i++) {
+      this.addEffect({
+        type: 'note', x: m.x + rand(-70, 70), y: m.y - rand(30, 120),
+        life: rand(1.6, 2.8), maxLife: 2.8, vx: rand(-14, 14), vy: -26 - rand(0, 24),
+        color: i % 3 ? '#ffe6a0' : '#cfe4ff', note: i
+      });
+    }
+    this.addSparkle(m.x, m.y - m.h / 2, '#ffe6a0', 40);
+    this.addSparkle(m.x, m.y - m.h / 2, '#ffffff', 22);
+
+    for (let i = 0; i < 44; i++) {
+      this.drops.push(new Drop('meso', m.x + rand(-60, 60), m.y - 24 - rand(0, 48), randInt(90, 170)));
+    }
+    /* 시간의 수호자 세트 — 관·반지는 확정, 검·망토는 높은 확률 */
+    this.drops.push(new Drop('equip', m.x - 34, m.y - 48, 0, 'chrono_hat'));
+    this.drops.push(new Drop('equip', m.x + 34, m.y - 48, 0, 'chrono_ring'));
+    if (Math.random() < 0.6) this.drops.push(new Drop('equip', m.x - 8, m.y - 66, 0, 'chrono_sword'));
+    if (Math.random() < 0.7) this.drops.push(new Drop('equip', m.x + 8, m.y - 66, 0, 'chrono_cape'));
+    for (const l of rollLoot('boss4')) {
+      this.drops.push(new Drop('mat', m.x + rand(-40, 40), m.y - 34, l.n, l.id));
+    }
+    if (typeof Story !== 'undefined') Story.onBossCalmed('boss4');
+    if (typeof QuestSystem !== 'undefined') QuestSystem.event('boss', 'boss4', 1);
+    this.player.gainExp(m.cfg.exp, this);
+    m.removeAt = this.time + 2.8;
+    setTimeout(() => {
+      const i = this.monsters.indexOf(m);
+      if (i >= 0 && m.state === 'dead') this.monsters.splice(i, 1);
+    }, 3000);
+  },
+
   emitShockwave(x, y, dmg, fromJump) {
     for (const dir of [-1, 1]) {
       const hz = {
@@ -1974,6 +2191,9 @@ const Game = {
     } else if (p.job && !p.job2 && p.level >= JOB2_LEVEL) {
       const j2 = (typeof JOBS2 !== 'undefined') ? JOBS2[job2For(p.job)] : null;
       UI.toast(`Lv.${JOB2_LEVEL} 달성! J 키로 2차 전직(${j2 ? j2.name : ''})을 할 수 있습니다`, '#ffd9a0');
+    } else if (p.job2 && !p.job3 && p.level >= JOB3_LEVEL) {
+      const j3 = (typeof JOBS3 !== 'undefined') ? JOBS3[job3For(p.job2)] : null;
+      UI.toast(`Lv.${JOB3_LEVEL} 달성! J 키로 3차 전직(${j3 ? j3.name : ''})과 U 궁극기가 열립니다`, '#ffe6a0');
     }
     this.saveGame();
   },
@@ -2244,6 +2464,8 @@ const Game = {
       this.castJobSkill(1);
     } else if (action === 'js3') {
       this.castJobSkill(2);
+    } else if (action === 'js4') {
+      this.castJobSkill(3);
     } else if (action === 'craft') {
       if (UI.panel === 'craft') UI.closePanel();
       else UI.openCraft();

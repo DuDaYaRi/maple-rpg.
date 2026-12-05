@@ -145,6 +145,41 @@ const CUTSCENE_SCENES = {
     ]
   },
 
+  /* ---------------- 7장 도입 (구름 너머의 시계탑) ---------------- */
+  ch7: {
+    id: 'ch7',
+    chapter: 7,
+    kicker: 'CHAPTER 7',
+    title: '구름 너머의 시계탑',
+    bg: 'bg-cloud_road',
+    tint: 'rgba(255,190,120,0.08)',
+    lines: [
+      { who: '나레이션', text: '마지막 소절을 채운 밤, 고원 너머에서 아주 낮은 초침 소리가 들려옵니다. 마을의 시계는 오래전에 멈췄는데, 저 소리는 아직 살아 있습니다.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '구름 위에 길이 하나 열렸어요. 할아버지가 노래에 적어 두었던 「구름 너머의 시계탑」… 진짜 있었네요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '시간이 멈춘 곳에 누군가 기다리고 있다는 거군요. 이번엔 제가 먼저 인사할게요.' },
+      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'serious', side: 'left', text: '구름 길은 발밑이 흔들린다네. 그리고 시계탑 꼭대기의 수호자는 시간을 다루지. 함부로 대하지 말게.' },
+      { who: '은동이', text: '은동이가 구름 길 끝을 향해 짧게 짖고, 꼬리를 세워 앞장섭니다. 멍!' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '제7장 · 구름 너머의 시계탑. 멈춘 초침에도 노래는 닿을 거예요.' }
+    ]
+  },
+
+  /* ---------------- 7장 클리어 (시간이 다시 흐르며) ---------------- */
+  ch7end: {
+    id: 'ch7end',
+    chapter: 7,
+    kicker: 'CHAPTER 7',
+    title: '다시 걷는 초침',
+    bg: 'cutscene-ensemble',
+    tint: 'rgba(255,214,150,0.10)',
+    lines: [
+      { who: '나레이션', text: '마지막 음이 성소 제단에 닿자, 멈춰 있던 초침이 아주 천천히 다시 걷기 시작합니다. 톱니 사이로 별빛 모래가 흐릅니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'happy', side: 'right', text: '…들리세요? 시간이 다시 숨을 쉬고 있어요.' },
+      { who: '크로노스', text: '오래 기다렸다, 조율자여. 네 노래는 멈춘 것까지도 다시 흐르게 하는구나.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'happy', side: 'left', text: '시계탑이 빛나고 있어요. 마을의 시계도, 이제는 같은 박자로 걸을 거예요.' },
+      { who: '나레이션', text: '제7장 · 구름 너머의 시계탑 — 시간의 수호자가 길을 비켜 주었습니다. 성소 제단에는 다시 도전할 수 있습니다.' }
+    ]
+  },
+
   /* ---------------- 엔딩 · 마지막 선율 ---------------- */
   finale: {
     id: 'finale',
@@ -166,7 +201,7 @@ const CUTSCENE_SCENES = {
 };
 
 /* 다시보기 목록 순서 */
-const CUTSCENE_ORDER = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'discover', 'finale'];
+const CUTSCENE_ORDER = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'discover', 'finale', 'ch7', 'ch7end'];
 
 /* 다시보기 카드 문구 */
 const CUTSCENE_LABELS = {
@@ -178,7 +213,9 @@ const CUTSCENE_LABELS = {
   ch5: { name: '제5장', sub: '안개 너머의 뱃노래' },
   ch6: { name: '제6장', sub: '단풍나무 아래 남은 악보' },
   discover: { name: '제6장 · 악보', sub: '단풍나무 아래에서' },
-  finale: { name: '피날레', sub: '단풍나무 아래의 연주자' }
+  finale: { name: '피날레', sub: '단풍나무 아래의 연주자' },
+  ch7: { name: '제7장', sub: '구름 너머의 시계탑' },
+  ch7end: { name: '제7장 · 클리어', sub: '다시 걷는 초침' }
 };
 
 const CUTSCENE_SPEAKER = {
@@ -186,7 +223,8 @@ const CUTSCENE_SPEAKER = {
   '유준': '#ffe2a8',
   '마리': '#b8f0b0',
   '덕팔': '#ffc98a',
-  '은동이': '#ffd9a0'
+  '은동이': '#ffd9a0',
+  '크로노스': '#ffe6a0'
 };
 
 const Cutscene = {
@@ -253,6 +291,9 @@ const Cutscene = {
   defaultAfter(id) {
     if (id === 'ch6') {
       return () => { if (typeof Story !== 'undefined') Story.startCh6(); };
+    }
+    if (id === 'ch7') {
+      return () => { if (typeof Story !== 'undefined') Story.startCh7(); };
     }
     return null;
   },

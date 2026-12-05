@@ -377,7 +377,9 @@ console.log('\n[0.3] 몬스터·보스 시트 / 폴백');
 const MOB_SHEET_EXPECTED = [
   ['slime', 95, 63, 59], ['mushroom', 98, 97, 93], ['pig', 103, 80, 76],
   ['star_sprite', 67, 100, 82], ['crystal_golem', 139, 125, 121], ['mist_crab', 106, 77, 73],
-  ['wraith_sailor', 105, 132, 117], ['boss', 202, 189, 185], ['boss2', 184, 243, 218], ['boss3', 201, 260, 239]
+  ['wraith_sailor', 105, 132, 117], ['boss', 202, 189, 185], ['boss2', 184, 243, 218], ['boss3', 201, 260, 239],
+  ['cloud_spirit', 145, 106, 88], ['sky_knight', 87, 102, 98], ['clock_doll', 80, 116, 112],
+  ['clock_guard', 100, 139, 135], ['boss4', 213, 254, 232]
 ];
 let mobNoImageErr = null;
 let mobNoImageResults = [];
@@ -385,7 +387,7 @@ try {
   MobSheet.load();
   mobNoImageResults = MOB_SHEET_EXPECTED.map(([type]) => MobSheet.readyImage(type));
 } catch (e) { mobNoImageErr = e; }
-ok(!mobNoImageErr && mobNoImageResults.length === 10 && mobNoImageResults.every(x => x === null),
+ok(!mobNoImageErr && mobNoImageResults.length === 15 && mobNoImageResults.every(x => x === null),
   'Image가 없는 환경에서 MobSheet가 안전하게 폴백한다', mobNoImageErr && mobNoImageErr.message);
 
 const requestedMobImages = [];
@@ -401,12 +403,12 @@ sandbox.Image = class FakeMobImage {
   get src() { return this._src; }
 };
 MobSheet.load();
-ok(requestedMobImages.length === 10 && MOB_SHEET_EXPECTED.every(([type, cellW, cellH, anchorY]) => {
+ok(requestedMobImages.length === 15 && MOB_SHEET_EXPECTED.every(([type, cellW, cellH, anchorY]) => {
   const cfg = MOB_SHEET_CONFIG[type];
   return cfg && cfg.path === `assets/mob-${type}-latale-sheet.png` && cfg.cellW === cellW &&
     cfg.cellH === cellH && cfg.anchorX === cellW / 2 && cfg.anchorY === anchorY && MobSheet.images[type] &&
     MobSheet.images[type].src === cfg.path;
-}), 'MobSheet가 10종의 경로·셀 크기·중앙 기준점을 등록하고 모두 로드한다');
+}), 'MobSheet가 15종의 경로·셀 크기·중앙 기준점을 등록하고 모두 로드한다');
 ok(MOB_SHEET_EXPECTED.every(([type]) => MobSheet.readyImage(type) === null),
   '로드 중인 몬스터 시트는 준비될 때까지 절차적 렌더러로 폴백');
 for (const [type, cellW, cellH] of MOB_SHEET_EXPECTED) {
@@ -415,7 +417,7 @@ for (const [type, cellW, cellH] of MOB_SHEET_EXPECTED) {
   MobSheet.images[type].naturalHeight = cellH;
 }
 ok(MOB_SHEET_EXPECTED.every(([type]) => MobSheet.readyImage(type) === MobSheet.images[type]),
-  '로드 완료된 10종 몬스터 시트를 모두 사용할 수 있다');
+  '로드 완료된 15종 몬스터 시트를 모두 사용할 수 있다');
 
 const failedSlimeImage = MobSheet.images.slime;
 failedSlimeImage.onerror();
@@ -435,7 +437,8 @@ ok(!failedMobRenderErr && MobSheet.readyImage('slime') === null && proceduralFal
 
 const mobProceduralMethods = [
   'slime', 'mushroom', 'pig', 'starSprite', 'crystalGolem', 'mistCrab',
-  'wraithSailor', 'kingSlime', 'starGuardian', 'ghostCaptain'
+  'wraithSailor', 'kingSlime', 'starGuardian', 'ghostCaptain',
+  'cloudSpirit', 'skyKnight', 'clockDoll', 'clockGuard', 'chronosGuardian'
 ];
 const originalMobMethods = {};
 for (const name of mobProceduralMethods) {
@@ -490,7 +493,7 @@ const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 4
   potions: { hp: 4, mp: 2 }, hp: 100, mp: 30, mapId: 'hill', x: 600, y: 452, deaths: 1 };
 store['maple-rpg-save-v1'] = JSON.stringify(v1);
 const loaded = sandbox.Save.load();
-ok(loaded && loaded.v === 10 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v10 승격)');
+ok(loaded && loaded.v === 11 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v10 승격)');
 ok(loaded.mats && loaded.foods && Array.isArray(loaded.buffs), 'v1 세이브 → mats/foods/buffs 기본값 병합');
 ok(loaded.story && loaded.story.ch === 1 && loaded.story.guitar === 1, 'v1 세이브 → story 기본값 병합');
 ok(loaded.equip && loaded.equip.weapon === null && loaded.equip.hat === null, 'v1 세이브 → equip 기본값 병합');
@@ -690,7 +693,7 @@ let badItem = null;
 for (const type of Object.keys(sandbox.EQUIP_DROPS)) {
   for (const [id] of sandbox.EQUIP_DROPS[type].items) {
     const it = sandbox.ITEMS[id];
-    if (!it || (it.slot !== 'weapon' && it.slot !== 'hat')) badItem = id;
+    if (!it || !sandbox.EQUIP_SLOTS.includes(it.slot)) badItem = id;
   }
 }
 ok(!badItem, '모든 드롭 아이템 정의/슬롯 유효', badItem);
@@ -732,7 +735,7 @@ const v2 = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v2);
 const m3 = sandbox.Save.load();
-ok(m3.v === 10, 'v2 세이브 → v10 승격', m3.v);
+ok(m3.v === 11, 'v2 세이브 → v11 승격', m3.v);
 ok(m3.mats && typeof m3.mats === 'object' && !Array.isArray(m3.mats), 'mats 기본값 병합');
 ok(m3.foods && typeof m3.foods === 'object' && !Array.isArray(m3.foods), 'foods 기본값 병합');
 ok(Array.isArray(m3.buffs) && m3.buffs.length === 0, 'buffs 기본값 병합');
@@ -1147,7 +1150,7 @@ ok(G.silhouettes.length >= 2, '합주에 모일 주민 실루엣 2~3명', G.silh
 ok(StoryT.chapter().n === 5 && StoryT.state().ending, '4장 엔딩 세이브에서 5장이 열린 채 자유 플레이 유지');
 ok(sandbox.Cutscene.queue.indexOf('ch5') >= 0, '4장 클리어 뒤 제5장 컷신 예약', sandbox.Cutscene.queue);
 const finSave = G.player.toSave();
-ok(finSave.v === 10 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v10 세이브에 스토리 완료 저장');
+ok(finSave.v === 11 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v11 세이브에 스토리 완료 저장');
 const pBack = new sandbox.Player(JSON.parse(JSON.stringify(finSave)));
 ok(pBack.story.ending && pBack.story.guitar === 2 && pBack.story.pieces.lullaby, 'v4 세이브 → 스토리 복원');
 
@@ -1161,7 +1164,7 @@ const v3save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v3save);
 const m4 = sandbox.Save.load();
-ok(m4.v === 10, 'v3 → v10 승격', m4.v);
+ok(m4.v === 11, 'v3 → v11 승격', m4.v);
 ok(m4.story && m4.story.ch === 1 && m4.story.bloom === 1 && !m4.story.ending, 'v3 세이브에 story 기본값 병합', m4.story);
 ok(m4.mats.carp === 3 && m4.foods.grilled_carp === 1 && m4.buffs.length === 1, 'v3 재료·요리·버프 보존');
 const p4 = new sandbox.Player(m4);
@@ -1216,7 +1219,7 @@ const v4save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v4save);
 const m5 = sandbox.Save.load();
-ok(m5.v === 10, 'v4 세이브 → v10 승격', m5.v);
+ok(m5.v === 11, 'v4 세이브 → v11 승격', m5.v);
 ok(m5.job === null && m5.enh && Object.keys(m5.enh).length === 0, 'v5: 직업/강화 기본값 병합');
 ok(m5.codex && Object.keys(m5.codex.monsters).length === 0 && Array.isArray(Object.keys(m5.codex)), 'v5: 도감 기본값 병합');
 const p5 = new Player(m5);
@@ -1635,7 +1638,7 @@ console.log('\n[21] 3·4순위: 히트스톱 · 원화 배경 · 보스 컷인 �
 const ART_ASSETS = vm.runInContext('ART_ASSETS', sandbox);
 const assetDir = path.join(__dirname, '..', 'public', 'assets');
 const assetNames = Object.keys(ART_ASSETS);
-ok(assetNames.length === 18, '에셋 표 18종 (배경 3 · 컷인 2 · 초상화 10 · 컷신 3)', assetNames);
+ok(assetNames.length === 22, '에셋 표 22종 (배경 6 · 컷인 3 · 초상화 10 · 컷신 3)', assetNames);
 let assetsOk = true, smallAssets = [];
 for (const k of assetNames) {
   const fp = path.join(__dirname, '..', 'public', ART_ASSETS[k]);
@@ -1770,7 +1773,7 @@ const StoryT2 = sandbox.Story;
 const CH = sandbox.STORY_CHAPTERS;
 
 /* 9-4 시스템 문구표 · 길이 기준 */
-ok(CH.length === 6, '기존 1~5장 뒤에 제6장 「단풍나무 아래 남은 악보」 추가');
+ok(CH.length === 7 && CH[5].title === '단풍나무 아래 남은 악보' && CH[6].title === '구름 너머의 시계탑', '1~6장 뒤에 제7장 「구름 너머의 시계탑」 추가');
 ok(CH[0].ribbon === '모닥불' && CH[1].ribbon === '물빛 음표' && CH[2].ribbon === '자장가' && CH[3].ribbon === '합주', '리본 제목 = 검수 확정 (모닥불 · 물빛 음표 · 자장가 · 합주)');
 ok(CH.every(c => c.hint.length <= 38), '챕터 안내 1줄 38자 이내', CH.map(c => c.hint.length));
 ok(CH.every(c => c.clearLine1.length <= 30 && c.clearLine2.length <= 30), '클리어 배너 각 줄 30자 이내', CH.map(c => [c.clearLine1.length, c.clearLine2.length]));
@@ -1979,7 +1982,7 @@ const legacy = { v: 5, level: 4, exp: 0, str: 4, dex: 4, meso: 10, hp: 60, mp: 3
 ok(sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy))).bgmMuted === false, 'v5 세이브 → bgmMuted 기본값 false');
 const pBgm = new Player(JSON.parse(JSON.stringify(legacy)));
 const bgmSave = pBgm.toSave();
-ok(bgmSave.bgmMuted === false && bgmSave.v === 10, '구 세이브로 만든 플레이어도 bgmMuted 저장');
+ok(bgmSave.bgmMuted === false && bgmSave.v === 11, '구 세이브로 만든 플레이어도 bgmMuted 저장 (v11)');
 
 /* HUD 버튼 배치 */
 G.player.mapId = 'town'; G.buildMonsters(); G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
@@ -2122,7 +2125,7 @@ ok(Story.campfireLine() === STORY_CHAPTERS[4].afterword && sandbox.UI.campfirePa
 /* 퀘스트 체인: talk·visit·gather·boss, 보상과 반복 수락 */
 G.player.story = sandbox.normalizeStory({ ch: 5, cleared: [1, 2, 3, 4], pieces: { ember: true, water: true, lullaby: true, chorus: true }, ending: true, guitar: 2, bloom: 2 });
 G.player.quests = sandbox.normalizeQuestState(null);
-ok(QUESTS.length >= 12 && QUESTS.filter(q => q.repeatable).length === 9, '퀘스트 12개 이상과 반복 의뢰 9개');
+ok(QUESTS.length === 15 && QUESTS.filter(q => q.repeatable).length === 11, '퀘스트 15개 (반복 의뢰 11개) — 제7장 의뢰 3개 포함');
 /* 초반 마을 의뢰는 1장부터 열려 게시판이 바로 쓸모 있다 */
 G.player.story = sandbox.normalizeStory({ ch: 1 });
 G.player.quests = sandbox.normalizeQuestState(null);
@@ -2204,11 +2207,11 @@ const legacy5 = {
   hp: 100, mp: 50, mapId: 'town', x: 300, y: 452, deaths: 0
 };
 const migrated6 = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy5)));
-ok(migrated6.v === 10 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v10·5장·퀘스트 기본값 병합');
+ok(migrated6.v === 11 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v10·5장·퀘스트 기본값 병합');
 const player6 = new Player(migrated6);
 player6.quests = normalizeQuestState({ active: [{ id: 'shore_gather', index: 0, progress: 2 }], completed: { coast_survey: 1, unknown: 9 } });
 const save6 = player6.toSave();
-ok(save6.v === 10 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v10에 정규화된 퀘스트 저장');
+ok(save6.v === 11 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v11에 정규화된 퀘스트 저장');
 
 /* 초기화 프롤로그도 4장 엔딩 세이브에서 5장으로 한 번만 안내한다 */
 store['maple-rpg-save-v1'] = JSON.stringify(legacy5);
@@ -2321,7 +2324,7 @@ const legacyV6ForTown = {
   story: { ch: 5, ending: true }, quests: { active: [], completed: {} }
 };
 const townV7Migration = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacyV6ForTown)));
-ok(townV7Migration.v === 10 && townV7Migration.level === 19 && townV7Migration.job === 'warrior' &&
+ok(townV7Migration.v === 11 && townV7Migration.level === 19 && townV7Migration.job === 'warrior' &&
   townV7Migration.town.lv === 1 && townV7Migration.petCos.owned.length === 0 &&
   townV7Migration.potions.hp_big === 0 && townV7Migration.enhBoost === 0,
   'Lv.19 전사 v6 세이브를 v9 기본값과 함께 복원');
@@ -2335,8 +2338,8 @@ ok(normalizedPetCos.owned.join(',') === 'golden_crown,adventurer_goggles' &&
   normalizedPetCos.equip.head === 'golden_crown' && normalizedPetCos.equip.face === null && normalizedPetCos.equip.neck === null,
   '잘못된 petCos 중복·미보유·부위 불일치 정규화');
 const v7PlayerSave = new Player(townV7Migration).toSave();
-ok(v7PlayerSave.v === 10 && v7PlayerSave.town.lv === 1 && v7PlayerSave.petCos.equip.head === null,
-  'Player.toSave가 v9 마을·펫 꾸미기를 포함');
+ok(v7PlayerSave.v === 11 && v7PlayerSave.town.lv === 1 && v7PlayerSave.petCos.equip.head === null,
+  'Player.toSave가 v11 마을·펫 꾸미기를 포함');
 
 const marketPlayer = new Player({
   level: 19, meso: 1000, inv: { wood_sword: 2, steel_sword: 1, flame_sword: 1 },
@@ -2712,7 +2715,7 @@ const migratedV7Warrior = sandbox.Save.migrate({
   v: 7, level: 19, exp: 0, job: 'warrior', inv: { steel_sword: 1, archer_hunter_bow: 1, unknown_item: 4 },
   equip: { weapon: 'steel_sword', hat: null }
 });
-ok(migratedV7Warrior.v === 10 && migratedV7Warrior.level === 19 && migratedV7Warrior.job === 'warrior' &&
+ok(migratedV7Warrior.v === 11 && migratedV7Warrior.level === 19 && migratedV7Warrior.job === 'warrior' &&
   migratedV7Warrior.equip.weapon === 'steel_sword' && migratedV7Warrior.inv.steel_sword === 1 &&
   migratedV7Warrior.inv.unknown_item === undefined,
   'v7 → v10 마이그레이션에서 Lv.19 전사 강철 롱소드와 정상 아이템 보존');
@@ -2775,10 +2778,10 @@ Object.assign(PlayerSheet.failed, oldPlayerFailures);
 /* ---------- 25. 2단계: 컷신 대사창 · 표정 초상화 · 제6장 · v8→v9 ---------- */
 console.log('\n[25] 2단계: 컷신 대사창 · 표정 초상화 · 제6장 · v8→v9');
 
-ok(sandbox.Save.VERSION === 10, '세이브 버전 v10', sandbox.Save.VERSION);
+ok(sandbox.Save.VERSION === 11, '세이브 버전 v11', sandbox.Save.VERSION);
 const ART_ASSETS_ALL = vm.runInContext('ART_ASSETS', sandbox);
 const sceneIds = Object.keys(CUTSCENE_SCENES);
-ok(sceneIds.length === 9 && CUTSCENE_ORDER.length === 9, '컷신 9장 (프롤로그·1~6장·악보·피날레)', sceneIds);
+ok(sceneIds.length === 11 && CUTSCENE_ORDER.length === 11 && CUTSCENE_ORDER.includes('ch7') && CUTSCENE_ORDER.includes('ch7end'), '컷신 11장 (프롤로그·1~7장·악보·피날레)', sceneIds);
 ok(sceneIds.every(id => CUTSCENE_SCENES[id].lines.length >= 4), '모든 컷신에 4줄 이상 대사', sceneIds.map(id => CUTSCENE_SCENES[id].lines.length));
 ok(sceneIds.every(id => CUTSCENE_SCENES[id].lines.every(l => l.who && typeof l.text === 'string' && l.text.length > 0 && l.text.length <= 92)),
   '모든 컷신 대사에 화자·본문(92자 이내)', sceneIds.map(id => Math.max.apply(null, CUTSCENE_SCENES[id].lines.map(l => l.text.length))));
@@ -2891,14 +2894,14 @@ sandbox.UI.closePanel();
 /* v8 → v9 마이그레이션: Lv.19 전사 5장 완료 세이브 보존 */
 const v8Story = { ch: 5, cleared: [1, 2, 3, 4, 5], pieces: { ember: true, water: true, lullaby: true, chorus: true, tide: true }, guitar: 2, bloom: 2, ending: true, ch5Complete: true, ch5AfterwordSeen: true, coastVisited: true, coastClues: 3, tidePlayed: 1 };
 const m9 = sandbox.Save.migrate({ v: 8, level: 19, exp: 0, job: 'warrior', inv: { steel_sword: 1 }, equip: { weapon: 'steel_sword' }, hp: 464, mp: 138, meso: 24827, story: JSON.parse(JSON.stringify(v8Story)) });
-ok(m9.v === 10 && m9.level === 19 && m9.meso === 24827 && m9.equip.weapon === 'steel_sword',
+ok(m9.v === 11 && m9.level === 19 && m9.meso === 24827 && m9.equip.weapon === 'steel_sword',
   'v8→v9: Lv.19 전사 장비·메소 보존', [m9.v, m9.equip.weapon]);
 ok(m9.story.ch === 5 && m9.story.ch5Complete && m9.story.pieces.tide && !m9.story.ch6Started && m9.story.title === '',
   'v8→v9: 5장 완료 상태 그대로 · 6장은 미개방', [m9.story.ch, m9.story.ch6Started]);
 const p9 = new sandbox.Player(m9);
 ok(p9.level === 19 && p9.story.ch5Complete && p9.job === 'warrior', 'v8→v9 플레이어 복원 정상');
 const m9c = sandbox.Save.migrate({ v: 8, level: 19, story: { ch: 6, ch5Complete: true, ch6Started: true, ch6Complete: true, cleared: [1, 2, 3, 4, 5, 6], guitar: 3 } });
-ok(m9c.v === 10 && m9c.story.ch === 6 && m9c.story.ch6Complete && m9c.story.title === '단풍나무 아래의 연주자' && m9c.story.guitar === 3,
+ok(m9c.v === 11 && m9c.story.ch === 6 && m9c.story.ch6Complete && m9c.story.title === '단풍나무 아래의 연주자' && m9c.story.guitar === 3,
   'v8→v9: 6장 완료 세이브는 칭호·기타 3단계 복원', [m9c.story.ch, m9c.story.title]);
 
 /* 프롤로그 첫 입력 */
@@ -3158,7 +3161,7 @@ const v9Save = {
   story: { ch: 5, cleared: [1, 2, 3, 4, 5], pieces: { ember: true, water: true, lullaby: true, chorus: true, tide: true }, guitar: 2, ch5Complete: true }
 };
 const m10 = sandbox.Save.migrate(JSON.parse(JSON.stringify(v9Save)));
-ok(m10.v === 10 && m10.level === 19 && m10.job === 'warrior' && m10.meso === 24827, 'v9 → v10: Lv.19 전사·메소 보존');
+ok(m10.v === 11 && m10.level === 19 && m10.job === 'warrior' && m10.meso === 24827, 'v9 → v10: Lv.19 전사·메소 보존');
 ok(m10.equip.weapon === 'steel_sword' && m10.equip.hat === null && m10.equip.ring === null && m10.equip.cape === null,
   'v9 → v10: 장비 슬롯이 반지·망토까지 확장되고 기존 장비 유지');
 ok(m10.job2 === null && m10.story.ch === 5 && m10.story.ch5Complete, 'v9 → v10: 2차 직업 없음 · 5장 완료 유지');
@@ -3183,11 +3186,11 @@ try {
   sandbox.UI.rects = [];
   sandbox.UI.drawHUD(ctx, G);
 } catch (e) { hudErr = e; }
-ok(!hudErr, 'HUD 렌더 예외 없음 (8퀵슬롯 · Y 스킬)', hudErr && hudErr.message);
+ok(!hudErr, 'HUD 렌더 예외 없음 (9퀵슬롯 · Y · U 스킬)', hudErr && hudErr.message);
 ok(sandbox.UI.rects.some(r => r.action === 'js3') && sandbox.UI.rects.some(r => r.action === 'save'), 'HUD에 Y 스킬 슬롯과 저장 버튼이 있다');
 const slotXs = sandbox.UI.rects.filter(r => r.y === 474 + 10).map(r => r.x);
-ok(slotXs.length === 8 && slotXs.every((x, i) => i === 0 || x - slotXs[i - 1] === 40), '퀵슬롯 8칸이 40px로 겹치지 않게 배치', slotXs);
-ok(slotXs[slotXs.length - 1] + 40 <= 670, '퀵슬롯이 메소 자리(670)를 침범하지 않는다', slotXs[slotXs.length - 1]);
+ok(slotXs.length === 9 && slotXs.every((x, i) => i === 0 || x - slotXs[i - 1] === 36), '퀵슬롯 9칸이 36px로 겹치지 않게 배치', slotXs);
+ok(slotXs[slotXs.length - 1] + 36 <= 670, '퀵슬롯이 메소 자리(670)를 침범하지 않는다', slotXs[slotXs.length - 1]);
 
 let statErr = null;
 try {
@@ -3584,6 +3587,401 @@ sandbox.UI.closePanel();
 
 /* Enter/M 키 매핑 */
 ok(sandbox.KEYMAP.Enter === 'chat' && sandbox.KEYMAP.KeyM === 'multi', 'Enter=채팅 · M=협동 창 키 매핑');
+
+/* ============================================================
+   [33] 3차 — 고레벨 지역 · 3차 전직 · 협동 레이드 크로노스
+   ============================================================ */
+console.log('\n[33] 3차 — 고레벨 지역 · 3차 전직 · 협동 레이드');
+const JOBS3 = vm.runInContext('JOBS3', sandbox);
+const JOB3_LEVEL = vm.runInContext('JOB3_LEVEL', sandbox);
+const ITEM_SETS = vm.runInContext('ITEM_SETS', sandbox);
+const job3For = vm.runInContext('job3For', sandbox);
+const ART_TABLE = vm.runInContext('ART_ASSETS', sandbox);
+
+/* ---------- (1) 신규 지역 3곳 ---------- */
+ok(!!MAPS.cloud_road && !!MAPS.clocktower && !!MAPS.sanctum,
+  '신규 지역 3곳 — 구름 위의 단풍 길 · 잊혀진 시계탑 · 성소 제단');
+ok(MAPS.cloud_road.recommendedLevel === 20 && MAPS.clocktower.recommendedLevel === 28 && MAPS.sanctum.recommendedLevel === 30,
+  '권장 레벨 20 / 28 / 30');
+const portalTo = (from, to) => MAPS[from].portals.some(p => p.to === to);
+ok(portalTo('highland', 'cloud_road') && portalTo('cloud_road', 'highland') &&
+  portalTo('cloud_road', 'clocktower') && portalTo('clocktower', 'cloud_road') &&
+  portalTo('clocktower', 'sanctum') && portalTo('sanctum', 'clocktower'),
+  '고원 → 구름 길 → 시계탑 → 성소 제단 포탈이 왕복으로 이어진다');
+ok(MAPS.cloud_road.spawns.every(s => ['cloud_spirit', 'sky_knight'].includes(s.type)) &&
+  MAPS.clocktower.spawns.every(s => ['clock_doll', 'clock_guard'].includes(s.type)),
+  '지역별 신규 몬스터 배치 (구름 정령·하늘 기사 / 태엽 인형·시계탑 수호병)');
+ok(MAPS.sanctum.spawns.some(s => s.type === 'boss4'), '성소 제단에 레이드 보스 크로노스 배치');
+const towerFloors = MAPS.clocktower.platforms.filter(p => !p.ground);
+ok(towerFloors.length >= 7 && MAPS.clocktower.ladders.length >= 8 &&
+  new Set(towerFloors.map(p => p.y)).size >= 3, '시계탑 다층 발판·사다리 구조 (3개 층 이상)',
+  [towerFloors.length, MAPS.clocktower.ladders.length]);
+ok(MAPS.clocktower.portals.some(p => p.to === 'sanctum' && p.y < 200),
+  '시계탑 꼭대기 포탈로 성소 제단에 오른다');
+let portalBad = null;
+for (const id of Object.keys(MAPS)) {
+  for (const pt of MAPS[id].portals) {
+    const dest = MAPS[pt.to];
+    if (!dest || pt.tx < 0 || pt.tx > dest.width || pt.ty < 0 || pt.ty > dest.groundY) portalBad = id + '→' + pt.to;
+  }
+}
+ok(!portalBad, '모든 포탈 도착 좌표가 대상 맵 안에 있다', portalBad);
+
+/* 세 맵을 실제로 걸어 본다 — 몬스터 AI·충돌·렌더 예외 없음 */
+let newMapRunErr = null;
+const newMapMonsterCounts = {};
+try {
+  for (const mapId of ['cloud_road', 'clocktower', 'sanctum']) {
+    G.player = new Player({ level: 30, job: 'warrior', job2: 'knight', job3: 'paladin', mapId });
+    G.player.x = MAPS[mapId].start.x; G.player.y = MAPS[mapId].start.y;
+    G.player.hp = G.player.maxHp; G.player.mp = G.player.maxMp;
+    G.paused = false; G.transition = null; G.fish.state = 'idle';
+    G.buildMonsters();
+    newMapMonsterCounts[mapId] = G.monsters.length;
+    for (let i = 0; i < 90; i++) { G.time += 1 / 60; G.update(1 / 60); Input.endFrame(); }
+    G.draw();
+  }
+} catch (e) { newMapRunErr = e; }
+ok(!newMapRunErr, '신규 3개 맵 1.5초씩 실제 진행·렌더 예외 없음', newMapRunErr && newMapRunErr.message);
+ok(newMapMonsterCounts.cloud_road === 9 && newMapMonsterCounts.clocktower === 8 && newMapMonsterCounts.sanctum === 1,
+  '맵별 몬스터 수 (구름 길 9 · 시계탑 8 · 성소 1)', newMapMonsterCounts);
+
+/* ---------- (2) 신규 몬스터 · 보스 ---------- */
+const newTypes = ['cloud_spirit', 'sky_knight', 'clock_doll', 'clock_guard', 'boss4'];
+ok(newTypes.every(t => MONSTER_TYPES[t] && MONSTER_TYPES[t].hp > 0 && MONSTER_TYPES[t].exp > 0 && MONSTER_TYPES[t].dmg > 0),
+  '신규 몬스터 4종 + 보스 1종의 능력치 정의');
+ok(MONSTER_TYPES.boss4.boss === true && MONSTER_TYPES.boss4.raid === true && MONSTER_TYPES.boss4.hp >= 5000,
+  '크로노스 — 레이드 보스(HP 5,200)', MONSTER_TYPES.boss4.hp);
+ok(newTypes.every(t => (sandbox.DEX.monsters.entries[t] || sandbox.DEX.bosses.entries[t])), '신규 몬스터·보스 도감 등록');
+ok(newTypes.every(t => (sandbox.MONSTER_LOOT[t] || []).every(([id]) => sandbox.MATERIALS[id])) &&
+  newTypes.every(t => !sandbox.EQUIP_DROPS[t] || sandbox.EQUIP_DROPS[t].items.every(([id]) => ITEMS[id])),
+  '신규 전리품·장비 드롭표의 재료/아이템이 모두 정의됨');
+let newMobDrawErr = null;
+try {
+  for (const t of newTypes) {
+    const m = new Monster(t, 300, 452);
+    Art.drawMonster(ctx, m, 0.4, 0);
+    m.state = 'dead'; m.deadTimer = 0.2;
+    Art.drawMonster(ctx, m, 0.4, 0);
+  }
+} catch (e) { newMobDrawErr = e; }
+ok(!newMobDrawErr, '신규 몬스터·보스 렌더 예외 없음 (시트/폴백)', newMobDrawErr && newMobDrawErr.message);
+ok(newTypes.every(t => fs.existsSync(path.join(__dirname, '..', 'public', 'assets', 'mob-' + t + '-latale-sheet.png'))),
+  '신규 몬스터 스프라이트 시트 파일 존재');
+ok(['bg-cloud_road', 'bg-clocktower', 'bg-sanctum', 'cutin-cronos'].every(k =>
+  ART_TABLE[k] && fs.existsSync(path.join(__dirname, '..', 'public', ART_TABLE[k]))),
+  '신규 배경 3장 · 크로노스 컷인 파일 존재');
+
+/* ---------- (3) 크로노스 — 다단계 패턴 · 시간 정지 · E 공명 ---------- */
+G.player = new Player({ level: 30, job: 'warrior', job2: 'knight', job3: 'paladin', mapId: 'sanctum' });
+G.player.x = 300; G.player.y = 452; G.player.facing = 1; G.player.hp = G.player.maxHp; G.player.mp = G.player.maxMp;
+G.paused = false; G.transition = null; G.fish.state = 'idle';
+G.hazards = []; G.effects = []; G.shots = []; G.drops = [];
+const chronos = new Monster('boss4', 800, 452);
+chronos.sid = 's0';
+G.monsters = [chronos];
+ok(chronos.isBoss && chronos.b4Tier === 1 && chronos.b4phase === 'idle', '크로노스 초기 상태 (1단계)');
+chronos.b4Cd = 0;
+const oldRandom = Math.random;
+let rndSeq = [0.2, 0.5, 0.9, 0.4, 0.6];
+let rndIdx = 0;
+sandbox.Math.random = () => rndSeq[rndIdx++ % rndSeq.length];
+chronos.updateBoss4(1 / 60, G);
+ok(['pendulum_wind', 'gear_wind', 'zone_wind', 'summon_wind', 'rewind_wind'].includes(chronos.b4phase),
+  '크로노스가 다음 패턴을 예고한다', chronos.b4phase);
+const patternPhase = chronos.b4phase;
+chronos.b4Timer = 0;
+chronos.updateBoss4(1 / 60, G);
+const patternWorked = patternPhase === 'pendulum_wind'
+  ? G.hazards.some(h => h.kind === 'shock')
+  : patternPhase === 'gear_wind'
+    ? G.hazards.some(h => h.kind === 'bolt' && h.style === 'gear')
+    : patternPhase === 'zone_wind'
+      ? G.hazards.some(h => h.kind === 'zone')
+      : true;
+ok(patternWorked, '예고가 끝나면 실제 패턴이 발동한다 (' + patternPhase + ')');
+sandbox.Math.random = oldRandom;
+G.hazards = [];
+chronos.hp = Math.floor(chronos.maxHp * 0.54);
+chronos.update(1 / 60, G);
+ok(chronos.b4Tier === 2 && chronos.rage, 'HP 55% 이하에서 2단계(격노)로 전환');
+
+/* HP 70% 공명 창 → E 선율 공명 */
+const chronos2 = new Monster('boss4', 800, 452);
+G.monsters = [chronos2];
+chronos2.hp = Math.floor(chronos2.maxHp * 0.69);
+chronos2.update(1 / 60, G);
+ok(chronos2.state === 'resonate' && chronos2.resTimer > 0 && chronos2.resDone.a,
+  'HP 70%에서 시간을 멈추고 선율 공명을 기다린다', chronos2.state);
+const hpBeforeRes = chronos2.hp;
+const stunBefore = chronos2.b4Stun;
+ok(G.resonateTarget() === chronos2, 'E 키가 공명 대상을 찾는다');
+ok(G.playMelody() === true, '공명 창에서 E — 기타 선율 공명');
+ok(chronos2.hp < hpBeforeRes && chronos2.b4Stun > stunBefore && chronos2.state !== 'resonate',
+  '공명하면 큰 피해 + 짧은 시간 정지', [hpBeforeRes, chronos2.hp, chronos2.b4Stun]);
+ok(G.effects.some(e => e.type === 'pillar') && G.effects.some(e => e.type === 'shockRing'),
+  '공명 연출 — 빛기둥 · 충격 링');
+ok(G.bossPeace.sanctum !== true, '아직 보스가 살아 있으면 평화 상태가 아니다');
+
+/* 공명을 놓치면 시간을 되감아 일부 회복 */
+const chronos3 = new Monster('boss4', 800, 452);
+G.monsters = [chronos3];
+chronos3.hp = Math.floor(chronos3.maxHp * 0.69);
+chronos3.update(1 / 60, G);
+chronos3.hp = Math.floor(chronos3.maxHp * 0.6);
+const hpLost = chronos3.hp;
+chronos3.resTimer = 0;
+chronos3.update(1 / 60, G);
+ok(chronos3.state === 'walk' && chronos3.hp > hpLost, '공명하지 못하면 시간을 되감아 3% 회복', [hpLost, chronos3.hp]);
+
+/* HP 12% 진정 → E 로 마무리 */
+const chronos4 = new Monster('boss4', 800, 452);
+chronos4.sid = 's0';
+G.monsters = [chronos4];
+G.player.x = 780; G.player.hp = G.player.maxHp;
+chronos4.hp = Math.floor(chronos4.maxHp * 0.2);
+chronos4.takeDamage(999999, 300, 'skill', false, G, {});
+ok(chronos4.state === 'calm' && chronos4.calmReady && chronos4.hp === Math.ceil(chronos4.maxHp * 0.12),
+  'HP 12%에서 진정 상태 — 마지막 타격은 통하지 않는다', [chronos4.state, chronos4.hp]);
+const hpCalm = chronos4.hp;
+chronos4.takeDamage(500, 300, 'skill', false, G, {});
+ok(chronos4.hp === hpCalm, '진정 중에는 피해가 들어가지 않는다');
+ok(G.playMelody() === true, '진정한 크로노스에게 E 연주');
+chronos4.calmTimer = 0;
+chronos4.update(1 / 60, G);
+ok(chronos4.state === 'dead' && G.bossPeace.sanctum === true, '연주로 크로노스가 시간을 놓아준다');
+ok(G.drops.some(d => d.kind === 'equip' && d.itemId === 'chrono_hat') &&
+  G.drops.some(d => d.itemId === 'chrono_ring'), '레이드 보상 — 시간의 수호자 관·반지 확정 드롭');
+ok(G.drops.some(d => d.kind === 'mat' && (d.itemId === 'time_shard' || d.itemId === 'gear_cog')),
+  '레이드 재료 — 시간의 파편/태엽 톱니 드롭');
+
+/* ---------- (4) 3차 전직 (Lv.25) · U 궁극기 ---------- */
+ok(JOB3_LEVEL === 25, '3차 전직 레벨은 Lv.25', JOB3_LEVEL);
+ok(JOBS3.paladin.base === 'knight' && JOBS3.bowmaster.base === 'ranger' && JOBS3.archmage.base === 'wizard',
+  '팔라딘·보우마스터·아크메이지 — 2차 직업과 짝을 이룬다');
+ok(job3For('knight') === 'paladin' && job3For('ranger') === 'bowmaster' && job3For('wizard') === 'archmage',
+  'job3For — 2차 직업별 3차 전직 매핑');
+ok(Object.keys(JOBS3).every(id => JOBS3[id].ultimate && JOBS3[id].ultimate.key === 'U' &&
+  JOBS3[id].ultimate.mp > 0 && JOBS3[id].ultimate.cd > 0), '3차 궁극기는 모두 U 키 · MP · 쿨타임');
+const lv24 = new Player({ level: 24, job: 'warrior', job2: 'knight', mapId: 'town' });
+G.player = lv24;
+ok(G.chooseJob3('paladin') === false && !lv24.job3, 'Lv.24에서는 3차 전직 불가');
+const lv25 = new Player({ level: 25, job: 'warrior', job2: 'knight', mapId: 'town' });
+G.player = lv25;
+const hpBefore3 = lv25.maxHp;
+ok(G.chooseJob3('paladin') === true && lv25.job3 === 'paladin', 'Lv.25 나이트 → 팔라딘');
+ok(lv25.jobName === '팔라딘' && lv25.jobColor === JOBS3.paladin.color, '3차 전직 후 이름·색 표시');
+ok(lv25.maxHp === hpBefore3 + JOBS3.paladin.passive.hp, '팔라딘 패시브 최대HP +200', [hpBefore3, lv25.maxHp]);
+ok(Math.abs(lv25.damageReduction - (0.12 + 0.10)) < 1e-9, '팔라딘 받는 피해 -10% (2차와 합산)', lv25.damageReduction);
+ok(lv25.skillList.length === 3 && lv25.ultimateSkill && lv25.ultimateSkill.id === 'sanctuary',
+  'R·T·Y 는 그대로, U 궁극기가 따로 열린다');
+const wrong3 = new Player({ level: 25, job: 'archer', job2: 'ranger', mapId: 'town' });
+G.player = wrong3;
+ok(G.chooseJob3('paladin') === false && !wrong3.job3, '2차 직업과 다른 3차 전직은 거절');
+ok(wrong3.setJob3('bowmaster') === true && wrong3.job3 === 'bowmaster', 'setJob3 — 짝이 맞으면 적용');
+ok(Math.abs(wrong3.critChance - (0.12 + 0.06 + 0.12 + 0.12)) < 1e-9,
+  '보우마스터 패시브 — 치명타 +12%p 추가', wrong3.critChance);
+const swJob = new Player({ level: 26, job: 'warrior', job2: 'knight', job3: 'paladin' });
+swJob.setJob2('knight');
+ok(swJob.job3 === 'paladin', '같은 2차 직업으로 다시 전직해도 3차 유지');
+swJob.setJob('mage');
+ok(swJob.job2 === null && swJob.job3 === null, '1차 직업을 바꾸면 2·3차 전직 해제');
+const wiz3 = new Player({ level: 25, job: 'mage', job2: 'wizard', job3: 'archmage' });
+ok(Math.abs(wiz3.cdrMult - (1 - 0.2 - 0.12)) < 1e-9 && Math.abs(wiz3.mpRegen - (0.5 + 1.3 + 1.2)) < 1e-9,
+  '아크메이지 — 쿨타임 -12% · MP 회복 +1.2/초', [wiz3.cdrMult, wiz3.mpRegen]);
+const save3c = new Player({ level: 25, job: 'warrior', job2: 'knight', job3: 'paladin' }).toSave();
+ok(save3c.v === 11 && save3c.job3 === 'paladin' && new Player(save3c).job3 === 'paladin',
+  '세이브 v11에 job3 저장·복원');
+
+/* U 궁극기 3종 */
+G.paused = false; G.transition = null; G.fish.state = 'idle';
+const pal = new Player({ level: 30, job: 'warrior', job2: 'knight', job3: 'paladin', mapId: 'town' });
+pal.x = 300; pal.y = 452; pal.facing = 1; pal.hp = Math.round(pal.maxHp * 0.5); pal.mp = pal.maxMp; pal.jsCd = [0, 0, 0, 0];
+G.player = pal; G.monsters = []; G.hazards = []; G.effects = []; G.shots = [];
+const big1 = new Monster('clock_guard', 340, 452); big1.hp = big1.maxHp = 100000; G.monsters.push(big1);
+const palHp = pal.hp, palMp = pal.mp;
+ok(G.castJobSkill(3) === true, 'U — 천상의 심판 발동');
+ok(big1.hp < 100000, '천상의 심판이 주변 적에게 큰 피해', 100000 - big1.hp);
+ok(pal.hp > palHp && pal.mp === palMp - JOBS3.paladin.ultimate.mp, '적중 시 HP 회복 · MP 소모', [palHp, pal.hp]);
+ok(Math.abs(pal.jsCd[3] - JOBS3.paladin.ultimate.cd) < 1e-9 && pal.invuln > 0, 'U 쿨타임·잠깐 무적');
+ok(G.effects.some(e => e.type === 'pillar') && G.effects.some(e => e.type === 'holyCross') &&
+  G.effects.some(e => e.type === 'shockRing'), '천상의 심판 다층 연출');
+ok(G.castJobSkill(3) === false, 'U 쿨타임 중 재사용 거절');
+
+const bm = new Player({ level: 30, job: 'archer', job2: 'ranger', job3: 'bowmaster', mapId: 'town' });
+bm.x = 300; bm.y = 452; bm.facing = 1; bm.mp = bm.maxMp; bm.jsCd = [0, 0, 0, 0];
+G.player = bm; G.monsters = []; G.shots = []; G.effects = [];
+ok(G.castJobSkill(3) === true, 'U — 폭풍의 화살 발동');
+ok(G.shots.length === 18 && G.shots.every(s => s.vx > 0) && G.shots.some(s => s.delay > 0),
+  '폭풍의 화살 18발이 시간차를 두고 전방으로', G.shots.length);
+ok(G.effects.some(e => e.type === 'windSpiral') && G.effects.some(e => e.type === 'arrowStreak'),
+  '폭풍의 화살 연출 — 바람 소용돌이 · 화살 잔상');
+
+const am = new Player({ level: 30, job: 'mage', job2: 'wizard', job3: 'archmage', mapId: 'town' });
+am.x = 300; am.y = 452; am.facing = 1; am.mp = am.maxMp; am.jsCd = [0, 0, 0, 0];
+G.player = am; G.monsters = []; G.hazards = []; G.effects = [];
+ok(G.castJobSkill(3) === true, 'U — 성좌 강림 발동');
+const starZones = G.hazards.filter(h => h.kind === 'zone' && h.owner === 'player');
+ok(starZones.length === 5 && starZones.every(z => z.r === 92), '별 다섯 개가 연속으로 떨어진다', starZones.length);
+ok(G.effects.some(e => e.type === 'meteorFall') && G.effects.filter(e => e.type === 'magicCircle').length >= 5,
+  '성좌 강림 연출 — 낙하 별 · 별자리 마법진');
+
+G.player = new Player({ level: 30, job: 'warrior', job2: 'knight', mapId: 'town' });
+G.player.mp = G.player.maxMp;
+sandbox.UI.toasts.length = 0;
+ok(G.castJobSkill(3) === false && !G.player.ultimateSkill, '3차 전직 전에는 U 가 잠겨 있다');
+ok(sandbox.UI.toasts.some(t => String(t.msg).includes('3차 전직')), 'U 잠김 안내 토스트');
+
+/* ---------- (5) 시간의 수호자 세트 ---------- */
+ok(ITEM_SETS.chrono && ITEM_SETS.chrono.pieces.length === 4, '시간의 수호자 세트 4부위 정의');
+ok(ITEM_SETS.chrono.pieces.every(id => ITEMS[id] && ITEMS[id].set === 'chrono' && ['weapon', 'hat', 'ring', 'cape'].includes(ITEMS[id].slot)),
+  '세트 — 무기·모자·반지·망토');
+ok(ITEM_SETS.chrono.bonuses.map(b => b.need).join(',') === '2,4', '2세트/4세트 효과 단계');
+const setP = new Player({ level: 30, job: 'warrior', job2: 'knight', job3: 'paladin', mapId: 'town' });
+const baseAtk = setP.atk, baseHp = setP.maxHp, baseCdr = setP.cdrMult, baseDef = setP.damageReduction;
+for (const id of ['chrono_sword', 'chrono_ring']) { setP.addItem(id, 1); setP.toggleEquip(id); }
+ok(setP.setCount('chrono') === 2 && setP.setActive.length === 1, '2부위 착용 → 2세트 효과 1개');
+ok(setP.atk === baseAtk + ITEMS.chrono_sword.atk + ITEMS.chrono_ring.atk + 12,
+  '2세트 — 공격력 +12', [baseAtk, setP.atk]);
+ok(setP.maxHp === baseHp + ITEMS.chrono_sword.hp + ITEMS.chrono_ring.hp + 60, '2세트 — 최대HP +60');
+for (const id of ['chrono_hat', 'chrono_cape']) { setP.addItem(id, 1); setP.toggleEquip(id); }
+ok(setP.setPieces.length === 4 && setP.setActive.length === 2, '4부위 착용 → 4세트 효과까지');
+ok(Math.abs(setP.cdrMult - Math.max(0.4, baseCdr - 0.06 - 0.12)) < 1e-9, '4세트 — 스킬 쿨타임 -12% (반지 -6% 포함)', setP.cdrMult);
+ok(Math.abs(setP.damageReduction - (baseDef + 0.06 + 0.08)) < 1e-9, '4세트 — 받는 피해 -8% (망토 -6% 포함)', setP.damageReduction);
+ok(Math.abs(setP.critChance - (0.12 + 0.08 + 0.06)) < 1e-9, '4세트 — 치명타 +6%p (반지 옵션 포함)', setP.critChance);
+const setSave = new Player(setP.toSave());
+ok(setSave.setCount('chrono') === 4 && Math.abs(setSave.cdrMult - setP.cdrMult) < 1e-9, '세트 착용 상태 저장·복원');
+setP.inv.tide_sword = 1; setP.toggleEquip('tide_sword');
+ok(setP.setCount('chrono') === 3 && setP.setActive.length === 1, '부위를 바꾸면 4세트 효과가 꺼진다');
+
+/* ---------- (6) 세이브 v11 · 제7장 ---------- */
+ok(sandbox.Save.VERSION === 11, '세이브 버전 v11');
+const mig11 = sandbox.Save.migrate({ v: 10, level: 25, job: 'warrior', job2: 'knight', job3: 'paladin', story: {} });
+ok(mig11.v === 11 && mig11.job3 === 'paladin', 'v10 → v11 승격에서 3차 직업 유지');
+const migBad3 = sandbox.Save.migrate({ v: 10, level: 25, job: 'archer', job2: 'ranger', job3: 'paladin', story: {} });
+ok(migBad3.job3 === null, '짝이 안 맞는 job3은 버린다');
+const oldStory11 = sandbox.Save.migrate({ v: 10, level: 19, job: 'warrior', story: { ch: 6, ch6Started: true, ch6Complete: true, cleared: [1, 2, 3, 4, 5, 6] } });
+ok(oldStory11.story.ch === 6 && oldStory11.story.ch7Started === false && oldStory11.story.ch7Complete === false,
+  '6장 완료 세이브는 제7장 미개방 상태로 병합');
+const ch7Fresh = sandbox.normalizeStory({ ch: 7, ch6Started: true, ch6Complete: true, ch7Started: true, cleared: [1, 2, 3, 4, 5, 6] });
+ok(ch7Fresh.ch === 7 && ch7Fresh.ch7Started && !ch7Fresh.ch7Complete, '제7장 진행 세이브는 ch 7로 복원');
+const ch7Done = sandbox.normalizeStory({ ch: 7, ch6Complete: true, ch6Started: true, ch7Started: true, ch7Complete: true, cleared: [1, 2, 3, 4, 5, 6, 7], title: '단풍나무 아래의 연주자' });
+ok(ch7Done.ch === 7 && ch7Done.ch7Complete && ch7Done.cloudVisited && ch7Done.clockVisited && ch7Done.ch7Boss === 1,
+  '제7장 완료 세이브의 목표·방문 상태 복원');
+
+const storyPlayer = new Player({ level: 30, job: 'warrior', job2: 'knight', job3: 'paladin', mapId: 'town',
+  story: { ch: 6, ch6Started: true, ch6Complete: true, cleared: [1, 2, 3, 4, 5, 6], pieces: { finale: true }, title: '단풍나무 아래의 연주자' } });
+G.player = storyPlayer;
+G.storyBanner = null; G.storyBannerNext = null;
+Cutscene.clearQueue();
+ok(Story.beginCampfireCutscene() === 'ch7', '6장 완료 후 모닥불에서 제7장 컷신이 열린다');
+ok(CUTSCENE_SCENES.ch7 && CUTSCENE_SCENES.ch7.title === '구름 너머의 시계탑' && CUTSCENE_SCENES.ch7.lines.length >= 5,
+  '제7장 컷신 대사 구성');
+ok(CUTSCENE_SCENES.ch7end && CUTSCENE_SCENES.ch7end.lines.some(l => l.who === '크로노스'),
+  '제7장 클리어 컷신 — 크로노스의 대사');
+Story.startCh7();
+ok(Story.state().ch === 7 && Story.state().ch7Started, '제7장이 열리고 ch 7로 진행');
+ok(Story.chapter().title === '구름 너머의 시계탑' && Story.goals().length === 3, '제7장 목표 3개', Story.goals().map(g => g.id));
+ok(Story.campfireLine({}) === Story.chapter().campfire, '모닥불 내레이션 — 제7장 문구');
+ok(Story.npcLine('healer').includes('초침'), '제7장 NPC 대사');
+Story.onMapVisit('cloud_road');
+ok(Story.state().cloudVisited, '구름 위의 단풍 길 방문 목표');
+Story.onMapVisit('clocktower');
+ok(Story.state().clockVisited, '잊혀진 시계탑 도착 목표');
+G.storyBanner = null; G.storyBannerNext = null;
+Cutscene.clearQueue();
+Story.onBossCalmed('boss4');
+ok(Story.state().ch7Boss === 1, '크로노스 공명 목표');
+ok(Story.state().ch7Complete && Story.state().cleared.includes(7), '제7장 클리어', Story.state().cleared);
+ok(Cutscene.queue.includes('ch7end'), '클리어 후 제7장 엔딩 컷신이 큐에 들어간다');
+ok(Story.goals().every(g => g.done), '제7장 목표 전부 완료 표시');
+const early = new Player({ level: 20, story: { ch: 3, cleared: [1, 2], pieces: {} } });
+G.player = early;
+ok(Story.startCh7() === false && !Story.state().ch7Started, '6장 완료 전에는 제7장이 열리지 않는다');
+
+/* ---------- (7) 제7장 의뢰 ---------- */
+const qCloud = QUESTS.find(q => q.id === 'cloud_patrol');
+const qClock = QUESTS.find(q => q.id === 'clock_survey');
+const qRaid = QUESTS.find(q => q.id === 'chronos_raid');
+ok(!!qCloud && !!qClock && !!qRaid && qRaid.steps[0].kind === 'boss' && qRaid.steps[0].target === 'boss4',
+  '제7장 의뢰 3종 (순찰 · 조사 · 레이드)');
+G.player = new Player({ level: 30, job: 'warrior', job2: 'knight', job3: 'paladin', story: { ch: 7, ch6Started: true, ch6Complete: true, ch7Started: true } });
+ok(QuestSystem.requirementsMet(qCloud) && !QuestSystem.requirementsMet(qRaid), '의뢰 해금 — 7장 이후, 레이드는 선행 의뢰 필요');
+QuestSystem.state().completed.clock_survey = 1;
+ok(QuestSystem.requirementsMet(qRaid), '시계탑 조사 완료 후 레이드 의뢰 해금');
+ok(QuestSystem.accept('chronos_raid') === true, '레이드 의뢰 수락');
+QuestSystem.event('boss', 'boss4', 1);
+ok(QuestSystem.canClaim(qRaid), '크로노스 공명으로 레이드 의뢰 완료 조건 충족');
+QuestSystem.claim('chronos_raid');
+ok(G.player.mats.time_shard >= 3, '레이드 의뢰 보상 — 시간의 파편');
+
+/* ---------- (8) UI — HUD U 슬롯 · 전직 창 ---------- */
+const hud3 = new Player({ level: 30, job: 'warrior', job2: 'knight', job3: 'paladin', mapId: 'town' });
+hud3.addItem('chrono_hat', 1); hud3.toggleEquip('chrono_hat');
+G.player = hud3;
+G.monsters = []; G.drops = []; G.effects = [];
+let hud3Err = null;
+try { sandbox.UI.rects = []; sandbox.UI.drawHUD(ctx, G); } catch (e) { hud3Err = e; }
+ok(!hud3Err, 'HUD 렌더 예외 없음 (U 슬롯 포함)', hud3Err && hud3Err.message);
+ok(!!sandbox.UI.rects.find(r => r.action === 'js4'), 'HUD 에 U 궁극기 슬롯이 있다');
+const hudSlots = sandbox.UI.rects.filter(r => r.y === 474 + 10);
+ok(hudSlots.length === 9 && hudSlots.every((r, i) => i === 0 || r.x - hudSlots[i - 1].x === 36),
+  '퀵슬롯 9칸 36px — 겹침 없음', hudSlots.map(r => r.x));
+ok(hudSlots[hudSlots.length - 1].x + 36 <= 670, 'U 슬롯이 메소 자리를 침범하지 않는다');
+let job3UiErr = null;
+try { sandbox.UI.renderJob(); } catch (e) { job3UiErr = e; }
+const job3Html = sandbox.document.getElementById('job-body').innerHTML;
+ok(!job3UiErr && job3Html.includes('3차 전직') && job3Html.includes('팔라딘') && job3Html.includes('천상의 심판'),
+  '전직 창에 3차 전직 카드·U 궁극기 소개', job3UiErr && job3UiErr.message);
+try { sandbox.UI.buildStats(); sandbox.UI.refresh(); } catch (e) { /* 상위 테스트에서 이미 검증 */ }
+ok(sandbox.document.getElementById('statwin').innerHTML.includes('st-set'), '스탯창에 세트 효과 줄이 있다');
+ok(KEYMAP.KeyU === 'js4', 'U 키 매핑');
+
+/* ---------- (9) 협동 — 새 지역 맵 허용 · 공명 동기화 ---------- */
+ok(['cloud_road', 'clocktower', 'sanctum'].every(m => workerSrc.includes("'" + m + "'")),
+  'worker.js 가 새 지역 맵을 방 상태로 허용한다');
+const roomStateObj2 = roomState('room-R33A');
+const room2 = new MapleRoomCls(roomStateObj2, {});
+room2.fetch(wsReq('R33A'));
+const rSockA = roomStateObj2._all[0];
+room2.fetch(wsReq('R33A'));
+const rSockB = roomStateObj2._all[1];
+room2.webSocketMessage(rSockA, JSON.stringify({ t: 'join', code: 'R33A', name: '유준', lv: 30, job: 'warrior', job2: 'knight', map: 'sanctum', x: 120, y: 452 }));
+room2.webSocketMessage(rSockB, JSON.stringify({ t: 'join', code: 'R33A', name: '이동연', lv: 30, job: 'archer', job2: 'ranger', map: 'clocktower', x: 120, y: 452 }));
+const welcomeRaid = parseAll(rSockA).find(m => m.t === 'welcome');
+ok(welcomeRaid && welcomeRaid.claims.sanctum === welcomeRaid.you, '성소 제단 맵도 협동 방에서 권한을 받는다', welcomeRaid && welcomeRaid.claims);
+let markR = rSockA.sent.length;
+room2.webSocketMessage(rSockB, JSON.stringify({ t: 'reson', sid: 's0', map: 'clocktower' }));
+const resonRelay = parseAll(rSockA).slice(markR).find(m => m.t === 'reson');
+ok(!!resonRelay && resonRelay.sid === 's0' && resonRelay.map === 'clocktower', '공명 이벤트가 방 사람에게 중계된다');
+G.player = new Player({ level: 30, job: 'warrior', job2: 'knight', job3: 'paladin', mapId: 'sanctum' });
+G.buildMonsters();
+const mobRow = ['n1', 'boss4', 800, 452, 3000, 5200, 'walk', 1, 'cast', 0.5, 0, 1, 4.5, 3];
+NetC.applyMobs([mobRow]);
+const ghostBoss = G.monsters.find(m => m.sid === 'n1');
+ok(!!ghostBoss && ghostBoss.state === 'resonate' && ghostBoss.resTimer === 4.5 && ghostBoss.b4Tier === 3,
+  '스냅샷에서 공명 상태·남은 시간·단계를 복원한다', ghostBoss && [ghostBoss.state, ghostBoss.resTimer, ghostBoss.b4Tier]);
+const ghostCalm = ['n2', 'boss4', 800, 452, 3000, 5200, 'calm', 1, 'crouch', 0.5, 14, 0, 0, 2];
+NetC.applyMobs([mobRow, ghostCalm]);
+const ghostBoss2 = G.monsters.find(m => m.sid === 'n2');
+ok(!!ghostBoss2 && ghostBoss2.calmReady === true, '진정 상태도 스냅샷으로 동기화');
+const sends = [];
+const oldSend = NetC.send;
+NetC.active = true;
+NetC.send = (m) => { sends.push(m); };
+G.monsters = [Object.assign(new Monster('boss4', 800, 452), { sid: 's9', netRemote: true })];
+G.player.mapId = 'sanctum';
+NetC.shareResonate(G.monsters[0]);
+ok(sends.some(m => m.t === 'reson' && m.sid === 's9' && m.map === 'sanctum'), '친구 맵의 보스 공명을 방에 알린다', sends);
+NetC.send = oldSend;
+NetC.active = false;
+
+/* ---------- (10) BGM ---------- */
+ok(sandbox.BGM.trackFor('cloud_road') === 'cloud_road' && sandbox.BGM.trackFor('clocktower') === 'clocktower' &&
+  sandbox.BGM.trackFor('sanctum') === 'sanctum' && sandbox.BGM.trackFor('sanctum', { calm: true }) === 'sanctum_calm',
+  '새 지역 전용/변주 BGM 선택 규칙');
+ok(BGM_TRACKS.cloud_road && BGM_TRACKS.clocktower && BGM_TRACKS.sanctum && BGM_TRACKS.sanctum_calm &&
+  BGM_TRACKS.cloud_road.melody.length > 0, 'BGM 트랙 4종 정의 (변주 포함)');
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

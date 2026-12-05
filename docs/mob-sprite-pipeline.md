@@ -17,6 +17,11 @@
 | `public/assets/mob-boss-latale-sheet.png` | 킹슬라임 | 808×189 | 202×189 | 94px |
 | `public/assets/mob-boss2-latale-sheet.png` | 별빛 수호자 아르카 | 736×243 | 184×243 | 121px(부유 20px 포함) |
 | `public/assets/mob-boss3-latale-sheet.png` | 유령 선장 루카 | 804×260 | 201×260 | 130px(부유 16px 포함) |
+| `public/assets/mob-cloud_spirit-latale-sheet.png` | 구름 정령 | 580×106 | 145×106 | 40px(부유 14px 포함) |
+| `public/assets/mob-sky_knight-latale-sheet.png` | 하늘 기사 | 348×102 | 87×102 | 51px |
+| `public/assets/mob-clock_doll-latale-sheet.png` | 태엽 인형 | 320×116 | 80×116 | 58px |
+| `public/assets/mob-clock_guard-latale-sheet.png` | 시계탑 수호병 | 400×139 | 100×139 | 70px |
+| `public/assets/mob-boss4-latale-sheet.png` | 시간의 수호자 크로노스 | 852×254 | 213×254 | 116px(부유 18px 포함) |
 
 - 전부 **1행 × 4열**(대기/이동 느낌 루프), 오른쪽 보기. 왼쪽은 렌더러에서 `scale(-1,1)`.
 - 기준점 = **셀 하단 가로 중앙**(`anchor = [cellW/2, cellH - pad]`). 세부 값은 `docs/art/mob-*-sheet.json`.
@@ -50,6 +55,11 @@ python3 tools/slice_mob_sheet.py docs/art/mob-slime-latale-raw.png \
 | boss | 172 | 0 |
 | boss2 | 216 | 20 |
 | boss3 | 236 | 16 |
+| cloud_spirit | 76 | 26 |
+| sky_knight | 98 | 0 |
+| clock_doll | 110 | 0 |
+| clock_guard | 130 | 0 |
+| boss4 | 216 | 36 |
 
 `--body`는 기준(1번) 프레임의 높이(셀 픽셀)이고, `--lift`는 부유형 몬스터의 셀 바닥
 여백(=게임에서 땅에서 뜨는 높이의 2배)이다. 게임에서는 모두 **0.5배**로 그린다.
@@ -69,7 +79,7 @@ python3 tools/slice_mob_sheet.py docs/art/mob-slime-latale-raw.png \
 
 ## 렌더러 연결 방식 (public/js/art.js)
 
-- `MobSheet` 로더가 10종 시트를 미리 받아 두고, 준비되면 `Art.drawMonster`가
+- `MobSheet` 로더가 15종 시트를 미리 받아 두고, 준비되면 `Art.drawMonster`가
   시트 프레임(4프레임 8fps 내외)을 0.5배로 그린다(기준점 = 발밑 중앙, `facing` 반전).
 - 시트가 없거나 로드에 실패하면 기존 절차적 도트 렌더러로 자동 폴백하고,
   시트 경로에서는 절차적 그리기 비용을 건너뛴다.

@@ -1,0 +1,19 @@
+{
+  "image": "mob-clock_guard-latale-sheet.png",
+  "cols": 4,
+  "cellW": 100,
+  "cellH": 139,
+  "anchor": [
+    50.0,
+    135.0
+  ],
+  "lift": 0,
+  "bodySrcMax": 612,
+  "scaleToCell": 0.212,
+  "feetFinal": [
+    135,
+    135,
+    135,
+    135
+  ]
+}

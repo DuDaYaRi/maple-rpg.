@@ -95,6 +95,34 @@ const QUESTS = [
     rewards: { meso: 170, exp: 95, mats: { fog_shell: 2 } }, repeatable: true,
     requires: { story: 5 }
   },
+  /* ---------------- 제7장 — 구름 너머의 시계탑 ---------------- */
+  {
+    id: 'cloud_patrol', giver: '마리', title: '구름 길 순찰',
+    desc: '구름 위로 난 길에 정령과 기사들이 늘었어요. 지나가는 사람들이 다치지 않게 살펴봐 주세요.',
+    steps: [
+      { kind: 'kill', target: 'cloud_spirit', need: 5, text: '구름 정령 5마리 처치하기' },
+      { kind: 'kill', target: 'sky_knight', need: 3, text: '하늘 기사 3명 처치하기' }
+    ],
+    rewards: { meso: 900, exp: 520, mats: { cloud_veil: 3 } }, repeatable: true,
+    requires: { story: 7 }
+  },
+  {
+    id: 'clock_survey', giver: '덕팔', title: '멈춘 초침 조사',
+    desc: '시계탑 톱니가 아직 돌아간다니 신기하군. 태엽 조각을 모아 오면 내가 살펴보지.',
+    steps: [
+      { kind: 'visit', target: 'clocktower', need: 1, text: '잊혀진 시계탑에 도착하기' },
+      { kind: 'gather', target: 'gear_cog', need: 4, text: '태엽 톱니 4개 모으기' }
+    ],
+    rewards: { meso: 1100, exp: 650, mats: { time_shard: 1 } }, repeatable: false,
+    requires: { story: 7, quests: ['cloud_patrol'] }
+  },
+  {
+    id: 'chronos_raid', giver: '마을 주민', title: '시간의 수호자',
+    desc: '성소 제단의 수호자는 싸우는 자가 아니라 노래하는 자를 기다린다네. 멈춘 시간에 선율로 답해 보게.',
+    steps: [{ kind: 'boss', target: 'boss4', need: 1, text: '시간의 수호자 크로노스와 공명하기' }],
+    rewards: { meso: 2400, exp: 1600, mats: { time_shard: 3, gear_cog: 3 } }, repeatable: true,
+    requires: { story: 7, quests: ['clock_survey'] }
+  },
   {
     id: 'captain_rematch', giver: '마을 주민', title: '잔잔한 재회',
     desc: '루카의 노래를 다시 들으러 난파선 갑판에 다녀오세요.',

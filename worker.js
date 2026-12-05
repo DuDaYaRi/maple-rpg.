@@ -10,7 +10,8 @@
 
 const ROOM_MAX = 4;
 const CODE_RE = /^[A-Z0-9]{4,8}$/;
-const MAPS = ['town', 'hill', 'boss', 'highland', 'star_boss', 'coast', 'shipwreck'];
+const MAPS = ['town', 'hill', 'boss', 'highland', 'star_boss', 'coast', 'shipwreck',
+  'cloud_road', 'clocktower', 'sanctum'];
 /* 초당 메시지 상한 — 클라이언트는 초당 ~40개(상태 15 + 몬스터 10 + 여유)를 보낸다 */
 const RATE_LIMIT = 90;
 
@@ -30,15 +31,15 @@ const joinOrder = (a, b) => (a.at - b.at) || ((a.seq || 0) - (b.seq || 0)) || St
      {t:'join', name, lv, job, job2, map, x, y}
      {t:'state', p:{map,x,y,facing,vx,vy,g,climb,walk,at,ak,as,job,job2,lv,hp,mhp,dead}}
      {t:'dmg', sid, map, dmg, fromX, kind, crit, step, attr, knock}
-     {t:'kill', sid, map} / {t:'calm', sid, map}
-     {t:'mob', map, list:[[sid,type,x,y,hp,maxHp,state,facing,pose,anim,calm]...]}
+     {t:'kill', sid, map} / {t:'calm', sid, map} / {t:'reson', sid, map}
+     {t:'mob', map, list:[[sid,type,x,y,hp,maxHp,state,facing,pose,anim,calm,resonate,resTimer,tier]...]}
      {t:'hz', map, hz:{...}}
      {t:'chat', text} / {t:'emoji', e}
      {t:'ping'}
    서버 → 클라이언트
      {t:'welcome', you, code, max, host, claims, members:[...]}
      {t:'joined', m} {t:'left', id} {t:'host', id} {t:'claim', map, id}
-     {t:'state', id, p} {t:'dmg', id, ...} {t:'kill', id, ...}
+     {t:'state', id, p} {t:'dmg', id, ...} {t:'kill', id, ...} {t:'reson', id, ...}
      {t:'mob', id, map, list} {t:'hz', id, map, hz}
      {t:'chat', id, name, text} {t:'emoji', id, name, e}
      {t:'full'} {t:'pong'} {t:'error', error}
@@ -226,6 +227,12 @@ class MapleRoom {
     if (msg.t === 'calm') {
       /* 보스 진정/계승 — 기타 선율(E)을 연주한 사람이 그 맵을 맡은 사람에게 알린다 */
       this.broadcast({ t: 'calm', id: a.id, sid: String(msg.sid), map: msg.map }, a.id);
+      return;
+    }
+
+    if (msg.t === 'reson') {
+      /* 3차 레이드 — 멈춘 시간에 E 로 공명한 사람이 그 맵을 맡은 사람에게 알린다 */
+      this.broadcast({ t: 'reson', id: a.id, sid: String(msg.sid), map: msg.map }, a.id);
       return;
     }
 

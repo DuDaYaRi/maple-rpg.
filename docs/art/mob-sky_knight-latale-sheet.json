@@ -1,0 +1,19 @@
+{
+  "image": "mob-sky_knight-latale-sheet.png",
+  "cols": 4,
+  "cellW": 87,
+  "cellH": 102,
+  "anchor": [
+    43.5,
+    98.0
+  ],
+  "lift": 0,
+  "bodySrcMax": 446,
+  "scaleToCell": 0.215,
+  "feetFinal": [
+    98,
+    98,
+    98,
+    98
+  ]
+}

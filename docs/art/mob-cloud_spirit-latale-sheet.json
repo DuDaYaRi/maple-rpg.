@@ -1,0 +1,19 @@
+{
+  "image": "mob-cloud_spirit-latale-sheet.png",
+  "cols": 4,
+  "cellW": 145,
+  "cellH": 106,
+  "anchor": [
+    72.5,
+    88.0
+  ],
+  "lift": 14,
+  "bodySrcMax": 279,
+  "scaleToCell": 0.287,
+  "feetFinal": [
+    88,
+    88,
+    88,
+    88
+  ]
+}
