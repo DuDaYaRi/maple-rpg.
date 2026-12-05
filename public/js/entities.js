@@ -265,7 +265,16 @@ const MATERIALS = {
   drift_score: { name: '표류 악보', short: '표류 악보', color: '#ffe2a1', icon: 'mat_score', desc: '바다에서 건져 올린 악보. 조류의 뱃노래가 적혀 있다' },
   cloud_veil: { name: '구름 베일', short: '구름 베일', color: '#d8f2ff', icon: 'mat_veil', desc: '구름 정령이 흘리는 부드러운 천 조각. 손에 잡히지 않을 듯 가볍다' },
   gear_cog: { name: '태엽 톱니', short: '태엽 톱니', color: '#e2b45a', icon: 'mat_cog', desc: '시계탑의 인형과 수호병에게서 떨어진 작은 톱니바퀴' },
-  time_shard: { name: '시간의 파편', short: '시간의 파편', color: '#ffe6a0', icon: 'mat_time', desc: '멈춘 순간이 굳어 생긴 파편. 들여다보면 초침이 아주 느리게 움직인다' }
+  time_shard: { name: '시간의 파편', short: '시간의 파편', color: '#ffe6a0', icon: 'mat_time', desc: '멈춘 순간이 굳어 생긴 파편. 들여다보면 초침이 아주 느리게 움직인다' },
+  /* 3번 — 텃밭 작물 (씨앗을 심어 수확) */
+  maple_strawberry: { name: '단풍 딸기', short: '단풍 딸기', color: '#ff6a7a', icon: 'crop_strawberry', desc: '단풍잎 모양으로 붉게 익은 딸기. 향이 달다' },
+  golden_mushroom: { name: '황금 버섯', short: '황금 버섯', color: '#ffc23a', icon: 'crop_goldmush', desc: '텃밭에서 노랗게 피어난 버섯. 갓에 금빛이 돈다' },
+  starlight_herb: { name: '별빛 허브', short: '별빛 허브', color: '#b6c8ff', icon: 'crop_starherb', desc: '밤에 은은히 빛나는 허브. 차로 우려내면 마음이 가라앉는다' },
+  rainbow_turnip: { name: '무지개 순무', short: '무지개 순무', color: '#c58cff', icon: 'crop_turnip', desc: '결이 무지갯빛으로 도는 순무. 아삭하고 달다' },
+  /* 3번 — 시간대별 희귀 어종 */
+  ember_koi: { name: '노을 잉어', short: '노을 잉어', color: '#ff8a4a', icon: 'mat_emberkoi', desc: '해 질 무렵에만 연못에 오르는 잉어. 비늘이 노을빛이다' },
+  mist_ray: { name: '안개 가오리', short: '안개 가오리', color: '#a8d8e8', icon: 'mat_mistray', desc: '안개 해안의 물안개 속을 미끄러지는 가오리' },
+  moon_eel: { name: '달빛 장어', short: '달빛 장어', color: '#9fb8ff', icon: 'mat_mooneel', desc: '달이 뜬 밤에만 해안에 나타나는 은빛 장어' }
 };
 
 /* 요리·제작품: 먹으면 버프가 걸리는 음식 (FOODS) */
@@ -284,6 +293,32 @@ const FOODS = {
     name: '황금 잉어 회', icon: 'dish_sashimi', color: '#ffe06a',
     heal: { hp: 80 }, buffs: [{ kind: 'atk', value: 12, time: 60 }, { kind: 'crit', value: 0.18, time: 60 }],
     desc: 'HP 80 회복 · 60초 공격력 +12, 크리티컬 +18%p'
+  },
+  /* 3번 — 텃밭 작물 · 희귀 어종 고급 요리 */
+  maple_strawberry_pie: {
+    name: '단풍 딸기 파이', icon: 'dish_pie', color: '#ff8a9a',
+    heal: { hp: 90 }, buffs: [{ kind: 'atk', value: 14, time: 90 }, { kind: 'exp', value: 0.10, time: 90 }],
+    desc: 'HP 90 회복 · 90초 공격력 +14, 경험치 +10%'
+  },
+  mushroom_cream_soup: {
+    name: '버섯 크림 수프', icon: 'dish_cream', color: '#ffd08a',
+    heal: { hp: 70, mp: 40 }, buffs: [{ kind: 'maxhp', value: 60, time: 120 }, { kind: 'def', value: 0.18, time: 120 }],
+    desc: 'HP 70·MP 40 회복 · 120초 최대HP +60, 받는 피해 -18%'
+  },
+  starlight_herb_tea: {
+    name: '별빛 허브차', icon: 'dish_tea', color: '#b6c8ff',
+    heal: { mp: 60 }, buffs: [{ kind: 'move', value: 0.12, time: 120 }, { kind: 'drop', value: 0.10, time: 120 }],
+    desc: 'MP 60 회복 · 120초 이동속도 +12%, 드롭률 +10%'
+  },
+  moon_eel_grill: {
+    name: '달빛 장어 구이', icon: 'dish_eel', color: '#9fb8ff',
+    heal: { hp: 85 }, buffs: [{ kind: 'crit', value: 0.12, time: 90 }, { kind: 'atk', value: 8, time: 90 }],
+    desc: 'HP 85 회복 · 90초 크리티컬 +12%p, 공격력 +8'
+  },
+  rainbow_turnip_salad: {
+    name: '무지개 순무 샐러드', icon: 'dish_salad', color: '#c58cff',
+    heal: { hp: 50, mp: 30 }, buffs: [{ kind: 'exp', value: 0.15, time: 150 }, { kind: 'drop', value: 0.15, time: 150 }],
+    desc: 'HP 50·MP 30 회복 · 150초 경험치 +15%, 드롭률 +15%'
   }
 };
 
@@ -291,7 +326,10 @@ const BUFF_KIND = {
   atk: { name: '공격력', color: '#ffb45a' },
   maxhp: { name: '최대HP', color: '#7ef29a' },
   def: { name: '방어', color: '#8fc4ff' },
-  crit: { name: '크리티컬', color: '#ffd84a' }
+  crit: { name: '크리티컬', color: '#ffd84a' },
+  exp: { name: '경험치', color: '#a8f0b8' },
+  drop: { name: '드롭', color: '#ffe06a' },
+  move: { name: '이동속도', color: '#8fd8ff' }
 };
 
 /* 마을 모닥불 업그레이드. cost는 해당 단계로 올라갈 때 지불한다. */
@@ -397,6 +435,213 @@ const PetCos = {
   }
 };
 
+/* ============================================================
+   3번 — 내 집 · 텃밭 · 트로피 (v12)
+     · 씨앗/작물/가구/트로피 정의와 세이브 정규화
+     · 성장은 실제 시간(Date.now) + 사냥 틱 보너스로 진행
+   ============================================================ */
+const HOME_PLOTS = 6;
+
+/* 씨앗 — 덕팔 상점에서 산다. grow(초)는 물을 주지 않았을 때의 시간, watered 는 1.6배 빠르다. */
+const SEEDS = {
+  maple_strawberry: { id: 'maple_strawberry', name: '단풍 딸기 씨앗', crop: 'maple_strawberry', price: 60, grow: 150,
+    range: [2, 3], color: '#ff6a7a', icon: 'seed_strawberry', desc: '약 2분 30초 · 단풍 딸기 2~3개' },
+  golden_mushroom: { id: 'golden_mushroom', name: '황금 버섯 종균', crop: 'golden_mushroom', price: 120, grow: 280,
+    range: [2, 3], color: '#ffc23a', icon: 'seed_goldmush', desc: '약 4분 40초 · 황금 버섯 2~3개' },
+  starlight_herb: { id: 'starlight_herb', name: '별빛 허브 씨앗', crop: 'starlight_herb', price: 160, grow: 360,
+    range: [2, 4], color: '#b6c8ff', icon: 'seed_starherb', desc: '약 6분 · 별빛 허브 2~4개' },
+  rainbow_turnip: { id: 'rainbow_turnip', name: '무지개 순무 씨앗', crop: 'rainbow_turnip', price: 220, grow: 480,
+    range: [1, 2], color: '#c58cff', icon: 'seed_turnip', desc: '약 8분 · 무지개 순무 1~2개' }
+};
+const SEED_IDS = Object.keys(SEEDS);
+
+/* 가구 — 슬롯마다 하나씩 배치한다. 같은 슬롯의 다른 가구로 교체할 수 있다. */
+const HOME_SLOTS = [
+  { id: 'wall_left', name: '벽 왼쪽' },
+  { id: 'wall_right', name: '벽 오른쪽' },
+  { id: 'floor_left', name: '바닥 왼쪽' },
+  { id: 'floor_right', name: '바닥 오른쪽' }
+];
+const FURNITURE = {
+  fireplace: { id: 'fireplace', name: '벽난로', slot: 'wall_left', price: 1500, icon: '🔥', color: '#e08a4a',
+    desc: '장작 타는 소리 · 집에 들어오면 HP가 조금씩 회복된다' },
+  bookshelf: { id: 'bookshelf', name: '책장', slot: 'wall_left', price: 1100, icon: '📚', color: '#b98a54',
+    desc: '모험 기록이 꿍꿍이 쌓인 책장' },
+  starlight_lamp: { id: 'starlight_lamp', name: '별빛 스탠드', slot: 'wall_right', price: 900, icon: '🏮', color: '#ffe6a0',
+    desc: '은은한 별빛을 내는 스탠드' },
+  maple_frame: { id: 'maple_frame', name: '단풍 액자', slot: 'wall_right', price: 700, icon: '🖼', color: '#e85739',
+    desc: '첫 모험의 가을을 담은 액자' },
+  eundong_cushion: { id: 'eundong_cushion', name: '은동이 쿠션', slot: 'floor_left', price: 800, icon: '🛋', color: '#ffd9a0',
+    desc: '은동이가 낮잠 자는 자리' },
+  low_table: { id: 'low_table', name: '낮은 탁자', slot: 'floor_left', price: 1000, icon: '🪵', color: '#a8743e',
+    desc: '따뜻한 차 한 잔을 올려 두는 탁자' },
+  guitar_stand: { id: 'guitar_stand', name: '기타 스탠드', slot: 'floor_right', price: 1200, icon: '🎸', color: '#c98a4a',
+    desc: '연주를 기다리는 기타' },
+  maple_pot: { id: 'maple_pot', name: '단풍 화분', slot: 'floor_right', price: 750, icon: '🪴', color: '#5cc063',
+    desc: '창가에 둔 어린 단풍나무' }
+};
+const FURNITURE_IDS = Object.keys(FURNITURE);
+
+/* 보스 트로피 — 도감 처치 기록으로 해금된다. 전시하면 소소한 영구 보너스. */
+const TROPHIES = [
+  { id: 'kingslime', name: '킹슬라임의 왕관', boss: 'boss', color: '#8ef27a', bonus: { hp: 12 }, bonusText: '최대HP +12',
+    line: '"버섯 숲의 왕좌가 이제 네 집 한켠에 있구나. 거북하지 않게 놓아 두렴."' },
+  { id: 'arka', name: '아르카의 별빛', boss: 'boss2', color: '#cfe4ff', bonus: { atk: 2 }, bonusText: '공격력 +2',
+    line: '"별은 누군가 올려다볼 때 비로소 빛난다더니, 여기서도 참 잘 빛나네."' },
+  { id: 'luka', name: '루카의 뱃노래', boss: 'boss3', color: '#8fd8ff', bonus: { crit: 0.02 }, bonusText: '크리티컬 +2%p',
+    line: '"뱃노래는 파도보다 집 벽에 어울리는구나. 조용해서 좋다."' },
+  { id: 'cronos', name: '크로노스의 톱니', boss: 'boss4', color: '#ffe6a0', bonus: { exp: 0.03 }, bonusText: '경험치 +3%',
+    line: '"멈춘 시간도 벽난로 앞에서는 천천히 흘러가는 법이지."' }
+];
+
+/** v12 기본값 — v1~v11 세이브는 빈 집 · 빈 텃밭으로 병합된다 */
+function normalizeHome(raw) {
+  const out = { furn: {}, owned: [], garden: [], seen: [] };
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  if (Array.isArray(src.owned)) {
+    for (const id of src.owned) if (FURNITURE[id] && !out.owned.includes(id)) out.owned.push(id);
+  }
+  const furn = src.furn && typeof src.furn === 'object' && !Array.isArray(src.furn) ? src.furn : {};
+  for (const slot of HOME_SLOTS) {
+    const id = furn[slot.id];
+    if (id && FURNITURE[id] && FURNITURE[id].slot === slot.id && out.owned.includes(id)) out.furn[slot.id] = id;
+  }
+  const garden = Array.isArray(src.garden) ? src.garden : [];
+  for (let i = 0; i < HOME_PLOTS; i++) {
+    const plot = garden[i];
+    if (!plot || typeof plot !== 'object' || !SEEDS[plot.seed]) { out.garden.push(null); continue; }
+    const plantedAt = Number(plot.plantedAt);
+    if (!isFinite(plantedAt) || plantedAt <= 0) { out.garden.push(null); continue; }
+    out.garden.push({
+      seed: plot.seed,
+      plantedAt,
+      watered: !!plot.watered,
+      wateredAt: plot.watered && isFinite(Number(plot.wateredAt)) ? Number(plot.wateredAt) : 0,
+      bonus: Math.max(0, Math.min(600, Number(plot.bonus) || 0))
+    });
+  }
+  if (Array.isArray(src.seen)) {
+    for (const id of src.seen) if (TROPHIES.some(t => t.id === id) && !out.seen.includes(id)) out.seen.push(id);
+  }
+  return out;
+}
+
+const Home = {
+  normalize: normalizeHome,
+  owned(p, id) { return !!(p && p.home && p.home.owned.includes(id)); },
+  placed(p, slot) { return p && p.home && p.home.furn ? (p.home.furn[slot] || null) : null; },
+  /** 가구 구매 — 메소만 소모하고 소유 목록에 넣는다 (배치는 따로) */
+  buy(p, id) {
+    const item = FURNITURE[id];
+    if (!p || !item) return false;
+    p.home = normalizeHome(p.home);
+    if (p.home.owned.includes(id) || Number(p.meso) < item.price) return false;
+    p.meso -= item.price;
+    p.home.owned.push(id);
+    return true;
+  },
+  /** 배치 — 같은 슬롯의 기존 가구는 밀어낸다 */
+  place(p, id) {
+    const item = FURNITURE[id];
+    if (!p || !item) return false;
+    p.home = normalizeHome(p.home);
+    if (!p.home.owned.includes(id)) return false;
+    p.home.furn[item.slot] = id;
+    return true;
+  },
+  remove(p, slot) {
+    if (!p || !p.home || !p.home.furn[slot]) return false;
+    delete p.home.furn[slot];
+    return true;
+  },
+  /* ---------- 텃밭 ---------- */
+  plot(p, i) { return (p && p.home && p.home.garden) ? p.home.garden[i] || null : null; },
+  seedCount(p, id) { return (p && p.seeds && Number(p.seeds[id])) || 0; },
+  /** 성장 경과(초) — 실제 시간 + 사냥 보너스, 물을 준 뒤에는 1.6배 */
+  elapsed(plot, now) {
+    if (!plot) return 0;
+    const t = isFinite(Number(now)) ? Number(now) : Date.now();
+    let sec = 0;
+    if (plot.watered && plot.wateredAt > 0) {
+      sec = (plot.wateredAt - plot.plantedAt) / 1000 + (t - plot.wateredAt) / 1000 * 1.6;
+    } else {
+      sec = (t - plot.plantedAt) / 1000;
+    }
+    return Math.max(0, sec + (Number(plot.bonus) || 0));
+  },
+  progress(plot, now) {
+    if (!plot || !SEEDS[plot.seed]) return 0;
+    return clamp(this.elapsed(plot, now) / SEEDS[plot.seed].grow, 0, 1);
+  },
+  ready(plot, now) { return !!plot && this.progress(plot, now) >= 1; },
+  /** 씨앗 심기 — 빈 칸에만, 씨앗 1개를 소모한다 */
+  plant(p, i, seedId, now) {
+    if (!p || i < 0 || i >= HOME_PLOTS || !SEEDS[seedId]) return false;
+    p.home = normalizeHome(p.home);
+    if (p.home.garden[i]) return false;
+    if (this.seedCount(p, seedId) <= 0) return false;
+    p.seeds[seedId] -= 1;
+    if (p.seeds[seedId] <= 0) delete p.seeds[seedId];
+    p.home.garden[i] = { seed: seedId, plantedAt: isFinite(Number(now)) ? Number(now) : Date.now(), watered: false, wateredAt: 0, bonus: 0 };
+    return true;
+  },
+  water(p, i) {
+    const plot = this.plot(p, i);
+    if (!plot || plot.watered || this.ready(plot)) return false;
+    plot.watered = true;
+    plot.wateredAt = Date.now();
+    return true;
+  },
+  /** 수확 — 다 익은 칸만. 작물 재료를 돌려준다. */
+  harvest(p, i, now) {
+    const plot = this.plot(p, i);
+    if (!plot || !this.ready(plot, now)) return null;
+    const def = SEEDS[plot.seed];
+    p.home.garden[i] = null;
+    const n = randInt(def.range[0], def.range[1]);
+    p.addMat(def.crop, n);
+    return { crop: def.crop, n };
+  },
+  /** 사냥 틱 — 모든 성장 중인 칸에 조금씩 시간을 더한다 (지루하지 않게) */
+  tickKills(p, n) {
+    if (!p || !p.home) return 0;
+    const add = 1.5 * Math.max(1, Number(n) || 1);
+    let touched = 0;
+    for (const plot of p.home.garden) {
+      if (!plot) continue;
+      plot.bonus = Math.min(600, (Number(plot.bonus) || 0) + add);
+      touched++;
+    }
+    return touched;
+  }
+};
+
+const Trophy = {
+  list(p) {
+    const codex = (p && p.codex && p.codex.bosses) || {};
+    const story = (p && p.story) || {};
+    const ownsCrown = !!(p && p.inv && p.inv.king_crown > 0);
+    const cleared3 = Array.isArray(story.cleared) && story.cleared.indexOf(3) >= 0;
+    return TROPHIES.map(t => ({
+      ...t,
+      unlocked: (Number(codex[t.boss]) || 0) > 0 || (t.id === 'kingslime' && (ownsCrown || cleared3))
+    }));
+  },
+  unlocked(p, id) { return this.list(p).some(t => t.id === id && t.unlocked); },
+  bonus(p) {
+    const out = { hp: 0, atk: 0, crit: 0, exp: 0 };
+    for (const t of this.list(p)) {
+      if (!t.unlocked) continue;
+      for (const k of Object.keys(out)) out[k] += Number(t.bonus[k]) || 0;
+    }
+    return out;
+  },
+  /** 아직 보지 않은 트로피의 첫 대사인가 */
+  fresh(p, id) {
+    return !!p && p.home && !p.home.seen.includes(id);
+  }
+};
+
 /* 제작 목록 (요리 3 / 제작 장비 2 / 소모품 2) */
 const RECIPES = [
   /* 1장 첫 요리 = 버섯 스튜 (사냥·채집 재료). 붕어구이는 2장 낚시를 배운 뒤 열린다. */
@@ -406,6 +651,17 @@ const RECIPES = [
     mats: { carp: 2, herb: 1 }, out: { food: 'grilled_carp', n: 1 }, icon: 'dish_fish', unlock: 'ch2' },
   { id: 'golden_carp_sashimi', group: 'food', name: '황금 잉어 회', desc: FOODS.golden_carp_sashimi.desc,
     mats: { golden_carp: 1, pearl: 1 }, out: { food: 'golden_carp_sashimi', n: 1 }, icon: 'dish_sashimi' },
+  /* 3번 — 텃밭 작물 · 희귀 어종 요리 */
+  { id: 'maple_strawberry_pie', group: 'food', name: '단풍 딸기 파이', desc: FOODS.maple_strawberry_pie.desc,
+    mats: { maple_strawberry: 3, herb: 2 }, out: { food: 'maple_strawberry_pie', n: 1 }, icon: 'dish_pie' },
+  { id: 'mushroom_cream_soup', group: 'food', name: '버섯 크림 수프', desc: FOODS.mushroom_cream_soup.desc,
+    mats: { golden_mushroom: 2, mush_cap: 2 }, out: { food: 'mushroom_cream_soup', n: 1 }, icon: 'dish_cream' },
+  { id: 'starlight_herb_tea', group: 'food', name: '별빛 허브차', desc: FOODS.starlight_herb_tea.desc,
+    mats: { starlight_herb: 2, herb: 1 }, out: { food: 'starlight_herb_tea', n: 1 }, icon: 'dish_tea' },
+  { id: 'moon_eel_grill', group: 'food', name: '달빛 장어 구이', desc: FOODS.moon_eel_grill.desc,
+    mats: { moon_eel: 1, mist_ray: 1, herb: 2 }, out: { food: 'moon_eel_grill', n: 1 }, icon: 'dish_eel' },
+  { id: 'rainbow_turnip_salad', group: 'food', name: '무지개 순무 샐러드', desc: FOODS.rainbow_turnip_salad.desc,
+    mats: { rainbow_turnip: 1, ember_koi: 1, maple_strawberry: 2 }, out: { food: 'rainbow_turnip_salad', n: 1 }, icon: 'dish_salad' },
   { id: 'pearl_sword', group: 'equip', name: '진주 단풍검', desc: '무기 · 공격력 +22, 최대HP +10 (제작 전용)',
     mats: { pearl: 2, golden_carp: 2, maple_berry: 3 }, out: { item: 'pearl_sword' }, icon: 'sword_pearl' },
   { id: 'guardian_hat', group: 'equip', name: '단풍 수호자 모자', desc: '모자 · 공격력 +4, 최대HP +55 (제작 전용)',
@@ -425,9 +681,16 @@ const EQUIP_SELL = { 0: 80, 1: 260, 2: 700 };
 const MAT_SELL = {
   herb: 5, maple_berry: 6, slime_gel: 4, mush_cap: 6, ribbon: 7,
   carp: 8, rainbow_trout: 14, golden_carp: 40, pearl: 60, star_shard: 45,
-  fog_shell: 12, ghost_coin: 15, sea_glass: 10, drift_score: 80
+  fog_shell: 12, ghost_coin: 15, sea_glass: 10, drift_score: 80,
+  /* 3번 — 텃밭 작물 · 희귀 어종 */
+  maple_strawberry: 18, golden_mushroom: 34, starlight_herb: 48, rainbow_turnip: 70,
+  ember_koi: 55, mist_ray: 60, moon_eel: 95
 };
-const FOOD_SELL = { grilled_carp: 40, mushroom_stew: 50, golden_carp_sashimi: 140 };
+const FOOD_SELL = {
+  grilled_carp: 40, mushroom_stew: 50, golden_carp_sashimi: 140,
+  maple_strawberry_pie: 120, mushroom_cream_soup: 130, starlight_herb_tea: 140,
+  moon_eel_grill: 190, rainbow_turnip_salad: 210
+};
 /* '전리품 일괄'이 건드리는 몬스터 전리품 — 강화·제작 재료와 채집/낚시 재료는 개별 판매로만 */
 const LOOT_MATS = ['slime_gel', 'mush_cap', 'ribbon', 'fog_shell', 'ghost_coin'];
 
@@ -748,7 +1011,10 @@ const DEX = {
       carp: { name: '붕어', desc: '단풍 연못에서 가장 흔한 물고기.' },
       rainbow_trout: { name: '무지개 송어', desc: '비늘에 무지개빛이 도는 송어. 손맛이 좋다.' },
       golden_carp: { name: '황금 잉어', desc: '연못의 전설. PERFECT 판정에서 자주 오른다.' },
-      pearl: { name: '빛나는 진주', desc: '물속에서 빛나는 진주. 강화 재료로 귀하다.' }
+      pearl: { name: '빛나는 진주', desc: '물속에서 빛나는 진주. 강화 재료로 귀하다.' },
+      ember_koi: { name: '노을 잉어', desc: '해 질 무렵(18:00~06:00) 단풍 연못에서만 오르는 잉어.' },
+      mist_ray: { name: '안개 가오리', desc: '안개 단풍 해안의 물안개 속을 미끄러지는 가오리.' },
+      moon_eel: { name: '달빛 장어', desc: '밤(20:00~04:00)에만 안개 해안에서 잡히는 은빛 장어.' }
     }
   },
   loot: {
@@ -766,7 +1032,11 @@ const DEX = {
       drift_score: { name: '표류 악보', desc: '조류의 뱃노래가 적힌 젖은 악보.' },
       cloud_veil: { name: '구름 베일', desc: '구름 정령이 흘리는 가벼운 천 조각.' },
       gear_cog: { name: '태엽 톱니', desc: '시계탑의 인형과 수호병에게서 떨어진 톱니바퀴.' },
-      time_shard: { name: '시간의 파편', desc: '멈춘 순간이 굳어 생긴 파편. 초침이 느리게 움직인다.' }
+      time_shard: { name: '시간의 파편', desc: '멈춘 순간이 굳어 생긴 파편. 초침이 느리게 움직인다.' },
+      maple_strawberry: { name: '단풍 딸기', desc: '텃밭에서 붉게 익은 딸기. 파이로 구우면 달다.' },
+      golden_mushroom: { name: '황금 버섯', desc: '텃밭에서 노랗게 피어난 버섯. 크림 수프에 잘 어울린다.' },
+      starlight_herb: { name: '별빛 허브', desc: '밤에 은은히 빛나는 허브. 차로 우려낸다.' },
+      rainbow_turnip: { name: '무지개 순무', desc: '결이 무지갯빛으로 도는 순무. 샐러드로 먹는다.' }
     }
   },
   bosses: {
@@ -810,27 +1080,58 @@ function normalizeDex(raw) {
   return out;
 }
 
-/* 낚시 어획표 (가중치) */
+/* 낚시 어획표 (가중치) — 맵과 시간대에 따라 희귀 어종이 섞인다 */
 const FISH_TABLE = [
   { id: 'carp', w: 50 },
   { id: 'rainbow_trout', w: 27 },
   { id: 'golden_carp', w: 14 },
   { id: 'pearl', w: 9 }
 ];
+const FISH_LISTS = {
+  default: FISH_TABLE,
+  town: [
+    { id: 'carp', w: 46 },
+    { id: 'rainbow_trout', w: 25 },
+    { id: 'golden_carp', w: 13 },
+    { id: 'pearl', w: 8 },
+    { id: 'ember_koi', w: 8, hours: [18, 6] }
+  ],
+  coast: [
+    { id: 'carp', w: 22 },
+    { id: 'rainbow_trout', w: 20 },
+    { id: 'golden_carp', w: 8 },
+    { id: 'pearl', w: 7 },
+    { id: 'mist_ray', w: 22 },
+    { id: 'moon_eel', w: 11, hours: [20, 4] }
+  ]
+};
+/** 지금 시간대에 오르는 어종만 — hours 는 [시작, 끝) 이고 자정을 넘으면 반대 */
+function fishTableFor(mapId, hour) {
+  const list = FISH_LISTS[mapId] || FISH_LISTS.default;
+  const h = isFinite(Number(hour)) ? Math.floor(Number(hour)) : new Date().getHours();
+  return list.filter(f => {
+    if (!f.hours) return true;
+    const a = f.hours[0], b = f.hours[1];
+    return a <= b ? (h >= a && h < b) : (h >= a || h < b);
+  });
+}
 
-function rollFish(perfect) {
+function rollFish(perfect, opts) {
+  const o = opts || {};
+  const list = fishTableFor(o.mapId || 'default', o.hour);
+  const rare = id => id === 'golden_carp' || id === 'pearl' || id === 'ember_koi' || id === 'mist_ray' || id === 'moon_eel';
   let total = 0;
-  const ws = FISH_TABLE.map(f => {
-    const w = (perfect && (f.id === 'golden_carp' || f.id === 'pearl')) ? f.w * 2.4 : f.w;
+  const ws = list.map(f => {
+    const w = (perfect && rare(f.id)) ? f.w * 2.4 : f.w;
     total += w;
     return w;
   });
   let r = Math.random() * total;
-  for (let i = 0; i < FISH_TABLE.length; i++) {
+  for (let i = 0; i < list.length; i++) {
     r -= ws[i];
-    if (r <= 0) return FISH_TABLE[i].id;
+    if (r <= 0) return list[i].id;
   }
-  return FISH_TABLE[0].id;
+  return list[0].id;
 }
 
 /* 몬스터 전리품: [재료 id, 확률, 최소, 최대] */
@@ -852,12 +1153,13 @@ const MONSTER_LOOT = {
   boss4: [['time_shard', 1, 4, 6], ['gear_cog', 1, 3, 5], ['cloud_veil', 1, 2, 3]]
 };
 
-function rollLoot(type) {
+function rollLoot(type, mult) {
   const table = MONSTER_LOOT[type];
+  const m = isFinite(Number(mult)) && Number(mult) > 0 ? Number(mult) : 1;
   if (!table) return [];
   const out = [];
   for (const [id, chance, lo, hi] of table) {
-    if (Math.random() < chance) out.push({ id, n: randInt(lo, hi) });
+    if (Math.random() < Math.min(1, chance * m)) out.push({ id, n: randInt(lo, hi) });
   }
   return out;
 }
@@ -881,9 +1183,10 @@ const EQUIP_DROPS = {
   boss4: { chance: 1, items: [['chrono_hat', 2], ['chrono_ring', 2], ['chrono_sword', 1], ['chrono_cape', 1]] }
 };
 
-function rollEquip(type) {
+function rollEquip(type, mult) {
   const table = EQUIP_DROPS[type];
-  if (!table || Math.random() >= table.chance) return null;
+  const m = isFinite(Number(mult)) && Number(mult) > 0 ? Number(mult) : 1;
+  if (!table || Math.random() >= Math.min(1, table.chance * m)) return null;
   let total = 0;
   for (const it of table.items) total += it[1];
   let r = Math.random() * total;
@@ -913,7 +1216,10 @@ const MAPS = {
     ambient: 'leaves',
     platforms: [{ x: 0, y: 452, w: 2480, h: 30, ground: true }],
     ladders: [],
-    portals: [{ x: 1636, y: 388, w: 72, h: 64, to: 'hill', tx: 150, ty: 452, label: '초록버섯의 언덕' }],
+    portals: [
+      { x: 36, y: 388, w: 72, h: 64, to: 'my_home', tx: 130, ty: 452, label: '유준의 오두막' },
+      { x: 1636, y: 388, w: 72, h: 64, to: 'hill', tx: 150, ty: 452, label: '초록버섯의 언덕' }
+    ],
     npcs: [
       { id: 'healer', name: '힐러 마리', x: 470, y: 452, type: 'healer' },
       { id: 'shop', name: '상인 덕팔', x: 742, y: 452, type: 'shop' }
@@ -1379,6 +1685,82 @@ const MAPS = {
     ],
     start: { x: 120, y: 452 },
     hint: '시간의 수호자 크로노스 — 멈춘 시간에는 E 선율로 공명하고, HP 12%에서 연주로 마무리하세요'
+  },
+  /* ============================================================
+     3번 — 유준의 오두막 (마당 · 텃밭) 과 집 안
+   ============================================================ */
+  my_home: {
+    id: 'my_home',
+    name: '유준의 오두막',
+    bgArt: 'home',
+    width: 1600,
+    seed: 33017,
+    groundY: 452,
+    sky: ['#ffd9a0', '#ffe8c4', '#fff6e0'],
+    grass: '#5cc063', grassDark: '#3f9448', grassHi: '#8fe07a',
+    soilTop: '#9a6a41', soilBottom: '#63402a', soilMid: '#7d5433',
+    hillFar: '#a9c9b6', hillMid: '#8ab89c',
+    fog: 'rgba(255,240,214,0.42)',
+    recommendedLevel: 1,
+    platforms: [{ x: 0, y: 452, w: 1600, h: 30, ground: true }],
+    ladders: [],
+    portals: [
+      { x: 36, y: 388, w: 72, h: 64, to: 'town', tx: 170, ty: 452, label: '단풍마을' },
+      { x: 470, y: 388, w: 60, h: 64, to: 'home_room', tx: 150, ty: 452, label: '집 안' }
+    ],
+    npcs: [],
+    gathers: [],
+    spawns: [],
+    home: {
+      cabin: { x: 500, y: 452, s: 1.5 },
+      plots: [
+        { x: 880, y: 452 }, { x: 990, y: 452 }, { x: 1100, y: 452 },
+        { x: 1210, y: 452 }, { x: 1320, y: 452 }, { x: 1430, y: 452 }
+      ],
+      mailbox: { x: 760, y: 452 }
+    },
+    deco: [
+      { type: 'sign', x: 150, y: 452, text: '← 단풍마을' },
+      { type: 'sign', x: 690, y: 452, text: '유준의 오두막' },
+      { type: 'fence', x: 800, y: 452, n: 6 },
+      { type: 'lamp', x: 720, y: 452 }
+    ],
+    start: { x: 130, y: 452 },
+    hint: '문 앞에서 집 안으로 · 텃밭 앞에서 F · H 내 집 가구/텃밭/트로피'
+  },
+  home_room: {
+    id: 'home_room',
+    name: '유준의 오두막 · 안',
+    bgArt: 'home_room',
+    interior: true,
+    width: 1200,
+    seed: 33018,
+    groundY: 452,
+    sky: ['#3a2618', '#4a3220', '#5a3d26'],
+    grass: '#a8743e', grassDark: '#7d5433', grassHi: '#c99a5e',
+    soilTop: '#8a5a35', soilBottom: '#5b3a21',
+    platforms: [{ x: 0, y: 452, w: 1200, h: 30, ground: true }],
+    ladders: [],
+    portals: [
+      { x: 60, y: 388, w: 72, h: 64, to: 'my_home', tx: 560, ty: 452, label: '마당으로' }
+    ],
+    npcs: [],
+    gathers: [],
+    spawns: [],
+    homeRoom: {
+      window: { x: 660, y: 300 },
+      shelf: { x: 940, y: 250 },
+      slots: {
+        wall_left: { x: 300, y: 452 },
+        wall_right: { x: 1080, y: 452 },
+        floor_left: { x: 470, y: 452 },
+        floor_right: { x: 800, y: 452 }
+      },
+      rug: { x: 620, y: 452 }
+    },
+    deco: [],
+    start: { x: 150, y: 452 },
+    hint: '가구 앞에서 F 또는 H · 트로피 선반에서 F · 왼쪽으로 나가면 마당'
   }
 };
 
@@ -1450,6 +1832,15 @@ class Player {
         });
       }
     }
+    /* v12 — 텃밭 씨앗 · 집(가구·텃밭·트로피) */
+    this.seeds = {};
+    if (d.seeds && typeof d.seeds === 'object' && !Array.isArray(d.seeds)) {
+      for (const k of Object.keys(d.seeds)) {
+        const n = Math.floor(Number(d.seeds[k]));
+        if (SEEDS[k] && n > 0) this.seeds[k] = n;
+      }
+    }
+    this.home = normalizeHome(d.home);
 
     /* 5단계: 직업 · 장비 강화 · 수집 도감 */
     this.job = (d.job && typeof JOBS !== 'undefined' && JOBS[d.job]) ? d.job : null;
@@ -1541,6 +1932,13 @@ class Player {
   get buffHp() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'maxhp') n += b.value; return n; }
   get buffCrit() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'crit') n += b.value; return n; }
   get buffDef() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'def') n += b.value; return n; }
+  get buffExp() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'exp') n += b.value; return n; }
+  get buffDrop() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'drop') n += b.value; return n; }
+  get buffMove() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'move') n += b.value; return n; }
+  /** 집에 진열한 보스 트로피의 영구 보너스 */
+  get trophyBonus() {
+    return (typeof Trophy !== 'undefined') ? Trophy.bonus(this) : { hp: 0, atk: 0, crit: 0, exp: 0 };
+  }
   /* ---------- 5단계: 직업 / 강화 / 도감 ---------- */
   get jobData() { return (this.job && typeof JOBS !== 'undefined') ? JOBS[this.job] : null; }
   get job2Data() { return (this.job2 && typeof JOBS2 !== 'undefined') ? JOBS2[this.job2] : null; }
@@ -1613,7 +2011,7 @@ class Player {
     return this.setPieces.filter(id => set.pieces.includes(id)).length;
   }
   /** 이동속도 배율 (장신구 + 2·3차 패시브 + 세트) */
-  get moveSpeed() { return MOVE_SPEED * (1 + this.optTotal.move + (this.job2Passive.move || 0) + this.job3Move + this.setStat('move')); }
+  get moveSpeed() { return MOVE_SPEED * (1 + this.optTotal.move + this.buffMove + (this.job2Passive.move || 0) + this.job3Move + this.setStat('move')); }
   /** 스킬 쿨타임 배율 (1 = 그대로) */
   get cdrMult() { return clamp(1 - (this.optTotal.cdr + this.job2Cdr + this.job3Cdr + this.setStat('cdr')), 0.4, 1); }
   /** 크리티컬 피해 배율 */
@@ -1653,10 +2051,10 @@ class Player {
   get dexAtk() { return this.dexBonus('atk'); }
   get dexHp() { return this.dexBonus('hp'); }
   get dexCrit() { return this.dexBonus('crit'); }
-  get maxHp() { return 60 + (this.level - 1) * 14 + this.hpBonus * 12 + this.jobHp + this.job2Hp + this.job3Hp + this.setStat('hp') + this.dexHp + this.equipHp + this.buffHp + this.optTotal.hp; }
+  get maxHp() { return 60 + (this.level - 1) * 14 + this.hpBonus * 12 + this.jobHp + this.job2Hp + this.job3Hp + this.setStat('hp') + this.dexHp + this.equipHp + this.buffHp + this.optTotal.hp + this.trophyBonus.hp; }
   get maxMp() { return 30 + (this.level - 1) * 6 + this.jobMp; }
-  get atk() { return 6 + this.str * 2 + this.dex * 0.6 + this.jobAtk + this.job2Atk + this.job3Atk + this.setStat('atk') + this.dexAtk + this.equipAtk + this.buffAtk + this.optTotal.atk; }
-  get critChance() { return clamp(0.12 + this.buffCrit + this.jobCrit + this.job2Crit + this.job3Crit + this.setStat('crit') + this.dexCrit + this.optTotal.crit, 0, 0.85); }
+  get atk() { return 6 + this.str * 2 + this.dex * 0.6 + this.jobAtk + this.job2Atk + this.job3Atk + this.setStat('atk') + this.dexAtk + this.equipAtk + this.buffAtk + this.optTotal.atk + this.trophyBonus.atk; }
+  get critChance() { return clamp(0.12 + this.buffCrit + this.jobCrit + this.job2Crit + this.job3Crit + this.setStat('crit') + this.dexCrit + this.optTotal.crit + this.trophyBonus.crit, 0, 0.85); }
   get expNeed() { return expNeedFor(this.level); }
 
   /** 강화 단계별 누적 추가 능력치 */
@@ -2144,7 +2542,8 @@ class Player {
   }
 
   gainExp(n, game) {
-    this.exp += n;
+    const mult = 1 + this.buffExp + this.trophyBonus.exp;
+    this.exp += n * mult;
     this.expFlash = 0.5;
     let leveled = false;
     while (this.exp >= this.expNeed) {
@@ -2197,6 +2596,7 @@ class Player {
       v: (typeof Save !== 'undefined' ? Save.VERSION : 10), level: this.level, exp: this.exp, str: this.str, dex: this.dex,
       ap: this.ap, hpBonus: this.hpBonus, meso: this.meso, potions: this.potions,
       inv: this.inv, equip: this.equip, mats: this.mats, foods: this.foods, buffs,
+      seeds: this.seeds, home: normalizeHome(this.home),
       story: this.story, quests: this.quests,
       job: this.job, job2: this.job2, job3: this.job3, enh: this.enh, enhBoost: this.enhBoost, codex: this.codex,
       town: normalizeTown(this.town), petCos: normalizePetCos(this.petCos),

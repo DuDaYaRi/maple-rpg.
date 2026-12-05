@@ -80,7 +80,7 @@ for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entiti
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, PLAYER_SHEET_AURA, HIT_ATTR, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos, JOBS2, JOB2_IDS, JOB2_LEVEL, job2For, EQUIP_SLOTS, EQUIP_SLOT_LABEL, OPT_KIND, optText, SHOP_ACCESSORIES, Cutscene, CUTSCENE_SCENES, CUTSCENE_ORDER, CUTSCENE_LABELS, CH6_MEMORIES })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, PLAYER_SHEET_AURA, HIT_ATTR, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos, JOBS2, JOB2_IDS, JOB2_LEVEL, job2For, EQUIP_SLOTS, EQUIP_SLOT_LABEL, OPT_KIND, optText, SHOP_ACCESSORIES, Cutscene, CUTSCENE_SCENES, CUTSCENE_ORDER, CUTSCENE_LABELS, CH6_MEMORIES, BUFF_KIND, Home, SEEDS, SEED_IDS, FURNITURE, FURNITURE_IDS, HOME_SLOTS, HOME_PLOTS, TROPHIES, Trophy, normalizeHome, fishTableFor, FISH_LISTS })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -493,7 +493,7 @@ const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 4
   potions: { hp: 4, mp: 2 }, hp: 100, mp: 30, mapId: 'hill', x: 600, y: 452, deaths: 1 };
 store['maple-rpg-save-v1'] = JSON.stringify(v1);
 const loaded = sandbox.Save.load();
-ok(loaded && loaded.v === 11 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v10 승격)');
+ok(loaded && loaded.v === 12 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v10 승격)');
 ok(loaded.mats && loaded.foods && Array.isArray(loaded.buffs), 'v1 세이브 → mats/foods/buffs 기본값 병합');
 ok(loaded.story && loaded.story.ch === 1 && loaded.story.guitar === 1, 'v1 세이브 → story 기본값 병합');
 ok(loaded.equip && loaded.equip.weapon === null && loaded.equip.hat === null, 'v1 세이브 → equip 기본값 병합');
@@ -735,7 +735,7 @@ const v2 = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v2);
 const m3 = sandbox.Save.load();
-ok(m3.v === 11, 'v2 세이브 → v11 승격', m3.v);
+ok(m3.v === 12, 'v2 세이브 → v12 승격', m3.v);
 ok(m3.mats && typeof m3.mats === 'object' && !Array.isArray(m3.mats), 'mats 기본값 병합');
 ok(m3.foods && typeof m3.foods === 'object' && !Array.isArray(m3.foods), 'foods 기본값 병합');
 ok(Array.isArray(m3.buffs) && m3.buffs.length === 0, 'buffs 기본값 병합');
@@ -1150,7 +1150,7 @@ ok(G.silhouettes.length >= 2, '합주에 모일 주민 실루엣 2~3명', G.silh
 ok(StoryT.chapter().n === 5 && StoryT.state().ending, '4장 엔딩 세이브에서 5장이 열린 채 자유 플레이 유지');
 ok(sandbox.Cutscene.queue.indexOf('ch5') >= 0, '4장 클리어 뒤 제5장 컷신 예약', sandbox.Cutscene.queue);
 const finSave = G.player.toSave();
-ok(finSave.v === 11 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v11 세이브에 스토리 완료 저장');
+ok(finSave.v === 12 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v12 세이브에 스토리 완료 저장');
 const pBack = new sandbox.Player(JSON.parse(JSON.stringify(finSave)));
 ok(pBack.story.ending && pBack.story.guitar === 2 && pBack.story.pieces.lullaby, 'v4 세이브 → 스토리 복원');
 
@@ -1164,7 +1164,7 @@ const v3save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v3save);
 const m4 = sandbox.Save.load();
-ok(m4.v === 11, 'v3 → v11 승격', m4.v);
+ok(m4.v === 12, 'v3 → v12 승격', m4.v);
 ok(m4.story && m4.story.ch === 1 && m4.story.bloom === 1 && !m4.story.ending, 'v3 세이브에 story 기본값 병합', m4.story);
 ok(m4.mats.carp === 3 && m4.foods.grilled_carp === 1 && m4.buffs.length === 1, 'v3 재료·요리·버프 보존');
 const p4 = new sandbox.Player(m4);
@@ -1219,7 +1219,7 @@ const v4save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v4save);
 const m5 = sandbox.Save.load();
-ok(m5.v === 11, 'v4 세이브 → v11 승격', m5.v);
+ok(m5.v === 12, 'v4 세이브 → v12 승격', m5.v);
 ok(m5.job === null && m5.enh && Object.keys(m5.enh).length === 0, 'v5: 직업/강화 기본값 병합');
 ok(m5.codex && Object.keys(m5.codex.monsters).length === 0 && Array.isArray(Object.keys(m5.codex)), 'v5: 도감 기본값 병합');
 const p5 = new Player(m5);
@@ -1638,7 +1638,7 @@ console.log('\n[21] 3·4순위: 히트스톱 · 원화 배경 · 보스 컷인 �
 const ART_ASSETS = vm.runInContext('ART_ASSETS', sandbox);
 const assetDir = path.join(__dirname, '..', 'public', 'assets');
 const assetNames = Object.keys(ART_ASSETS);
-ok(assetNames.length === 22, '에셋 표 22종 (배경 6 · 컷인 3 · 초상화 10 · 컷신 3)', assetNames);
+ok(assetNames.length === 23, '에셋 표 23종 (배경 7 · 컷인 3 · 초상화 10 · 컷신 3)', assetNames);
 let assetsOk = true, smallAssets = [];
 for (const k of assetNames) {
   const fp = path.join(__dirname, '..', 'public', ART_ASSETS[k]);
@@ -1982,7 +1982,7 @@ const legacy = { v: 5, level: 4, exp: 0, str: 4, dex: 4, meso: 10, hp: 60, mp: 3
 ok(sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy))).bgmMuted === false, 'v5 세이브 → bgmMuted 기본값 false');
 const pBgm = new Player(JSON.parse(JSON.stringify(legacy)));
 const bgmSave = pBgm.toSave();
-ok(bgmSave.bgmMuted === false && bgmSave.v === 11, '구 세이브로 만든 플레이어도 bgmMuted 저장 (v11)');
+ok(bgmSave.bgmMuted === false && bgmSave.v === 12, '구 세이브로 만든 플레이어도 bgmMuted 저장 (v12)');
 
 /* HUD 버튼 배치 */
 G.player.mapId = 'town'; G.buildMonsters(); G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
@@ -2207,11 +2207,11 @@ const legacy5 = {
   hp: 100, mp: 50, mapId: 'town', x: 300, y: 452, deaths: 0
 };
 const migrated6 = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy5)));
-ok(migrated6.v === 11 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v10·5장·퀘스트 기본값 병합');
+ok(migrated6.v === 12 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v10·5장·퀘스트 기본값 병합');
 const player6 = new Player(migrated6);
 player6.quests = normalizeQuestState({ active: [{ id: 'shore_gather', index: 0, progress: 2 }], completed: { coast_survey: 1, unknown: 9 } });
 const save6 = player6.toSave();
-ok(save6.v === 11 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v11에 정규화된 퀘스트 저장');
+ok(save6.v === 12 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v12에 정규화된 퀘스트 저장');
 
 /* 초기화 프롤로그도 4장 엔딩 세이브에서 5장으로 한 번만 안내한다 */
 store['maple-rpg-save-v1'] = JSON.stringify(legacy5);
@@ -2324,7 +2324,7 @@ const legacyV6ForTown = {
   story: { ch: 5, ending: true }, quests: { active: [], completed: {} }
 };
 const townV7Migration = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacyV6ForTown)));
-ok(townV7Migration.v === 11 && townV7Migration.level === 19 && townV7Migration.job === 'warrior' &&
+ok(townV7Migration.v === 12 && townV7Migration.level === 19 && townV7Migration.job === 'warrior' &&
   townV7Migration.town.lv === 1 && townV7Migration.petCos.owned.length === 0 &&
   townV7Migration.potions.hp_big === 0 && townV7Migration.enhBoost === 0,
   'Lv.19 전사 v6 세이브를 v9 기본값과 함께 복원');
@@ -2338,8 +2338,8 @@ ok(normalizedPetCos.owned.join(',') === 'golden_crown,adventurer_goggles' &&
   normalizedPetCos.equip.head === 'golden_crown' && normalizedPetCos.equip.face === null && normalizedPetCos.equip.neck === null,
   '잘못된 petCos 중복·미보유·부위 불일치 정규화');
 const v7PlayerSave = new Player(townV7Migration).toSave();
-ok(v7PlayerSave.v === 11 && v7PlayerSave.town.lv === 1 && v7PlayerSave.petCos.equip.head === null,
-  'Player.toSave가 v11 마을·펫 꾸미기를 포함');
+ok(v7PlayerSave.v === 12 && v7PlayerSave.town.lv === 1 && v7PlayerSave.petCos.equip.head === null,
+  'Player.toSave가 v12 마을·펫 꾸미기를 포함');
 
 const marketPlayer = new Player({
   level: 19, meso: 1000, inv: { wood_sword: 2, steel_sword: 1, flame_sword: 1 },
@@ -2715,7 +2715,7 @@ const migratedV7Warrior = sandbox.Save.migrate({
   v: 7, level: 19, exp: 0, job: 'warrior', inv: { steel_sword: 1, archer_hunter_bow: 1, unknown_item: 4 },
   equip: { weapon: 'steel_sword', hat: null }
 });
-ok(migratedV7Warrior.v === 11 && migratedV7Warrior.level === 19 && migratedV7Warrior.job === 'warrior' &&
+ok(migratedV7Warrior.v === 12 && migratedV7Warrior.level === 19 && migratedV7Warrior.job === 'warrior' &&
   migratedV7Warrior.equip.weapon === 'steel_sword' && migratedV7Warrior.inv.steel_sword === 1 &&
   migratedV7Warrior.inv.unknown_item === undefined,
   'v7 → v10 마이그레이션에서 Lv.19 전사 강철 롱소드와 정상 아이템 보존');
@@ -2778,7 +2778,7 @@ Object.assign(PlayerSheet.failed, oldPlayerFailures);
 /* ---------- 25. 2단계: 컷신 대사창 · 표정 초상화 · 제6장 · v8→v9 ---------- */
 console.log('\n[25] 2단계: 컷신 대사창 · 표정 초상화 · 제6장 · v8→v9');
 
-ok(sandbox.Save.VERSION === 11, '세이브 버전 v11', sandbox.Save.VERSION);
+ok(sandbox.Save.VERSION === 12, '세이브 버전 v12', sandbox.Save.VERSION);
 const ART_ASSETS_ALL = vm.runInContext('ART_ASSETS', sandbox);
 const sceneIds = Object.keys(CUTSCENE_SCENES);
 ok(sceneIds.length === 11 && CUTSCENE_ORDER.length === 11 && CUTSCENE_ORDER.includes('ch7') && CUTSCENE_ORDER.includes('ch7end'), '컷신 11장 (프롤로그·1~7장·악보·피날레)', sceneIds);
@@ -2894,14 +2894,14 @@ sandbox.UI.closePanel();
 /* v8 → v9 마이그레이션: Lv.19 전사 5장 완료 세이브 보존 */
 const v8Story = { ch: 5, cleared: [1, 2, 3, 4, 5], pieces: { ember: true, water: true, lullaby: true, chorus: true, tide: true }, guitar: 2, bloom: 2, ending: true, ch5Complete: true, ch5AfterwordSeen: true, coastVisited: true, coastClues: 3, tidePlayed: 1 };
 const m9 = sandbox.Save.migrate({ v: 8, level: 19, exp: 0, job: 'warrior', inv: { steel_sword: 1 }, equip: { weapon: 'steel_sword' }, hp: 464, mp: 138, meso: 24827, story: JSON.parse(JSON.stringify(v8Story)) });
-ok(m9.v === 11 && m9.level === 19 && m9.meso === 24827 && m9.equip.weapon === 'steel_sword',
+ok(m9.v === 12 && m9.level === 19 && m9.meso === 24827 && m9.equip.weapon === 'steel_sword',
   'v8→v9: Lv.19 전사 장비·메소 보존', [m9.v, m9.equip.weapon]);
 ok(m9.story.ch === 5 && m9.story.ch5Complete && m9.story.pieces.tide && !m9.story.ch6Started && m9.story.title === '',
   'v8→v9: 5장 완료 상태 그대로 · 6장은 미개방', [m9.story.ch, m9.story.ch6Started]);
 const p9 = new sandbox.Player(m9);
 ok(p9.level === 19 && p9.story.ch5Complete && p9.job === 'warrior', 'v8→v9 플레이어 복원 정상');
 const m9c = sandbox.Save.migrate({ v: 8, level: 19, story: { ch: 6, ch5Complete: true, ch6Started: true, ch6Complete: true, cleared: [1, 2, 3, 4, 5, 6], guitar: 3 } });
-ok(m9c.v === 11 && m9c.story.ch === 6 && m9c.story.ch6Complete && m9c.story.title === '단풍나무 아래의 연주자' && m9c.story.guitar === 3,
+ok(m9c.v === 12 && m9c.story.ch === 6 && m9c.story.ch6Complete && m9c.story.title === '단풍나무 아래의 연주자' && m9c.story.guitar === 3,
   'v8→v9: 6장 완료 세이브는 칭호·기타 3단계 복원', [m9c.story.ch, m9c.story.title]);
 
 /* 프롤로그 첫 입력 */
@@ -3161,7 +3161,7 @@ const v9Save = {
   story: { ch: 5, cleared: [1, 2, 3, 4, 5], pieces: { ember: true, water: true, lullaby: true, chorus: true, tide: true }, guitar: 2, ch5Complete: true }
 };
 const m10 = sandbox.Save.migrate(JSON.parse(JSON.stringify(v9Save)));
-ok(m10.v === 11 && m10.level === 19 && m10.job === 'warrior' && m10.meso === 24827, 'v9 → v10: Lv.19 전사·메소 보존');
+ok(m10.v === 12 && m10.level === 19 && m10.job === 'warrior' && m10.meso === 24827, 'v9 → v10: Lv.19 전사·메소 보존');
 ok(m10.equip.weapon === 'steel_sword' && m10.equip.hat === null && m10.equip.ring === null && m10.equip.cape === null,
   'v9 → v10: 장비 슬롯이 반지·망토까지 확장되고 기존 장비 유지');
 ok(m10.job2 === null && m10.story.ch === 5 && m10.story.ch5Complete, 'v9 → v10: 2차 직업 없음 · 5장 완료 유지');
@@ -3790,8 +3790,8 @@ const wiz3 = new Player({ level: 25, job: 'mage', job2: 'wizard', job3: 'archmag
 ok(Math.abs(wiz3.cdrMult - (1 - 0.2 - 0.12)) < 1e-9 && Math.abs(wiz3.mpRegen - (0.5 + 1.3 + 1.2)) < 1e-9,
   '아크메이지 — 쿨타임 -12% · MP 회복 +1.2/초', [wiz3.cdrMult, wiz3.mpRegen]);
 const save3c = new Player({ level: 25, job: 'warrior', job2: 'knight', job3: 'paladin' }).toSave();
-ok(save3c.v === 11 && save3c.job3 === 'paladin' && new Player(save3c).job3 === 'paladin',
-  '세이브 v11에 job3 저장·복원');
+ok(save3c.v === 12 && save3c.job3 === 'paladin' && new Player(save3c).job3 === 'paladin',
+  '세이브 v12에 job3 저장·복원');
 
 /* U 궁극기 3종 */
 G.paused = false; G.transition = null; G.fish.state = 'idle';
@@ -3854,10 +3854,10 @@ ok(setSave.setCount('chrono') === 4 && Math.abs(setSave.cdrMult - setP.cdrMult) 
 setP.inv.tide_sword = 1; setP.toggleEquip('tide_sword');
 ok(setP.setCount('chrono') === 3 && setP.setActive.length === 1, '부위를 바꾸면 4세트 효과가 꺼진다');
 
-/* ---------- (6) 세이브 v11 · 제7장 ---------- */
-ok(sandbox.Save.VERSION === 11, '세이브 버전 v11');
+/* ---------- (6) 세이브 v12 · 제7장 ---------- */
+ok(sandbox.Save.VERSION === 12, '세이브 버전 v12');
 const mig11 = sandbox.Save.migrate({ v: 10, level: 25, job: 'warrior', job2: 'knight', job3: 'paladin', story: {} });
-ok(mig11.v === 11 && mig11.job3 === 'paladin', 'v10 → v11 승격에서 3차 직업 유지');
+ok(mig11.v === 12 && mig11.job3 === 'paladin', 'v11 → v12 승격에서 3차 직업 유지');
 const migBad3 = sandbox.Save.migrate({ v: 10, level: 25, job: 'archer', job2: 'ranger', job3: 'paladin', story: {} });
 ok(migBad3.job3 === null, '짝이 안 맞는 job3은 버린다');
 const oldStory11 = sandbox.Save.migrate({ v: 10, level: 19, job: 'warrior', story: { ch: 6, ch6Started: true, ch6Complete: true, cleared: [1, 2, 3, 4, 5, 6] } });
@@ -3982,6 +3982,269 @@ ok(sandbox.BGM.trackFor('cloud_road') === 'cloud_road' && sandbox.BGM.trackFor('
   '새 지역 전용/변주 BGM 선택 규칙');
 ok(BGM_TRACKS.cloud_road && BGM_TRACKS.clocktower && BGM_TRACKS.sanctum && BGM_TRACKS.sanctum_calm &&
   BGM_TRACKS.cloud_road.melody.length > 0, 'BGM 트랙 4종 정의 (변주 포함)');
+
+/* ============================================================
+   [34] 3번 — 내 집 · 텃밭 · 트로피 · 새 요리
+   ============================================================ */
+console.log('\n[34] 3번 — 내 집 · 텃밭 · 트로피 · 새 요리');
+const Home = sandbox.Home;
+const SEEDS = sandbox.SEEDS;
+const SEED_IDS = sandbox.SEED_IDS;
+const FURNITURE = sandbox.FURNITURE;
+const FURNITURE_IDS = sandbox.FURNITURE_IDS;
+const HOME_SLOTS = sandbox.HOME_SLOTS;
+const HOME_PLOTS = sandbox.HOME_PLOTS;
+const TROPHIES = sandbox.TROPHIES;
+const Trophy = sandbox.Trophy;
+const normalizeHome = sandbox.normalizeHome;
+const fishTableFor = sandbox.fishTableFor;
+const FISH_LISTS = sandbox.FISH_LISTS;
+const fsMod = require('fs');
+
+/* --- 맵 · 포탈 왕복 · 협동 화이트리스트 --- */
+ok(!!MAPS.my_home && !!MAPS.home_room, '유준의 오두막 · 집 안 맵 정의');
+ok(MAPS.my_home.bgArt === 'home' && !!sandbox.Art.assetUrl('bg-home'), '오두막 마당 원화 배경 연결');
+ok(MAPS.town.portals.some(p => p.to === 'my_home'), '단풍마을 → 내 집 포탈');
+ok(MAPS.my_home.portals.some(p => p.to === 'home_room') && MAPS.home_room.portals.some(p => p.to === 'my_home'),
+  '마당 ↔ 집 안 왕복 포탈');
+ok(MAPS.my_home.portals.some(p => p.to === 'town'), '내 집 → 단풍마을 귀환');
+ok(MAPS.my_home.home.plots.length === HOME_PLOTS && HOME_PLOTS === 6, '마당 텃밭 6칸');
+const workerSrcHome = fsMod.readFileSync(require('path').join(__dirname, '..', 'worker.js'), 'utf8');
+ok(/my_home/.test(workerSrcHome) && /home_room/.test(workerSrcHome), 'worker 맵 화이트리스트에 my_home · home_room');
+
+/* --- 세이브 v12 기본값 --- */
+ok(sandbox.Save.VERSION === 12, '세이브 버전 12');
+const freshHome = new Player({ level: 1 });
+ok(freshHome.home && Array.isArray(freshHome.home.garden) && freshHome.home.garden.length === HOME_PLOTS &&
+  freshHome.home.garden.every(x => x === null), 'v1 세이브 → 빈 집 · 빈 텃밭 병합');
+const migHome = sandbox.Save.migrate({ level: 19, meso: 24827, v: 11 });
+ok(migHome.home && migHome.home.garden.length === HOME_PLOTS && Array.isArray(migHome.home.owned) && migHome.seeds &&
+  Object.keys(migHome.seeds).length === 0, 'v11 세이브 → v12 빈 집 기본값');
+const badHome = normalizeHome({ furn: { wall_left: 'unknown', floor_left: 'fireplace' }, owned: ['fireplace', 'nope'], garden: [{ seed: 'nope' }, { seed: 'maple_strawberry' }] });
+ok(Object.keys(badHome.furn).length === 0 && badHome.owned.length === 1 && badHome.garden[0] === null && badHome.garden[1] === null,
+  '잘못된 가구·슬롯·씨앗은 버린다', badHome);
+
+/* --- 씨앗 구매 · 심기 · 물 · 성장 · 수확 --- */
+G.player.mapId = 'town';
+G.buildMonsters();
+G.player.home = normalizeHome(null);
+G.player.seeds = {};
+G.player.meso = 10000;
+const mesoBeforeSeed = G.player.meso;
+ok(sandbox.UI.buySeed('maple_strawberry', 2) === true, '덕팔 상점에서 씨앗 구매');
+ok(G.player.meso === mesoBeforeSeed - SEEDS.maple_strawberry.price * 2, '씨앗 가격 차감', G.player.meso);
+ok(G.player.seeds.maple_strawberry === 2, '씨앗 인벤토리 2개');
+ok(Home.seedCount(G.player, 'maple_strawberry') === 2, 'Home.seedCount');
+const now0 = Date.now();
+ok(Home.plant(G.player, 0, 'rainbow_turnip', now0) === false, '보유하지 않은 씨앗은 심을 수 없다');
+ok(Home.plant(G.player, 0, 'maple_strawberry', now0) === true, '1번 칸에 씨앗 심기');
+ok(G.player.seeds.maple_strawberry === 1, '심으면 씨앗 1개 소모');
+ok(Home.plant(G.player, 0, 'maple_strawberry', now0) === false, '이미 심은 칸에는 못 심는다');
+ok(Home.plant(G.player, 1, 'maple_strawberry', now0) === true && Home.plant(G.player, 2, 'maple_strawberry', now0) === false,
+  '씨앗이 떨어지면 더 못 심는다');
+const plot0 = Home.plot(G.player, 0);
+ok(Home.progress(plot0, now0) === 0, '심은 직후 성장 0%');
+const halfAt = now0 + SEEDS.maple_strawberry.grow * 500;
+ok(Math.abs(Home.progress(plot0, halfAt) - 0.5) < 0.01, '절반 시간이 지나면 50%', Home.progress(plot0, halfAt));
+ok(Home.ready(plot0, halfAt) === false, '덜 익으면 수확 불가');
+ok(Home.harvest(G.player, 0, halfAt) === null, '덜 익은 칸 수확 거부');
+ok(Home.ready(plot0, now0 + SEEDS.maple_strawberry.grow * 1000) === true, '성장 시간이 지나면 다 익는다');
+const matBeforeHarvest = G.player.matCount('maple_strawberry');
+const got = Home.harvest(G.player, 0, now0 + SEEDS.maple_strawberry.grow * 1000);
+ok(got && got.crop === 'maple_strawberry' && got.n >= 2, '수확 — 단풍 딸기 2~3개', got);
+ok(G.player.matCount('maple_strawberry') === matBeforeHarvest + got.n, '수확 작물이 재료로 들어간다');
+ok(Home.plot(G.player, 0) === null, '수확 후 칸이 빈다');
+
+/* --- 물 주기 1.6배 --- */
+G.player.home = normalizeHome(null);
+G.player.seeds = { golden_mushroom: 2 };
+Home.plant(G.player, 0, 'golden_mushroom', now0);
+Home.plant(G.player, 1, 'golden_mushroom', now0);
+const t2 = now0 + 60000;
+ok(Home.water(G.player, 1) === true, '물 주기');
+ok(Home.water(G.player, 1) === false, '같은 칸에 두 번 물을 주지 않는다');
+const dryPr = Home.progress(Home.plot(G.player, 0), t2);
+const wetPr = Home.progress(Home.plot(G.player, 1), t2);
+ok(wetPr > dryPr, '물을 준 칸이 더 빨리 자란다', [dryPr, wetPr]);
+const wetPlot = Home.plot(G.player, 1);
+wetPlot.wateredAt = now0;
+ok(Math.abs(Home.elapsed(wetPlot, now0 + 62500) - 100) < 1, '물 준 뒤 경과 초 = 1.6배', Home.elapsed(wetPlot, now0 + 62500));
+
+/* --- 사냥 틱 --- */
+const bonusBefore = Home.plot(G.player, 0).bonus;
+ok(Home.tickKills(G.player, 4) === 2, '사냥 틱 — 자라고 있는 칸 모두');
+ok(Math.abs(Home.plot(G.player, 0).bonus - (bonusBefore + 6)) < 1e-6, '처치 1마리당 1.5초 성장');
+G.player.home = normalizeHome(null);
+G.player.seeds = { maple_strawberry: 1 };
+Home.plant(G.player, 0, 'maple_strawberry', Date.now() - 1000);
+const expBeforeKill = G.player.exp;
+const slime = new Monster('slime', 300, 452);
+G.player.mapId = 'hill';
+G.buildMonsters();
+G.onMonsterKilled(slime);
+ok(G.player.exp > expBeforeKill, '몬스터 처치 시 경험치');
+
+/* --- 가구 구매 · 배치 · 교체 · 빼기 --- */
+G.player.home = normalizeHome(null);
+G.player.meso = 5000;
+ok(Home.buy(G.player, 'fireplace') === true, '벽난로 구매');
+ok(G.player.meso === 3500 && Home.owned(G.player, 'fireplace'), '가구 가격 차감 · 소유');
+ok(Home.buy(G.player, 'fireplace') === false, '같은 가구 재구매 거부');
+ok(Home.place(G.player, 'fireplace') === true && Home.placed(G.player, 'wall_left') === 'fireplace', '벽 왼쪽에 배치');
+ok(Home.buy(G.player, 'bookshelf') === true, '책장 구매');
+ok(Home.place(G.player, 'bookshelf') === true && Home.placed(G.player, 'wall_left') === 'bookshelf', '같은 슬롯 교체');
+ok(Home.place(G.player, 'maple_pot') === false, '미보유 가구는 배치 불가');
+ok(Home.remove(G.player, 'wall_left') === true && Home.placed(G.player, 'wall_left') === null, '가구 빼기');
+G.player.meso = 100;
+ok(Home.buy(G.player, 'guitar_stand') === false && G.player.meso === 100, '메소 부족 시 구매 거부');
+const saveWithHome = G.player.toSave();
+ok(saveWithHome.home && saveWithHome.home.owned.length === 2 && saveWithHome.seeds, 'toSave에 집·씨앗 저장');
+const homeReloaded = new Player(saveWithHome);
+ok(homeReloaded.home.owned.length === 2 && homeReloaded.home.owned.includes('fireplace'), '집 상태 복원');
+
+/* --- 트로피 --- */
+const trophyP = new Player({ level: 19, meso: 1000 });
+trophyP.codex = sandbox.normalizeDex({ bosses: { boss2: 1, boss3: 2 } });
+const tlist = Trophy.list(trophyP);
+ok(tlist.find(t => t.id === 'arka').unlocked && tlist.find(t => t.id === 'luka').unlocked, '도감 기록으로 트로피 해금');
+ok(!tlist.find(t => t.id === 'kingslime').unlocked && !tlist.find(t => t.id === 'cronos').unlocked, '미처치 보스는 잠김');
+const tb = Trophy.bonus(trophyP);
+ok(tb.atk === 2 && Math.abs(tb.crit - 0.02) < 1e-9, '트로피 보너스 합산 (공격력 +2 · 크리 +2%p)', tb);
+const atkNoTrophy = new Player({ level: 19 });
+atkNoTrophy.codex = sandbox.normalizeDex(null);
+ok(Math.round(trophyP.atk - atkNoTrophy.atk) === 5, '도감·트로피 보너스가 실제 공격력에 반영 (트로피 +2 · 도감 +3)', trophyP.atk - atkNoTrophy.atk);
+trophyP.story = sandbox.normalizeStory({ cleared: [1, 2, 3] });
+ok(Trophy.list(trophyP).find(t => t.id === 'kingslime').unlocked, '3장 클리어 기록으로 킹슬라임 트로피 해금');
+ok(Trophy.fresh(trophyP, 'arka') === true, '처음 보는 트로피 대사 표시');
+
+/* --- 새 요리 · 버프 --- */
+G.player = new Player({ level: 19, meso: 1000 });
+G.player.mapId = 'town';
+G.buildMonsters();
+G.player.mats = { maple_strawberry: 6, herb: 6, golden_mushroom: 2, mush_cap: 2, starlight_herb: 2, moon_eel: 1, mist_ray: 1, rainbow_turnip: 1, ember_koi: 1 };
+ok(G.craft('maple_strawberry_pie') === true, '단풍 딸기 파이 제작');
+ok(G.player.foodCount('maple_strawberry_pie') === 1, '파이 인벤토리');
+ok(G.craft('mushroom_cream_soup') === true && G.craft('starlight_herb_tea') === true, '버섯 크림 수프 · 별빛 허브차 제작');
+ok(G.craft('moon_eel_grill') === true && G.craft('rainbow_turnip_salad') === true, '달빛 장어 구이 · 무지개 순무 샐러드 제작');
+ok(G.craft('rainbow_turnip_salad') === false, '재료가 떨어지면 제작 불가');
+G.player.buffs = [];
+ok(G.eat('maple_strawberry_pie') === true, '단풍 딸기 파이 섭취');
+ok(G.player.buffExp === 0.10 && G.player.buffs.some(b => b.kind === 'atk' && b.value === 14), '경험치 +10% · 공격력 +14 버프');
+ok(sandbox.BUFF_KIND.exp && sandbox.BUFF_KIND.drop && sandbox.BUFF_KIND.move, '새 버프 종류 정의');
+const homeExpBefore = G.player.exp;
+G.player.gainExp(100, G);
+ok(Math.round(G.player.exp - homeExpBefore) === 110, '경험치 버프가 실제 획득량에 적용', G.player.exp - homeExpBefore);
+G.player.buffs = [];
+G.player.foods = { starlight_herb_tea: 1 };
+const speedBefore = G.player.moveSpeed;
+ok(G.eat('starlight_herb_tea') === true, '별빛 허브차 섭취');
+ok(G.player.buffMove === 0.12 && G.player.moveSpeed > speedBefore, '이동속도 +12% 반영', G.player.moveSpeed - speedBefore);
+ok(G.player.buffDrop === 0.10, '드롭률 버프');
+ok(Math.round(G.player.buffLine().length) > 0, '버프 문구에 새 종류 포함');
+
+/* --- 드롭률 · 행운 버프 --- */
+const allLoot = sandbox.rollLoot('slime', 100);
+ok(allLoot.length === 2, '드롭 배율 100배 → 전리품 전부', allLoot);
+ok(!!sandbox.rollEquip('slime', 100), '드롭 배율 100배 → 장비 확정');
+
+/* --- 낚시 시간대별 희귀 어종 --- */
+const noonTown = fishTableFor('town', 12).map(f => f.id);
+const nightTown = fishTableFor('town', 20).map(f => f.id);
+ok(!noonTown.includes('ember_koi') && nightTown.includes('ember_koi'), '노을 잉어는 밤에만 연못에');
+const noonCoast = fishTableFor('coast', 12).map(f => f.id);
+const nightCoast = fishTableFor('coast', 23).map(f => f.id);
+ok(noonCoast.includes('mist_ray') && !noonCoast.includes('moon_eel'), '안개 가오리는 낮 해안 · 달빛 장어는 밤에만');
+ok(nightCoast.includes('moon_eel'), '밤 해안에 달빛 장어');
+const dawnTown = fishTableFor('town', 3).map(f => f.id);
+ok(dawnTown.includes('ember_koi'), '새벽(6시 전)에도 노을 잉어');
+const rolls = new Set();
+for (let i = 0; i < 400; i++) rolls.add(sandbox.rollFish(false, { mapId: 'coast', hour: 12 }));
+ok(!rolls.has('moon_eel') && [...rolls].every(id => !!sandbox.MATERIALS[id]), '낮 해안 낚시에 달빛 장어가 나오지 않는다', [...rolls]);
+ok(sandbox.DEX.fish.entries.ember_koi && sandbox.DEX.fish.entries.mist_ray && sandbox.DEX.fish.entries.moon_eel, '낚시 도감에 새 어종');
+ok(sandbox.DEX.loot.entries.maple_strawberry && sandbox.DEX.loot.entries.rainbow_turnip, '전리품 도감에 작물');
+G.player.mapId = 'coast';
+G.buildMonsters();
+G.player.x = 2100; G.player.y = 452; G.player.onGround = true;
+G.fish = { state: 'idle', t: 0, waitT: 0, biteT: 0.4, biteWindow: 0.9, bobX: 2100, bobY: 420, result: null, perfect: false };
+G.fish.state = 'bite';
+ok(G.hookFish() === true && !!sandbox.MATERIALS[G.fish.result], '해안에서 낚시 — 어종 기록', G.fish.result);
+ok(G.player.mats[G.fish.result] > 0, '잡은 물고기가 재료로');
+
+/* --- 아이콘 · BGM --- */
+ok(['crop_strawberry', 'crop_goldmush', 'crop_starherb', 'crop_turnip', 'mat_emberkoi', 'mat_mistray', 'mat_mooneel',
+  'dish_pie', 'dish_cream', 'dish_tea', 'dish_eel', 'dish_salad', 'seed_strawberry', 'seed_turnip']
+  .every(k => !!ICON_SVG[k]), '새 작물·물고기·요리·씨앗 아이콘');
+ok(!!BGM_TRACKS.home && sandbox.BGM.trackFor('my_home') === 'home' && sandbox.BGM.trackFor('home_room') === 'home',
+  '내 집 전용 BGM 트랙');
+
+/* --- 상점에 씨앗 탭 · 구매 버튼 --- */
+const shopNpc = { id: 'shop', name: '상인 덕팔', x: 742, y: 452, type: 'shop' };
+G.player.meso = 5000;
+G.player.seeds = {};
+sandbox.UI.openNpc(shopNpc);
+sandbox.UI.shopTab = 'buy';
+sandbox.UI.renderNpc(shopNpc);
+const homeShopHtml = sandbox.document.getElementById('npcwin').innerHTML;
+ok(/텃밭 씨앗/.test(homeShopHtml) && /data-buy-seed="maple_strawberry"/.test(homeShopHtml), '덕팔 상점 구매 탭에 텃밭 씨앗');
+sandbox.UI.closePanel();
+
+/* --- 내 집 창 (가구 · 텃밭 · 트로피) --- */
+G.player.home = normalizeHome({ owned: ['fireplace', 'maple_pot'], furn: { wall_left: 'fireplace' } });
+G.player.home.garden[0] = { seed: 'maple_strawberry', plantedAt: Date.now() - 60000, watered: true, wateredAt: Date.now() - 30000, bonus: 0 };
+let homeErr = null;
+try {
+  sandbox.UI.openHome('furn');
+  sandbox.UI.renderHome();
+  const furnHtml = sandbox.document.getElementById('home-scroll').innerHTML;
+  if (!/벽난로/.test(furnHtml) || !/배치 중/.test(furnHtml)) throw new Error('가구 목록 렌더 실패');
+  sandbox.UI.openHome('garden', 0);
+  const gardenHtml = sandbox.document.getElementById('home-scroll').innerHTML;
+  if (!/단풍 딸기/.test(gardenHtml)) throw new Error('텃밭 목록 렌더 실패');
+  sandbox.UI.openHome('trophy');
+  const trophyHtml = sandbox.document.getElementById('home-scroll').innerHTML;
+  if (!/전시 0/.test(trophyHtml)) throw new Error('트로피 목록 렌더 실패');
+  sandbox.UI.closePanel();
+} catch (e) { homeErr = e; }
+ok(!homeErr, '내 집 창 3탭 렌더 예외 없음', homeErr && (homeErr.message + ' @ ' + (homeErr.stack || '').split('\n')[1]));
+ok(sandbox.UI.panel === null && G.paused === false, '내 집 창 닫기 후 일시정지 해제');
+
+/* --- 월드 상호작용 : 텃밭 F · 트로피 F --- */
+G.player.mapId = 'my_home';
+G.buildMonsters();
+G.player.x = MAPS.my_home.home.plots[0].x;
+G.player.y = 452; G.player.onGround = true; G.player.dead = false;
+sandbox.UI.panel = null; G.paused = false;
+tap('interact'); step(1);
+ok(sandbox.UI.panel === 'home' && sandbox.UI.homeTab === 'garden' && sandbox.UI.homePlot === 0, '텃밭 앞 F → 텃밭 탭');
+sandbox.UI.closePanel();
+G.player.mapId = 'home_room';
+G.buildMonsters();
+G.player.x = MAPS.home_room.homeRoom.shelf.x;
+G.player.y = 452;
+G.player.codex = sandbox.normalizeDex({ bosses: { boss2: 1 } });
+tap('interact'); step(1);
+ok(sandbox.UI.panel === null && G.player.home.seen.includes('arka'), '트로피 선반 앞 F → 보스 대사');
+
+/* --- 렌더 스모크 (오두막 · 집 안 · 텃밭 · 새 요리 버프 HUD) --- */
+let homeRenderErr = null;
+try {
+  G.player.mapId = 'home_room';
+  G.buildMonsters();
+  G.player.x = 300;
+  for (let i = 0; i < 30; i++) { G.time += 1 / 60; G.update(1 / 60); G.draw(); Input.endFrame(); }
+  G.player.mapId = 'my_home';
+  G.buildMonsters();
+  G.player.x = 900;
+  G.player.home.garden[1] = { seed: 'golden_mushroom', plantedAt: Date.now() - 400000, watered: false, wateredAt: 0, bonus: 0 };
+  G.player.buffs = [{ kind: 'exp', value: 0.1, time: 30, max: 90, name: '단풍 딸기 파이', color: '#ff8a9a' }];
+  for (let i = 0; i < 30; i++) { G.time += 1 / 60; G.update(1 / 60); G.draw(); Input.endFrame(); }
+  sandbox.UI.openHome('garden', 1);
+  G.draw();
+  sandbox.UI.closePanel();
+} catch (e) { homeRenderErr = e; }
+ok(!homeRenderErr, '오두막 · 집 안 · 텃밭 · 버프 HUD 렌더 예외 없음',
+  homeRenderErr && (homeRenderErr.message + ' @ ' + (homeRenderErr.stack || '').split('\n')[1]));
+ok(G.player.mapId === 'my_home' && G.player.home.garden[1].seed === 'golden_mushroom', '맵 전환 후 집 상태 유지');
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);
