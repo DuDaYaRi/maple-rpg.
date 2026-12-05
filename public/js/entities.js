@@ -21,7 +21,7 @@ const DODGE_TIME = 0.24;      // 대시 지속(초)
 const DODGE_SPEED = 780;      // 대시 속도(px/s)
 const DODGE_INVULN = 0.3;     // 무적 프레임(초)
 const DODGE_CD = 1.4;         // 쿨타임(초)
-const DODGE_GHOST_GAP = 0.055; // 잔상 간격(초) → 0.24초 동안 4~5겹
+const DODGE_GHOST_GAP = 0.07; // 잔상 간격(초) → 0.24초 동안 3~4겹
 
 /* 연속 콤보 — 3.5초 안에 때릴 때마다 쌓인다 */
 const COMBO_HOLD = 3.5;
@@ -2039,6 +2039,7 @@ class Player {
     this.dodgeCd = 0;
     this.dodgeDir = 1;
     this.dodgeGhostT = 0;
+    this.dodgeGlow = 0;        // 대시 직후 깜빡임 대신 잔광을 남긴다
     this.dodgePerfect = 0;     // 니어미스 강조 연출용
     this.comboCount = 0;
     this.comboHold = 0;
@@ -2088,6 +2089,7 @@ class Player {
     this.dodgeDir = d;
     this.facing = d;
     this.dodgeGhostT = 0;
+    this.dodgeGlow = DODGE_INVULN;
     this.invuln = Math.max(this.invuln, DODGE_INVULN);
     this.attackTimer = 0;
     this.hitDone = true;
@@ -2110,7 +2112,7 @@ class Player {
   dodgeGhost(game) {
     if (!game) return;
     game.addEffect({
-      type: 'dodgeGhost', x: this.x, y: this.y, life: 0.34, maxLife: 0.34,
+      type: 'dodgeGhost', x: this.x, y: this.y, life: 0.4, maxLife: 0.4,
       facing: this.facing, t: game.time || 0,
       snap: {
         facing: this.facing, job: this.job, equip: this.equip,
@@ -2496,6 +2498,7 @@ class Player {
     this.expFlash = Math.max(0, this.expFlash - dt);
     /* v40 — 회버 대시 쿨타임 · 콤보 유지 시간 */
     this.dodgeCd = Math.max(0, this.dodgeCd - dt);
+    this.dodgeGlow = Math.max(0, this.dodgeGlow - dt);
     this.comboPulse = Math.max(0, this.comboPulse - dt);
     if (this.comboHold > 0) {
       this.comboHold = Math.max(0, this.comboHold - dt);

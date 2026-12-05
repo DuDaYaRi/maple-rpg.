@@ -4716,7 +4716,7 @@ const Art = {
       ctx.globalAlpha = 0.4;
       ctx.rotate(0.45);
     }
-    if (p.invuln > 0) ctx.globalAlpha *= 0.55 + 0.25 * Math.abs(Math.sin(t * 34));
+    if (p.invuln > 0 && !(p.dodgeGlow > 0)) ctx.globalAlpha *= 0.55 + 0.25 * Math.abs(Math.sin(t * 34));
     ctx.scale(p.facing, 1);
 
     /* v37 — 등반 중에는 전용 뒷모습 시트로 그린다 (없으면 기존 절차적 등반) */
@@ -7707,17 +7707,27 @@ const Art = {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         /* 발밑 푸른 잔광 */
-        const gr = ctx.createRadialGradient(sx, e.y - 30, 2, sx, e.y - 30, 34);
-        gr.addColorStop(0, `rgba(150,230,255,${0.30 * a})`);
+        const gr = ctx.createRadialGradient(sx, e.y - 28, 2, sx, e.y - 28, 40);
+        gr.addColorStop(0, `rgba(150,235,255,${0.46 * a})`);
+        gr.addColorStop(0.55, `rgba(120,200,255,${0.18 * a})`);
         gr.addColorStop(1, 'rgba(110,190,255,0)');
         ctx.fillStyle = gr;
         ctx.beginPath();
-        ctx.ellipse(sx, e.y - 30, 22, 40, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, e.y - 28, 26, 44, 0, 0, Math.PI * 2);
         ctx.fill();
-        /* 플레이어 시트/도트 실루엣을 반투명으로 한 겹 */
+        /* 플레이어 시트/도트 실루엣 — 두 번 그려 윤곽을 살린다 */
         if (e.snap) {
-          ctx.globalAlpha = 0.42 * a;
+          ctx.globalAlpha = 0.62 * a;
           this.drawPlayer(ctx, sx, e.y, e.snap, e.t || 0);
+          ctx.globalAlpha = 0.26 * a;
+          this.drawPlayer(ctx, sx + (e.facing || 1) * 1.5, e.y - 1, e.snap, e.t || 0);
+        }
+        /* 진행 방향 속도선 2줄 */
+        ctx.globalAlpha = 0.42 * a;
+        ctx.fillStyle = '#d8f6ff';
+        for (let i = 0; i < 2; i++) {
+          const yy = e.y - 58 + i * 22;
+          ctx.fillRect(sx - (e.facing || 1) * (10 + i * 6), yy, 20 + i * 8, 2);
         }
         ctx.restore();
         break;
