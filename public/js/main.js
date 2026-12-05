@@ -45,6 +45,9 @@ const Game = {
   bossPeace: {},
   last: 0,
   started: false,
+  /* v40 — 콤보 10/25/50 강조 연출 타이머 */
+  comboFlashT: 0,
+  comboFlashN: 0,
 
   init() {
     this.canvas = document.getElementById('game');
@@ -123,7 +126,8 @@ const Game = {
   buildMonsters() {
     const map = MAPS[this.player.mapId];
     this.monsters = map.spawns.map((s, i) => {
-      const m = new Monster(s.type, s.x, s.y);
+      /* v40 — 필드 몬스터 스폰 시 11% 확률로 엘리트 */
+      const m = new Monster(s.type, s.x, s.y, { rollElite: true });
       /* 3-2단계: 협동 방에서 같은 몬스터를 가리키는 안정적인 id */
       m.sid = 's' + i;
       return m;
@@ -462,7 +466,7 @@ const Game = {
             for (const m of this.monsters) {
               if (m.state === 'dead') continue;
               if (Math.hypot(m.x - hz.x, (m.y - m.h / 2) - (hz.y - 24)) <= hz.r + m.w * 0.35) {
-                m.takeDamage(Math.max(1, Math.round(hz.dmg * rand(0.92, 1.08))), hz.x, 'skill', false, this, { knock: 2.4, step: 3, attr: 'magic' });
+                m.takeDamage(Math.max(1, Math.round(hz.dmg * rand(0.92, 1.08))), hz.x, 'skill', false, this, { knock: 2.4, step: 3, attr: 'magic', inflict: hz.inflict || null });
               }
             }
           } else if (!pNow.dead && Math.abs(pNow.x - hz.x) < hz.r && Math.abs(pNow.y - hz.y) < 70) {
@@ -484,7 +488,7 @@ const Game = {
         if (m.state === 'dead') continue;
         const mb = { x: m.x - m.w / 2 + 3, y: m.y - m.h + 4, w: m.w - 6, h: m.h - 4 };
         if (rectOverlap(pb, mb) && p.invuln <= 0) {
-          p.takeDamage(m.cfg.dmg, m.x, this);
+          p.takeDamage(m.dmg || m.cfg.dmg, m.x, this);
           m.vx = (m.x > p.x ? 1 : -1) * 70;
           break;
         }
@@ -508,7 +512,7 @@ const Game = {
     for (let i = this.respawns.length - 1; i >= 0; i--) {
       const r = this.respawns[i];
       if (this.time >= r.at) {
-        const nm = new Monster(r.type, r.x, r.y);
+        const nm = new Monster(r.type, r.x, r.y, { rollElite: true });
         nm.sid = r.sid || null;
         this.monsters.push(nm);
         this.respawns.splice(i, 1);
@@ -532,6 +536,8 @@ const Game = {
     p.jsCd[0] = Math.max(0, p.jsCd[0] - step);
     p.jsCd[1] = Math.max(0, p.jsCd[1] - step);
     p.jsCd[2] = Math.max(0, p.jsCd[2] - step);
+    /* v40 — 콤보 강조 연출 타이머 */
+    this.comboFlashT = Math.max(0, this.comboFlashT - step);
 
     // 돌진 중 관통 판정
     if (p.dashT > 0 && p.dashHits) {
@@ -540,7 +546,7 @@ const Game = {
         if (m.state === 'dead' || p.dashHits.has(m.id)) continue;
         if (rectOverlap(box, { x: m.x - m.w / 2, y: m.y - m.h, w: m.w, h: m.h })) {
           p.dashHits.add(m.id);
-          m.takeDamage(Math.max(1, Math.round(p.atk * 1.9)), p.x, 'skill', false, this, { knock: 2.6, step: 3 });
+          m.takeDamage(Math.max(1, Math.round(p.atk * 1.9)), p.x, 'skill', false, this, { knock: 2.6, step: 3, inflict: p.chargeInflict || null });
           this.addSlashSpark(m.x, m.y - m.h / 2, 'skill', 3);
         }
       }
@@ -1041,6 +1047,8 @@ const Game = {
     }
     const map = MAPS[p.mapId];
     p.mp -= sk.mp;
+    /* v40 — 이 스킬이 적에게 남기는 상태이상 (보스는 Monster.applyStatus에서 절반) */
+    const inflict = sk.inflict || null;
     /* 장신구·2차 패시브의 쿨타임 감소를 적용한다 */
     p.jsCd[slot] = sk.cd * p.cdrMult;
     p.castFx = 0.45;
@@ -1050,6 +1058,7 @@ const Game = {
     if (sk.id === 'charge') {
       p.dashT = 0.26;
       p.dashHits = new Set();
+      p.chargeInflict = inflict;
       p.invuln = Math.max(p.invuln, 0.32);
       Sound.play('dash');
       this.shake(3);
@@ -1067,7 +1076,7 @@ const Game = {
       for (const m of this.monsters) {
         if (m.state === 'dead') continue;
         if (Math.hypot(m.x - p.x, (m.y - m.h / 2) - cy) <= radius + m.w * 0.3) {
-          m.takeDamage(Math.max(1, Math.round(p.atk * 2.3 * rand(0.94, 1.06))), p.x, 'skill', false, this, { knock: 3.0, step: 3, attr: 'physical' });
+          m.takeDamage(Math.max(1, Math.round(p.atk * 2.3 * rand(0.94, 1.06))), p.x, 'skill', false, this, { knock: 3.0, step: 3, attr: 'physical', inflict });
         }
       }
     } else if (sk.id === 'rapid') {
@@ -1079,7 +1088,7 @@ const Game = {
         this.shots.push({
           kind: 'arrow', x: p.x + p.facing * (18 + 720 * delay), y: p.y - 38 + rand(-3, 3),
           vx: p.facing * 720, vy: rand(-26, 26), dmg: p.atk * 0.85,
-          life: 1.1, delay, pierce: 0, hits: new Set(), facing: p.facing, big: false, attr: 'arrow'
+          life: 1.1, delay, pierce: 0, hits: new Set(), facing: p.facing, big: false, attr: 'arrow', inflict
         });
       }
     } else if (sk.id === 'pierce') {
@@ -1090,7 +1099,7 @@ const Game = {
       this.shots.push({
         kind: 'arrow', big: true, x: p.x + p.facing * 22, y: p.y - 40,
         vx: p.facing * 980, vy: 0, dmg: p.atk * 3.0,
-        life: 1.6, delay: 0, pierce: 3, hits: new Set(), facing: p.facing, attr: 'arrow'
+        life: 1.6, delay: 0, pierce: 3, hits: new Set(), facing: p.facing, attr: 'arrow', inflict
       });
       this.addEffect({ type: 'wave', x: p.x + p.facing * 26, y: p.y - 46, life: 0.36, maxLife: 0.36, facing: p.facing });
     } else if (sk.id === 'teleport') {
@@ -1109,7 +1118,7 @@ const Game = {
     } else if (sk.id === 'elemental') {
       const tx = clamp(p.x + p.facing * 190, 40, map.width - 40);
       this.addEffect({ type: 'ring', x: p.x + p.facing * 40, y: p.y - 40, life: 0.35, maxLife: 0.35 });
-      this.spawnZone({ x: tx, y: p.y, r: 96, dmg: p.atk * 3.0, delay: 0.45, magic: true, owner: 'player' });
+      this.spawnZone({ x: tx, y: p.y, r: 96, dmg: p.atk * 3.0, delay: 0.45, magic: true, owner: 'player', inflict });
       this.fxElemental(p, tx);
       Sound.play('magic');
       this.addFloat(tx, p.y - 110, '원소 마법!', '#c8a8ff', 17);
@@ -1127,7 +1136,7 @@ const Game = {
         const dx = Math.abs(m.x - tx);
         const dy = Math.abs((m.y - m.h / 2) - (p.y - 34));
         if (dx <= 132 + m.w * 0.3 && dy <= 96) {
-          m.takeDamage(Math.max(1, Math.round(p.atk * 3.4 * rand(0.95, 1.05))), tx, 'skill', false, this, { knock: 3.2, step: 3, attr: 'holy' });
+          m.takeDamage(Math.max(1, Math.round(p.atk * 3.4 * rand(0.95, 1.05))), tx, 'skill', false, this, { knock: 3.2, step: 3, attr: 'holy', inflict });
           this.addEffect({ type: 'holyCross', x: m.x, y: m.y - m.h / 2, life: 0.5, maxLife: 0.5, color: '#fff2c0' });
           hitAny = true;
         }
@@ -1147,7 +1156,7 @@ const Game = {
         const tx = clamp(p.x + p.facing * (70 + (i % 6) * 58 + rand(-12, 12)), 30, map.width - 30);
         this.spawnZone({
           x: tx, y: p.y, r: 42, dmg: p.atk * 1.15, delay: 0.34 + i * 0.055,
-          magic: false, owner: 'player', color: '#bfffe0'
+          magic: false, owner: 'player', color: '#bfffe0', inflict
         });
         this.addEffect({ type: 'arrowFall', x: tx, y: p.y - 230, life: 0.42, maxLife: 0.42, delay: 0.3 + i * 0.055, color: '#d8ffe8' });
       }
@@ -1159,13 +1168,13 @@ const Game = {
       this.shake(10);
       this.levelFlash = Math.max(this.levelFlash, 0.55);
       this.addFloat(tx, p.y - 124, '별빛 유성!', '#d8c4ff', 19);
-      this.spawnZone({ x: tx, y: p.y, r: 118, dmg: p.atk * 4.0, delay: 0.55, magic: true, owner: 'player' });
+      this.spawnZone({ x: tx, y: p.y, r: 118, dmg: p.atk * 4.0, delay: 0.55, magic: true, owner: 'player', inflict });
     } else if (sk.id === 'sanctuary') {
-      this.castSanctuary(p, map);
+      this.castSanctuary(p, map, inflict);
     } else if (sk.id === 'tempest') {
-      this.castTempest(p);
+      this.castTempest(p, inflict);
     } else if (sk.id === 'starlight') {
-      this.castStarlight(p, map);
+      this.castStarlight(p, map, inflict);
     }
     this.saveGame();
     return true;
@@ -1365,7 +1374,7 @@ const Game = {
        · 보우마스터 폭풍의 화살: 18발 폭풍 연사 + 바람 궤적
        · 아크메이지 성좌 강림: 별 다섯 개 연속 낙하 폭발
      ============================================================ */
-  castSanctuary(p, map) {
+  castSanctuary(p, map, inflict) {
     const cy = p.y - 40;
     const radius = 300;
     Sound.play('holy');
@@ -1388,7 +1397,7 @@ const Game = {
     for (const m of this.monsters) {
       if (m.state === 'dead') continue;
       if (Math.hypot(m.x - p.x, (m.y - m.h / 2) - cy) <= radius + m.w * 0.3) {
-        m.takeDamage(Math.max(1, Math.round(p.atk * 3.8 * rand(0.95, 1.05))), p.x, 'skill', false, this, { knock: 3.2, step: 3, attr: 'holy' });
+        m.takeDamage(Math.max(1, Math.round(p.atk * 3.8 * rand(0.95, 1.05))), p.x, 'skill', false, this, { knock: 3.2, step: 3, attr: 'holy', inflict });
         this.addEffect({ type: 'holyCross', x: m.x, y: m.y - m.h / 2, life: 0.5, maxLife: 0.5, color: '#fff2c0' });
         hits++;
       }
@@ -1403,7 +1412,7 @@ const Game = {
     this.levelFlash = Math.max(this.levelFlash, 0.7);
   },
 
-  castTempest(p) {
+  castTempest(p, inflict) {
     Sound.play('rain');
     this.addEffect({ type: 'windSpiral', x: p.x + p.facing * 26, y: p.y - 38, life: 0.9, maxLife: 0.9, facing: p.facing });
     for (let i = 0; i < 5; i++) {
@@ -1419,13 +1428,13 @@ const Game = {
       this.shots.push({
         kind: 'arrow', big: i % 4 === 0, x: p.x + p.facing * (20 + 900 * delay), y: p.y - 38 + rand(-14, 14),
         vx: p.facing * 900, vy: rand(-110, 110), dmg: p.atk * 0.95,
-        life: 1.2, delay, pierce: i % 4 === 0 ? 1 : 0, hits: new Set(), facing: p.facing, attr: 'arrow'
+        life: 1.2, delay, pierce: i % 4 === 0 ? 1 : 0, hits: new Set(), facing: p.facing, attr: 'arrow', inflict
       });
     }
     this.shake(6);
   },
 
-  castStarlight(p, map) {
+  castStarlight(p, map, inflict) {
     Sound.play('meteor');
     this.levelFlash = Math.max(this.levelFlash, 0.6);
     this.addEffect({ type: 'magicCircle', x: p.x, y: p.y - 6, life: 0.9, maxLife: 0.9, r: 64, color: '#e0d0ff' });
@@ -1439,7 +1448,7 @@ const Game = {
         life: 0.5, maxLife: 0.5, targetY: p.y - 20, color: '#f0e4ff', delay
       });
       this.addEffect({ type: 'magicCircle', x: tx, y: p.y - 6, life: 0.9, maxLife: 0.9, r: 84, color: '#e0d0ff', delay, spin: 0.7 });
-      this.spawnZone({ x: tx, y: p.y, r: 92, dmg: p.atk * 2.9, delay, magic: true, owner: 'player' });
+      this.spawnZone({ x: tx, y: p.y, r: 92, dmg: p.atk * 2.9, delay, magic: true, owner: 'player', inflict });
     }
     this.shake(11);
   },
@@ -1461,7 +1470,8 @@ const Game = {
     const hz = {
       kind: 'zone', x: o.x, y: o.y, r: o.r || 60, dmg: o.dmg,
       timer: delay, life: delay + 0.5, maxLife: delay + 0.5,
-      hit: false, owner: o.owner || 'boss', color: o.color || (o.magic ? '#c8a8ff' : '#bff2ff')
+      hit: false, owner: o.owner || 'boss', color: o.color || (o.magic ? '#c8a8ff' : '#bff2ff'),
+      inflict: o.inflict || null
     };
     this.hazards.push(hz);
     if (typeof Net !== 'undefined') Net.shareHazard(hz, this);
@@ -1492,7 +1502,7 @@ const Game = {
           const critMul = crit ? (s.critMult || 1.7) : 1;
           const dmg = Math.max(1, Math.round(s.dmg * variance * bigMultiplier * critMul));
           m.takeDamage(dmg, s.x, basicShot ? 'basic' : 'skill', crit, this,
-            { knock: step === 3 ? 2.2 : step === 2 ? 1.25 : 1, step, attr: s.attr || (s.kind === 'bolt' ? 'magic' : 'arrow') });
+            { knock: step === 3 ? 2.2 : step === 2 ? 1.25 : 1, step, attr: s.attr || (s.kind === 'bolt' ? 'magic' : 'arrow'), inflict: s.inflict || null });
           if (s.kind === 'bolt') {
             this.addEffect({ type: 'magicburst', x: m.x, y: m.y - m.h / 2, life: 0.42, maxLife: 0.42, big: !!s.big });
             Sound.play('magic');
@@ -1970,19 +1980,51 @@ const Game = {
     if (this.finaleT === 0) this.finaleSilence = 2.0;
   },
 
+  /* ---------------- v40 — 연속 콤보 ---------------- */
+  /** 몬스터를 때릴 때마다 호출 — 카운터가 쌓이고 10/25/50에서 강조 */
+  registerCombo(n, m) {
+    const p = this.player;
+    if (!p || p.dead) return;
+    const res = p.addCombo(n || 1);
+    if (res.crossed) {
+      const t = COMBO_TIERS[res.tier - 1];
+      this.comboFlashT = 0.7;
+      this.comboFlashN = p.comboCount;
+      this.addFloat(p.x, p.y - 120, `${p.comboCount} COMBO!`, res.tier >= 3 ? '#ffd84a' : res.tier === 2 ? '#ffe9a6' : '#cfeaff', 18);
+      this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 34, life: 0.42, maxLife: 0.42, r: 54, color: t.drop ? '#ffd84a' : '#bff2ff' });
+      Sound.play('combo');
+      this.shake(2.5);
+    }
+  },
+  /** 콤보 피해 배율 (1 / 1.05 / 1.10 / 1.15) */
+  comboDamageMul() {
+    const p = this.player;
+    return 1 + (p ? p.comboDmgBonus : 0);
+  },
+  /** 콤보 드롭 확률 보너스 (0 / 0 / 0.1 / 0.2) */
+  comboDropBonus() {
+    const p = this.player;
+    return p ? p.comboDropBonus : 0;
+  },
+
   onMonsterKilled(m) {
     const p = this.player;
     if (typeof Story !== 'undefined') Story.onKill(m.type);
     this.recordCodex('monsters', m.type);
     if (typeof QuestSystem !== 'undefined') QuestSystem.event('kill', m.type, 1);
     const expMult = 1 + p.buffExp + p.trophyBonus.exp;
-    p.gainExp(m.cfg.exp, this);
+    /* v40 — 엘리트는 경험치·메소 3배 */
+    const eliteExpK = m.elite ? MONSTER_ELITE.exp : 1;
+    const expGain = Math.round(m.cfg.exp * eliteExpK);
+    p.gainExp(expGain, this);
     /* 3번 — 사냥 틱이 텃밭 성장을 돕는다 */
-    Home.tickKills(p, 1);
-    const dropMult = 1 + p.buffDrop;
+    Home.tickKills(p, m.elite ? 3 : 1);
+    /* v40 — 콤보 단계가 드롭 확률을 올린다 */
+    const dropMult = 1 + p.buffDrop + this.comboDropBonus();
     // 메소 드롭
-    const amount = randInt(m.cfg.meso[0], m.cfg.meso[1]);
-    const n = amount > m.cfg.meso[1] * 0.8 ? 2 : 1;
+    const eliteMesoK = m.elite ? MONSTER_ELITE.meso : 1;
+    const amount = randInt(m.cfg.meso[0], m.cfg.meso[1]) * eliteMesoK;
+    const n = amount > m.cfg.meso[1] * eliteMesoK * 0.8 ? 2 : 1;
     for (let i = 0; i < n; i++) {
       this.drops.push(new Drop('meso', m.x + rand(-10, 10), m.y - 18, Math.max(2, Math.round(amount / n))));
     }
@@ -1996,7 +2038,17 @@ const Game = {
     for (const l of rollLoot(m.type, dropMult)) {
       this.drops.push(new Drop('mat', m.x + rand(-16, 16), m.y - 24, l.n, l.id));
     }
-    this.addFloat(m.x, m.y - m.h - 34, `EXP +${Math.round(m.cfg.exp * expMult)}`, '#a8f0b8', 12);
+    /* v40 — 엘리트 추가 드롭: 재료 2~3개 + 별빛 조각 */
+    if (m.elite) {
+      const table = MONSTER_LOOT[m.type] || [];
+      if (table.length) {
+        this.drops.push(new Drop('mat', m.x + rand(-20, 20), m.y - 26, randInt(2, 3), table[0][0]));
+      }
+      this.drops.push(new Drop('mat', m.x + rand(-20, 20), m.y - 30, 1, 'star_shard'));
+      this.addFloat(m.x, m.y - m.h - 58, '엘리트 보상 ×3 · 재료 추가!', '#ffd84a', 15);
+      Sound.play('combo');
+    }
+    this.addFloat(m.x, m.y - m.h - 34, `EXP +${Math.round(expGain * expMult)}`, '#a8f0b8', 12);
     /* 장신구 특수 옵션 — 처치 시 HP/MP 회복 */
     const rec = p.killRecover();
     if (rec.hp && p.hp < p.maxHp) {
@@ -2792,7 +2844,9 @@ const Game = {
         const m = r.o;
         if (m.state === 'dead' && m.deadTimer > 0.5) continue;
         shadow(m.x, m.y, m.w * 0.45);
+        if (m.elite && m.state !== 'dead') this.drawEliteAura(ctx, m, cam);
         Art.drawMonster(ctx, m, this.time, cam.x);
+        if (m.state !== 'dead') this.drawStatusFx(ctx, m, cam);
         if (m.state !== 'dead' && m.hp < m.maxHp && !m.isBoss) this.drawMonsterHp(ctx, m, cam);
         if (m.isBoss && m.calmReady && !m.calmed) this.drawCalmChoice(ctx, m, cam);
       }
@@ -2877,9 +2931,10 @@ const Game = {
       const lines = [
         '← → 이동   Alt/Space/C 점프   공중에서 한 번 더 = 2단 점프   ↓+점프 하향',
         'Z/Ctrl/X 3연타 콤보   A/Shift 파워 슬래시   R·T 직업 스킬   E 기타 선율   Q 은동이 멍!',
+        'D 또는 ←←/→→ 회피 대시 (0.3초 무적 + 잔상, 1.4초 쿨)   연속으로 때리면 COMBO 보너스',
         '↑ 대화·모닥불·게시판 (Space는 점프)   F 낚시·채집   K 제작   I 장비/강화   B 도감   J 전직'
       ];
-      const ty0 = HUD_Y - 82;
+      const ty0 = HUD_Y - 106;
       lines.forEach((ln, i) => {
         ctx.fillStyle = 'rgba(12,18,26,0.55)';
         const w = ctx.measureText(ln).width + 20;
@@ -3063,6 +3118,153 @@ const Game = {
     ctx.font = `9px ${FONT}`;
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.fillText(m.name, sx, y - 5);
+    ctx.restore();
+  },
+
+  /* ============================================================
+     v40 — 필드 엘리트 오라 · 상태이상 표시
+     ============================================================ */
+  /** 황금/보라 오라 — 발밑 타원 광체 + 천천히 도는 빛조각 */
+  drawEliteAura(ctx, m, cam) {
+    const sx = m.x - cam.x;
+    const t = this.time || 0;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 + m.id);
+    const rx = m.w * 0.72, ry = m.h * 0.3;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const gr = ctx.createRadialGradient(sx, m.y - 6, 2, sx, m.y - 6, rx);
+    gr.addColorStop(0, `rgba(255,232,140,${0.34 + pulse * 0.16})`);
+    gr.addColorStop(0.55, 'rgba(214,150,255,0.18)');
+    gr.addColorStop(1, 'rgba(150,110,255,0)');
+    ctx.fillStyle = gr;
+    ctx.beginPath();
+    ctx.ellipse(sx, m.y - 6, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    /* 몸을 감싸는 얇은 보랏빛 테두리 */
+    ctx.globalAlpha = 0.35 + pulse * 0.25;
+    ctx.strokeStyle = m.state === 'dead' ? '#8a6a12' : '#e8c46a';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(sx, m.y - 6, rx * 0.9, ry * 0.86, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    /* 도는 빛조각 4개 */
+    for (let i = 0; i < 4; i++) {
+      const a = t * 1.6 + i * (Math.PI / 2) + m.id;
+      const dx = Math.cos(a) * rx * 0.82;
+      const dy = Math.sin(a) * ry * 0.7;
+      ctx.globalAlpha = 0.45 + 0.4 * Math.sin(a * 2);
+      ctx.fillStyle = i % 2 ? '#ffe9a6' : '#d8b8ff';
+      ctx.fillRect(sx + dx - 1.5, m.y - 6 + dy - 1.5, 3, 3);
+    }
+    ctx.restore();
+  },
+
+  /** 머리 위 상태이상 표시 — 기절 별 · 빙결 결정 · 화상 불꽃 · 출혈 방울 · 방어 붕괴 화살표 */
+  drawStatusFx(ctx, m, cam) {
+    const st = m.status;
+    if (!st) return;
+    const list = m.activeStatuses ? m.activeStatuses() : [];
+    if (!list.length) return;
+    const sx = m.x - cam.x;
+    const t = this.time || 0;
+    /* 빙결 — 몸을 덮는 푸른 빙운 */
+    if (st.freeze > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const a = 0.24 + 0.1 * Math.sin(t * 5);
+      const gr = ctx.createRadialGradient(sx, m.y - m.h * 0.45, 3, sx, m.y - m.h * 0.45, m.w * 0.85);
+      gr.addColorStop(0, `rgba(190,232,255,${a})`);
+      gr.addColorStop(1, 'rgba(120,190,255,0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.ellipse(sx, m.y - m.h * 0.45, m.w * 0.8, m.h * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    /* 머리 위 아이콘 줄 */
+    const iy = m.y - m.h - 22;
+    const n = list.length;
+    const gap = 15;
+    const x0 = sx - (n - 1) * gap / 2;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < n; i++) {
+      const it = list[i];
+      const meta = (typeof STATUS_KINDS !== 'undefined' && STATUS_KINDS[it.kind]) ? STATUS_KINDS[it.kind] : { color: '#fff', dark: '#222' };
+      const bx = x0 + i * gap;
+      const bob = Math.sin(t * 5 + i * 1.7) * 1.5;
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = 'rgba(10,14,20,0.78)';
+      ctx.beginPath();
+      ctx.arc(bx, iy + bob, 6.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = meta.color;
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.fillStyle = meta.color;
+      const gy = iy + bob;
+      if (it.kind === 'stun') {
+        /* 도는 별 — 작은 별 하나 */
+        ctx.beginPath();
+        for (let k = 0; k < 5; k++) {
+          const a1 = -Math.PI / 2 + k * (Math.PI * 2 / 5);
+          const a2 = a1 + Math.PI / 5;
+          ctx.lineTo(bx + Math.cos(a1) * 4.2, gy + Math.sin(a1) * 4.2);
+          ctx.lineTo(bx + Math.cos(a2) * 1.8, gy + Math.sin(a2) * 1.8);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else if (it.kind === 'freeze') {
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = meta.color;
+        for (let k = 0; k < 3; k++) {
+          const a = k * Math.PI / 3 + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(bx - Math.cos(a) * 4, gy - Math.sin(a) * 4);
+          ctx.lineTo(bx + Math.cos(a) * 4, gy + Math.sin(a) * 4);
+          ctx.stroke();
+        }
+      } else if (it.kind === 'burn') {
+        /* 일렁이는 불꽃 */
+        const h0 = 5.4 + Math.sin(t * 12 + i) * 1.2;
+        ctx.beginPath();
+        ctx.moveTo(bx, gy - h0);
+        ctx.quadraticCurveTo(bx + 3.6, gy - 0.6, bx, gy + 4.2);
+        ctx.quadraticCurveTo(bx - 3.6, gy - 0.6, bx, gy - h0);
+        ctx.fill();
+      } else if (it.kind === 'bleed') {
+        ctx.beginPath();
+        ctx.moveTo(bx, gy - 4.6);
+        ctx.quadraticCurveTo(bx + 3.6, gy + 1.4, bx, gy + 4.2);
+        ctx.quadraticCurveTo(bx - 3.6, gy + 1.4, bx, gy - 4.6);
+        ctx.fill();
+      } else if (it.kind === 'slow') {
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = meta.color;
+        ctx.beginPath();
+        ctx.moveTo(bx - 3.4, gy);
+        ctx.lineTo(bx + 3.4, gy);
+        ctx.moveTo(bx + 1, gy - 2.6);
+        ctx.lineTo(bx + 3.4, gy);
+        ctx.lineTo(bx + 1, gy + 2.6);
+        ctx.stroke();
+      } else if (it.kind === 'defdown') {
+        /* 방패가 부서지는 모양 — 화살표 두 개 */
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = meta.color;
+        for (const ox of [-2.4, 2.4]) {
+          ctx.beginPath();
+          ctx.moveTo(bx + ox, gy - 3.4);
+          ctx.lineTo(bx + ox, gy + 3.4);
+          ctx.moveTo(bx + ox - 1.8, gy + 1.4);
+          ctx.lineTo(bx + ox, gy + 3.6);
+          ctx.lineTo(bx + ox + 1.8, gy + 1.4);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
     ctx.restore();
   },
 

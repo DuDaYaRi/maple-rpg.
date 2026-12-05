@@ -4993,6 +4993,8 @@ const Art = {
 
     ctx.save();
     ctx.translate(Math.round(m.x - (camX || 0)), Math.round(m.y));
+    /* v40 — 엘리트는 체격 1.15배 */
+    if (m.elite) ctx.scale(MONSTER_ELITE.scale, MONSTER_ELITE.scale);
 
     if (m.state === 'dead') {
       const k = clamp(m.deadTimer / 0.5, 0, 1);
@@ -5035,6 +5037,8 @@ const Art = {
 
     ctx.save();
     ctx.translate(Math.round(m.x - (camX || 0)), Math.round(m.y));
+    /* v40 — 엘리트는 체격 1.15배 */
+    if (m.elite) ctx.scale(MONSTER_ELITE.scale, MONSTER_ELITE.scale);
 
     if (m.state === 'dead') {
       const k = clamp(m.deadTimer / 0.5, 0, 1);
@@ -7694,6 +7698,96 @@ const Art = {
           const a = i * 1.6 + k * 3;
           pxRect(ctx, sx + Math.cos(a) * (10 + k * 20), e.y - 34 + Math.sin(a) * (14 + k * 24), 3, 3, '#ffffff');
         }
+        ctx.restore();
+        break;
+      }
+      /* v40 — 회피 대시 잔상: 지나간 자리에 플레이어 실루엣을 3~4겹으로 남긴다 */
+      case 'dodgeGhost': {
+        const a = Math.max(0, e.life / e.maxLife);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        /* 발밑 푸른 잔광 */
+        const gr = ctx.createRadialGradient(sx, e.y - 30, 2, sx, e.y - 30, 34);
+        gr.addColorStop(0, `rgba(150,230,255,${0.30 * a})`);
+        gr.addColorStop(1, 'rgba(110,190,255,0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath();
+        ctx.ellipse(sx, e.y - 30, 22, 40, 0, 0, Math.PI * 2);
+        ctx.fill();
+        /* 플레이어 시트/도트 실루엣을 반투명으로 한 겹 */
+        if (e.snap) {
+          ctx.globalAlpha = 0.42 * a;
+          this.drawPlayer(ctx, sx, e.y, e.snap, e.t || 0);
+        }
+        ctx.restore();
+        break;
+      }
+      case 'dodgeFlash': {
+        const a = Math.max(0, 1 - k);
+        ctx.save();
+        ctx.translate(sx, e.y);
+        ctx.scale((e.facing || 1) < 0 ? -1 : 1, 1);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = a * 0.85;
+        ctx.strokeStyle = e.color || '#d8f6ff';
+        ctx.lineWidth = 2.4;
+        for (let i = 0; i < 3; i++) {
+          ctx.globalAlpha = a * (0.7 - i * 0.18);
+          ctx.beginPath();
+          ctx.arc(0, 0, 12 + i * 7 + k * 16, -0.9, 0.9);
+          ctx.stroke();
+        }
+        /* 앞으로 빠져나가는 속도선 */
+        ctx.globalAlpha = a * 0.7;
+        for (let i = 0; i < 4; i++) {
+          ctx.fillRect(-8 - k * (12 + i * 9), -46 + i * 12, 14 + k * 20, 2);
+        }
+        ctx.restore();
+        break;
+      }
+      /* v40 — 기절 별 · 빙결 결정 */
+      case 'stunStars': {
+        const a = Math.max(0, 1 - k * 0.6);
+        ctx.save();
+        ctx.globalAlpha = a;
+        for (let i = 0; i < 3; i++) {
+          const ang = k * 7 + i * (Math.PI * 2 / 3);
+          const px = sx + Math.cos(ang) * 15;
+          const py = e.y + Math.sin(ang) * 5 - 2;
+          ctx.fillStyle = i % 2 ? '#fff3a0' : '#ffe066';
+          ctx.beginPath();
+          for (let s2 = 0; s2 < 5; s2++) {
+            const a1 = -Math.PI / 2 + s2 * (Math.PI * 2 / 5);
+            const a2 = a1 + Math.PI / 5;
+            ctx.lineTo(px + Math.cos(a1) * 4, py + Math.sin(a1) * 4);
+            ctx.lineTo(px + Math.cos(a2) * 1.7, py + Math.sin(a2) * 1.7);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+        break;
+      }
+      case 'freezeBurst': {
+        const a = Math.max(0, 1 - k);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = a * 0.8;
+        ctx.strokeStyle = e.color || '#bfe8ff';
+        ctx.lineWidth = 2;
+        const r = (e.r || 30) * (0.5 + k * 0.9);
+        for (let i = 0; i < 6; i++) {
+          const ang = i * (Math.PI / 3) + 0.3;
+          ctx.beginPath();
+          ctx.moveTo(sx + Math.cos(ang) * r * 0.3, e.y + Math.sin(ang) * r * 0.75);
+          ctx.lineTo(sx + Math.cos(ang) * r, e.y + Math.sin(ang) * r * 1.15);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = a * 0.28;
+        ctx.fillStyle = e.color || '#bfe8ff';
+        ctx.beginPath();
+        ctx.ellipse(sx, e.y, r * 0.9, r * 0.9, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
         break;
       }

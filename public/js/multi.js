@@ -819,10 +819,30 @@ const Net = {
         sid, m.type, Math.round(m.x), Math.round(m.y),
         Math.round(m.hp), Math.round(m.maxHp), m.state,
         m.facing || 1, m.pose || '', +((m.anim || 0)).toFixed(2), m.calmReady ? 1 : 0,
-        m.state === 'resonate' ? 1 : 0, +(Number(m.resTimer) || 0).toFixed(1), m.b4Tier || 0
+        m.state === 'resonate' ? 1 : 0, +(Number(m.resTimer) || 0).toFixed(1), m.b4Tier || 0,
+        /* v40 — 엘리트 여부 · 상태이상 남은 시간(0.1초 단위) */
+        m.elite ? 1 : 0, this.packStatus(m)
       ]);
     }
     this.send({ t: 'mob', map, list });
+  },
+
+  /** 상태이상 — [stun, slow, freeze, burn, bleed, defdown] (0.1초 단위 정수) */
+  packStatus(m) {
+    const s = m && m.status;
+    if (!s) return 0;
+    const arr = ['stun', 'slow', 'freeze', 'burn', 'bleed', 'defdown'].map(k => Math.max(0, Math.round((s[k] || 0) * 10)));
+    return arr.some(v => v > 0) ? arr : 0;
+  },
+
+  applyStatusRow(m, row) {
+    if (!m || !Array.isArray(row)) return;
+    const keys = ['stun', 'slow', 'freeze', 'burn', 'bleed', 'defdown'];
+    for (let i = 0; i < keys.length; i++) {
+      const v = (Number(row[i]) || 0) / 10;
+      m.status[keys[i]] = v;
+    }
+    m.refreshSlow();
   },
 
   applyMobs(list) {
@@ -846,10 +866,12 @@ const Net = {
       const reson = !!row[11];
       const resTimer = Number(row[12]) || 0;
       const tier = Number(row[13]) || 0;
+      const elite = !!row[14];
+      const statusRow = row[15];
       alive.add(sid);
       let m = this.findMonster(sid);
       if (!m) {
-        m = new Monster(type, x, y);
+        m = new Monster(type, x, y, { elite, rollElite: false });
         m.sid = sid;
         m.netRemote = true;
         m.netX = x; m.netY = y;
@@ -859,11 +881,21 @@ const Net = {
         m.resTimer = resTimer;
         m.calmReady = calm;
         if (tier) m.b4Tier = tier;
+        if (statusRow) this.applyStatusRow(m, statusRow);
         m.deadTimer = state === 'dead' ? 0.6 : 0;
         m.facing = facing;
         g.monsters.push(m);
         continue;
       }
+      /* 엘리트 여부가 스냅샷과 다르면(재접속·리스폰) 다시 맞춘다 */
+      if (m.elite !== elite) {
+        m.elite = elite;
+        m.name = elite ? '[엘리트] ' + m.cfg.name : m.cfg.name;
+        m.w = Math.round(m.cfg.w * (elite ? MONSTER_ELITE.scale : 1));
+        m.h = Math.round(m.cfg.h * (elite ? MONSTER_ELITE.scale : 1));
+        m.dmg = Math.max(1, Math.round(m.cfg.dmg * (elite ? MONSTER_ELITE.atk : 1)));
+      }
+      if (statusRow) this.applyStatusRow(m, statusRow);
       m.netRemote = true;
       m.netX = x; m.netY = y;
       m.maxHp = maxHp;

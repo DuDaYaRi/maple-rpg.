@@ -577,6 +577,17 @@ const Sound = {
         this.noise({ dur: 0.18, vol: 0.26, freq: 1600 });
         this.tone({ type: 'sawtooth', f0: 520, f1: 180, dur: 0.16, vol: 0.14 });
         break;
+      case 'dodge':
+        /* 회피 대시 — 짧게 스치는 바람 + 위로 빠지는 몸놀림 */
+        this.noise({ dur: 0.14, vol: 0.14, freq: 2800 });
+        this.tone({ type: 'sine', f0: 300, f1: 900, dur: 0.13, vol: 0.09 });
+        break;
+      case 'combo': {
+        /* 콤보 단계 강조 — 맑은 두 음이 빠르게 올라간다 */
+        const up = [880, 1174.66];
+        up.forEach((f, i) => this.tone({ type: 'triangle', f0: f, f1: f * 1.5, dur: 0.16, vol: 0.14 - i * 0.03, delay: i * 0.07 }));
+        break;
+      }
       case 'starhit':
         this.noise({ dur: 0.12, vol: 0.24, freq: 1900 });
         this.tone({ type: 'sine', f0: 1320, f1: 660, dur: 0.14, vol: 0.16 });
@@ -706,6 +717,9 @@ const KEYMAP = {
   AltLeft: 'jump', AltRight: 'jump', Space: 'jump', KeyC: 'jump',
   KeyZ: 'attack', ControlLeft: 'attack', ControlRight: 'attack', KeyX: 'attack',
   KeyA: 'skill', ShiftLeft: 'skill', ShiftRight: 'skill',
+  /* v40 — 회피 대시. 기존 키(Z/X/Ctrl 공격 · A/Shift 스킬 · R/T/Y/U 직업 · Q/E · F · K · I …)와
+     겹치지 않는 D 를 쓰고, ←/← · →/→ 더블탭도 같은 동작에 묶는다. */
+  KeyD: 'dodge',
   Digit1: 'hp', Digit2: 'mp', Digit3: 'food',
   KeyI: 'stats', KeyK: 'craft', KeyL: 'quest', KeyF: 'interact', Escape: 'close',
   KeyQ: 'bark', KeyE: 'melody',
@@ -718,6 +732,10 @@ const KEYMAP = {
 const Input = {
   down: new Set(),
   justDown: new Set(),
+  /* v40 — 더블탭(←← / →→) 회피 대시 인식용 */
+  dblTap: new Set(),
+  lastTap: { left: 0, right: 0 },
+  DBL_MS: 270,
   /** 입력창(세이브 코드 등)에 타이핑할 때는 게임 키를 가로채지 않는다 */
   isTextTarget(el) {
     if (!el || !el.tagName) return false;
@@ -729,10 +747,18 @@ const Input = {
       if (this.isTextTarget(e.target)) return;
       const act = KEYMAP[e.code];
       if (act) {
-        if (['left', 'right', 'up', 'down', 'jump', 'attack', 'skill', 'hp', 'mp', 'food', 'interact', 'bark', 'melody', 'js1', 'js2', 'js3', 'js4', 'dex', 'job', 'quest'].includes(act)) {
+        if (['left', 'right', 'up', 'down', 'jump', 'attack', 'skill', 'hp', 'mp', 'food', 'interact', 'bark', 'melody', 'js1', 'js2', 'js3', 'js4', 'dex', 'job', 'quest', 'dodge'].includes(act)) {
           e.preventDefault();
         }
-        if (!this.down.has(act)) this.justDown.add(act);
+        if (!this.down.has(act)) {
+          this.justDown.add(act);
+          /* 같은 방향키를 짧은 간격에 두 번 — 더블탭 회피 */
+          if (act === 'left' || act === 'right') {
+            const now = Date.now();
+            if (this.lastTap[act] && now - this.lastTap[act] <= this.DBL_MS) this.dblTap.add(act);
+            this.lastTap[act] = now;
+          }
+        }
         this.down.add(act);
       }
       if (e.code === 'Space' || e.code === 'Tab') e.preventDefault();
@@ -752,10 +778,16 @@ const Input = {
       }
     });
 
-    window.addEventListener('blur', () => { this.down.clear(); this.justDown.clear(); });
+    window.addEventListener('blur', () => { this.down.clear(); this.justDown.clear(); this.dblTap.clear(); });
   },
   is(act) { return this.down.has(act); },
   pressed(act) { return this.justDown.has(act); },
-  endFrame() { this.justDown.clear(); },
-  reset() { this.down.clear(); this.justDown.clear(); }
+  /** 같은 방향키 더블탭 — 호출하면 한 번만 소비된다 */
+  doubleTap(act) {
+    if (!this.dblTap.has(act)) return false;
+    this.dblTap.delete(act);
+    return true;
+  },
+  endFrame() { this.justDown.clear(); this.dblTap.clear(); },
+  reset() { this.down.clear(); this.justDown.clear(); this.dblTap.clear(); this.lastTap.left = 0; this.lastTap.right = 0; }
 };
