@@ -467,6 +467,7 @@ const UI = {
     if (this.panel === 'quests') this.renderQuests();
     if (this.panel === 'campfire') this.renderCampfire();
     if (this.panel === 'shop' && this.activeNpc) this.renderNpc(this.activeNpc);
+    if (this.panel === 'local' && this.activeNpc) this.renderLocal(this.activeNpc);
   },
 
   openStats() {
@@ -1472,6 +1473,11 @@ const UI = {
 
   openNpc(npc) {
     if (this.panel && this.activeNpc === npc) { this.closePanel(); return; }
+    /* 4단계 — 확장 맴 현지 NPC는 전용 대화·지역 의뢰 창을 연다 */
+    if (typeof RegionStory !== 'undefined' && RegionStory.npc(npc.type)) {
+      this.openLocalNpc(npc);
+      return;
+    }
     this.closePanel();
     this.panel = npc.type === 'shop' ? 'shop' : 'healer';
     this.activeNpc = npc;
@@ -1499,6 +1505,97 @@ const UI = {
     if (this.npcEl && this.npcEl.classList) this.npcEl.classList.add('show');
     if (typeof Story !== 'undefined') Story.noteNpcTalk(npc.id);
     Sound.play('select');
+  },
+
+  /* ---------------- 4단계 — 현지 NPC (지역 이야기 · 전용 의뢰) ---------------- */
+  openLocalNpc(npc) {
+    if (this.panel === 'local' && this.activeNpc === npc) { this.closePanel(); return; }
+    this.closePanel();
+    this.panel = 'local';
+    this.activeNpc = npc;
+    this.game.paused = true;
+    /* 처음 온 대화인지 먼저 확인한 뒤, 그에 맞는 대사(처음/반복)를 고른다 */
+    const story = RegionStory.npc(npc.type);
+    const firstTalk = !RegionStory.seen(npc.type);
+    const lines = firstTalk ? story.pages : story.repeat;
+    if (typeof QuestSystem !== 'undefined') QuestSystem.event('talk', npc.id, 1);
+    RegionStory.noteTalk(npc.type);
+    const pages = lines.map(text => ({ kind: 'story', text: `"${text}"` }));
+    this.beginDialog(pages, () => this.renderLocal(npc));
+    this.renderLocal(npc);
+    if (this.npcEl && this.npcEl.classList) this.npcEl.classList.add('show');
+    Sound.play('select');
+  },
+
+  renderLocal(npc) {
+    if (!npc || !this.npcEl) return;
+    const story = RegionStory.npc(npc.type);
+    if (!story) return;
+    const sayHtml = this.dialogSayHtml('say');
+    const footHtml = this.dialogHintHtml();
+    const portrait = npcPortraitUrl(story.portrait);
+    const quest = (typeof QuestSystem !== 'undefined') ? QuestSystem.quest(story.quest) : null;
+    let questHtml = '';
+    if (quest) {
+      const status = QuestSystem.status(quest);
+      const active = QuestSystem.state().active.find(a => a.id === quest.id);
+      const canClaim = QuestSystem.canClaim(quest);
+      const steps = quest.steps.map((step, i) => {
+        const done = active && i < active.index;
+        const current = active && i === active.index;
+        const progress = current ? ` (${active.progress}/${step.need})` : '';
+        return `<div class="quest-step${done ? ' done' : current ? ' current' : ''}">${done ? '✓' : current ? '▸' : '○'} ${step.text}${progress}</div>`;
+      }).join('');
+      const rewards = [];
+      if (quest.rewards.meso) rewards.push(`메소 ${fmt(quest.rewards.meso)}`);
+      if (quest.rewards.exp) rewards.push(`경험치 ${fmt(quest.rewards.exp)}`);
+      for (const id of Object.keys(quest.rewards.mats || {})) rewards.push(`${MATERIALS[id].short} ×${quest.rewards.mats[id]}`);
+      for (const id of Object.keys(quest.rewards.items || {})) rewards.push(`${ITEMS[id].name} ×${quest.rewards.items[id]}`);
+      let button = '';
+      if (canClaim) button = `<button class="quest-action claim" data-claim="${quest.id}">보상 받기</button>`;
+      else if (status.id === 'available') button = `<button class="quest-action" data-accept="${quest.id}">의뢰 수락</button>`;
+      else if (status.id === 'locked' || status.id === 'full') button = `<button class="quest-action" disabled>${status.id === 'full' ? '의뢰 3개 진행 중' : '선행 조건 필요'}</button>`;
+      questHtml = `<article class="quest-card ${status.id} local-quest">
+        <div class="quest-card-head"><div><small>${quest.giver} 의뢰${quest.repeatable ? ' · 반복' : ''}</small><h3>${quest.title}</h3></div><b class="quest-status">${canClaim ? '완료 가능' : status.label}</b></div>
+        <p>${quest.desc}</p><div class="quest-steps">${steps}</div>
+        <div class="quest-reward"><b>보상</b> ${rewards.join(' · ')}</div>${button}
+      </article>`;
+    }
+    const replay = !this.dialogOpen() && RegionStory.seen(npc.type)
+      ? '<button class="big-btn local-story-btn" data-story-replay="1">지역 이야기 다시 듣기</button>'
+      : '';
+    this.npcEl.innerHTML = `
+      <div class="win-title local-title">
+        <span>${npc.name}</span>
+        <button class="win-close" data-close="1">✕</button>
+      </div>
+      <div class="win-body npc-body local-body">
+        <div class="npc-portrait-col">
+          <div class="npc-portrait-frame local"><img class="npc-portrait" src="${portrait}" alt="${npc.name} 초상화"></div>
+          <span class="npc-nameplate local">${story.role}</span>
+        </div>
+        <div class="npc-text-col">
+          ${sayHtml}
+          ${footHtml}
+          ${questHtml}
+          ${replay}
+        </div>
+      </div>`;
+    const closeBtn = this.npcEl.querySelector('[data-close]');
+    if (closeBtn && closeBtn.addEventListener) closeBtn.addEventListener('click', () => this.closePanel());
+    this.npcEl.querySelectorAll('[data-accept]').forEach(b => {
+      if (b.addEventListener) b.addEventListener('click', () => { QuestSystem.accept(b.dataset.accept); this.renderLocal(npc); });
+    });
+    this.npcEl.querySelectorAll('[data-claim]').forEach(b => {
+      if (b.addEventListener) b.addEventListener('click', () => { QuestSystem.claim(b.dataset.claim); this.renderLocal(npc); });
+    });
+    const replayBtn = this.npcEl.querySelector('[data-story-replay]');
+    if (replayBtn && replayBtn.addEventListener) replayBtn.addEventListener('click', () => {
+      const pages = story.pages.map(text => ({ kind: 'story', text: `"${text}"` }));
+      this.beginDialog(pages, () => this.renderLocal(npc));
+      this.renderLocal(npc);
+    });
+    this.bindDialogNext(this.npcEl);
   },
 
   shopBuyHtml(deliverBtn) {
@@ -3435,7 +3532,7 @@ const UI = {
     ctx.save();
     ctx.textAlign = 'center';
     ctx.font = `bold 12px ${FONT}`;
-    const label = 'Space / 클릭';
+    const label = 'F · Space · 클릭';
     const w = ctx.measureText(label).width + 18;
     ctx.fillStyle = 'rgba(255,246,214,0.95)';
     ctx.fillRect(sx - w / 2, ty, w, 22);

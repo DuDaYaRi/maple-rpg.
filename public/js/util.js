@@ -30,7 +30,7 @@ const SAVE_KEY = 'maple-rpg-save-v1';
 const SAVE_CODE_PREFIX = 'MAPLE1';
 
 const Save = {
-  VERSION: 12,
+  VERSION: 13,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -147,6 +147,10 @@ const Save = {
     out.home = typeof normalizeHome === 'function'
       ? normalizeHome(out.home)
       : (out.home && typeof out.home === 'object' ? out.home : { furn: {}, owned: [], garden: [], seen: [] });
+    /* v13: 확장 맵 현지 NPC 대화 기록 — v1~v12 세이브는 빈 기록으로 병합 */
+    out.region = typeof normalizeRegion === 'function'
+      ? normalizeRegion(out.region)
+      : (out.region && typeof out.region === 'object' && !Array.isArray(out.region) ? out.region : { seen: {}, talk: {} });
     return out;
   },
 

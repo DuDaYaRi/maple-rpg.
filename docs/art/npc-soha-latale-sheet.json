@@ -1,0 +1,40 @@
+{
+  "image": "npc-soha-latale-sheet.png",
+  "cols": 5,
+  "cellW": 105,
+  "cellH": 173,
+  "anchor": [
+    53.42,
+    171.0
+  ],
+  "charHeight": 509,
+  "scaleToCell": 0.334,
+  "feetFinal": [
+    171,
+    171,
+    171,
+    171,
+    171
+  ],
+  "headScales": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "headScores": [
+    1.0,
+    0.948,
+    0.948,
+    0.944,
+    0.957
+  ],
+  "extras": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

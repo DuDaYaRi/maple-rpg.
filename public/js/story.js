@@ -963,3 +963,123 @@ const Story = {
     };
   }
 };
+
+/* ==================================================================================
+   4단계 — 확장 맵 현지 NPC · 지역 배경 스토리
+     · 별빛 단풍 고원 · 안개 단풍 해안 · 구름 위의 단풍 길 · 잊혀진 시계탑
+     · 세이브 v13 의 region 필드에 '이야기를 들은 NPC'가 남는다 (v1~v12 자동 병합)
+   ================================================================================== */
+const REGION_NPC_STORY = {
+  starwatcher: {
+    quest: 'highland_starlight',
+    role: '별빛 단풍 고원의 별지기',
+    color: '#cfe4ff',
+    portrait: 'portrait-soha',
+    pages: [
+      '여기, 별이 잠든 자리예요. 낮에도 발밑에서 별가루가 반짝이죠? 고원의 흙은 한번 머금은 별빛을 오래 놓지 않아요.',
+      '아주 먼 옛날, 하늘의 별 하나가 이 고원에 내려앉았어요. 마을 사람들은 그 별을 지키려고 제단을 세웠고요.',
+      '그 별을 지키던 수호자가 아르카예요. 별이 잠들자 아르카도 함께 잠들었죠. 누군가 노래로 깨워 주기 전까지는요.',
+      '아르카는 싸우는 자가 아니에요. 흐트러지는 별빛을 붙잡아 두는 자죠. 그래서 그 앞에서는 검보다 선율이 먼저였어요.',
+      '제가 별빛 조각을 모으는 것도 그래서예요. 아르카가 다시 눈을 뜰 때, 제단에 별을 하나 더 밝혀 주려고요.'
+    ],
+    repeat: [
+      '별빛 조각이 모이면 제단이 조금 더 밝아질 거예요.',
+      '아르카는 아직 같은 자리에서 잠들어 있어요. 서두르지 않아도 괜찮아요.'
+    ],
+    hint: '고원의 별빛 조각과 별빛 정령을 살펴봐 주세요.'
+  },
+  lighthouse: {
+    quest: 'coast_lantern',
+    role: '안개 단풍 해안의 등대지기',
+    color: '#9bd8df',
+    portrait: 'portrait-noeul',
+    pages: [
+      '이 안개는 바다가 숨 쉬는 소리예요. 아침엔 얇고 밤엔 두껍죠. 그래서 이 등대는 아직 꺼지지 않았어요.',
+      '저기 보이는 배가 루카 선장의 배예요. 오래전, 안개 속에서 길을 잃고 그대로 이 해안에 남았죠.',
+      '루카는 배를 버리지 못했어요. 선원들은 모두 내려보내고, 자기 혼자 마지막까지 뱃노래를 불렀어요.',
+      '그 노래가 아직 안개에 남아 있어요. 파도 소리 사이로 들릴 때면, 저는 등불을 조금 더 밝혀 둡니다.',
+      '당신이 그 노래에 답할 수 있다면, 루카도 언젠가 닻을 거둘 거예요. 그게 이 해안의 마지막 등불이겠죠.'
+    ],
+    repeat: [
+      '등불은 꺼지지 않아요. 오늘 밤에도 안개가 얇아지길 기다릴 뿐이죠.',
+      '바다 유리와 조가비는 파도가 오래 다듬은 것들이에요. 하나씩 주워 보세요.'
+    ],
+    hint: '등불을 밝힐 바다 유리와 안개 조가비를 모아 주세요.'
+  },
+  postman: {
+    quest: 'cloud_letters',
+    role: '구름 길의 하늘 우편배달부',
+    color: '#ffe0a8',
+    portrait: 'portrait-haram',
+    pages: [
+      '이 길은 누가 만든 게 아니에요. 구름이 스스로 쌓여 만든 길이죠. 그래서 지도에도 없어요.',
+      '옛날 하늘 기사단은 이 길을 따라 마을과 마을 사이를 오가며 편지를 날랐어요. 검은 편지를 지키는 데 썼고요.',
+      '지금은 기사들이 조금 엄해졌어요. 길을 지키느라 지나가는 사람을 먼저 겨누게 됐거든요.',
+      '그래도 편지는 끊기지 않았어요. 구름 정령이 길을 밀어 주고, 기사가 길을 지켜 주니까요.',
+      '제 가방에 그 마지막 편지가 남아 있어요. 받는 사람이 아직 이 길에 있다면, 꼭 전해 주고 싶네요.'
+    ],
+    repeat: [
+      '오늘도 편지 세 통이 기다리고 있어요. 구름 길은 조금 느리지만, 늦지는 않아요.',
+      '하늘 기사에게 길을 비켜 받는 법을 알려 드릴까요? 창을 세우면 돌진이 온다는 것만 기억하세요.'
+    ],
+    hint: '구름 베일과 하늘 기사의 창을 살펴봐 주세요.'
+  },
+  clockwright: {
+    quest: 'clock_gears',
+    role: '잊혀진 시계탑의 태엽장이',
+    color: '#ffd06a',
+    portrait: 'portrait-dodam',
+    pages: [
+      '이 시계탑은 마을의 시간을 재던 곳이에요. 지금은 멈췄지만, 톱니는 아직 돌아가고 있죠.',
+      '크로노스는 이 탑의 수호자예요. 시간을 지키는 게 아니라, 시간이 흐르지 않게 붙잡고 있는 거죠.',
+      '누군가 마지막 초침을 되돌리려 했어요. 그 뒤로 탑의 시간이 같은 자리에서 맴돌고 있습니다.',
+      '저는 그 톱니를 하나씩 맞춰 보고 있어요. 언젠가 초침이 다시 걸어가면, 크로노스도 놓아줄 거예요.',
+      '멈춘 시간 앞에서는 검을 휘두르지 마세요. 대신 선율을 들려주세요. 그게 이 탑의 언어니까요.'
+    ],
+    repeat: [
+      '톱니는 아직 돌아가요. 서두르지 않아도, 시간은 결국 다시 걷습니다.',
+      '태엽 톱니는 수호병에게서 떨어져요. 무겁게 휘두르니 가까이 서지 마세요.'
+    ],
+    hint: '태엽 톱니를 모아 멈춘 초침을 맞춰 봐 주세요.'
+  }
+};
+
+const RegionStory = {
+  npc(type) { return REGION_NPC_STORY[type] || null; },
+
+  pages(type) {
+    const npc = this.npc(type);
+    if (!npc) return [];
+    const seen = this.seen(type);
+    return seen ? npc.repeat.slice() : npc.pages.slice();
+  },
+
+  /** 첫 대화에서 들려줄 대표 대사 (대화창 첫 줄) */
+  firstLine(type) {
+    const npc = this.npc(type);
+    return npc ? npc.pages[0] : '';
+  },
+
+  seen(type) {
+    const p = (typeof Game !== 'undefined') ? Game.player : null;
+    if (!p || !p.region || !p.region.seen) return false;
+    return !!p.region.seen[type];
+  },
+
+  /** 대화를 열 때 호출 — 처음 들은 이야기면 Novel 로 기록하고 true */
+  noteTalk(type) {
+    const p = (typeof Game !== 'undefined') ? Game.player : null;
+    if (!p) return false;
+    p.region = normalizeRegion(p.region);
+    const first = !p.region.seen[type];
+    p.region.seen[type] = true;
+    p.region.talk[type] = Math.min(9999, (p.region.talk[type] || 0) + 1);
+    if (typeof Game !== 'undefined' && Game.saveGame) Game.saveGame();
+    return first;
+  },
+
+  questId(type) {
+    const npc = this.npc(type);
+    return npc ? npc.quest : null;
+  }
+};
