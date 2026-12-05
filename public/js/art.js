@@ -2910,9 +2910,9 @@ const Art = {
     const gy = map.groundY;
     /* 벽지 */
     const wall = ctx.createLinearGradient(0, 0, 0, gy);
-    wall.addColorStop(0, '#4a3020');
-    wall.addColorStop(0.45, '#6b4630');
-    wall.addColorStop(1, '#7d5538');
+    wall.addColorStop(0, '#5e3d29');
+    wall.addColorStop(0.45, '#7d5640');
+    wall.addColorStop(1, '#93684a');
     ctx.fillStyle = wall;
     ctx.fillRect(0, 0, GAME_W, gy);
     /* 벽지 세로 줄무늬 */
@@ -2942,10 +2942,14 @@ const Art = {
       sky.addColorStop(1, '#ffeec8');
       ctx.fillStyle = sky;
       ctx.fillRect(wx - 68, wy - 52, 136, 108);
-      pxRect(ctx, wx - 68, wy + 24, 136, 32, '#7fae6a');
+      const hills = ctx.createLinearGradient(0, wy + 10, 0, wy + 56);
+      hills.addColorStop(0, 'rgba(198,224,170,0)');
+      hills.addColorStop(1, '#9cc47f');
+      ctx.fillStyle = hills;
+      ctx.fillRect(wx - 68, wy + 12, 136, 44);
       for (let i = 0; i < 4; i++) {
         const tx = wx - 52 + i * 34;
-        this.tree(ctx, tx, wy + 26, 0.5 + (i % 2) * 0.16, i % 2 ? 'maple' : 'green', t, i * 1.7);
+        this.tree(ctx, tx, wy + 40, 0.52 + (i % 2) * 0.16, i % 2 ? 'maple' : 'green', t, i * 1.7);
       }
       /* 창살 */
       pxRect(ctx, wx - 2, wy - 52, 4, 108, '#4a3020');
@@ -3102,31 +3106,50 @@ const Art = {
         break;
       }
       case 'starlight_lamp': {
-        pxRect(ctx, sx - 4, baseY - 150, 8, 150, '#6b4423');
-        pxRect(ctx, sx - 26, baseY - 4, 52, 6, '#8a5a35');
-        const pulse = 0.7 + 0.3 * Math.sin(t * 2);
+        /* 바닥 스탠드 + 천 등갓 */
+        pxRect(ctx, sx - 3, baseY - 152, 6, 152, '#8a5a35');
+        pxRect(ctx, sx - 3, baseY - 152, 2, 152, '#a8743e');
+        pxRect(ctx, sx - 24, baseY - 6, 48, 7, '#8a5a35');
+        pxRect(ctx, sx - 24, baseY - 6, 48, 2, '#c99a5e');
+        const pulse = 0.75 + 0.25 * Math.sin(t * 2);
         ctx.save();
-        ctx.globalAlpha = 0.16 * pulse;
-        const lg = ctx.createRadialGradient(sx, baseY - 174, 6, sx, baseY - 174, 90);
+        ctx.globalAlpha = 0.20 * pulse;
+        const lg = ctx.createRadialGradient(sx, baseY - 170, 8, sx, baseY - 170, 110);
         lg.addColorStop(0, '#ffe9a0');
         lg.addColorStop(1, 'rgba(255,230,160,0)');
         ctx.fillStyle = lg;
-        ctx.beginPath(); ctx.arc(sx, baseY - 174, 90, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx, baseY - 170, 110, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        pxRect(ctx, sx - 20, baseY - 186, 40, 28, '#ffe9a0');
-        pxRect(ctx, sx - 20, baseY - 186, 40, 7, '#fff6d0');
-        pxRect(ctx, sx - 22, baseY - 190, 44, 5, '#8a5a35');
-        /* 별 장식 */
-        ctx.fillStyle = '#ffffff';
+        /* 등갓 */
+        ctx.fillStyle = '#f6e3b8';
         ctx.beginPath();
-        const sy = baseY - 172;
+        ctx.moveTo(sx - 10, baseY - 196);
+        ctx.lineTo(sx + 10, baseY - 196);
+        ctx.lineTo(sx + 22, baseY - 160);
+        ctx.lineTo(sx - 22, baseY - 160);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffe9a0';
+        ctx.beginPath();
+        ctx.moveTo(sx - 8, baseY - 193);
+        ctx.lineTo(sx + 8, baseY - 193);
+        ctx.lineTo(sx + 18, baseY - 163);
+        ctx.lineTo(sx - 18, baseY - 163);
+        ctx.closePath(); ctx.fill();
+        pxRect(ctx, sx - 12, baseY - 200, 24, 4, '#8a5a35');
+        /* 등갓 안의 별 */
+        ctx.save();
+        ctx.globalAlpha = 0.55 + 0.35 * Math.sin(t * 3);
+        ctx.fillStyle = '#fffbe8';
+        ctx.beginPath();
+        const sy2 = baseY - 176;
         for (let i = 0; i < 5; i++) {
           const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
-          const r = i === 0 ? 7 : 4;
-          if (i === 0) ctx.moveTo(sx + Math.cos(a) * 7, sy + Math.sin(a) * 7);
-          else ctx.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+          const r = i === 0 ? 7 : 3.6;
+          if (i === 0) ctx.moveTo(sx + Math.cos(a) * 7, sy2 + Math.sin(a) * 7);
+          else ctx.lineTo(sx + Math.cos(a) * r, sy2 + Math.sin(a) * r);
         }
         ctx.closePath(); ctx.fill();
+        ctx.restore();
         break;
       }
       case 'maple_frame': {
@@ -3143,20 +3166,35 @@ const Art = {
         break;
       }
       case 'eundong_cushion': {
-        ctx.fillStyle = '#c98a4a';
+        /* 둥근 방석 — 테두리 천과 발자국 */
+        ctx.fillStyle = '#a86a34';
         ctx.beginPath();
-        ctx.ellipse(sx, baseY - 14, 46, 18, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, baseY - 12, 48, 17, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#e8b46a';
         ctx.beginPath();
-        ctx.ellipse(sx, baseY - 18, 38, 14, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, baseY - 16, 42, 14, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillStyle = '#f6d79a';
+        ctx.beginPath();
+        ctx.ellipse(sx, baseY - 18, 34, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        /* 스티치 */
+        ctx.strokeStyle = '#c98a4a';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.ellipse(sx, baseY - 16, 39, 12.4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
         /* 발자국 */
         ctx.fillStyle = '#a86a34';
-        ctx.beginPath(); ctx.arc(sx - 8, baseY - 20, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(sx + 10, baseY - 18, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(sx - 11, baseY - 27, 2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(sx - 4, baseY - 29, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx - 10, baseY - 17, 4.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 8, baseY - 15, 4.6, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath(); ctx.arc(sx - 14 + i * 4, baseY - 23, 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(sx + 4 + i * 4, baseY - 21, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
         break;
       }
       case 'low_table': {
@@ -3234,23 +3272,44 @@ const Art = {
         ctx.restore();
         continue;
       }
-      /* 트로피 */
+      /* 트로피 — 금빛 컵 + 색 보석 */
       const col = tmeta.color;
-      pxRect(ctx, tx - 3, sy - 2, 6, 32, '#c9a24a');
-      ctx.fillStyle = col;
+      /* 받침대 */
+      pxRect(ctx, tx - 13, sy + 22, 26, 10, '#6b4423');
+      pxRect(ctx, tx - 13, sy + 22, 26, 3, '#a8743e');
+      pxRect(ctx, tx - 9, sy + 14, 18, 9, '#c9a24a');
+      /* 손잡이 */
+      ctx.strokeStyle = '#e2c46a';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(tx - 11, sy - 8, 5.5, Math.PI * 0.55, Math.PI * 1.55); ctx.stroke();
+      ctx.beginPath(); ctx.arc(tx + 11, sy - 8, 5.5, -Math.PI * 0.55, Math.PI * 0.45); ctx.stroke();
+      /* 컵 */
+      ctx.fillStyle = '#e2b03a';
       ctx.beginPath();
-      ctx.moveTo(tx - 12, sy - 4);
-      ctx.lineTo(tx - 8, sy - 22);
-      ctx.lineTo(tx + 8, sy - 22);
-      ctx.lineTo(tx + 12, sy - 4);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.save();
-      ctx.globalAlpha = 0.25 + 0.12 * Math.sin(t * 2 + i);
+      ctx.moveTo(tx - 12, sy - 20);
+      ctx.lineTo(tx + 12, sy - 20);
+      ctx.lineTo(tx + 7, sy + 2);
+      ctx.lineTo(tx - 7, sy + 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fff0b0';
+      ctx.beginPath();
+      ctx.moveTo(tx - 9, sy - 18);
+      ctx.lineTo(tx - 6, sy - 18);
+      ctx.lineTo(tx - 3, sy + 0);
+      ctx.lineTo(tx - 5, sy + 0);
+      ctx.closePath();
+      ctx.fill();
+      /* 보석 */
       ctx.fillStyle = col;
-      ctx.beginPath(); ctx.arc(tx, sy - 12, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tx, sy - 10, 4.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath(); ctx.arc(tx - 1.4, sy - 11.4, 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.save();
+      ctx.globalAlpha = 0.14 + 0.08 * Math.sin(t * 2 + i);
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(tx, sy - 10, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
       ctx.restore();
     }
   },
@@ -3259,21 +3318,36 @@ const Art = {
   drawHomeGarden(ctx, map, cam, t, plots, now) {
     const def = map.home || {};
     const spots = def.plots || [];
+    if (!spots.length) return;
+    /* 밭 전체 — 넓게 일군 흙과 나무 테두리 */
+    const x0 = spots[0].x - 64, x1 = spots[spots.length - 1].x + 64;
+    const gy = spots[0].y;
+    const bx = x0 - cam.x;
+    if (bx < GAME_W + 80 && bx + (x1 - x0) > -80) {
+      pxRect(ctx, bx, gy - 16, x1 - x0, 26, '#6b4423');
+      pxRect(ctx, bx + 4, gy - 14, x1 - x0 - 8, 20, '#7a4f28');
+      /* 이랑 */
+      for (let r = 0; r < 4; r++) pxRect(ctx, bx + 8, gy - 12 + r * 5, x1 - x0 - 16, 3, 'rgba(60,36,18,0.45)');
+      /* 나무 테두리 기둥 */
+      for (let sx = bx; sx <= bx + (x1 - x0); sx += 92) {
+        pxRect(ctx, sx - 3, gy - 26, 6, 30, '#8a5a35');
+        pxRect(ctx, sx - 4, gy - 28, 8, 4, '#a8743e');
+      }
+      pxRect(ctx, bx, gy - 28, x1 - x0, 4, '#8a5a35');
+    }
     for (let i = 0; i < spots.length; i++) {
       const sp = spots[i];
       const sx = sp.x - cam.x;
-      if (sx < -60 || sx > GAME_W + 60) continue;
+      if (sx < -70 || sx > GAME_W + 70) continue;
       const plot = plots ? plots[i] : null;
-      /* 흙 */
-      pxRect(ctx, sx - 34, sp.y - 2, 68, 8, '#7a4f28');
-      pxRect(ctx, sx - 30, sp.y - 6, 60, 6, '#8a5a35');
-      pxRect(ctx, sx - 30, sp.y - 7, 60, 2, '#a8743e');
-      for (let r = 0; r < 3; r++) pxRect(ctx, sx - 26 + r * 20, sp.y - 6, 12, 4, '#6b4423');
+      /* 칸 표시 */
+      pxRect(ctx, sx - 30, sp.y - 12, 60, 4, 'rgba(40,24,12,0.35)');
       if (!plot) {
-        /* 빈 칸 표시 */
+        /* 빈 칸 — 흙이 살짝 솟은 표시 */
         ctx.save();
-        ctx.globalAlpha = 0.35 + 0.15 * Math.sin(t * 2 + i);
-        pxRect(ctx, sx - 1.5, sp.y - 18, 3, 10, '#e8d0a0');
+        ctx.globalAlpha = 0.4 + 0.15 * Math.sin(t * 2 + i);
+        pxRect(ctx, sx - 16, sp.y - 18, 32, 4, '#a8743e');
+        pxRect(ctx, sx - 1.5, sp.y - 26, 3, 8, 'rgba(240,220,180,0.75)');
         ctx.restore();
         continue;
       }
@@ -3282,46 +3356,113 @@ const Art = {
       const pr = (typeof Home !== 'undefined') ? Home.progress(plot, now) : 0;
       const ready = pr >= 1;
       const col = seed.color;
-      /* 줄기 */
-      pxRect(ctx, sx - 1.5, sp.y - 16, 3, 14, '#4f8a3a');
-      if (pr > 0.25) {
-        pxRect(ctx, sx - 12, sp.y - 20, 8, 5, '#5cc063');
-        pxRect(ctx, sx + 5, sp.y - 18, 8, 5, '#5cc063');
+      /* 줄기·잎 — 성장 단계 */
+      pxRect(ctx, sx - 1.5, sp.y - 16, 3, 14, '#3f7a34');
+      if (pr > 0.18) {
+        pxRect(ctx, sx - 12, sp.y - 22, 9, 6, '#5cc063');
+        pxRect(ctx, sx + 4, sp.y - 20, 9, 6, '#6fd070');
       }
-      if (pr > 0.55) {
-        pxRect(ctx, sx - 15, sp.y - 26, 9, 6, '#6fd070');
-        pxRect(ctx, sx + 7, sp.y - 28, 9, 6, '#6fd070');
+      if (pr > 0.45) {
+        pxRect(ctx, sx - 15, sp.y - 30, 10, 7, '#6fd070');
+        pxRect(ctx, sx + 6, sp.y - 32, 10, 7, '#7fe07a');
       }
       if (ready) {
-        ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(sx - 8, sp.y - 32, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(sx + 8, sp.y - 34, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(sx, sp.y - 42, 8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.7)';
-        ctx.beginPath(); ctx.arc(sx - 2, sp.y - 45, 2.4, 0, Math.PI * 2); ctx.fill();
+        this.homeCrop(ctx, plot.seed, sx, sp.y, t + i);
         ctx.save();
-        ctx.globalAlpha = 0.3 + 0.2 * Math.sin(t * 4 + i);
+        ctx.globalAlpha = 0.28 + 0.18 * Math.sin(t * 4 + i);
         ctx.strokeStyle = '#fff2b0';
         ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(sx, sp.y - 34, 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(sx, sp.y - 30, 24, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
-      } else if (pr > 0.12) {
+      } else if (pr > 0.10) {
         ctx.fillStyle = col;
-        ctx.beginPath(); ctx.arc(sx, sp.y - 22, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.75;
+        ctx.beginPath(); ctx.arc(sx, sp.y - 24, 3.4, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
       }
       /* 물 준 표시 */
       if (plot.watered) {
         ctx.save();
-        ctx.globalAlpha = 0.7;
+        ctx.globalAlpha = 0.8;
         ctx.fillStyle = '#8fd8ff';
-        ctx.beginPath(); ctx.arc(sx + 22, sp.y - 40, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 24, sp.y - 38, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e8fbff';
+        ctx.beginPath(); ctx.arc(sx + 23, sp.y - 39, 1.1, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
       /* 성장 막대 */
       if (!ready) {
-        pxRect(ctx, sx - 26, sp.y + 12, 52, 4, 'rgba(20,14,8,0.55)');
-        pxRect(ctx, sx - 26, sp.y + 12, 52 * pr, 4, col);
+        pxRect(ctx, sx - 24, sp.y + 11, 48, 4, 'rgba(20,14,8,0.55)');
+        pxRect(ctx, sx - 24, sp.y + 11, 48 * pr, 4, col);
       }
+    }
+  },
+
+  /** 다 익은 작물 모양 — 씨앗별로 다르게 */
+  homeCrop(ctx, seedId, x, y, tt) {
+    if (seedId === 'golden_mushroom') {
+      for (const [dx, s] of [[-10, 1], [9, 0.92], [0, 1.12]]) {
+        const cy = y - 30 - (s === 1.12 ? 6 : 0);
+        pxRect(ctx, x + dx - 2.5 * s, cy - 4, 5 * s, 10, '#f6e3b8');
+        ctx.fillStyle = '#e2a018';
+        ctx.beginPath(); ctx.ellipse(x + dx, cy - 6, 10 * s, 6 * s, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#ffc23a';
+        ctx.beginPath(); ctx.ellipse(x + dx, cy - 6, 8 * s, 4.4 * s, 0, Math.PI, 0); ctx.fill();
+        pxRect(ctx, x + dx - 3, cy - 10, 2, 2, '#fff3b0');
+      }
+    } else if (seedId === 'maple_strawberry') {
+      for (const [dx, dy] of [[-11, 0], [10, -4], [0, -12]]) {
+        const cy = y - 28 + dy;
+        ctx.fillStyle = '#e2462e';
+        ctx.beginPath(); ctx.ellipse(x + dx, cy, 8, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff6a7a';
+        ctx.beginPath(); ctx.ellipse(x + dx - 2, cy - 2, 4.5, 4, 0, 0, Math.PI * 2); ctx.fill();
+        /* 꼭지 */
+        pxRect(ctx, x + dx - 3, cy - 11, 6, 3, '#3f9a52');
+        pxRect(ctx, x + dx - 1, cy - 13, 2, 3, '#5cc063');
+        /* 씨앗 점 */
+        pxRect(ctx, x + dx - 1, cy + 1, 1.6, 1.6, '#ffe0a8');
+        pxRect(ctx, x + dx + 3, cy - 3, 1.6, 1.6, '#ffe0a8');
+        pxRect(ctx, x + dx - 4, cy - 4, 1.6, 1.6, '#ffe0a8');
+      }
+    } else if (seedId === 'starlight_herb') {
+      for (const [dx, dy] of [[-11, 0], [10, -4], [0, -12]]) {
+        const cx = x + dx, cy = y - 34 + dy;
+        pxRect(ctx, x + dx - 1, cy, 2, 12, '#4f8a3a');
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = '#b6c8ff';
+        ctx.beginPath(); ctx.arc(cx, cy - 2, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#dfe8ff';
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+          const r = i === 0 ? 8 : 4.5;
+          if (i === 0) ctx.moveTo(cx + Math.cos(a) * 8, cy - 2 + Math.sin(a) * 8);
+          else ctx.lineTo(cx + Math.cos(a) * r, cy - 2 + Math.sin(a) * r);
+        }
+        ctx.closePath(); ctx.fill();
+        pxRect(ctx, cx - 1.5, cy - 4, 3, 3, '#ffffff');
+      }
+    } else if (seedId === 'rainbow_turnip') {
+      for (const [dx, s] of [[-9, 0.9], [9, 1], [0, 1.15]]) {
+        const cy = y - 26 - (s === 1.15 ? 4 : 0);
+        ctx.fillStyle = '#f4f0ff';
+        ctx.beginPath(); ctx.ellipse(x + dx, cy, 8 * s, 9 * s, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#c58cff';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x + dx - 6 * s, cy + 1); ctx.quadraticCurveTo(x + dx, cy + 3, x + dx + 6 * s, cy + 1); ctx.stroke();
+        ctx.strokeStyle = '#8fd8ff';
+        ctx.beginPath(); ctx.moveTo(x + dx - 5 * s, cy + 4); ctx.quadraticCurveTo(x + dx, cy + 6, x + dx + 5 * s, cy + 4); ctx.stroke();
+        ctx.fillStyle = '#5cc063';
+        ctx.beginPath(); ctx.moveTo(x + dx - 7, cy - 7); ctx.lineTo(x + dx - 2, cy - 9); ctx.lineTo(x + dx, cy - 6); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x + dx + 7, cy - 7); ctx.lineTo(x + dx + 2, cy - 9); ctx.lineTo(x + dx, cy - 6); ctx.closePath(); ctx.fill();
+      }
+    } else {
+      /* 알 수 없는 씨앗 — 기본 열매 */
+      ctx.fillStyle = '#e8a24a';
+      ctx.beginPath(); ctx.arc(x, y - 32, 8, 0, Math.PI * 2); ctx.fill();
     }
   },
 

@@ -1712,18 +1712,18 @@ const MAPS = {
     gathers: [],
     spawns: [],
     home: {
-      cabin: { x: 500, y: 452, s: 1.5 },
+      cabin: { x: 500, y: 452, s: 1.2 },
       plots: [
         { x: 880, y: 452 }, { x: 990, y: 452 }, { x: 1100, y: 452 },
         { x: 1210, y: 452 }, { x: 1320, y: 452 }, { x: 1430, y: 452 }
       ],
-      mailbox: { x: 760, y: 452 }
+      mailbox: { x: 820, y: 452 }
     },
     deco: [
-      { type: 'sign', x: 150, y: 452, text: '← 단풍마을' },
+      { type: 'sign', x: 230, y: 452, text: '← 단풍마을' },
       { type: 'sign', x: 690, y: 452, text: '유준의 오두막' },
-      { type: 'fence', x: 800, y: 452, n: 6 },
-      { type: 'lamp', x: 720, y: 452 }
+      { type: 'fence', x: 1490, y: 452, n: 3 },
+      { type: 'lamp', x: 760, y: 452 }
     ],
     start: { x: 130, y: 452 },
     hint: '문 앞에서 집 안으로 · 텃밭 앞에서 F · H 내 집 가구/텃밭/트로피'
@@ -1748,15 +1748,15 @@ const MAPS = {
     gathers: [],
     spawns: [],
     homeRoom: {
-      window: { x: 660, y: 300 },
-      shelf: { x: 940, y: 250 },
+      window: { x: 640, y: 300 },
+      shelf: { x: 880, y: 236 },
       slots: {
         wall_left: { x: 300, y: 452 },
-        wall_right: { x: 1080, y: 452 },
+        wall_right: { x: 1100, y: 452 },
         floor_left: { x: 470, y: 452 },
-        floor_right: { x: 800, y: 452 }
+        floor_right: { x: 760, y: 452 }
       },
-      rug: { x: 620, y: 452 }
+      rug: { x: 600, y: 452 }
     },
     deco: [],
     start: { x: 150, y: 452 },
