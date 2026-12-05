@@ -175,8 +175,8 @@ const TileArt = {
   prop(name) { return this.get('prop-' + name); },
 
   /* 가운데 72px 조각을 가로 반복 패턴으로 (매 프레임 createPattern 방지) */
-  platPattern(ctx, img) {
-    const key = 'plat-' + this.styleOf({ id: img.__tileId || '' });
+  platPattern(ctx, img, style) {
+    const key = 'plat-' + (style || 'town');
     let pat = this.patterns[key];
     if (pat && this.patterns[key + ':ctx'] === ctx) return pat;
     if (typeof ctx.createPattern !== 'function' || typeof document === 'undefined' ||
@@ -3106,7 +3106,7 @@ const Art = {
       const innerX = left + cap;
       const innerW = pf.w - cap * 2;
       if (innerW > 0) {
-        const pat = TileArt.platPattern(ctx, img);
+        const pat = TileArt.platPattern(ctx, img, TileArt.styleOf(map));
         if (pat) {
           ctx.save();
           ctx.translate(innerX, y);
@@ -3137,7 +3137,7 @@ const Art = {
   drawTiledLadder(ctx, l, cam, t, map) {
     const img = TileArt.ladder(map || {});
     if (!img) return false;
-    const kind = TileArt.styleOf(map || {}) && TILE_ROPE_SETS[TileArt.styleOf(map || {})] ? 'rope' : 'wood';
+    const kind = TILE_ROPE_SETS[TileArt.styleOf(map || {})] ? 'rope' : 'wood';
     const conf = TILE_LADDER[kind];
     const x = Math.round(l.x - conf.w / 2);
     const y0 = Math.round(l.top), y1 = Math.round(l.bottom);
