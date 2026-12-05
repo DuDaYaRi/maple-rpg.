@@ -422,4 +422,4 @@
   border-radius: 0.25em;
   cursor: pointer;
 }
-.local-body { align-items: flex-start; }
+.local-body { align-items: flex-start; max-height: 80vh; overflow-y: auto; }

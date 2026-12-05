@@ -1422,14 +1422,14 @@ const MAPS = {
     ],
     deco: [
       { type: 'sign', x: 180, y: 452, text: '← 언덕' },
-      { type: 'sign', x: 120, y: 452, text: '별지기 소하' },
+      { type: 'sign', x: 290, y: 452, text: '별지기 소하' },
       { type: 'sign', x: 1600, y: 254, text: '↑ 별의 제단' },
       { type: 'sign', x: 2020, y: 452, text: '구름 길 →' },
       { type: 'lamp', x: 900, y: 452 },
       { type: 'lamp', x: 1700, y: 452 }
     ],
     start: { x: 160, y: 452 },
-    hint: '별빛 정령은 별을 쏘고, 골렘은 단단합니다 · 우측 상단 포탈 = 별의 제단'
+    hint: '별빛 정령은 별을 쏘고, 골렘은 단단합니다 · 별지기 소하는 시작 지점 근처, F로 대화'
   },
   star_boss: {
     id: 'star_boss',
@@ -1517,7 +1517,7 @@ const MAPS = {
       { type: 'sign', x: 1880, y: 452, text: '등대지기 노을' }
     ],
     start: { x: 130, y: 452 },
-    hint: 'Lv.7+ 권장 · ↑/Space 게시판과 채집물 상호작용 · 오른쪽은 난파선'
+    hint: 'Lv.7+ 권장 · 등대지기 노을은 오른쪽 등대 앞, F로 대화 · 오른쪽은 난파선'
   },
   shipwreck: {
     id: 'shipwreck',
@@ -1612,7 +1612,7 @@ const MAPS = {
       { type: 'lamp', x: 1960, y: 452 }
     ],
     start: { x: 150, y: 452 },
-    hint: 'Lv.20+ 권장 · 구름 정령의 별을 피하고 정상을 지나 오른쪽 시계탑으로'
+    hint: 'Lv.20+ 권장 · 하늘 우편배달부 하람은 입구 근처 · 오른쪽 시계탑으로'
   },
   clocktower: {
     id: 'clocktower',
@@ -1676,7 +1676,7 @@ const MAPS = {
       { type: 'lamp', x: 1200, y: 356 }
     ],
     start: { x: 140, y: 452 },
-    hint: 'Lv.28+ 권장 · 사다리로 층을 올라가 보세요 · 가장 위 오른쪽 포탈 = 성소 제단'
+    hint: 'Lv.28+ 권장 · 태엽장이 도담은 1층 가운데, F로 대화 · 꼭대기 오른쪽 = 성소 제단'
   },
   sanctum: {
     id: 'sanctum',

@@ -1473,7 +1473,7 @@ const UI = {
 
   openNpc(npc) {
     if (this.panel && this.activeNpc === npc) { this.closePanel(); return; }
-    /* 4단계 — 확장 맴 현지 NPC는 전용 대화·지역 의뢰 창을 연다 */
+    /* 4단계 — 확장 맵 현지 NPC는 전용 대화·지역 의뢰 창을 연다 */
     if (typeof RegionStory !== 'undefined' && RegionStory.npc(npc.type)) {
       this.openLocalNpc(npc);
       return;
