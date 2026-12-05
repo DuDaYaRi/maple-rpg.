@@ -15,7 +15,7 @@
 | `public/assets/mob-mist_crab-latale-sheet.png` | 안개 소라게 | 424×77 | 106×77 | 38px |
 | `public/assets/mob-wraith_sailor-latale-sheet.png` | 망령 선원 | 420×132 | 105×132 | 66px(부유 10px 포함) |
 | `public/assets/mob-boss-latale-sheet.png` | 킹슬라임 | 808×189 | 202×189 | 94px |
-| `public/assets/mob-boss2-latale-sheet.png` | 별빛 수호자 아르카 | 736×243 | 184×243 | 121px(부유 20px 포함) |
+| `public/assets/mob-boss2-latale-sheet.png` | 별빛 수호자 아르카 **(v37 재디자인)** | 880×235 | 220×235 | 225×241(게임, 배율 2.05) |
 | `public/assets/mob-boss3-latale-sheet.png` | 유령 선장 루카 | 804×260 | 201×260 | 130px(부유 16px 포함) |
 | `public/assets/mob-cloud_spirit-latale-sheet.png` | 구름 정령 | 580×106 | 145×106 | 40px(부유 14px 포함) |
 | `public/assets/mob-sky_knight-latale-sheet.png` | 하늘 기사 | 348×102 | 87×102 | 51px |
@@ -53,7 +53,7 @@ python3 tools/slice_mob_sheet.py docs/art/mob-slime-latale-raw.png \
 | mist_crab | 68 | 0 |
 | wraith_sailor | 116 | 10 |
 | boss | 172 | 0 |
-| boss2 | 216 | 20 |
+| boss2 (v37) | 216 | 0 |
 | boss3 | 236 | 16 |
 | cloud_spirit | 76 | 26 |
 | sky_knight | 98 | 0 |
@@ -76,6 +76,11 @@ python3 tools/slice_mob_sheet.py docs/art/mob-slime-latale-raw.png \
 4. bbox 가로 중앙을 셀 중앙에, bbox 아래를 공통 기준선(셀 바닥 − `--lift`)에 맞춘다.
    리샘플 후 남는 1px 차이까지 정수 시프트로 없애 재생 시 떨림이 0.
 5. 균일 셀 PNG + 검수 격자 + GIF + 기준점 JSON.
+
+## v37 변경
+
+- **일반 몬스터 11종 1.5배** — `MOB_SHEET_CONFIG[type].scale = 1.5`(보스 4종 제외). 시트를 다시 굽지 않고 렌더 배율만 키우며, 히트박스(`MONSTER_TYPES.w/h`)도 1.5배로 맞췄다. 발밑 기준점은 그대로.
+- **아르카(boss2) 재디자인** — 220×235 셀(기준점 110,199), 배율 2.05. 후드·금장식·별 후광·별 지팡이의 별빛 수호자로 다시 그리고 컷인(`cutin-arka.webp`)도 같은 캐릭터로 교체했다. 원본 `docs/art/mob-boss2-latale-raw.png`, 컷인 원본 `docs/art/cutin-arka-raw.png`.
 
 ## 렌더러 연결 방식 (public/js/art.js)
 

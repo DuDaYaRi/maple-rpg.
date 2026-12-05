@@ -181,8 +181,9 @@ const Game = {
       }
     }
 
-    /* 대화 모달(NPC · 모닥불)이 열려 있으면 Space는 '대사 넘기기' 전용.
-       점프·공격 입력이 게임으로 새어 나가지 않도록 여기서 먼저 소비한다. */
+    /* 대화 모달(NPC · 모닥불)이 열려 있으면 Space·Enter는 '대사 넘기기' 전용.
+       점프·공격 입력이 게임으로 새어 나가지 않도록 여기서 먼저 소비한다.
+       (필드에서는 Space가 점프만 하도록 상호작용 트리거에서 Space를 뺐다.) */
     if (UI.dialogOpen()) {
       if (Input.pressed('attack') || Input.pressed('skill') || Input.pressed('interact')) {
         Input.justDown.delete('attack'); Input.down.delete('attack');
@@ -192,6 +193,11 @@ const Game = {
       if (Input.pressed('jump')) {
         Input.justDown.delete('jump');
         Input.down.delete('jump');
+        UI.dialogNext();
+      }
+      if (Input.pressed('chat')) {
+        Input.justDown.delete('chat');
+        Input.down.delete('chat');
         UI.dialogNext();
       }
     }
@@ -305,34 +311,34 @@ const Game = {
       step = dt * (this.hitStop > 0 ? 0.04 : 0.6);
     }
 
-    /* ---------- 4단계: 모닥불 상호작용 (↑ / 클릭) — 2단계 컷신 분기 포함 ---------- */
-    if (!this.transition && Input.pressed('up')) {
+    /* ---------- 4단계: 모닥불 상호작용 (↑ / F / 클릭) — 2단계 컷신 분기 포함 ---------- */
+    if (!this.transition && (Input.pressed('up') || Input.pressed('interact'))) {
       const cf = this.nearCampfire();
       if (cf) {
-        Input.justDown.delete('up');
-        Input.down.delete('up');
+        Input.justDown.delete('up'); Input.down.delete('up');
+        Input.justDown.delete('interact'); Input.down.delete('interact');
         this.tryCampfire();
         return;
       }
     }
 
     /* ---------- 2단계: 제6장 — 수호 단풍나무 아래에서 악보 찾기 ---------- */
-    if (!this.transition && Input.pressed('up') && typeof Story !== 'undefined') {
+    if (!this.transition && (Input.pressed('up') || Input.pressed('interact')) && typeof Story !== 'undefined') {
       const gd = this.nearGuardian();
       if (gd && Story.canFindScore()) {
-        Input.justDown.delete('up');
-        Input.down.delete('up');
+        Input.justDown.delete('up'); Input.down.delete('up');
+        Input.justDown.delete('interact'); Input.down.delete('interact');
         Story.findScore();
         return;
       }
     }
 
-    /* 마을 게시판은 ↑/Space, 어디서든 L 키로 열 수 있다 */
-    if (!this.transition && (Input.pressed('up') || Input.pressed('jump'))) {
+    /* 마을 게시판은 ↑/F, 어디서든 L 키로 열 수 있다 (Space는 점프 전용) */
+    if (!this.transition && (Input.pressed('up') || Input.pressed('interact'))) {
       const board = this.nearQuestBoard();
       if (board) {
         Input.justDown.delete('up'); Input.down.delete('up');
-        Input.justDown.delete('jump'); Input.down.delete('jump');
+        Input.justDown.delete('interact'); Input.down.delete('interact');
         UI.openQuests();
         return;
       }
@@ -370,10 +376,11 @@ const Game = {
       }
     }
 
-    /* ---------- 4단계: 현지 NPC — F 로도 말을 걸 수 있게 ---------- */
-    if (!this.transition && Input.pressed('interact')) {
+    /* ---------- 4단계: NPC — ↑ / F 로 말 걸기 (Space는 점프 전용) ---------- */
+    if (!this.transition && (Input.pressed('up') || Input.pressed('interact'))) {
       const npc = this.nearNpc();
       if (npc) {
+        Input.justDown.delete('up'); Input.down.delete('up');
         Input.justDown.delete('interact'); Input.down.delete('interact');
         UI.openNpc(npc);
         return;
@@ -384,25 +391,12 @@ const Game = {
     const nearG = this.nearGather();
     if (!this.transition) {
       if (this.fish.state === 'bite') {
-        if (Input.pressed('interact') || Input.pressed('jump')) this.hookFish();
+        if (Input.pressed('interact')) this.hookFish();
       } else if (Input.pressed('interact')) {
         if (!this.interactFishing()) {
           if (nearG) this.gather(nearG);
           else if (this.fishingZone()) this.startFishing();
         }
-      } else if (nearG && Input.pressed('jump') && Math.abs(nearG.x - this.player.x) < 30) {
-        this.gather(nearG);
-        Input.justDown.delete('jump');
-      }
-    }
-
-    // NPC 상호작용 (Space가 점프보다 우선)
-    if (Input.pressed('jump') && !this.transition) {
-      const npc = this.nearNpc();
-      if (npc) {
-        UI.openNpc(npc);
-        Input.justDown.delete('jump');
-        return;
       }
     }
 
@@ -733,7 +727,7 @@ const Game = {
     st.bobX = clamp(p.x + dir * 96, f.waterX + 46, f.waterX + f.waterW - 46);
     st.bobY = f.bobberY;
     Sound.play('cast');
-    UI.toast('찌를 던졌습니다 — 입질이 오면 F / Space / 클릭!', '#cfeaff');
+    UI.toast('찌를 던졌습니다 — 입질이 오면 F / 클릭!', '#cfeaff');
     return true;
   },
 
@@ -2882,7 +2876,7 @@ const Game = {
       const lines = [
         '← → 이동   Alt/Space/C 점프   공중에서 한 번 더 = 2단 점프   ↓+점프 하향',
         'Z/Ctrl/X 3연타 콤보   A/Shift 파워 슬래시   R·T 직업 스킬   E 기타 선율   Q 은동이 멍!',
-        'F 낚시·채집   K 제작   I 장비/강화   B 도감   J 전직   ↑ 모닥불'
+        '↑ 대화·모닥불·게시판 (Space는 점프)   F 낚시·채집   K 제작   I 장비/강화   B 도감   J 전직'
       ];
       const ty0 = HUD_Y - 82;
       lines.forEach((ln, i) => {
@@ -3003,7 +2997,7 @@ const Game = {
       ctx.fillStyle = k <= 0.45 ? '#fff2b0' : '#ff8a6a';
       ctx.fillRect(gx + 4 + 140 * k - 2, gy + 1, 5, 14);
       ctx.font = `bold 10px ${FONT}`;
-      const hint = 'F / Space / 클릭!';
+      const hint = 'F / 클릭!';
       const hw = ctx.measureText(hint).width + 14;
       ctx.fillStyle = 'rgba(12,20,28,0.9)';
       ctx.fillRect(gx + 74 - hw / 2, gy - 19, hw, 16);

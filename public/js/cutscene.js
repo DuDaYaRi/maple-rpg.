@@ -87,7 +87,7 @@ const CUTSCENE_SCENES = {
     bg: 'bg-town',
     tint: 'rgba(255,170,80,0.10)',
     lines: [
-      { who: '나레이션', text: '킹슬라임이 조용히 잠들고, 수호 단풍나무가 두 번째 빛으로 황금빛이 되었습니다.' },
+      { who: '나레이션', text: '킹슬라임이 조용히 잠들고, 수호 단풍나무가 두 번째로 황금빛으로 피어났습니다.' },
       { who: '마리', portrait: 'portrait-mari', expr: 'happy', side: 'left', text: '나무가 피었어요…! 마을 사람들도 이 빛을 봐야 해요.' },
       { who: '덕팔', portrait: 'portrait-deokpal', expr: 'laugh', side: 'left', text: '허허, 합주라면 내 장구 하나쯤은 빌려 주지. 모닥불 앞으로 모이자고!' },
       { who: '유준', portrait: 'portrait-yujun', expr: 'happy', side: 'right', text: '세 조각이 모였으니… 이번엔 혼자가 아니네요.' },
@@ -105,7 +105,7 @@ const CUTSCENE_SCENES = {
     tint: 'rgba(40,70,90,0.40)',
     lines: [
       { who: '나레이션', text: '합주가 끝난 밤, 바다에서 낡은 악보가 돌아왔습니다. 안개 너머에서 낮은 뱃노래가 들립니다.' },
-      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'serious', side: 'left', text: '파도가 밀어 올린 물건은 제 주인을 기억한다네. 저 선장도 누군가를 기다리겠지.' },
+      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'serious', side: 'left', text: '파도가 밀어 올린 물건은 주인을 기억한다네. 저 선장도 누군가를 기다리겠지.' },
       { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '조가비와 표류 악보를 모으면… 그 노래에 답할 수 있을까요.' },
       { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '안개는 길을 삼키지만, 소리는 삼키지 못해요. 조심히 다녀오세요.' },
       { who: '나레이션', text: '제5장 · 안개 너머의 뱃노래 — 조가비가 모인 해안으로 가는 길이 열립니다.' }
@@ -124,7 +124,7 @@ const CUTSCENE_SCENES = {
       { who: '나레이션', text: '유령 선장 루카가 닻을 거두고 안개가 걷혔습니다. 마을로 돌아온 유준의 손에는 오래된 악보가 들려 있습니다.' },
       { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '이건… 할아버지 필체예요. 마지막 소절이 비어 있어.' },
       { who: '마리', portrait: 'portrait-mari', expr: 'base', side: 'left', text: '할아버지가 마지막으로 치던 노래래요. 악보를 다 채우지 못했다고 하셨죠.' },
-      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'base', side: 'left', text: '수호 단풍나무 아래에 뭔가 묻어 두셨다는 말, 나도 들었어. 한번 찾아보게.' },
+      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'base', side: 'left', text: '수호 단풍나무 아래에 뭔가 묻어 두셨다는 말, 나도 들었네. 한번 찾아보게.' },
       { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '제6장 · 단풍나무 아래 남은 악보. …이번엔 제가 마지막 소절을 채워 볼게요.' }
     ]
   },
@@ -194,7 +194,7 @@ const CUTSCENE_SCENES = {
       { who: '나레이션', text: '기타 줄이 울립니다. 마리가 화음을 얹고, 덕팔이 장구를 두드리고, 은동이가 목을 젖힙니다.' },
       { who: '마리', portrait: 'portrait-mari', expr: 'happy', side: 'left', text: '…들려요. 마을 전체가 같은 노래를 부르고 있어요.' },
       { who: '덕팔', portrait: 'portrait-deokpal', expr: 'laugh', side: 'left', text: '허허! 이거야말로 진짜 합주구먼. 할아버지도 들으셨겠어.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'happy', side: 'right', text: '…돌아왔어요, 할아버지. 이제 다 채웠습니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'happy', side: 'right', text: '…돌아왔어요, 할아버지. 이제 다 채웠어요.' },
       { who: '나레이션', text: '단풍마을의 멜로디가 완성되었습니다 — 칭호 「단풍나무 아래의 연주자」를 얻었습니다.' }
     ]
   }

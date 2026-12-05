@@ -60,13 +60,27 @@ python3 tools/slice_sheet.py docs/art/player-latale-raw.webp \
 | 2 jump | 공중 | 1=상승, 2=정점, 3=하강, 4=급강하 (0=도약 웅크리기, 착지 연출용 예약) |
 | 3 attack | 공격 | 5프레임, 공격 진행도에 매핑 |
 
-사다리(등반)는 시트에 뒷모습 프레임이 없어 기존 절차적 렌더러를 그대로 쓴다.
+사다리(등반)는 **전용 등반 시트**(`assets/player-climb*-sheet.png`, 1행×4열 뒷모습)를 쓴다. 아래 「등반 시트」 참고.
 
 ## 다음에 할 일
 
 - 장비(모자·무기) 외형을 시트에 반영하거나 장비별 시트를 만든다.
 - 사다리 등반·기타 연주 전용 프레임 추가.
 - 2차 시안에서 그림자·발밑 접지 연출 다듬기.
+
+## 등반(로프/사다리) 시트 — v37
+
+| 파일 | 직업 | 셀 |
+| --- | --- | --- |
+| `assets/player-climb-sheet.png` | 전사(초보자·나이트·팔라딘) | 190×210 ×4프레임 |
+| `assets/player-climb-archer-sheet.png` | 궁수(레인저·보우마스터) | 190×210 ×4프레임 |
+| `assets/player-climb-mage-sheet.png` | 마법사(위자드·아크메이지) | 190×210 ×4프레임 |
+
+- 뒷모습에서 손이 로프를 번갈아 잡고 발이 사다리를 딛는 4프레임. 기준점 `(95, 202)` = 발밑.
+- 원본: `docs/art/player-climb-raw.png` · `player-climb-archer-raw.png` · `player-climb-mage-raw.png` (마젠타 배경 1행×4열, 기존 시트를 참조 이미지로 첨부해 같은 캐릭터로 생성).
+- 변환: `python3 tools/slice_climb_sheet.py docs/art/player-climb-raw.png public/assets/player-climb-sheet.png --cell-w 190 --cell-h 210 --anchor-y 202 --body 172 --preview /tmp/climb.gif`
+  - 마젠타 키잉 → 알파 열 투영으로 4프레임 분리 → 프레임별 **머리(모자) 무게중심**을 셀 가로 중앙에, **발밑**을 공통 기준선에 정렬. 세 프레임 배율이 같아 재생할 때 키가 변하지 않는다.
+- 재생: `Art.climbFrame(p)`가 `walkPhase`로 프레임을 고르고(0→1→2→3), `ClimbSheet`가 준비되지 않았으면 기존 절차적 등반 렌더러로 폴백한다.
 
 ## 현재 구현 상태와 알려진 한계
 
@@ -78,4 +92,4 @@ python3 tools/slice_sheet.py docs/art/player-latale-raw.webp \
 - 이름표는 시트일 때 12px 위로 올린다(`Art.playerTagLift()`).
 - 강화 +5 이상 무기 광채는 프레임별 검날 위치 표(`PLAYER_SHEET_BLADE`)를 따라간다.
 - 아직 반영 안 된 것: 장비(모자·무기) 외형, 기타 연주 포즈(기타만 오버레이로 겹침),
-  사다리 등반(기존 도트 유지), 스킬 전용 포즈(공격 3행 재사용).
+  스킬 전용 포즈(공격 3행 재사용). 사다리 등반은 v37에서 전용 뒷모습 시트로 교체됨.
