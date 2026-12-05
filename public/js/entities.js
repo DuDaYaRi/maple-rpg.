@@ -14,33 +14,33 @@ const JUMP2_V = -545;
 const COMBO_WINDOW = 0.4;
 
 const MONSTER_TYPES = {
-  slime: { name: '초록 슬라임', hp: 26, exp: 9, dmg: 6, speed: 24, w: 30, h: 26, meso: [6, 14], potion: 0.16 },
-  mushroom: { name: '주황버섯', hp: 48, exp: 16, dmg: 10, speed: 32, w: 34, h: 42, meso: [12, 24], potion: 0.2 },
-  pig: { name: '리본돼지', hp: 80, exp: 26, dmg: 14, speed: 46, w: 46, h: 36, meso: [18, 34], potion: 0.26 },
+  slime: { name: '초록 슬라임', hp: 26, exp: 9, dmg: 6, speed: 24, w: 45, h: 39, meso: [6, 14], potion: 0.16 },
+  mushroom: { name: '주황버섯', hp: 48, exp: 16, dmg: 10, speed: 32, w: 51, h: 63, meso: [12, 24], potion: 0.2 },
+  pig: { name: '리본돼지', hp: 80, exp: 26, dmg: 14, speed: 46, w: 69, h: 54, meso: [18, 34], potion: 0.26 },
   star_sprite: {
-    name: '별빛 정령', hp: 112, exp: 34, dmg: 16, speed: 54, w: 34, h: 40, meso: [24, 44], potion: 0.28,
+    name: '별빛 정령', hp: 112, exp: 34, dmg: 16, speed: 54, w: 51, h: 60, meso: [24, 44], potion: 0.28,
     ranged: { cd: 2.6, speed: 300, dmg: 13 }
   },
-  crystal_golem: { name: '수정 골렘', hp: 220, exp: 52, dmg: 21, speed: 30, w: 54, h: 58, meso: [40, 72], potion: 0.34 },
-  mist_crab: { name: '안개 소라게', hp: 150, exp: 42, dmg: 18, speed: 38, w: 44, h: 34, meso: [28, 50], potion: 0.24 },
+  crystal_golem: { name: '수정 골렘', hp: 220, exp: 52, dmg: 21, speed: 30, w: 81, h: 87, meso: [40, 72], potion: 0.34 },
+  mist_crab: { name: '안개 소라게', hp: 150, exp: 42, dmg: 18, speed: 38, w: 66, h: 51, meso: [28, 50], potion: 0.24 },
   wraith_sailor: {
-    name: '망령 선원', hp: 190, exp: 50, dmg: 20, speed: 54, w: 40, h: 58, meso: [34, 58], potion: 0.28,
+    name: '망령 선원', hp: 190, exp: 50, dmg: 20, speed: 54, w: 60, h: 87, meso: [34, 58], potion: 0.28,
     ranged: { cd: 2.8, speed: 260, dmg: 16 }
   },
   /* ---------- 3차: 구름 위의 단풍 길 · 잊혀진 시계탑 ---------- */
   cloud_spirit: {
-    name: '구름 정령', hp: 250, exp: 74, dmg: 23, speed: 48, w: 42, h: 38, meso: [44, 78], potion: 0.32,
+    name: '구름 정령', hp: 250, exp: 74, dmg: 23, speed: 48, w: 63, h: 57, meso: [44, 78], potion: 0.32,
     ranged: { cd: 2.3, speed: 310, dmg: 19 }
   },
   sky_knight: {
-    name: '하늘 기사', hp: 340, exp: 96, dmg: 28, speed: 54, w: 46, h: 56, meso: [56, 96], potion: 0.34
+    name: '하늘 기사', hp: 340, exp: 96, dmg: 28, speed: 54, w: 69, h: 84, meso: [56, 96], potion: 0.34
   },
   clock_doll: {
-    name: '태엽 인형', hp: 400, exp: 112, dmg: 30, speed: 42, w: 40, h: 56, meso: [62, 108], potion: 0.34,
+    name: '태엽 인형', hp: 400, exp: 112, dmg: 30, speed: 42, w: 60, h: 84, meso: [62, 108], potion: 0.34,
     ranged: { cd: 2.6, speed: 300, dmg: 24 }
   },
   clock_guard: {
-    name: '시계탑 수호병', hp: 580, exp: 152, dmg: 36, speed: 34, w: 54, h: 66, meso: [80, 140], potion: 0.38
+    name: '시계탑 수호병', hp: 580, exp: 152, dmg: 36, speed: 34, w: 81, h: 99, meso: [80, 140], potion: 0.38
   },
   /* 4단계 — 보스 4종은 그려지는 체격에 맞춰 히트박스도 크게 (판정은 그림보다 살짝 안쪽) */
   boss: {
@@ -89,7 +89,7 @@ const ITEMS = {
   },
   pearl_sword: {
     name: '진주 단풍검', slot: 'weapon', atk: 22, hp: 10, rare: 2, kind: 'sword', icon: 'sword_pearl', craftOnly: true,
-    desc: '빛나는 진주를 벼려 만든 검. 강철 롱소드보다 단단하고 날카롭다.'
+    desc: '빛나는 진주를 박아 만든 검. 강철 롱소드보다 단단하고 날카롭다.'
   },
   guardian_hat: {
     name: '단풍 수호자 모자', slot: 'hat', atk: 4, hp: 55, rare: 2, icon: 'hat_guardian', craftOnly: true,
@@ -104,7 +104,7 @@ const ITEMS = {
     desc: '별이 잠든 제단의 수호자가 쓰던 관. 쓴 사람을 별빛으로 감싼다.'
   },
   tide_sword: {
-    name: '조류의 커틀릿', slot: 'weapon', atk: 34, hp: 10, rare: 2, kind: 'sword', icon: 'sword_tide',
+    name: '조류의 커틀러스', slot: 'weapon', atk: 34, hp: 10, rare: 2, kind: 'sword', icon: 'sword_tide',
     desc: '밀물과 썰물의 빛을 품은 검. 안개 속에서도 길을 가리킨다.'
   },
   captain_hat: {
@@ -467,7 +467,7 @@ const FURNITURE = {
   fireplace: { id: 'fireplace', name: '벽난로', slot: 'wall_left', price: 1500, icon: '🔥', color: '#e08a4a',
     desc: '장작 타는 소리 · 집에 들어오면 HP가 조금씩 회복된다' },
   bookshelf: { id: 'bookshelf', name: '책장', slot: 'wall_left', price: 1100, icon: '📚', color: '#b98a54',
-    desc: '모험 기록이 꿍꿍이 쌓인 책장' },
+    desc: '모험 기록이 차곡차곡 쌓인 책장' },
   starlight_lamp: { id: 'starlight_lamp', name: '별빛 스탠드', slot: 'wall_right', price: 900, icon: '🏮', color: '#ffe6a0',
     desc: '은은한 별빛을 내는 스탠드' },
   maple_frame: { id: 'maple_frame', name: '단풍 액자', slot: 'wall_right', price: 700, icon: '🖼', color: '#e85739',
@@ -1428,7 +1428,7 @@ const MAPS = {
       { type: 'lamp', x: 1700, y: 452 }
     ],
     start: { x: 160, y: 452 },
-    hint: '별빛 정령은 별을 쏘고, 골렘은 단단합니다 · 별지기 소하는 입구 근처, F로 대화'
+    hint: '별빛 정령은 별을 쏘고, 골렘은 단단합니다 · 별지기 소하는 입구 근처, ↑로 대화'
   },
   star_boss: {
     id: 'star_boss',
@@ -1516,7 +1516,7 @@ const MAPS = {
       { type: 'sign', x: 1510, y: 452, text: '등대지기 노을' }
     ],
     start: { x: 130, y: 452 },
-    hint: 'Lv.7+ 권장 · 등대지기 노을은 해안 가운데, F로 대화 · 오른쪽은 난파선'
+    hint: 'Lv.7+ 권장 · 등대지기 노을은 해안 가운데, ↑로 대화 · 오른쪽은 난파선'
   },
   shipwreck: {
     id: 'shipwreck',
@@ -1611,7 +1611,7 @@ const MAPS = {
       { type: 'lamp', x: 1960, y: 452 }
     ],
     start: { x: 150, y: 452 },
-    hint: 'Lv.20+ 권장 · 하늘 우편배달부 하람은 길 중턱, F로 대화 · 오른쪽 시계탑으로'
+    hint: 'Lv.20+ 권장 · 하늘 우편배달부 하람은 길 중턱, ↑로 대화 · 오른쪽 시계탑으로'
   },
   clocktower: {
     id: 'clocktower',
@@ -1675,7 +1675,7 @@ const MAPS = {
       { type: 'lamp', x: 1200, y: 356 }
     ],
     start: { x: 140, y: 452 },
-    hint: 'Lv.28+ 권장 · 태엽장이 도담은 2층 오른쪽, F로 대화 · 꼭대기 오른쪽 = 성소 제단'
+    hint: 'Lv.28+ 권장 · 태엽장이 도담은 2층 오른쪽, ↑로 대화 · 꼭대기 오른쪽 = 성소 제단'
   },
   sanctum: {
     id: 'sanctum',
@@ -1758,7 +1758,7 @@ const MAPS = {
       { type: 'lamp', x: 760, y: 452 }
     ],
     start: { x: 130, y: 452 },
-    hint: '문 앞에서 집 안으로 · 텃밭 앞에서 F · H 내 집 가구/텃밭/트로피'
+    hint: '문 앞에서 ↑ 집 안으로 · 텃밭 앞에서 ↑ · H 내 집 가구/텃밭/트로피'
   },
   home_room: {
     id: 'home_room',
@@ -1792,7 +1792,7 @@ const MAPS = {
     },
     deco: [],
     start: { x: 150, y: 452 },
-    hint: '가구 앞에서 F 또는 H · 트로피 선반에서 F · 왼쪽으로 나가면 마당'
+    hint: '가구 앞에서 ↑ 또는 H · 트로피 선반에서 ↑ · 왼쪽으로 나가면 마당'
   }
 };
 
@@ -2291,6 +2291,11 @@ class Player {
           this.vy = 0; this.vx = 0;
           this.x = lad.x;
           this.jumps = 0;
+          /* v37 — ↑/↓를 짧게 눌러도 사다리에 매달린 채로 남도록
+             양 끝에서 2px 안쪽으로 붙이고 잠깐 유예한다.
+             (한 프레임 만에 바닥/꼭대기 판정으로 떨어지던 문제) */
+          this.y = Math.max(lad.top + 2, Math.min(this.y, lad.bottom - 2));
+          this.climbGrace = 0.22;
         }
       }
     }
@@ -2304,7 +2309,10 @@ class Player {
       if (down) climbSpeed = 132;
       this.y += climbSpeed * dt;
       this.walkPhase += Math.abs(climbSpeed) * dt * 0.08;
-      if (this.y <= lad.top) {
+      this.climbGrace = Math.max(0, (this.climbGrace || 0) - dt);
+      if (this.climbGrace > 0) {
+        /* 매달린 직후에는 위/아래 끝 판정을 잠시 미룬다 */
+      } else if (this.y <= lad.top) {
         this.y = lad.top;
         this.climbing = null;
         this.onGround = true;

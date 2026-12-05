@@ -116,6 +116,12 @@ const PLAYER_SHEET_CONFIG = {
   archer: { path: 'assets/player-latale-archer-sheet.png', cellW: 170, cellH: 186, anchorX: 72.84, anchorY: 175.29 },
   mage: { path: 'assets/player-latale-mage-sheet.png', cellW: 214, cellH: 186, anchorX: 73.70, anchorY: 175.22 }
 };
+/* v37 — 로프/사다리 타기 전용 라테일풍 시트 (뒷모습 4프레임, 직업별) */
+const CLIMB_SHEET_CONFIG = {
+  default: { path: 'assets/player-climb-sheet.png', cellW: 190, cellH: 210, anchorX: 95, anchorY: 202, frames: 4 },
+  archer: { path: 'assets/player-climb-archer-sheet.png', cellW: 190, cellH: 210, anchorX: 95, anchorY: 202, frames: 4 },
+  mage: { path: 'assets/player-climb-mage-sheet.png', cellW: 190, cellH: 210, anchorX: 95, anchorY: 202, frames: 4 }
+};
 const PLAYER_SHEET_FRAME_WIDTH = PLAYER_SHEET_CONFIG.default.cellW;
 const PLAYER_SHEET_FRAME_HEIGHT = PLAYER_SHEET_CONFIG.default.cellH;
 const PLAYER_SHEET_SCALE = 0.5;
@@ -197,31 +203,31 @@ const NPC_TAG_COLOR = {
 const MOB_SHEET_CONFIG = {
   slime: {
     path: 'assets/mob-slime-latale-sheet.png',
-    cellW: 95, cellH: 63, anchorX: 47.5, anchorY: 59
+    cellW: 95, cellH: 63, anchorX: 47.5, anchorY: 59, scale: 1.5
   },
   mushroom: {
     path: 'assets/mob-mushroom-latale-sheet.png',
-    cellW: 98, cellH: 97, anchorX: 49, anchorY: 93
+    cellW: 98, cellH: 97, anchorX: 49, anchorY: 93, scale: 1.5
   },
   pig: {
     path: 'assets/mob-pig-latale-sheet.png',
-    cellW: 103, cellH: 80, anchorX: 51.5, anchorY: 76
+    cellW: 103, cellH: 80, anchorX: 51.5, anchorY: 76, scale: 1.5
   },
   star_sprite: {
     path: 'assets/mob-star_sprite-latale-sheet.png',
-    cellW: 67, cellH: 100, anchorX: 33.5, anchorY: 82
+    cellW: 67, cellH: 100, anchorX: 33.5, anchorY: 82, scale: 1.5
   },
   crystal_golem: {
     path: 'assets/mob-crystal_golem-latale-sheet.png',
-    cellW: 139, cellH: 125, anchorX: 69.5, anchorY: 121
+    cellW: 139, cellH: 125, anchorX: 69.5, anchorY: 121, scale: 1.5
   },
   mist_crab: {
     path: 'assets/mob-mist_crab-latale-sheet.png',
-    cellW: 106, cellH: 77, anchorX: 53, anchorY: 73
+    cellW: 106, cellH: 77, anchorX: 53, anchorY: 73, scale: 1.5
   },
   wraith_sailor: {
     path: 'assets/mob-wraith_sailor-latale-sheet.png',
-    cellW: 105, cellH: 132, anchorX: 52.5, anchorY: 117
+    cellW: 105, cellH: 132, anchorX: 52.5, anchorY: 117, scale: 1.5
   },
   /* 4단계 — 보스는 플레이어(약 89px)의 2.2~2.9배로 그린다 (scale 곱해서 렌더) */
   boss: {
@@ -229,8 +235,9 @@ const MOB_SHEET_CONFIG = {
     cellW: 202, cellH: 189, anchorX: 101, anchorY: 185, scale: 2.15
   },
   boss2: {
+    /* v37 — 아르카 재디자인(220×235 셀·기준점 110,199) · 발밑 기준 유지 */
     path: 'assets/mob-boss2-latale-sheet.png',
-    cellW: 184, cellH: 243, anchorX: 92, anchorY: 218, scale: 2.05
+    cellW: 220, cellH: 235, anchorX: 110, anchorY: 199, scale: 2.05
   },
   boss3: {
     path: 'assets/mob-boss3-latale-sheet.png',
@@ -239,19 +246,19 @@ const MOB_SHEET_CONFIG = {
   /* 3차 — 구름 길 · 시계탑 몬스터 · 레이드 보스 */
   cloud_spirit: {
     path: 'assets/mob-cloud_spirit-latale-sheet.png',
-    cellW: 145, cellH: 106, anchorX: 72.5, anchorY: 88
+    cellW: 145, cellH: 106, anchorX: 72.5, anchorY: 88, scale: 1.5
   },
   sky_knight: {
     path: 'assets/mob-sky_knight-latale-sheet.png',
-    cellW: 87, cellH: 102, anchorX: 43.5, anchorY: 98
+    cellW: 87, cellH: 102, anchorX: 43.5, anchorY: 98, scale: 1.5
   },
   clock_doll: {
     path: 'assets/mob-clock_doll-latale-sheet.png',
-    cellW: 80, cellH: 116, anchorX: 40, anchorY: 112
+    cellW: 80, cellH: 116, anchorX: 40, anchorY: 112, scale: 1.5
   },
   clock_guard: {
     path: 'assets/mob-clock_guard-latale-sheet.png',
-    cellW: 100, cellH: 139, anchorX: 50, anchorY: 135
+    cellW: 100, cellH: 139, anchorX: 50, anchorY: 135, scale: 1.5
   },
   boss4: {
     path: 'assets/mob-boss4-latale-sheet.png',
@@ -361,6 +368,34 @@ const PlayerSheet = {
       const image = this.images[type];
       return image && !this.failed[type] && image.complete && image.naturalWidth > 0;
     });
+  }
+};
+
+/* v37 — 등반(로프/사다리) 전용 시트 로더 — 요청된 직업 시트만 늦게 불러온다 */
+const ClimbSheet = {
+  images: { default: null, archer: null, mage: null },
+  failed: { default: false, archer: false, mage: false },
+
+  load(job) {
+    const type = PlayerSheet.forJob(job);
+    if (typeof Image === 'undefined' || this.images[type] || this.failed[type]) return;
+    try {
+      const image = new Image();
+      image.decoding = 'async';
+      image.onerror = () => { this.failed[type] = true; this.images[type] = null; };
+      this.images[type] = image;
+      image.src = CLIMB_SHEET_CONFIG[type].path;
+    } catch (e) {
+      this.failed[type] = true;
+      this.images[type] = null;
+    }
+  },
+
+  readyImage(job) {
+    const type = PlayerSheet.forJob(job);
+    this.load(type);
+    const image = this.images[type];
+    return image && !this.failed[type] && image.complete && image.naturalWidth > 0 ? image : null;
   }
 };
 
@@ -3748,7 +3783,7 @@ const Art = {
     pxRect(ctx, x - 54, board.y - 119, 108, 22, 'rgba(255,245,214,0.95)');
     pxRect(ctx, x - 54, board.y - 119, 108, 2, '#c69a57');
     ctx.save(); ctx.textAlign = 'center'; ctx.font = `bold 11px ${FONT}`; ctx.fillStyle = '#55402b';
-    ctx.fillText('↑ / Space 의뢰 보기', x, board.y - 104); ctx.restore();
+    ctx.fillText('↑ 의뢰 보기', x, board.y - 104); ctx.restore();
   },
 
   drawLadder(ctx, l, cam, t) {
@@ -4367,6 +4402,16 @@ const Art = {
     if (p.invuln > 0) ctx.globalAlpha *= 0.55 + 0.25 * Math.abs(Math.sin(t * 34));
     ctx.scale(p.facing, 1);
 
+    /* v37 — 등반 중에는 전용 뒷모습 시트로 그린다 (없으면 기존 절차적 등반) */
+    if (p.climbing) {
+      const climbImage = ClimbSheet.readyImage(p.job);
+      if (climbImage) {
+        this.drawClimbSheet(ctx, climbImage, this.climbFrame(p), p);
+        ctx.restore();
+        return;
+      }
+    }
+
     const sheetFrame = this.playerSheetFrame(p, t);
     const jobSheet = PlayerSheet.forJob(p && p.job);
     let sheetId = jobSheet;
@@ -4411,6 +4456,30 @@ const Art = {
     }
 
     ctx.restore();
+  },
+
+  /* 등반 프레임 — 올라갈 때 walkPhase가 쌓이므로 손·발 교대가 자연스럽게 반복된다 */
+  climbFrame(p) {
+    if (!p) return 0;
+    const phase = p.walkPhase || 0;
+    return ((Math.floor(phase / (Math.PI / 2)) % 4) + 4) % 4;
+  },
+
+  /* 등반 전용 시트 렌더러 — 발밑(anchorY) 기준, 0.5배 */
+  drawClimbSheet(ctx, image, frame, p) {
+    const cfg = CLIMB_SHEET_CONFIG[PlayerSheet.forJob(p && p.job)];
+    if (!cfg || !image) return false;
+    ctx.save();
+    ctx.scale(PLAYER_SHEET_SCALE, PLAYER_SHEET_SCALE);
+    ctx.translate(-cfg.anchorX, -cfg.anchorY);
+    ctx.drawImage(
+      image,
+      frame * cfg.cellW, 0, cfg.cellW, cfg.cellH,
+      0, 0, cfg.cellW, cfg.cellH
+    );
+    ctx.restore();
+    /* 등반 중에는 무기 광채·공격 잔상을 그리지 않는다 (두 손이 로프를 잡고 있다) */
+    return true;
   },
 
   /* ============================================================

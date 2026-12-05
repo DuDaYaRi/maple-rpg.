@@ -80,7 +80,7 @@ for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entiti
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, PLAYER_SHEET_AURA, HIT_ATTR, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos, JOBS2, JOB2_IDS, JOB2_LEVEL, job2For, EQUIP_SLOTS, EQUIP_SLOT_LABEL, OPT_KIND, optText, SHOP_ACCESSORIES, Cutscene, CUTSCENE_SCENES, CUTSCENE_ORDER, CUTSCENE_LABELS, CH6_MEMORIES, BUFF_KIND, Home, SEEDS, SEED_IDS, FURNITURE, FURNITURE_IDS, HOME_SLOTS, HOME_PLOTS, TROPHIES, Trophy, normalizeHome, fishTableFor, FISH_LISTS, REGION_NPC_STORY, RegionStory, normalizeRegion, REGION_NPC_TYPES, NPC_GLOW, NPC_TAG_COLOR, REGION_NPC_PALETTE, sd_npc })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, PLAYER_SHEET_AURA, HIT_ATTR, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, ClimbSheet, CLIMB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos, JOBS2, JOB2_IDS, JOB2_LEVEL, job2For, EQUIP_SLOTS, EQUIP_SLOT_LABEL, OPT_KIND, optText, SHOP_ACCESSORIES, Cutscene, CUTSCENE_SCENES, CUTSCENE_ORDER, CUTSCENE_LABELS, CH6_MEMORIES, BUFF_KIND, Home, SEEDS, SEED_IDS, FURNITURE, FURNITURE_IDS, HOME_SLOTS, HOME_PLOTS, TROPHIES, Trophy, normalizeHome, fishTableFor, FISH_LISTS, REGION_NPC_STORY, RegionStory, normalizeRegion, REGION_NPC_TYPES, NPC_GLOW, NPC_TAG_COLOR, REGION_NPC_PALETTE, sd_npc })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -377,7 +377,7 @@ console.log('\n[0.3] 몬스터·보스 시트 / 폴백');
 const MOB_SHEET_EXPECTED = [
   ['slime', 95, 63, 59], ['mushroom', 98, 97, 93], ['pig', 103, 80, 76],
   ['star_sprite', 67, 100, 82], ['crystal_golem', 139, 125, 121], ['mist_crab', 106, 77, 73],
-  ['wraith_sailor', 105, 132, 117], ['boss', 202, 189, 185], ['boss2', 184, 243, 218], ['boss3', 201, 260, 239],
+  ['wraith_sailor', 105, 132, 117], ['boss', 202, 189, 185], ['boss2', 220, 235, 199], ['boss3', 201, 260, 239],
   ['cloud_spirit', 145, 106, 88], ['sky_knight', 87, 102, 98], ['clock_doll', 80, 116, 112],
   ['clock_guard', 100, 139, 135], ['boss4', 213, 254, 232]
 ];
@@ -818,19 +818,27 @@ const herbNode = G.gathers.find(g => g.kind === 'herb');
 G.player.x = herbNode.x; G.player.y = herbNode.y; G.player.onGround = true;
 const beforeHerb = G.player.matCount('herb');
 ok(G.nearGather() && G.nearGather().id === herbNode.id, '채집 포인트 근접 인식');
+/* v37 — Space는 점프 전용. 채집은 ↑/F 상호작용 */
 tap('jump'); step(1);
 const herbAfterSpace = G.player.matCount('herb');
-ok(herbAfterSpace > beforeHerb, 'Space로 약초 채집', herbAfterSpace);
+ok(herbAfterSpace === beforeHerb, 'Space는 채집 대신 점프만 한다 (상호작용 아님)', herbAfterSpace);
+ok(G.player.vy < 0 && !G.player.onGround, 'Space → 점프로 이어짐');
+Input.down.delete('jump');
+G.player.y = herbNode.y; G.player.vy = 0; G.player.onGround = true; G.player.jumps = 0;
+step(1);
+tap('interact'); step(1);
+const herbAfterF = G.player.matCount('herb');
+ok(herbAfterF > beforeHerb, 'F로 약초 채집', herbAfterF);
 ok(!herbNode.ready && herbNode.timer > 0, '채집 후 비활성 + 재생성 타이머');
 ok(G.player.onGround, '채집 입력은 점프로 이어지지 않음');
 ok(!G.nearGather(), '비활성 포인트는 상호작용 대상이 아님');
 tap('interact'); step(1);
-ok(G.player.matCount('herb') === herbAfterSpace, '비활성 상태에서 F는 효과 없음', G.player.matCount('herb'));
+ok(G.player.matCount('herb') === herbAfterF, '비활성 상태에서 F는 효과 없음', G.player.matCount('herb'));
 herbNode.timer = 0.2;
 step(20);
 ok(herbNode.ready === true, '일정 시간 뒤 재생성');
 tap('interact'); step(1);
-ok(G.player.matCount('herb') > herbAfterSpace, 'F로도 채집 가능', G.player.matCount('herb'));
+ok(G.player.matCount('herb') > herbAfterF, '재생성 뒤 F로 다시 채집 가능', G.player.matCount('herb'));
 const berryNode = G.gathers.find(g => g.kind === 'maple_berry');
 ok(!!berryNode, '단풍 열매 포인트 존재');
 G.player.x = berryNode.x; G.player.y = berryNode.y;
@@ -2071,6 +2079,76 @@ while (sandbox.UI.dialogHasNext()) { tap('jump'); step(1); }
 ok(sandbox.UI.npcEl.innerHTML.includes('닫기'), '마지막 페이지에서는 Space 안내가 닫기로 표시');
 sandbox.UI.closePanel();
 
+/* ---------- v37: 상호작용 키 분리 (↑ 상호작용 · Space 점프 전용) ---------- */
+console.log('\n[입력] ↑ 상호작용 · Space 점프 분리 (v37)');
+G.player.mapId = 'town'; G.buildMonsters();
+sandbox.UI.closePanel();
+G.player.story = sandbox.normalizeStory(null);
+const talkNpc = MAPS.town.npcs.find(n => n.type === 'healer');
+G.player.x = talkNpc.x; G.player.y = talkNpc.y;
+G.player.onGround = true; G.player.jumps = 0; G.player.vy = 0; G.player.dead = false; G.paused = false;
+step(1);
+tap('jump'); step(1);
+ok(!sandbox.UI.panel && G.player.vy < 0, 'NPC 옆 Space → 대화 없이 점프', [sandbox.UI.panel, G.player.vy]);
+ok(G.player.jumps === 1, '점프 입력은 그대로 동작', G.player.jumps);
+Input.down.delete('jump');
+G.player.y = talkNpc.y; G.player.vy = 0; G.player.onGround = true; G.player.jumps = 0;
+step(2);
+tap('up'); step(1);
+ok(sandbox.UI.dialogOpen(), 'NPC 옆 ↑ → 대화가 열린다', sandbox.UI.panel);
+Input.down.delete('up');
+tap('chat'); step(1);
+ok(sandbox.UI.dialogIdx === 1 || !sandbox.UI.dialogOpen(), 'Enter로도 다음 대사로 넘어간다', sandbox.UI.dialogIdx);
+let v37Guard = 0;
+while (sandbox.UI.dialogOpen() && v37Guard++ < 20) { tap('jump'); step(1); }
+ok(!sandbox.UI.panel, '대화는 Space로 끝까지 넘겨 닫힌다');
+
+/* 게시판 — Space는 열지 않고 ↑만 연다 */
+const v37Board = MAPS.town.questBoard;
+ok(!!v37Board, '마을 의뢰 게시판 배치');
+G.player.x = v37Board.x; G.player.y = v37Board.y;
+G.player.onGround = true; G.player.vy = 0; G.player.jumps = 0;
+step(1);
+tap('jump'); step(1);
+ok(!sandbox.UI.panel, '게시판 앞 Space → 의뢰 창이 열리지 않는다');
+Input.down.delete('jump');
+G.player.y = v37Board.y; G.player.vy = 0; G.player.onGround = true; G.player.jumps = 0;
+step(2);
+tap('up'); step(1);
+ok(sandbox.UI.panel === 'quests', '게시판 앞 ↑ → 의뢰 창이 열린다', sandbox.UI.panel);
+sandbox.UI.closePanel();
+ok(KEYMAP.ArrowUp === 'up' && KEYMAP.KeyF === 'interact' && KEYMAP.Space === 'jump', '키맵: ↑=상호작용 · F=보조 상호작용 · Space=점프');
+
+/* ---------- v37: 아이템 스펙 툴팁 ---------- */
+console.log('\n[UI] 아이템 마우스 오버 스펙 툴팁 (v37)');
+const tipEquip = sandbox.UI.tipHtml('item:pearl_sword');
+ok(tipEquip.includes('진주 단풍검') && tipEquip.includes('공격력') && tipEquip.includes('+22') && tipEquip.includes('판매'),
+  '장비 툴팁 — 이름·공격력·판매가', tipEquip.slice(0, 80));
+const oldEnh = G.player.enh;
+G.player.enh = Object.assign({}, G.player.enh, { pearl_sword: 2 });
+const tipEnh = sandbox.UI.tipHtml('item:pearl_sword');
+ok(tipEnh.includes('+2') && tipEnh.includes('+26'), '강화 수치가 툴팁 공격력에 반영', tipEnh.slice(0, 120));
+G.player.enh = oldEnh;
+const tipMat = sandbox.UI.tipHtml('mat:herb');
+ok(tipMat.includes('약초') && tipMat.includes('재료') && tipMat.includes('판매'), '재료 툴팁 — 이름·설명·판매가');
+const tipFood = sandbox.UI.tipHtml('food:mushroom_stew');
+ok(tipFood.includes('버섯 스튜') && tipFood.includes('HP 회복') && tipFood.includes('90초'), '요리 툴팁 — 회복·버프·지속시간');
+const tipPotion = sandbox.UI.tipHtml('potion:hp');
+ok(tipPotion.includes('HP 포션') && tipPotion.includes('45'), '포션 툴팁 — 회복량·가격');
+const tipSeed = sandbox.UI.tipHtml('seed:maple_strawberry');
+ok(tipSeed.includes('성장 시간') && tipSeed.includes('수확량'), '씨앗 툴팁 — 성장 시간·수확량');
+sandbox.UI.openStats();
+const invGridHtml = sandbox.document.getElementById('inv-grid').innerHTML;
+ok(invGridHtml.includes('data-tip="item:') || invGridHtml.includes('data-tip="potion:hp"'),
+  '인벤토리 슬롯에 마우스 오버 툴팁 연결', invGridHtml.slice(0, 120));
+sandbox.UI.closePanel();
+const tipPos = (() => {
+  const el = sandbox.UI.tipEl;
+  if (!el) return 'no-el';
+  return typeof el.classList.add === 'function' ? 'ok' : 'bad';
+})();
+ok(tipPos === 'no-el' || tipPos === 'ok', '툴팁 요소는 브라우저에서만 생성 (헤드리스 안전)', tipPos);
+
 /* ---------- 24. 해안 · 난파선 · 5장 · 서브 퀘스트 · v6 ---------- */
 console.log('\n[24] 해안 · 루카 · 퀘스트 · 제5장 · v5→v6');
 
@@ -2093,7 +2171,7 @@ const enteredWreck = G.player.mapId === 'shipwreck' && G.player.x === 120;
 G.doMapSwitch(coastReturn);
 ok(enteredCoast && returnedHighland && enteredWreck && G.player.mapId === 'coast' && G.player.x === 2460, '실제 맵 전환에서 포탈 왕복 좌표 적용');
 ok(MAPS.coast.gathers.length === 4 && MAPS.coast.spawns.some(s => s.type === 'mist_crab') && MAPS.coast.spawns.some(s => s.type === 'wraith_sailor'), '해안 채집 4곳과 신규 일반 몬스터 2종');
-ok(MONSTER_TYPES.mist_crab.hp === 150 && MONSTER_TYPES.mist_crab.exp === 42 && MONSTER_TYPES.mist_crab.dmg === 18 && MONSTER_TYPES.mist_crab.meso[0] === 28 && MONSTER_TYPES.mist_crab.meso[1] === 50 && MONSTER_TYPES.mist_crab.w === 44 && MONSTER_TYPES.mist_crab.h === 34, '안개 소라게 스탯·메소 범위');
+ok(MONSTER_TYPES.mist_crab.hp === 150 && MONSTER_TYPES.mist_crab.exp === 42 && MONSTER_TYPES.mist_crab.dmg === 18 && MONSTER_TYPES.mist_crab.meso[0] === 28 && MONSTER_TYPES.mist_crab.meso[1] === 50 && MONSTER_TYPES.mist_crab.w === 66 && MONSTER_TYPES.mist_crab.h === 51, '안개 소라게 스탯·메소 범위');
 ok(MONSTER_TYPES.wraith_sailor.hp === 190 && MONSTER_TYPES.wraith_sailor.exp === 50 && MONSTER_TYPES.wraith_sailor.dmg === 20 && !!MONSTER_TYPES.wraith_sailor.ranged && MAPS.shipwreck.spawns[0].type === 'boss3', '망령 선원 원거리 설정과 루카 스폰');
 ok(MONSTER_TYPES.boss3.hp === 2600 && MONSTER_TYPES.boss3.exp === 1500 && MONSTER_TYPES.boss3.dmg === 30 && MONSTER_TYPES.boss3.boss && MONSTER_TYPES.boss3.tier === 3, '유령 선장 루카 보스 스탯');
 ok(ITEMS.tide_sword.atk === 34 && ITEMS.tide_sword.hp === 10 && ITEMS.captain_hat.atk === 9 && ITEMS.captain_hat.hp === 80, '신규 장비 능력치 정의');
@@ -2774,6 +2852,54 @@ ok(!archerDrawErr && !mageDrawErr && archerSheetSelected && drawSpyState.image =
   '궁수·마법사는 준비된 직업 시트를 셀 규격에 맞춰 선택');
 Object.assign(PlayerSheet.images, oldPlayerImages);
 Object.assign(PlayerSheet.failed, oldPlayerFailures);
+
+/* ---------- v37: 사다리에 짧게 ↑만 눌러도 매달린다 ---------- */
+G.player.mapId = 'hill'; G.buildMonsters();
+G.player.dead = false; G.paused = false; sandbox.UI.closePanel();
+const hillLadder = MAPS.hill.ladders.find(l => l.x === 290);
+ok(!!hillLadder, '언덕 사다리 좌표 등록');
+G.player.x = hillLadder.x; G.player.y = hillLadder.bottom;
+G.player.onGround = true; G.player.vy = 0; G.player.jumps = 0; G.player.climbing = null;
+tap('up'); step(1);
+release('up');
+ok(!!G.player.climbing && G.player.y < hillLadder.bottom,
+  '바닥에서 ↑ 한 번 → 사다리에 매달린 채 유지', [!!G.player.climbing, G.player.y]);
+const hangY = G.player.y;
+step(6);
+ok(!!G.player.climbing && Math.abs(G.player.y - hangY) < 3, '키를 떼도 잠시 매달려 있다 (한 프레임 낙하 방지)', G.player.y);
+step(20);
+ok(!G.player.climbing || G.player.y < hillLadder.bottom, '유예가 끝나도 사다리 위에 머문다', G.player.y);
+G.player.climbing = null; G.player.onGround = true; G.player.y = 452;
+
+/* ---------- v37: 로프/사다리 등반 전용 라테일풍 시트 ---------- */
+const CLIMB_CFG = sandbox.CLIMB_SHEET_CONFIG;
+const ClimbSheet = sandbox.ClimbSheet;
+ok(CLIMB_CFG && CLIMB_CFG.default.path === 'assets/player-climb-sheet.png' &&
+  CLIMB_CFG.archer.path === 'assets/player-climb-archer-sheet.png' &&
+  CLIMB_CFG.mage.path === 'assets/player-climb-mage-sheet.png' &&
+  [CLIMB_CFG.default, CLIMB_CFG.archer, CLIMB_CFG.mage].every(c => c.cellW === 190 && c.cellH === 210 && c.frames === 4),
+  '직업별 등반 시트 경로·셀 규격(190×210·4프레임) 등록');
+ok(['public/assets/player-climb-sheet.png', 'public/assets/player-climb-archer-sheet.png', 'public/assets/player-climb-mage-sheet.png']
+  .every(f => fs.existsSync(path.join(__dirname, '..', f))), '등반 시트 PNG 3종 존재');
+const climbFrameFn = sandbox.Art.climbFrame;
+ok(climbFrameFn({ walkPhase: 0 }) === 0 && climbFrameFn({ walkPhase: 1.6 }) === 1 && climbFrameFn({ walkPhase: 3.2 }) === 2 &&
+  climbFrameFn({ walkPhase: 4.8 }) === 3 && climbFrameFn({ walkPhase: 6.4 }) === 0,
+  '등반 프레임이 walkPhase에 따라 0→1→2→3 순환', [climbFrameFn({ walkPhase: 0 }), climbFrameFn({ walkPhase: 3.2 }), climbFrameFn({ walkPhase: 6.4 })]);
+ok(ClimbSheet.readyImage('warrior') === null, 'Image 없는 환경에서는 등반 시트 없이 절차적 폴백');
+const fakeClimbSheet = { complete: true, naturalWidth: 760, naturalHeight: 210 };
+const oldClimbImages = Object.assign({}, ClimbSheet.images);
+ClimbSheet.images.default = fakeClimbSheet;
+const climbPlayer = Object.assign({}, renderPlayer, { climbing: { x: 0, top: 0, bottom: 200 }, walkPhase: 3.2, facing: 1 });
+drawSpyState.image = null; drawSpyState.args = null;
+const climbDrawErr = (() => { try { Art.drawPlayer(drawSpyCtx, 100, 400, climbPlayer, 0.2); return null; } catch (e) { return e; } })();
+ok(!climbDrawErr && drawSpyState.image === fakeClimbSheet && drawSpyState.args[3] === 190 && drawSpyState.args[4] === 210,
+  '등반 중에는 전용 뒷모습 시트를 190×210 셀로 그린다', climbDrawErr && climbDrawErr.message);
+ok(drawSpyState.args[1] === 380, 'walkPhase에 맞는 등반 프레임(2) 선택', drawSpyState.args[1]);
+delete ClimbSheet.images.default;
+drawSpyState.image = null; drawSpyState.args = null;
+const climbFallbackErr = (() => { try { Art.drawPlayer(drawSpyCtx, 100, 400, climbPlayer, 0.2); return null; } catch (e) { return e; } })();
+ok(!climbFallbackErr && drawSpyState.image === null, '등반 시트가 없으면 기존 절차적 등반으로 폴백', climbFallbackErr && climbFallbackErr.message);
+Object.assign(ClimbSheet.images, oldClimbImages);
 
 
 /* ---------- 25. 2단계: 컷신 대사창 · 표정 초상화 · 제6장 · v8→v9 ---------- */
@@ -4268,8 +4394,16 @@ for (const t of bossTypes) {
 }
 ok(bossSizesOk, '보스 4종이 플레이어의 2.0~2.6배 이상 크기로 그려지고 히트박스도 확대', bossSizeRows);
 ok(bossTypes.every(t => (MOB_SHEET_CONFIG[t].scale || 1) >= 2.0), '보스 4종 시트 렌더 배율 2.0 이상');
-ok(bossTypes.every(t => MONSTER_TYPES[t].w > MONSTER_TYPES.clock_guard.w * 2), '일반 몬스터(수호병 54px)보다 확연히 넓은 보스 판정');
+ok(bossTypes.every(t => MONSTER_TYPES[t].w > MONSTER_TYPES.clock_guard.w * 1.4), '일반 몬스터(수호병 81px)보다 확연히 넓은 보스 판정');
 
+/* v37 — 일반 몬스터 전체 1.5배 확대 (보스 제외) */
+const normalMobs = ['slime', 'mushroom', 'pig', 'star_sprite', 'crystal_golem', 'mist_crab', 'wraith_sailor', 'cloud_spirit', 'sky_knight', 'clock_doll', 'clock_guard'];
+const scaleRows = normalMobs.map(t => ({ t, s: MOB_SHEET_CONFIG[t].scale || 1, draw: Art.monsterDrawSize(t) }));
+ok(scaleRows.length === 11 && scaleRows.every(r => r.s >= 1.45 && r.s <= 1.55), '일반 몹 11종 렌더 배율 1.45~1.55', scaleRows.map(r => [r.t, r.s]));
+ok(scaleRows.every(r => r.draw.h >= 40 && r.draw.h <= 110), '일반 몹 그려지는 키 40~110px (캐릭터 93px 기준)', scaleRows.map(r => [r.t, Math.round(r.draw.h)]));
+ok(scaleRows.every(r => MONSTER_TYPES[r.t].w > (MOB_SHEET_CONFIG[r.t].cellW * 0.5) * 0.55), '확대한 그림에 맞춰 히트박스도 함께 확대');
+const scaledFeet = normalMobs.map(t => Math.round(MOB_SHEET_CONFIG[t].cellH - MOB_SHEET_CONFIG[t].anchorY));
+ok(scaledFeet.every(v => v === 4 || v === 15 || v === 18), '확대해도 발밑 기준선 유지 (지상 4px · 부유형 15~18px)', scaledFeet);
 /* 발밑 기준선 — 시트를 키워도 기준점(anchorY)만큼 올려 발이 y=0 에 붙는다 */
 let footOk = true;
 for (const t of bossTypes) {

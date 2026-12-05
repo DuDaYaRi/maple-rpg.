@@ -423,3 +423,72 @@
   cursor: pointer;
 }
 .local-body { align-items: flex-start; max-height: 80vh; overflow-y: auto; }
+
+/* ============================================================
+   v37 — 아이템 스펙 툴팁 (마우스 오버)
+   ============================================================ */
+.item-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  display: none;
+  width: max-content;
+  min-width: 11em;
+  max-width: 19em;
+  padding: 0.5em 0.62em 0.48em;
+  background: linear-gradient(180deg, #fff9ea 0%, #f2e2c2 100%);
+  border: 0.12em solid #6b4a22;
+  border-radius: 0.28em;
+  box-shadow:
+    inset 0 0 0 0.1em rgba(255, 255, 255, 0.65),
+    0 0.5em 1.1em rgba(20, 10, 0, 0.5);
+  color: #3a2610;
+  font-size: 0.68em;
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(0.15em);
+  transition: opacity 0.09s ease;
+}
+.item-tip.show { display: block; opacity: 1; transform: none; }
+.item-tip .tip-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  border-bottom: 0.1em solid rgba(120, 84, 40, 0.35);
+  padding-bottom: 0.3em;
+  margin-bottom: 0.3em;
+}
+.item-tip .tip-grade {
+  flex: none;
+  padding: 0.06em 0.34em;
+  border-radius: 0.2em;
+  background: rgba(58, 38, 16, 0.82);
+  color: var(--tc, #ffe6a0);
+  font-size: 0.86em;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.item-tip .tip-name { font-size: 1.06em; font-weight: 800; color: #2e1d08; }
+.item-tip .tip-sub { font-size: 0.88em; color: #7a5a2c; font-weight: 700; margin-bottom: 0.28em; }
+.item-tip .tip-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1em;
+  padding: 0.28em 0.36em;
+  margin: 0.2em 0;
+  background: rgba(255, 255, 255, 0.5);
+  border: 0.08em solid rgba(150, 110, 60, 0.28);
+  border-radius: 0.2em;
+}
+.item-tip .tip-row { display: flex; justify-content: space-between; gap: 0.9em; }
+.item-tip .tip-row span { color: #6d5128; font-size: 0.92em; }
+.item-tip .tip-row b { color: #8a4a10; font-size: 0.95em; }
+.item-tip .tip-setbox { margin: 0.24em 0; padding: 0.24em 0.34em; border-left: 0.16em solid #c9a24a; background: rgba(255, 244, 214, 0.75); }
+.item-tip .tip-setname { font-weight: 800; color: #7a5210; font-size: 0.9em; }
+.item-tip .tip-set { font-size: 0.86em; color: #9a845f; }
+.item-tip .tip-set.on { color: #1f7a4a; font-weight: 700; }
+.item-tip .tip-price { margin-top: 0.26em; font-size: 0.88em; color: #7a4a12; font-weight: 700; }
+.item-tip .tip-desc { margin-top: 0.26em; font-size: 0.86em; color: #5f4a2a; line-height: 1.4; }
+.item-tip .tip-foot { margin-top: 0.3em; padding-top: 0.22em; border-top: 0.08em dashed rgba(120, 84, 40, 0.4); font-size: 0.82em; color: #937c56; }

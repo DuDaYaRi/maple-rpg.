@@ -134,6 +134,7 @@ const UI = {
     this.buildQuests();
     this.buildSave();
     this.buildMulti();
+    this.initItemTips();
     document.getElementById('stage').addEventListener('mousedown', (e) => this.game.onClick(e));
     document.getElementById('stage').addEventListener('mousemove', (e) => {
       const r = this.game.canvas.getBoundingClientRect();
@@ -259,6 +260,7 @@ const UI = {
       if (id && ITEMS[id]) {
         const it = ITEMS[id];
         const lv = p.enhLevel(id);
+        if (el.setAttribute) el.setAttribute('data-tip', 'item:' + id);
         el.className = 'eq-slot filled rare' + it.rare + (lv >= 5 ? ' glow' : '') + (it.opt ? ' has-opt' : '');
         el.innerHTML = `
           <span class="eq-label">${label}</span>
@@ -269,6 +271,7 @@ const UI = {
           ${it.opt ? `<div class="eq-opt">특수 옵션</div>` : ''}
           <span class="eq-off">클릭=해제</span>`;
       } else {
+        if (el.removeAttribute) el.removeAttribute('data-tip');
         el.className = 'eq-slot';
         el.innerHTML = `
           <span class="eq-label">${label}</span>
@@ -308,7 +311,7 @@ const UI = {
       const rate = cost ? Math.min(0.98, cost.rate + (p.enhBoost > 0 ? 0.08 : 0)) : 0;
       const canGo = !!cost && p.meso >= cost.meso && matsOk;
       html += `
-        <div class="enh-row${lv >= 5 ? ' glow' : ''}">
+        <div class="enh-row${lv >= 5 ? ' glow' : ''}" data-tip="item:${id}">
           <div class="enh-ic rare${it.rare}">${ICON_SVG[it.icon] || ''}</div>
           <div class="enh-info">
             <b>${lv ? `<i class="enh-num">+${lv}</i> ` : ''}${it.name}${equipped ? ' <em class="enh-eq">착용 중</em>' : ''}</b>
@@ -334,16 +337,16 @@ const UI = {
     const grid = document.getElementById('inv-grid');
     if (!grid) return;
     let html = `
-      <div class="slot" data-use="hp" title="HP 포션"><div class="ic hp"></div><span>${p.potions.hp}</span><em>1</em></div>
-      <div class="slot" data-use="mp" title="MP 포션"><div class="ic mp"></div><span>${p.potions.mp}</span><em>2</em></div>`;
+      <div class="slot" data-use="hp" data-tip="potion:hp" title="HP 포션"><div class="ic hp"></div><span>${p.potions.hp}</span><em>1</em></div>
+      <div class="slot" data-use="mp" data-tip="potion:mp" title="MP 포션"><div class="ic mp"></div><span>${p.potions.mp}</span><em>2</em></div>`;
     const bigPotionSlots = p.potions.hp_big > 0 ? 1 : 0;
-    if (bigPotionSlots) html += `<div class="slot item hp-big" data-use="hp_big" title="고급 회복약 · HP 120 회복"><div class="item-ic">${ICON_SVG.potion_hp || ''}</div><span>${p.potions.hp_big}</span><b class="food-mark">고급</b></div>`;
+    if (bigPotionSlots) html += `<div class="slot item hp-big" data-use="hp_big" data-tip="potion:hp_big" title="고급 회복약 · HP 120 회복"><div class="item-ic">${ICON_SVG.potion_hp || ''}</div><span>${p.potions.hp_big}</span><b class="food-mark">고급</b></div>`;
     const ids = Object.keys(p.inv).filter(id => ITEMS[id] && p.inv[id] > 0);
     for (const id of ids) {
       const it = ITEMS[id];
       const eq = p.equip[it.slot] === id;
       html += `
-        <div class="slot item rare${it.rare}${eq ? ' equipped' : ''}" data-item="${id}" title="${ENHANCE.label(id, p.enhLevel(id))} · ${this.equipStatText(p, id)}${it.set && typeof ITEM_SETS !== 'undefined' && ITEM_SETS[it.set] ? ' · 세트 ' + ITEM_SETS[it.set].name : ''}">
+        <div class="slot item rare${it.rare}${eq ? ' equipped' : ''}" data-item="${id}" data-tip="item:${id}" title="${ENHANCE.label(id, p.enhLevel(id))} · ${this.equipStatText(p, id)}${it.set && typeof ITEM_SETS !== 'undefined' && ITEM_SETS[it.set] ? ' · 세트 ' + ITEM_SETS[it.set].name : ''}">
           <div class="item-ic">${ICON_SVG[it.icon] || ''}</div>
           <span>${p.inv[id]}</span>
           ${jobOnlyTag(it.job)}
@@ -355,7 +358,7 @@ const UI = {
     for (const id of fids) {
       const f = FOODS[id];
       html += `
-        <div class="slot item food" data-food="${id}" title="${f.name} · ${f.desc} (클릭 또는 3키로 섭취)">
+        <div class="slot item food" data-food="${id}" data-tip="food:${id}" title="${f.name} · ${f.desc} (클릭 또는 3키로 섭취)">
           <div class="item-ic">${ICON_SVG[f.icon] || ''}</div>
           <span>${p.foods[id]}</span>
           <b class="food-mark">요리</b>
@@ -377,7 +380,7 @@ const UI = {
     if (strip) {
       const own = Object.keys(MATERIALS).filter(id => p.matCount(id) > 0);
       strip.innerHTML = own.length
-        ? own.map(id => `<span class="mat-chip"><i>${ICON_SVG[MATERIALS[id].icon] || ''}</i>${MATERIALS[id].short}<b>${p.matCount(id)}</b></span>`).join('')
+        ? own.map(id => `<span class="mat-chip" data-tip="mat:${id}"><i>${ICON_SVG[MATERIALS[id].icon] || ''}</i>${MATERIALS[id].short}<b>${p.matCount(id)}</b></span>`).join('')
         : '<span class="mat-chip dim">재료 없음 · 연못에서 낚시(F), 들판에서 채집</span>';
     }
   },
@@ -777,7 +780,7 @@ const UI = {
       <div class="win-body craft-body">
         <div class="mat-bank" id="mat-bank"></div>
         <div class="craft-list" id="craft-list"></div>
-        <p class="tip">재료는 <b>낚시(F)</b> · <b>채집(Space/F)</b> · <b>몬스터 전리품</b>으로 모읍니다. 완성한 요리는 <b>3</b> 키 또는 인벤토리에서 섭취합니다.</p>
+        <p class="tip">재료는 <b>낚시(F)</b> · <b>채집(F)</b> · <b>몬스터 전리품</b>으로 모읍니다. 완성한 요리는 <b>3</b> 키 또는 인벤토리에서 섭취합니다.</p>
       </div>`;
     const btn = this.craftEl.querySelector('[data-close]');
     if (btn && btn.addEventListener) btn.addEventListener('click', () => this.closePanel());
@@ -811,12 +814,13 @@ const UI = {
         const can = this.canCraft(r);
         const mats = Object.keys(r.mats).map(id => {
           const have = p.matCount(id), need = r.mats[id];
-          return `<span class="${have >= need ? 'ok' : 'no'}">${MATERIALS[id].short} ${have}/${need}</span>`;
+          return `<span class="${have >= need ? 'ok' : 'no'}" data-tip="mat:${id}">${MATERIALS[id].short} ${have}/${need}</span>`;
         }).join(' <em>·</em> ');
         const have = r.out.food ? p.foodCount(r.out.food) : (r.out.item ? p.itemCount(r.out.item) : p.potions[r.out.potion]);
         const haveLabel = r.out.food || r.out.item ? `보유 ${have || 0}` : '';
+        const tipSpec = r.out.food ? 'food:' + r.out.food : r.out.item ? 'item:' + r.out.item : r.out.potion ? 'potion:' + r.out.potion : '';
         html += `
-          <div class="recipe${(can || locked) ? '' : ' lack'}${locked ? ' locked' : ''}">
+          <div class="recipe${(can || locked) ? '' : ' lack'}${locked ? ' locked' : ''}"${tipSpec ? ` data-tip="${tipSpec}"` : ''}>
             <div class="r-icon">${ICON_SVG[r.icon] || ''}</div>
             <div class="r-info">
               <b>${r.name}${haveLabel ? `<i class="r-own">${haveLabel}</i>` : ''}</b>
@@ -836,7 +840,7 @@ const UI = {
     if (bank) {
       const own = Object.keys(MATERIALS).filter(id => p.matCount(id) > 0);
       bank.innerHTML = own.length
-        ? own.map(id => `<span class="mat-chip"><i>${ICON_SVG[MATERIALS[id].icon] || ''}</i>${MATERIALS[id].short}<b>${p.matCount(id)}</b></span>`).join('')
+        ? own.map(id => `<span class="mat-chip" data-tip="mat:${id}"><i>${ICON_SVG[MATERIALS[id].icon] || ''}</i>${MATERIALS[id].short}<b>${p.matCount(id)}</b></span>`).join('')
         : '<span class="mat-chip dim">아직 모은 재료가 없습니다 — 낚시와 채집으로 모아 보세요</span>';
     }
   },
@@ -1251,7 +1255,7 @@ const UI = {
     this.bindDialogNext(body);
   },
 
-  /* 모닥불 내레이션 — Space로 한 장씩 */
+  /* 모닥불 내레이션 — Space/Enter·클릭으로 한 장씩 */
   campfirePages() {
     if (typeof Story === 'undefined') return null;
     const s = this.game.player.story;
@@ -1272,7 +1276,7 @@ const UI = {
         { kind: 'say', text: `"${ch.afterword}"` },
         { kind: 'story', text: '"마리: 내일도 이 노래를 함께 부를 수 있겠네요."' },
         { kind: 'story', text: '"덕팔: 장구는 내가 맡지. 마지막 박자는 은동이가 정하면 되겠구먼."' },
-        { kind: 'say', text: '"덕팔은 장구를 내려놓고 웃었습니다. 은동이는 불가에 몸을 말았어요."' }
+        { kind: 'say', text: '"덕팔은 장구를 내려놓고 웃었습니다. 은동이는 불 곁에 몸을 말았습니다."' }
       ];
     }
     const gs = Story.goals(ch, s);
@@ -1432,7 +1436,7 @@ const UI = {
     return this.dialogOpen() && this.dialogIdx < this.dialogPages.length - 1;
   },
 
-  /* Space → 다음 대사, 마지막 대사면 창 닫기 */
+  /* Space/Enter → 다음 대사, 마지막 대사면 창 닫기 */
   dialogNext() {
     if (!this.dialogOpen()) return false;
     if (this.dialogHasNext()) {
@@ -1453,6 +1457,233 @@ const UI = {
     return true;
   },
 
+  /* ---------------- 아이템 스펙 툴팁 (마우스 오버) ---------------- */
+  tipEl: null,
+  tipKey: '',
+
+  initItemTips() {
+    const stage = document.getElementById('stage');
+    if (!stage || this.tipEl) return;
+    /* 헤드리스 테스트의 가짜 document에는 createElement/appendChild가 없다 */
+    if (typeof document.createElement !== 'function' || typeof stage.appendChild !== 'function') return;
+    const tip = document.createElement('div');
+    tip.id = 'itemtip';
+    tip.className = 'item-tip';
+    tip.setAttribute('aria-hidden', 'true');
+    stage.appendChild(tip);
+    this.tipEl = tip;
+
+    const specAt = (e) => {
+      let node = e && e.target;
+      while (node && node !== stage) {
+        if (node.getAttribute && node.getAttribute('data-tip')) return node.getAttribute('data-tip');
+        node = node.parentNode;
+      }
+      return '';
+    };
+    stage.addEventListener('mouseover', (e) => this.hoverTip(specAt(e), e));
+    stage.addEventListener('mousemove', (e) => {
+      const spec = specAt(e);
+      if (!spec) { if (this.tipEl.classList.contains('show')) this.hideTip(); return; }
+      if (spec !== this.tipKey) this.hoverTip(spec, e);
+      else this.placeTip(e.clientX, e.clientY);
+    });
+    stage.addEventListener('mouseout', (e) => {
+      const from = specAt(e);
+      const to = specAt({ target: e.relatedTarget });
+      if (from && from !== to) this.hideTip();
+    });
+    stage.addEventListener('wheel', () => this.hideTip(), { passive: true });
+  },
+
+  hideTip() {
+    this.tipKey = '';
+    if (this.tipEl) this.tipEl.classList.remove('show');
+  },
+
+  hoverTip(spec, e) {
+    if (!this.tipEl) return;
+    if (!spec) { this.hideTip(); return; }
+    /* 같은 카드 안에서 자식 요소로 커서가 옮겨가면 다시 그리지 않고 위치만 따른다 */
+    if (spec === this.tipKey && this.tipEl.classList.contains('show')) { this.placeTip(e.clientX, e.clientY); return; }
+    const html = this.tipHtml(spec);
+    if (!html) { this.hideTip(); return; }
+    this.tipKey = spec;
+    this.tipEl.innerHTML = html;
+    this.tipEl.classList.add('show');
+    this.placeTip(e.clientX, e.clientY);
+  },
+
+  placeTip(clientX, clientY) {
+    const tip = this.tipEl;
+    const stage = document.getElementById('stage');
+    if (!tip || !stage) return;
+    const r = stage.getBoundingClientRect();
+    const w = tip.offsetWidth || 200;
+    const h = tip.offsetHeight || 120;
+    let x = clientX - r.left + 16;
+    let y = clientY - r.top + 14;
+    if (x + w > r.width - 6) x = clientX - r.left - w - 14;
+    if (y + h > r.height - 6) y = clientY - r.top - h - 12;
+    x = Math.max(6, Math.min(x, r.width - w - 6));
+    y = Math.max(6, Math.min(y, r.height - h - 6));
+    tip.style.left = `${Math.round(x)}px`;
+    tip.style.top = `${Math.round(y)}px`;
+  },
+
+  /** data-tip="kind:id" → 스펙 카드 HTML */
+  tipHtml(spec) {
+    const cut = String(spec || '').indexOf(':');
+    if (cut < 0 || typeof ITEMS === 'undefined') return '';
+    const kind = spec.slice(0, cut);
+    const id = spec.slice(cut + 1);
+    if (kind === 'item') return this.itemTipHtml(id);
+    if (kind === 'food') return this.foodTipHtml(id);
+    if (kind === 'mat') return this.matTipHtml(id);
+    if (kind === 'potion') return this.potionTipHtml(id);
+    if (kind === 'seed') return this.seedTipHtml(id);
+    if (kind === 'petcos') return this.petCosTipHtml(id);
+    return '';
+  },
+
+  tipHead(name, grade, color) {
+    return `<div class="tip-head"${color ? ` style="--tc:${color}"` : ''}>` +
+      `<span class="tip-grade">${grade}</span><b class="tip-name">${name}</b></div>`;
+  },
+
+  tipRow(label, value) {
+    return `<div class="tip-row"><span>${label}</span><b>${value}</b></div>`;
+  },
+
+  /** 장비 — 이름·등급·부위·강화·모든 스펙·세트·가격·설명 */
+  itemTipHtml(id) {
+    const it = ITEMS[id];
+    if (!it) return '';
+    const p = this.game && this.game.player;
+    const lv = p ? p.enhLevel(id) : 0;
+    const eb = (typeof ENHANCE !== 'undefined') ? ENHANCE.bonus(id, lv) : { atk: 0, hp: 0 };
+    const grade = ['일반', '고급', '희귀', '전설'][it.rare] || '일반';
+    const gcol = it.rare >= 3 ? '#ffb84a' : it.rare === 2 ? '#ffd84a' : it.rare === 1 ? '#8fd8ff' : '#d8e4ee';
+    const parts = [];
+    parts.push(this.tipHead((lv ? `+${lv} ` : '') + it.name, grade, gcol));
+    const sub = [EQUIP_SLOT_LABEL[it.slot] || it.slot];
+    if (it.set && ITEM_SETS && ITEM_SETS[it.set]) sub.push(ITEM_SETS[it.set].name + ' 세트');
+    if (it.job && JOBS && JOBS[it.job]) sub.push(JOBS[it.job].name + ' 전용');
+    if (it.craftOnly) sub.push('제작 전용');
+    if (p && p.equip && p.equip[it.slot] === id) sub.push('착용 중');
+    if (p && p.inv && p.inv[id]) sub.push(`보유 ${p.inv[id]}개`);
+    parts.push(`<div class="tip-sub">${sub.join(' · ')}</div>`);
+    const rows = [];
+    if (it.atk || eb.atk) rows.push(this.tipRow('공격력', `+${it.atk + eb.atk}`));
+    if (it.hp || eb.hp) rows.push(this.tipRow('최대HP', `+${it.hp + eb.hp}`));
+    if (lv) rows.push(this.tipRow('강화', `+${lv} (공격 +${eb.atk} · HP +${eb.hp})`));
+    const opt = (typeof optText === 'function') ? optText(it.opt) : '';
+    if (opt) rows.push(this.tipRow('특수 옵션', opt));
+    if (rows.length) parts.push(`<div class="tip-stats">${rows.join('')}</div>`);
+    if (it.set && ITEM_SETS && ITEM_SETS[it.set]) {
+      const set = ITEM_SETS[it.set];
+      const have = p ? set.pieces.filter(pid => (p.inv[pid] || 0) > 0 || (p.equip && Object.values(p.equip).includes(pid))).length : 0;
+      const lines = set.bonuses.map(b => `<div class="tip-set${have >= b.need ? ' on' : ''}">${b.need}세트 · ${escapeHtml(b.text)}</div>`).join('');
+      parts.push(`<div class="tip-setbox"><div class="tip-setname">${set.name} 세트 (${have}/${set.pieces.length})</div>${lines}</div>`);
+    }
+    const prices = [];
+    if (it.price) prices.push(`구매 ${fmt(it.price)}`);
+    const sell = (p && typeof Market !== 'undefined') ? Market.equipPrice(p, id) : 0;
+    if (sell) prices.push(`판매 ${fmt(sell)}`);
+    if (prices.length) parts.push(`<div class="tip-price">${prices.join(' · ')} 메소</div>`);
+    if (it.desc) parts.push(`<div class="tip-desc">${escapeHtml(it.desc)}</div>`);
+    if (p && p.inv && p.inv[id] > 0) {
+      parts.push(`<div class="tip-foot">${p.equip && p.equip[it.slot] === id ? '클릭: 장착 해제' : '클릭: 장착'}</div>`);
+    } else if (it.price) {
+      parts.push(`<div class="tip-foot">상점에서 구매할 수 있습니다</div>`);
+    }
+    return parts.join('');
+  },
+
+  /** 요리 — 회복량·버프 효과·지속시간·판매가 */
+  foodTipHtml(id) {
+    const f = FOODS[id];
+    if (!f) return '';
+    const p = this.game && this.game.player;
+    const parts = [this.tipHead(f.name, '요리', '#ffd08a')];
+    const sub = [];
+    if (p && p.foods && p.foods[id]) sub.push(`보유 ${p.foods[id]}개`);
+    sub.push('3 키 또는 클릭으로 섭취');
+    parts.push(`<div class="tip-sub">${sub.join(' · ')}</div>`);
+    const rows = [];
+    if (f.heal && f.heal.hp) rows.push(this.tipRow('HP 회복', `+${f.heal.hp}`));
+    if (f.heal && f.heal.mp) rows.push(this.tipRow('MP 회복', `+${f.heal.mp}`));
+    for (const b of (f.buffs || [])) {
+      const meta = (typeof BUFF_KIND !== 'undefined' && BUFF_KIND[b.kind]) || { name: b.kind };
+      const pct = ['def', 'crit', 'move', 'exp', 'drop'].includes(b.kind);
+      const val = pct ? Math.round(Number(b.value) * 100) + '%' : '+' + Math.round(Number(b.value));
+      rows.push(this.tipRow(`${meta.name} (${b.time}초)`, val));
+    }
+    if (rows.length) parts.push(`<div class="tip-stats">${rows.join('')}</div>`);
+    const sell = FOOD_SELL[id];
+    if (sell) parts.push(`<div class="tip-price">판매 ${fmt(sell)} 메소</div>`);
+    if (f.desc) parts.push(`<div class="tip-desc">${escapeHtml(f.desc)}</div>`);
+    return parts.join('');
+  },
+
+  /** 재료 — 종류·설명·개당 판매가·보유 수 */
+  matTipHtml(id) {
+    const m = MATERIALS[id];
+    if (!m) return '';
+    const p = this.game && this.game.player;
+    const parts = [this.tipHead(m.name, '재료', '#b6ffc8')];
+    const sub = [];
+    if (p && p.matCount) sub.push(`보유 ${p.matCount(id)}개`);
+    const reserved = (p && typeof Market !== 'undefined') ? Math.min(p.matCount(id), Market.reservedMat(p, id)) : 0;
+    if (reserved) sub.push(`의뢰 보호 ${reserved}개`);
+    if (sub.length) parts.push(`<div class="tip-sub">${sub.join(' · ')}</div>`);
+    if (m.desc) parts.push(`<div class="tip-desc">${escapeHtml(m.desc)}</div>`);
+    if (MAT_SELL[id]) parts.push(`<div class="tip-price">개당 판매 ${fmt(MAT_SELL[id])} 메소</div>`);
+    return parts.join('');
+  },
+
+  potionTipHtml(id) {
+    const table = {
+      hp: { name: 'HP 포션', desc: 'HP 45 회복', price: 30 },
+      mp: { name: 'MP 포션', desc: 'MP 22 회복', price: 25 },
+      hp_big: { name: '고급 회복약', desc: 'HP 120 회복', price: 110 }
+    };
+    const t = table[id];
+    if (!t) return '';
+    const p = this.game && this.game.player;
+    const have = p && p.potions ? (p.potions[id] || 0) : 0;
+    return this.tipHead(t.name, '소모품', '#ff9a9a') +
+      `<div class="tip-sub">보유 ${have}개 · ${id === 'mp' ? '2' : '1'} 키 또는 클릭</div>` +
+      `<div class="tip-stats">${this.tipRow('효과', t.desc)}</div>` +
+      `<div class="tip-price">구매 ${fmt(t.price)} 메소</div>`;
+  },
+
+  seedTipHtml(id) {
+    const s = SEEDS[id];
+    if (!s) return '';
+    const p = this.game && this.game.player;
+    const own = p && p.seeds ? (p.seeds[id] || 0) : 0;
+    const mins = Math.floor(s.grow / 60), secs = s.grow % 60;
+    return this.tipHead(s.name, '텃밭 씨앗', '#a8e08a') +
+      `<div class="tip-sub">보유 ${own}개</div>` +
+      `<div class="tip-stats">${this.tipRow('성장 시간', `${mins}분${secs ? ` ${secs}초` : ''}`)}` +
+      `${this.tipRow('수확량', `${MATERIALS[s.crop].name} ${s.range[0]}~${s.range[1]}개`)}</div>` +
+      `<div class="tip-price">구매 ${fmt(s.price)} 메소</div>` +
+      `<div class="tip-desc">유준의 오두막 텃밭에 심습니다. 물을 주면 성장이 1.6배 빨라집니다.</div>`;
+  },
+
+  petCosTipHtml(id) {
+    const item = PET_COSMETICS[id];
+    if (!item) return '';
+    const p = this.game && this.game.player;
+    const slotNames = { head: '머리', face: '얼굴', neck: '목' };
+    const owned = p && p.petCos ? p.petCos.owned.includes(id) : false;
+    const equipped = p && p.petCos ? p.petCos.equip[item.slot] === id : false;
+    return this.tipHead(item.name, '은동이 꾸미기', '#ffd9a0') +
+      `<div class="tip-sub">${slotNames[item.slot]} · ${equipped ? '착용 중' : owned ? '보유 중' : '미보유'}</div>` +
+      `<div class="tip-price">구매 ${fmt(item.price)} 메소</div>`;
+  },
+
   dialogSayHtml(cls) {
     const page = this.dialogPage();
     if (!page) return '';
@@ -1466,7 +1697,7 @@ const UI = {
     const last = this.dialogIdx >= n - 1;
     return `<div class="dlg-foot">` +
       `<span class="dlg-count">${this.dialogIdx + 1} / ${n}</span>` +
-      `<span class="dlg-next" data-dlg-next="1">${last ? 'Space · 닫기' : 'Space · 다음 ▼'}</span>` +
+      `<span class="dlg-next" data-dlg-next="1">${last ? 'Space/Enter · 닫기' : 'Space/Enter · 다음 ▼'}</span>` +
       `</div>`;
   },
 
@@ -1609,7 +1840,7 @@ const UI = {
     const seedRows = SEED_IDS.map(id => {
       const s = SEEDS[id];
       const own = (p.seeds && p.seeds[id]) || 0;
-      return `<div class="shop-item">
+      return `<div class="shop-item" data-tip="seed:${id}">
         <div class="weapon-shop-icon">${ICON_SVG[s.icon] || ''}</div>
         <div class="si-info"><b>${s.name}</b><span>${s.desc}${own ? ` · 보유 ${own}` : ''}</span></div>
         <div class="si-price">${fmt(s.price)}<em>메소</em></div>
@@ -1618,7 +1849,7 @@ const UI = {
       </div>`;
     }).join('');
     const row = (kind, title, desc, price, icon, qty) => `
-      <div class="shop-item">
+      <div class="shop-item"${kind === 'hp' || kind === 'mp' || kind === 'hp_big' ? ` data-tip="potion:${kind}"` : ''}>
         <div class="ic ${icon} big"></div>
         <div class="si-info"><b>${title}</b><span>${desc}</span></div>
         <div class="si-price">${fmt(price)}<em>메소</em></div>
@@ -1626,7 +1857,7 @@ const UI = {
       </div>`;
     const weapons = Object.keys(ITEMS).filter(id => ITEMS[id].slot === 'weapon' && ITEMS[id].job && ITEMS[id].price);    const weaponRows = weapons.map(id => {
       const it = ITEMS[id];
-      return `<div class="shop-item job-weapon-item">
+      return `<div class="shop-item job-weapon-item" data-tip="item:${id}">
         <div class="weapon-shop-icon">${ICON_SVG[it.icon] || ''}</div>
         <div class="si-info"><b>${it.name}</b><span>공격력 +${it.atk} · ${jobOnlyTag(it.job)}</span></div>
         <div class="si-price">${fmt(it.price)}<em>메소</em></div>
@@ -1638,7 +1869,7 @@ const UI = {
       const it = ITEMS[id];
       const owned = p.itemCount(id) > 0;
       const opt = optText(it.opt);
-      return `<div class="shop-item job-weapon-item">
+      return `<div class="shop-item job-weapon-item" data-tip="item:${id}">
         <div class="weapon-shop-icon">${ICON_SVG[it.icon] || ''}</div>
         <div class="si-info"><b>${it.name}</b><span>${EQUIP_SLOT_LABEL[it.slot]}${opt ? ' · ' + opt : ''}${owned ? ' · 보유 중' : ''}</span></div>
         <div class="si-price">${fmt(it.price)}<em>메소</em></div>
@@ -1674,7 +1905,7 @@ const UI = {
       /* 일괄 판매는 같은 장비를 1개씩 남기므로 표시 금액도 여분만 계산한다 */
       equipTotal += Math.max(0, can - (equipped ? 0 : 1)) * unit;
       const state = equipped ? '착용 중 · 착용 1개 보호' : can ? `판매 가능 ${can}개` : '1개 보유 · 판매 불가';
-      return `<div class="shop-sale-row">
+      return `<div class="shop-sale-row" data-tip="item:${id}">
         <div class="sale-name"><b>${ENHANCE.label(id, p.enhLevel(id))}</b><span>${state} · 보유 ${total}개</span></div>
         <em>${fmt(unit)} 메소/개</em>
         <button data-sell-equip="${id}" data-n="1"${can < 1 ? ' disabled' : ''}>1개</button>
@@ -1687,7 +1918,7 @@ const UI = {
       const total = p.matCount(id);
       const reserved = Math.min(total, Market.reservedMat(p, id));
       const can = Market.matSellable(p, id);
-      return `<div class="shop-sale-row">
+      return `<div class="shop-sale-row" data-tip="mat:${id}">
         <div class="sale-name"><b>${MATERIALS[id].name}</b><span>${reserved ? `의뢰 보호 ${reserved}개 · ` : ''}보유 ${total}개</span></div>
         <em>${MAT_SELL[id]} 메소/개</em>
         <button data-sell-mat="${id}" data-n="1"${can < 1 ? ' disabled' : ''}>1개</button>
@@ -1697,7 +1928,7 @@ const UI = {
     const foodIds = Object.keys(FOOD_SELL).filter(id => p.foodCount(id) > 0);
     const foodRows = foodIds.map(id => {
       const count = Market.foodSellable(p, id);
-      return `<div class="shop-sale-row">
+      return `<div class="shop-sale-row" data-tip="food:${id}">
         <div class="sale-name"><b>${FOODS[id].name}</b><span>보유 ${count}개</span></div>
         <em>${FOOD_SELL[id]} 메소/개</em>
         <button data-sell-food="${id}" data-n="1"${count < 1 ? ' disabled' : ''}>1개</button>
@@ -1726,7 +1957,7 @@ const UI = {
       const action = owned
         ? `<button data-pet-equip="${id}">${equipped ? '해제' : '착용'}</button>`
         : `<button data-pet-buy="${id}"${p.meso < item.price ? ' disabled' : ''}>구매</button>`;
-      return `<article class="pet-cos-card${equipped ? ' equipped' : ''}${owned ? ' owned': ''}">
+      return `<article class="pet-cos-card${equipped ? ' equipped' : ''}${owned ? ' owned': ''}" data-tip="petcos:${id}">
         <div class="pet-cos-swatch ${id}">${id === 'maple_scarf' ? '🍁' : id === 'golden_crown' ? '♛' : id === 'adventurer_goggles' ? '◉' : '🌱'}</div>
         <b>${item.name}</b><span>${slotNames[item.slot]} · ${fmt(item.price)} 메소</span>
         <em>${equipped ? '착용 중' : owned ? '보유 중' : '미보유'}</em>${action}
@@ -2121,6 +2352,7 @@ const UI = {
 
   closePanel() {
     if (this.panel === 'death') return;
+    this.hideTip();
     this.panel = null;
     this.activeNpc = null;
     this.dialogPages = null;
@@ -3537,7 +3769,7 @@ const UI = {
     ctx.save();
     ctx.textAlign = 'center';
     ctx.font = `bold 12px ${FONT}`;
-    const label = 'F · Space · 클릭';
+    const label = '↑ · 클릭 · 대화';
     const w = ctx.measureText(label).width + 18;
     ctx.fillStyle = 'rgba(255,246,214,0.95)';
     ctx.fillRect(sx - w / 2, ty, w, 22);

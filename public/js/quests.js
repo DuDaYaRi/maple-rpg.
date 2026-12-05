@@ -24,7 +24,7 @@ const QUESTS = [
   },
   {
     id: 'pond_first', giver: '마을 주민', title: '연못의 첫 손맛',
-    desc: '낚시터에 물고기가 올라왔다네. 한두 마리 잡아 볼까요?',
+    desc: '낚시터에 물고기가 올라왔다네. 한두 마리 잡아 보게.',
     steps: [{ kind: 'fish', target: 'any', need: 2, text: '물고기 2마리 낚기' }],
     rewards: { meso: 120, exp: 60, mats: { herb: 1 } }, repeatable: true,
     requires: { story: 1 }
@@ -108,7 +108,7 @@ const QUESTS = [
   },
   {
     id: 'clock_survey', giver: '덕팔', title: '멈춘 초침 조사',
-    desc: '시계탑 톱니가 아직 돌아간다니 신기하군. 태엽 조각을 모아 오면 내가 살펴보지.',
+    desc: '시계탑 톱니가 아직 돌아간다니 신기하군. 태엽 톱니를 모아 오면 내가 살펴보지.',
     steps: [
       { kind: 'visit', target: 'clocktower', need: 1, text: '잊혀진 시계탑에 도착하기' },
       { kind: 'gather', target: 'gear_cog', need: 4, text: '태엽 톱니 4개 모으기' }
@@ -130,7 +130,7 @@ const QUESTS = [
     rewards: { meso: 360, exp: 250, mats: { ghost_coin: 3 }, items: { tide_sword: 1 } }, repeatable: true,
     requires: { story: 5, quests: ['luca_pact'] }
   },
-  /* ---------------- 4단계 — 확장 맴 현지 NPC의 지역 의뢰 (v13) ---------------- */
+  /* ---------------- 4단계 — 확장 맵 현지 NPC의 지역 의뢰 (v13) ---------------- */
   {
     id: 'highland_starlight', giver: '별지기 소하', title: '고원에 내린 별빛',
     desc: '고원 흙에 스민 별빛을 조각으로 모아 오면, 아르카의 제단에 다시 밝혀 드릴 수 있어요.',
@@ -156,7 +156,7 @@ const QUESTS = [
     id: 'cloud_letters', giver: '하늘 우편배달부 하람', title: '구름 길의 마지막 편지',
     desc: '구름 길을 지키는 하늘 기사를 지나, 길에서 흩어진 편지 조각을 찾아 주세요.',
     steps: [
-      { kind: 'kill', target: 'sky_knight', need: 4, text: '하늘 기사 4명 지나가기' },
+      { kind: 'kill', target: 'sky_knight', need: 4, text: '하늘 기사 4명 물리치기' },
       { kind: 'gather', target: 'cloud_veil', need: 3, text: '구름 베일 3장 모으기' }
     ],
     rewards: { meso: 1500, exp: 950, mats: { cloud_veil: 2 }, items: { cape_tide: 1 } }, repeatable: false,
@@ -167,7 +167,7 @@ const QUESTS = [
     desc: '탑을 걷는 인형과 수호병에게서 떨어진 톱니를 모아 초침을 다시 맞춰 봅시다.',
     steps: [
       { kind: 'gather', target: 'gear_cog', need: 5, text: '태엽 톱니 5개 모으기' },
-      { kind: 'kill', target: 'clock_guard', need: 3, text: '시계탑 수호병 3기 지나가기' }
+      { kind: 'kill', target: 'clock_guard', need: 3, text: '시계탑 수호병 3기 물리치기' }
     ],
     rewards: { meso: 1900, exp: 1200, mats: { time_shard: 2 }, items: { star_crown: 1 } }, repeatable: false,
     requires: { story: 7 }
