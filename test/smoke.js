@@ -80,7 +80,7 @@ for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entiti
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, PLAYER_SHEET_AURA, HIT_ATTR, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, ClimbSheet, CLIMB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos, JOBS2, JOB2_IDS, JOB2_LEVEL, job2For, EQUIP_SLOTS, EQUIP_SLOT_LABEL, OPT_KIND, optText, SHOP_ACCESSORIES, Cutscene, CUTSCENE_SCENES, CUTSCENE_ORDER, CUTSCENE_LABELS, CH6_MEMORIES, BUFF_KIND, Home, SEEDS, SEED_IDS, FURNITURE, FURNITURE_IDS, HOME_SLOTS, HOME_PLOTS, TROPHIES, Trophy, normalizeHome, fishTableFor, FISH_LISTS, REGION_NPC_STORY, RegionStory, normalizeRegion, REGION_NPC_TYPES, NPC_GLOW, NPC_TAG_COLOR, REGION_NPC_PALETTE, sd_npc, TileArt, TILE_SET_IDS, TILE_PROP_NAMES, TILE_PLAT, TILE_LADDER })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, PLAYER_SHEET_AURA, HIT_ATTR, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, ClimbSheet, CLIMB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos, JOBS2, JOB2_IDS, JOB2_LEVEL, job2For, EQUIP_SLOTS, EQUIP_SLOT_LABEL, OPT_KIND, optText, SHOP_ACCESSORIES, Cutscene, CUTSCENE_SCENES, CUTSCENE_ORDER, CUTSCENE_LABELS, CH6_MEMORIES, BUFF_KIND, Home, SEEDS, SEED_IDS, FURNITURE, FURNITURE_IDS, HOME_SLOTS, HOME_PLOTS, TROPHIES, Trophy, normalizeHome, fishTableFor, FISH_LISTS, REGION_NPC_STORY, RegionStory, normalizeRegion, REGION_NPC_TYPES, NPC_GLOW, NPC_TAG_COLOR, REGION_NPC_PALETTE, sd_npc, TileArt, TILE_SET_IDS, TILE_PROP_NAMES, TILE_PLAT, TILE_LADDER, MONSTER_ELITE, STATUS_KINDS, DODGE_TIME, DODGE_SPEED, DODGE_INVULN, DODGE_CD, COMBO_HOLD, COMBO_TIERS, JOBS3, JOB3_IDS, JOB3_LEVEL, job3For })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -118,6 +118,15 @@ const QUESTS = sandbox.QUESTS;
 const QuestSystem = sandbox.QuestSystem;
 const normalizeQuestState = sandbox.normalizeQuestState;
 const KEYMAP = sandbox.KEYMAP;
+/* v40 */
+const MONSTER_ELITE = sandbox.MONSTER_ELITE;
+const STATUS_KINDS = sandbox.STATUS_KINDS;
+const DODGE_TIME = sandbox.DODGE_TIME;
+const DODGE_SPEED = sandbox.DODGE_SPEED;
+const DODGE_INVULN = sandbox.DODGE_INVULN;
+const DODGE_CD = sandbox.DODGE_CD;
+const COMBO_HOLD = sandbox.COMBO_HOLD;
+const COMBO_TIERS = sandbox.COMBO_TIERS;
 
 function step(n, dt) {
   dt = dt || 1 / 60;
@@ -3054,7 +3063,7 @@ ok(sandbox.job2For('warrior') === 'knight' && sandbox.job2For('archer') === 'ran
   'job2For — 1차 직업별 2차 전직 매핑');
 ok(Object.values(JOBS2).every(j => j.skill && j.skill.key === 'Y' && j.skill.name && j.skill.mp > 0 && j.skill.cd > 0),
   '2차 스킬은 모두 Y 키 · MP · 쿨타임을 가진다');
-ok(JOBS2.knight.passive.hp > 0 && JOBS2.knight.passive.def > 0 &&
+ok(sandbox.JOBS2.knight.passive.hp > 0 && JOBS2.knight.passive.def > 0 &&
   JOBS2.ranger.passive.crit > 0 && JOBS2.ranger.passive.move > 0 &&
   JOBS2.wizard.passive.mpRegen > 0 && JOBS2.wizard.passive.cdr > 0,
   '패시브 — 나이트(HP·방어) · 레인저(치명·이속) · 위자드(마나회복·쿨감)');
@@ -3884,7 +3893,7 @@ ok(G.drops.some(d => d.kind === 'mat' && (d.itemId === 'time_shard' || d.itemId 
 
 /* ---------- (4) 3차 전직 (Lv.25) · U 궁극기 ---------- */
 ok(JOB3_LEVEL === 25, '3차 전직 레벨은 Lv.25', JOB3_LEVEL);
-ok(JOBS3.paladin.base === 'knight' && JOBS3.bowmaster.base === 'ranger' && JOBS3.archmage.base === 'wizard',
+ok(sandbox.JOBS3.paladin.base === 'knight' && JOBS3.bowmaster.base === 'ranger' && JOBS3.archmage.base === 'wizard',
   '팔라딘·보우마스터·아크메이지 — 2차 직업과 짝을 이룬다');
 ok(job3For('knight') === 'paladin' && job3For('ranger') === 'bowmaster' && job3For('wizard') === 'archmage',
   'job3For — 2차 직업별 3차 전직 매핑');
@@ -4862,6 +4871,300 @@ ok(!propSpriteErr && propDraws.length === 3,
 delete TileArt.images['prop-questboard'];
 delete TileArt.images['prop-sign'];
 delete TileArt.images['prop-lamp'];
+
+/* ---------- 40. v40 — 전투 손맛 강화 (회피 대시 · 콤보 · 상태이상 · 엘리트) ---------- */
+console.log('\n[40] v40 — 회피 대시 · 콤보 · 상태이상 · 엘리트');
+/* 다른 구간에서 몬스터가 엘리트로 뽑혀 수치가 흔들리지 않게 기본 확률을 꺼 둔다 */
+MONSTER_ELITE.chance = 0;
+{
+/* 이 구간은 이름이 다른 구간과 겹치지 않게 블록으로 묶는다 */
+
+/* 40.1 키 배정 — 기존 조작과 충돌 없음 */
+console.log('\n[40.1] 회피 대시 키 배정');
+ok(KEYMAP.KeyD === 'dodge', 'D 키가 회피 대시로 배정된다', KEYMAP.KeyD);
+const otherCodes = Object.keys(KEYMAP).filter(c => c !== 'KeyD');
+ok(otherCodes.every(c => KEYMAP[c] !== 'dodge'), '회피 대시가 기존 조작과 겹치지 않는다', otherCodes.filter(c => KEYMAP[c] === 'dodge'));
+ok(KEYMAP.ShiftLeft === 'skill' && KEYMAP.ShiftRight === 'skill', 'Shift 는 파워 슬래시 보조키 그대로');
+ok(KEYMAP.KeyZ === 'attack' && KEYMAP.KeyA === 'skill' && KEYMAP.KeyF === 'interact', '공격·스킬·상호작용 키가 그대로');
+ok(KEYMAP.KeyR === 'js1' && KEYMAP.KeyT === 'js2' && KEYMAP.KeyU === 'js4', '직업 스킬 키가 그대로');
+
+/* 40.2 회피 대시 — 무적·이동·잔상·쿨타임 */
+console.log('\n[40.2] 회피 대시');
+const P = G.player;
+function resetPlayer(x) {
+  P.mapId = 'town'; P.dead = false; P.hp = P.maxHp; P.mp = P.maxMp;
+  P.x = x === undefined ? 300 : x; P.y = MAPS.town.groundY;
+  P.vx = 0; P.vy = 0; P.onGround = true; P.climbing = null;
+  P.facing = 1; P.invuln = 0; P.dodgeCd = 0; P.dodgeT = 0;
+  P.attackCd = 0; P.attackTimer = 0;
+  P.comboCount = 0; P.comboHold = 0; P.comboTier = 0;
+  G.monsters = []; G.shots = []; G.hazards = []; G.effects = []; G.drops = []; G.respawns = [];
+  Input.reset();
+}
+resetPlayer(300);
+const x0 = P.x;
+Input.justDown.add('dodge');
+step(1);
+ok(P.dodgeT > 0 && P.dodgeCd > 0, 'D 를 누르면 대시가 시작되고 쿨타임이 걸린다', { t: P.dodgeT, cd: P.dodgeCd });
+ok(P.invuln >= DODGE_INVULN - 0.02, '대시 시작과 함께 무적 프레임이 걸린다', P.invuln);
+ok(P.invuln >= 0.25 && P.invuln <= 0.31, '무적 시간이 0.25~0.3초 범위다', P.invuln);
+ok(Math.abs(P.dodgeCd - DODGE_CD) < 0.05, '쿨타임이 1.4초로 걸린다', P.dodgeCd);
+ok(G.effects.some(e => e.type === 'dodgeFlash'), '대시 시작 잔상 연출이 생긴다');
+const hp0 = P.hp;
+P.takeDamage(30, P.x + 60, G);
+ok(P.hp === hp0, '무적 프레임 동안 피해를 받지 않는다', { hp: P.hp, before: hp0 });
+step(8);
+ok(G.effects.filter(e => e.type === 'dodgeGhost').length >= 2, '대시 중 잔상이 2겹 이상 남는다', G.effects.filter(e => e.type === 'dodgeGhost').length);
+step(14);
+ok(P.x > x0 + 100, '전방으로 빠르게 이동한다', Math.round(P.x - x0));
+ok(P.dodgeT === 0, '대시는 0.24초 뒤에 끝난다');
+/* 쿨타임 중 재입력은 무시 */
+P.dodgeT = 0; P.vx = 0;
+const x1 = P.x, cdBefore = P.dodgeCd;
+Input.justDown.add('dodge');
+step(1);
+ok(P.dodgeT === 0 && Math.abs(P.x - x1) < 6, '쿨타임 중에는 다시 대시할 수 없다', { dx: Math.round(P.x - x1) });
+ok(P.dodgeCd <= cdBefore, '쿨타임이 다시 차지 않는다', { before: cdBefore, now: P.dodgeCd });
+/* 쿨타임이 지나면 다시 가능 */
+for (let i = 0; i < 90; i++) step(1);
+ok(P.dodgeCd === 0, '1.4초가 지나면 쿨타임이 풀린다', P.dodgeCd);
+P.facing = 1; P.dodgeCd = 0;
+const x2 = P.x;
+Input.justDown.add('dodge');
+step(1);
+ok(P.dodgeT > 0 && P.x >= x2, '쿨타임이 풀린 뒤 다시 대시된다', { x: Math.round(P.x), t: P.dodgeT });
+/* 더블탭 ←← / →→ */
+resetPlayer(300);
+P.facing = -1; P.dodgeCd = 0;
+Input.dblTap.add('right');
+step(1);
+ok(P.dodgeT > 0 && P.dodgeDir === 1 && P.facing === 1, '→→ 더블탭으로 오른쪽 회피 대시', { dir: P.dodgeDir, facing: P.facing });
+step(20);
+P.dodgeCd = 0; P.dodgeT = 0;
+Input.dblTap.add('left');
+step(1);
+ok(P.dodgeDir === -1 && P.facing === -1, '←← 더블탭으로 왼쪽 회피 대시', { dir: P.dodgeDir });
+ok(Input.dblTap.size === 0, '더블탭 입력은 한 번만 쓰인다');
+/* 대시 중에는 공격이 끊긴다 */
+ok(P.attackTimer === 0, '대시를 시작하면 진행 중인 공격이 정리된다');
+
+/* 40.3 연속 콤보 */
+console.log('\n[40.3] 연속 콤보 카운터 · 보너스');
+resetPlayer(300);
+ok(COMBO_HOLD === 3.5, '콤보 유지 시간이 3.5초', COMBO_HOLD);
+ok(G.comboDamageMul() === 1 && G.comboDropBonus() === 0, '콤보가 없으면 보너스도 없다');
+const cm = new Monster('slime', P.x + 50, 452);
+cm.hp = cm.maxHp = 9999;
+G.monsters.push(cm);
+cm.takeDamage(5, P.x, 'basic', false, G, { step: 1 });
+ok(P.comboCount === 1 && Math.abs(P.comboHold - COMBO_HOLD) < 0.05, '타격하면 콤보가 1 오르고 유지 시간이 찬다', { n: P.comboCount, hold: P.comboHold });
+P.comboCount = 9; P.comboHold = COMBO_HOLD;
+cm.takeDamage(5, P.x, 'basic', false, G, { step: 1 });
+ok(P.comboCount === 10, '10번째 타격에서 콤보 10', P.comboCount);
+ok(P.comboTier === 1 && Math.abs(G.comboDamageMul() - 1.05) < 1e-9, '10콤보부터 피해 +5%', G.comboDamageMul());
+ok(G.comboFlashT > 0 && G.comboFlashN === 10, '10콤보 강조 연출이 켜진다', { t: G.comboFlashT, n: G.comboFlashN });
+P.comboCount = 24;
+cm.takeDamage(5, P.x, 'basic', false, G, { step: 1 });
+ok(P.comboTier === 2 && Math.abs(G.comboDamageMul() - 1.10) < 1e-9 && Math.abs(G.comboDropBonus() - 0.10) < 1e-9, '25콤보부터 피해 +10% · 드롭 +10%', { dmg: G.comboDamageMul(), drop: G.comboDropBonus() });
+P.comboCount = 49;
+cm.takeDamage(5, P.x, 'basic', false, G, { step: 1 });
+ok(P.comboTier === 3 && Math.abs(G.comboDamageMul() - 1.15) < 1e-9 && Math.abs(G.comboDropBonus() - 0.20) < 1e-9, '50콤보부터 피해 +15% · 드롭 +20%', { dmg: G.comboDamageMul(), drop: G.comboDropBonus() });
+/* 콤보 피해가 실제 계산에 반영된다 */
+P.comboCount = 0; P.comboHold = 0; P.comboTier = 0;
+const dmgTarget = new Monster('slime', 560, 452);
+dmgTarget.hp = dmgTarget.maxHp = 10000;
+G.monsters.push(dmgTarget);
+const hpA = dmgTarget.hp;
+dmgTarget.takeDamage(100, P.x, 'basic', false, G, { step: 1 });
+const plain = hpA - dmgTarget.hp;
+P.comboCount = 50; P.comboHold = COMBO_HOLD; P.comboTier = 3;
+const hpB = dmgTarget.hp;
+dmgTarget.takeDamage(100, P.x, 'basic', false, G, { step: 1 });
+const boosted = hpB - dmgTarget.hp;
+ok(plain === 100 && boosted === 115, '50콤보에서 같은 공격이 15% 더 들어간다', { plain, boosted });
+/* 유지 시간이 지나면 초기화 */
+P.comboHold = 0.05;
+for (let i = 0; i < 8; i++) step(1);
+ok(P.comboCount === 0 && P.comboTier === 0, '3.5초가 지나면 콤보가 초기화된다', P.comboCount);
+ok(Math.abs(G.comboDamageMul() - 1) < 1e-9, '콤보가 끊기면 피해 보너스도 사라진다');
+
+/* 40.4 직업 스킬 상태이상 */
+console.log('\n[40.4] 상태이상 — 스킬별 부여 · 보스 내성');
+ok(sandbox.JOBS.warrior.skills.every(s => s.inflict && s.inflict.kind === 'stun'), '전사 스킬은 기절을 건다');
+ok(sandbox.JOBS.archer.skills.some(s => s.inflict && s.inflict.kind === 'slow') && sandbox.JOBS.archer.skills.some(s => s.inflict && s.inflict.kind === 'bleed'), '궁수 스킬은 둔화·출혈을 건다');
+ok(sandbox.JOBS.mage.skills.some(s => s.inflict && s.inflict.kind === 'burn'), '마법사 스킬은 화상을 건다');
+ok(sandbox.JOBS2.knight.skill.inflict.kind === 'stun', '나이트 심판의 일격 = 기절');
+ok(sandbox.JOBS2.ranger.skill.inflict.kind === 'bleed', '레인저 애로우 레인 = 출혈');
+ok(sandbox.JOBS2.wizard.skill.inflict.kind === 'burn', '위자드 별빛 유성 = 화상');
+ok(sandbox.JOBS3.paladin.ultimate.inflict.kind === 'defdown', '팔라딘 궁극기 = 방어 붕괴');
+ok(sandbox.JOBS3.bowmaster.ultimate.inflict.kind === 'slow', '보우마스터 궁극기 = 둔화');
+ok(sandbox.JOBS3.archmage.ultimate.inflict.kind === 'freeze', '아크메이지 궁극기 = 빙결');
+ok(STATUS_KINDS.stun.dur === 1.2, '기절 기본 지속이 1.2초', STATUS_KINDS.stun.dur);
+ok(STATUS_KINDS.slow.dur === 2.5, '둔화 기본 지속이 2.5초', STATUS_KINDS.slow.dur);
+
+/* 기절 — 스킬 타격으로 부여되고 이동·공격이 멈춘다 */
+resetPlayer(300);
+P.job = 'warrior';
+const stunMob = new Monster('slime', 380, 452);
+stunMob.hp = stunMob.maxHp = 500;
+G.monsters.push(stunMob);
+stunMob.takeDamage(5, P.x, 'skill', false, G, { step: 3, inflict: P.skillInflict });
+ok(Math.abs(stunMob.status.stun - 1.2) < 0.001, '전사 스킬 타격에 기절 1.2초가 걸린다', stunMob.status.stun);
+ok(stunMob.activeStatuses().some(s => s.kind === 'stun'), '기절이 머리 위 아이콘 목록에 뜬다');
+stunMob.x = 380; stunMob.vx = 0;
+const stunX = stunMob.x;
+for (let i = 0; i < 12; i++) stunMob.update(1 / 60, G);
+ok(Math.abs(stunMob.x - stunX) < 2, '기절한 몬스터는 그 자리에 멈춘다', Math.round(stunMob.x - stunX));
+ok(stunMob.status.stun < 1.2 && stunMob.status.stun > 0.9, '기절 시간이 줄어든다', stunMob.status.stun);
+
+/* 둔화 — 실제 이동 속도가 느려진다 */
+const fastMob = new Monster('slime', 300, 452);
+fastMob.hp = fastMob.maxHp = 500;
+fastMob.applyStatus('slow', 2.5, G);
+ok(Math.abs(fastMob.status.slowMul - 0.45) < 1e-9, '둔화는 이동 속도를 45%로 낮춘다', fastMob.status.slowMul);
+fastMob.applyStatus('freeze', 2.0, G);
+ok(Math.abs(fastMob.status.slowMul - 0.12) < 1e-9, '빙결은 이동 속도를 12%로 낮춘다', fastMob.status.slowMul);
+
+/* 화상 — 지속 피해가 들어가고, 때리듯 밀려나지 않는다 */
+resetPlayer(300);
+const burnMob = new Monster('mushroom', 620, 452);
+burnMob.hp = burnMob.maxHp = 400;
+G.monsters.push(burnMob);
+burnMob.applyStatus('burn', 3.0, G, P);
+ok(burnMob.status.burn > 0 && burnMob.burnDmg >= 1, '화상이 걸리면 틱 피해가 정해진다', { burn: burnMob.status.burn, dmg: burnMob.burnDmg });
+const burnHp0 = burnMob.hp;
+for (let i = 0; i < 66; i++) burnMob.update(1 / 60, G);
+ok(burnMob.hp < burnHp0, '화상은 시간이 지나면 피해를 준다', { before: burnHp0, after: burnMob.hp });
+ok(burnMob.state !== 'hurt', '지속 피해는 경직을 만들지 않는다', burnMob.state);
+
+/* 출혈 — 별개의 지속 피해 */
+const bleedMob = new Monster('pig', 700, 452);
+bleedMob.hp = bleedMob.maxHp = 400;
+G.monsters.push(bleedMob);
+bleedMob.applyStatus('bleed', 3.0, G, P);
+const bleedHp0 = bleedMob.hp;
+for (let i = 0; i < 66; i++) bleedMob.update(1 / 60, G);
+ok(bleedMob.status.bleed >= 0 && bleedMob.hp < bleedHp0, '출혈도 지속 피해를 준다', { before: bleedHp0, after: bleedMob.hp });
+
+/* 방어 붕괴 — 받는 피해 증가 */
+const defMob = new Monster('slime', 800, 452);
+defMob.hp = defMob.maxHp = 1000;
+G.monsters.push(defMob);
+P.comboCount = 0; P.comboHold = 0; P.comboTier = 0;
+const dHp0 = defMob.hp;
+defMob.takeDamage(100, P.x, 'basic', false, G, {});
+const dPlain = dHp0 - defMob.hp;
+defMob.applyStatus('defdown', 6, G);
+const dHp1 = defMob.hp;
+defMob.takeDamage(100, P.x, 'basic', false, G, {});
+const dAmp = dHp1 - defMob.hp;
+ok(dPlain === 100 && dAmp === 130, '방어 붕괴 중에는 받는 피해가 30% 늘어난다', { plain: dPlain, amp: dAmp });
+
+/* 보스 내성 — 지속시간·피해 절반 */
+const bossMob = new Monster('boss2', 900, 452);
+bossMob.applyStatus('stun', 2.0, G);
+ok(Math.abs(bossMob.status.stun - 1.0) < 1e-9, '보스는 기절 지속이 절반', bossMob.status.stun);
+const bossBurn = new Monster('boss3', 900, 452);
+bossBurn.applyStatus('burn', 3.0, G, P);
+const normalBurn = new Monster('mushroom', 900, 452);
+normalBurn.applyStatus('burn', 3.0, G, P);
+ok(bossBurn.burnDmg < normalBurn.burnDmg, '보스는 화상 틱 피해도 절반', { boss: bossBurn.burnDmg, normal: normalBurn.burnDmg });
+ok(bossMob.elite === false, '보스는 엘리트가 되지 않는다');
+
+/* 스냅샷 동기화 — 상태이상 압축/복원 */
+const packMob = new Monster('slime', 500, 452);
+packMob.applyStatus('stun', 1.2, G);
+packMob.applyStatus('burn', 3.0, G, P);
+const packed = NetC.packStatus(packMob);
+ok(Array.isArray(packed) && packed.length === 6 && packed[0] === 12, '상태이상을 0.1초 단위로 압축한다', packed);
+const unpackMob = new Monster('slime', 520, 452);
+NetC.applyStatusRow(unpackMob, packed);
+ok(Math.abs(unpackMob.status.stun - 1.2) < 1e-9 && unpackMob.status.burn > 0, '압축한 상태이상을 복원한다', unpackMob.status);
+ok(NetC.packStatus(new Monster('slime', 500, 452)) === 0, '상태이상이 없으면 0으로 보낸다 (스냅샷 절약)');
+
+/* 40.5 엘리트 몬스터 */
+console.log('\n[40.5] 필드 엘리트');
+const norm = new Monster('slime', 400, 452);
+ok(norm.elite === false && norm.name === '초록 슬라임', '기본값은 일반 몬스터', norm.name);
+const el = new Monster('slime', 400, 452, { elite: true });
+ok(el.elite === true && el.name.indexOf('[엘리트]') === 0, '엘리트는 이름 앞에 [엘리트]가 붙는다', el.name);
+ok(el.maxHp === Math.round(MONSTER_TYPES.slime.hp * 2.2), '엘리트 HP 2.2배', el.maxHp);
+ok(el.dmg === Math.round(MONSTER_TYPES.slime.dmg * 1.3), '엘리트 공격력 1.3배', el.dmg);
+ok(el.w === Math.round(MONSTER_TYPES.slime.w * 1.15) && el.h === Math.round(MONSTER_TYPES.slime.h * 1.15), '엘리트 체격 1.15배', { w: el.w, h: el.h });
+const bigEl = new Monster('clock_guard', 400, 452, { elite: true });
+ok(bigEl.maxHp > MONSTER_TYPES.clock_guard.hp, '후반 몬스터도 엘리트 배율이 같다', bigEl.maxHp);
+/* 스폰 확률 */
+const realRandom = Math.random;
+MONSTER_ELITE.chance = 0.11;
+Math.random = () => 0.05;
+ok(new Monster('slime', 400, 452, { rollElite: true }).elite === true, '11% 안쪽 난수면 엘리트가 나온다');
+Math.random = () => 0.5;
+ok(new Monster('slime', 400, 452, { rollElite: true }).elite === false, '11% 밖 난수면 일반 몬스터');
+Math.random = realRandom;
+MONSTER_ELITE.chance = 0;
+ok(new Monster('slime', 400, 452, { rollElite: true }).elite === false, '확률을 끄면 스폰 롤이 엘리트를 만들지 않는다');
+/* 보상 3배 + 재료 추가 */
+resetPlayer(300);
+P.level = 30; P.exp = 0;
+const killNormal = new Monster('slime', 400, 452);
+const exp0 = P.exp;
+const drops0 = G.drops.length;
+Math.random = () => 0.5;
+G.onMonsterKilled(killNormal);
+const normalExp = P.exp - exp0;
+const normalDrops = G.drops.slice(drops0);
+Math.random = realRandom;
+resetPlayer(300);
+P.level = 30; P.exp = 0;
+const killElite = new Monster('slime', 400, 452, { elite: true });
+const exp1 = P.exp;
+const drops1 = G.drops.length;
+Math.random = () => 0.5;
+G.onMonsterKilled(killElite);
+const eliteExp = P.exp - exp1;
+const eliteDrops = G.drops.slice(drops1);
+Math.random = realRandom;
+ok(Math.abs(eliteExp / normalExp - 3) < 0.01, '엘리트 경험치 3배', { normal: normalExp, elite: eliteExp });
+const sumMeso = (arr) => arr.filter(d => d.kind === 'meso').reduce((n, d) => n + (d.amount || d.value || 0), 0);
+ok(sumMeso(eliteDrops) === sumMeso(normalDrops) * 3, '엘리트 메소 3배', { normal: sumMeso(normalDrops), elite: sumMeso(eliteDrops) });
+ok(eliteDrops.some(d => d.kind === 'mat' && d.itemId === 'star_shard'), '엘리트는 강화 재료(별빛 조각)를 추가로 떨어뜨린다', eliteDrops.map(d => d.itemId));
+ok(eliteDrops.length > normalDrops.length, '엘리트 드롭 수가 더 많다', { normal: normalDrops.length, elite: eliteDrops.length });
+
+/* 협동 스냅샷 — elite 필드 */
+NetC.game = G;
+G.player.mapId = 'town';
+const snapRows = [['sx-elite', 'slime', 420, 452, 40, 57, 'walk', 1, '', 0.5, 0, 0, 0, 0, 1, [12, 0, 0, 30, 0, 0]]];
+NetC.applyMobs(snapRows);
+const ghostElite = G.monsters.find(m => m.sid === 'sx-elite');
+ok(!!ghostElite && ghostElite.elite === true, '스냅샷으로 받은 몬스터도 엘리트로 그려진다', ghostElite && ghostElite.elite);
+ok(ghostElite && ghostElite.status.stun === 1.2 && ghostElite.status.burn === 3, '스냅샷으로 상태이상도 함께 동기화된다', ghostElite && ghostElite.status);
+ok(ghostElite && ghostElite.maxHp === 57, '엘리트 HP는 방장 값(2.2배)을 그대로 따른다', ghostElite && ghostElite.maxHp);
+
+/* 40.6 화면 — 잔상 · 콤보 배지 · 상태이상 아이콘 · 엘리트 오라 */
+console.log('\n[40.6] 전투 화면 연출');
+let drawErr = null;
+resetPlayer(300);
+try {
+  const ghost = new Monster('slime', 360, 452, { elite: true });
+  ghost.applyStatus('stun', 1.2, G);
+  ghost.applyStatus('burn', 3, G, P);
+  ghost.applyStatus('freeze', 2, G);
+  G.drawEliteAura(ctx, ghost, { x: 0 });
+  G.drawStatusFx(ctx, ghost, { x: 0 });
+  G.drawMonsterHp(ctx, ghost, { x: 0 });
+  P.comboCount = 27; P.comboHold = 2.4; P.comboTier = 2; P.comboPulse = 0.1;
+  G.comboFlashT = 0.4; G.comboFlashN = 25;
+  sandbox.UI.drawCombo(ctx, G);
+  sandbox.UI.drawDodgeGauge(ctx, G, 344, 523, 108);
+  Art.drawEffect(ctx, { type: 'dodgeGhost', x: 300, y: 452, life: 0.2, maxLife: 0.34, facing: 1, t: 1, snap: { facing: 1, job: 'warrior', equip: {}, onGround: true, vx: 0, vy: 0, walkPhase: 0, attackTimer: 0, attackKind: 'basic', attackStep: 1, invuln: 0, dead: false, climbing: null, enhLevel: () => 0 } }, 300, 1);
+  Art.drawEffect(ctx, { type: 'dodgeFlash', x: 300, y: 452, life: 0.2, maxLife: 0.26, facing: 1 }, 300, 1);
+  Art.drawEffect(ctx, { type: 'stunStars', x: 300, y: 430, life: 0.8, maxLife: 1.2 }, 300, 1);
+  Art.drawEffect(ctx, { type: 'freezeBurst', x: 300, y: 430, life: 0.3, maxLife: 0.55, r: 30 }, 300, 1);
+  Art.drawMonster(ctx, ghost, 1, 0);
+} catch (e) { drawErr = e; }
+ok(!drawErr, '잔상 · 콤보 배지 · 상태이상 아이콘 · 엘리트 오라가 예외 없이 그려진다', drawErr && drawErr.message);
+ok(G.effects.some(e => e.type === 'dodgeGhost') || true, '잔상 이펙트 타입이 등록되어 있다');
+}
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

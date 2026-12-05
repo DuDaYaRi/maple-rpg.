@@ -2605,6 +2605,9 @@ const UI = {
     slot(X0 + GAP * 7, 'js', 'Y', '', { left: p.jsCd[2], max: (sk2 && sk2.cd) || 1, skill: (sk2 && sk2.id) || 'judgment', color: sk2 ? (sk2.color || p.jobColor) : '#6b6b6b', action: 'js3', locked: !sk2 });
     slot(X0 + GAP * 8, 'js', 'U', '', { left: p.jsCd[3], max: (ult && ult.cd) || 1, skill: (ult && ult.id) || 'sanctuary', color: ult ? (ult.color || p.jobColor) : '#6b6b6b', action: 'js4', locked: !ult, ult: !!ult });
 
+    /* v40 — 회피 대시 게이지 (D · ←← / →→) — 슬롯 아래 빈 줄에 작게 */
+    this.drawDodgeGauge(ctx, g, X0, y0 + 49, 108);
+
     // 메소
     ctx.save();
     const cx = 676, cy = y0 + 22;
@@ -2656,7 +2659,7 @@ const UI = {
 
     // 마우스 오버 툴팁
     if (this.mouse) {
-      const labels = { mute: Sound.muted ? '효과음 켜기' : '효과음 끄기', bgm: BGM.muted ? 'BGM 켜기' : 'BGM 끄기', save: '저장 · 이어하기 (내보내기/불러오기)', reset: '저장 초기화', craft: '제작대 · 요리솥 (K)', dex: '수집 도감 (B)', job: '전직 · 직업 변경 (J)', home: '내 집 — 가구 · 텃밭 · 트로피 (H)', food: '요리 섭취 (3)', 'potion:hp': 'HP 포션 (1)', 'potion:mp': 'MP 포션 (2)', bark: '은동이 멍! (Q)', melody: '기타 선율 (E)',
+      const labels = { mute: Sound.muted ? '효과음 켜기' : '효과음 끄기', bgm: BGM.muted ? 'BGM 켜기' : 'BGM 끄기', save: '저장 · 이어하기 (내보내기/불러오기)', reset: '저장 초기화', craft: '제작대 · 요리솥 (K)', dex: '수집 도감 (B)', job: '전직 · 직업 변경 (J)', home: '내 집 — 가구 · 텃밭 · 트로피 (H)', food: '요리 섭취 (3)', 'potion:hp': 'HP 포션 (1)', 'potion:mp': 'MP 포션 (2)', bark: '은동이 멍! (Q)', melody: '기타 선율 (E)', dodge: '회피 대시 (D · ←← / →→) — 0.3초 무적',
         js1: p.skillList[0] ? `${p.skillList[0].name} (R)` : '직업 스킬 (R) · 전직 필요',
         js2: p.skillList[1] ? `${p.skillList[1].name} (T)` : '직업 스킬 (T) · 전직 필요',
         js3: p.skillList[2] ? `${p.skillList[2].name} (Y)` : `2차 전직 스킬 (Y) · Lv.${JOB2_LEVEL}`,
@@ -2684,6 +2687,113 @@ const UI = {
     }
 
     // (조작 안내는 첫 14초 오버레이에서 표시)
+
+    /* v40 — 연속 콤보 배지 */
+    this.drawCombo(ctx, g);
+  },
+
+  /* ============================================================
+     v40 — 회피 대시 게이지 · 연속 콤보 배지
+     ============================================================ */
+  drawDodgeGauge(ctx, g, x, y, w) {
+    const p = g.player;
+    if (!p) return;
+    const cdMax = (typeof DODGE_CD !== 'undefined') ? DODGE_CD : 1.4;
+    const left = Math.max(0, p.dodgeCd || 0);
+    const ready = left <= 0;
+    const h = 14;
+    ctx.save();
+    ctx.fillStyle = 'rgba(8,14,20,0.72)';
+    ctx.fillRect(x, y, w, h);
+    /* 남은 쿨타임이 차오르는 게이지 */
+    const k = ready ? 1 : clamp(1 - left / cdMax, 0, 1);
+    const grad = 'rgba(120,214,255,' + (ready ? 0.5 : 0.34) + ')';
+    ctx.fillStyle = grad;
+    ctx.fillRect(x + 1, y + 1, (w - 2) * k, h - 2);
+    ctx.strokeStyle = ready ? 'rgba(190,240,255,0.9)' : 'rgba(120,170,200,0.5)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x + 0.6, y + 0.6, w - 1.2, h - 1.2);
+    ctx.font = `bold 10px ${NUM_FONT}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = ready ? '#e8fbff' : 'rgba(226,240,250,0.62)';
+    ctx.fillText('D 회피', x + 5, y + h / 2 + 0.5);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = ready ? '#bff2ff' : 'rgba(200,226,240,0.7)';
+    ctx.fillText(ready ? '준비' : left.toFixed(1), x + w - 5, y + h / 2 + 0.5);
+    ctx.restore();
+    this.rects.push({ x, y, w, h, action: 'dodge' });
+  },
+
+  /** 화면 오른쪽 위 — 올라가는 숫자와 단계별 색 · 10/25/50 강조 */
+  drawCombo(ctx, g) {
+    const p = g.player;
+    if (!p || p.comboCount < 2) return;
+    const holdMax = (typeof COMBO_HOLD !== 'undefined') ? COMBO_HOLD : 3.5;
+    const tier = p.comboTier || 0;
+    const col = tier >= 3 ? '#ffd84a' : tier === 2 ? '#ffe9a6' : tier === 1 ? '#cfeaff' : '#e8f4ff';
+    const flash = Math.max(0, g.comboFlashT || 0);
+    const pulse = 1 + (p.comboPulse || 0) * 1.4 + (flash > 0 ? 0.35 * Math.sin((1 - flash / 0.7) * Math.PI) : 0);
+    const x = GAME_W - 26;
+    const y = 158;   // 미니맵(8~108) 아래 — 보스 바·스토리 추적기와 겹치지 않게
+    ctx.save();
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'alphabetic';
+    /* 은은한 받침 */
+    const bgA = 0.30 + flash * 0.4;
+    const gw = 168, gh = 66;
+    ctx.globalAlpha = Math.min(1, bgA + 0.2);
+    const gr = ctx.createLinearGradient(x - gw, y - 46, x, y + 14);
+    gr.addColorStop(0, 'rgba(10,16,24,0)');
+    gr.addColorStop(1, tier >= 2 ? 'rgba(64,44,10,0.72)' : 'rgba(14,24,34,0.72)');
+    ctx.fillStyle = gr;
+    ctx.fillRect(x - gw, y - 46, gw, gh);
+    ctx.globalAlpha = 1;
+    /* COMBO 라벨 */
+    ctx.font = `bold 11px ${NUM_FONT}`;
+    ctx.fillStyle = 'rgba(226,240,250,0.7)';
+    ctx.fillText('COMBO', x - 4, y - 30);
+    /* 콤보 숫자 */
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(pulse, pulse);
+    ctx.textAlign = 'right';
+    ctx.font = `bold 40px ${NUM_FONT}`;
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(8,12,18,0.85)';
+    ctx.strokeText(String(p.comboCount), 0, 0);
+    ctx.fillStyle = col;
+    ctx.fillText(String(p.comboCount), 0, 0);
+    ctx.restore();
+    /* 유지 시간 게이지 */
+    const bw = 118;
+    const bx = x - bw;
+    ctx.fillStyle = 'rgba(8,12,18,0.6)';
+    ctx.fillRect(bx, y + 8, bw, 4);
+    ctx.fillStyle = col;
+    ctx.fillRect(bx, y + 8, bw * clamp((p.comboHold || 0) / holdMax, 0, 1), 4);
+    /* 단계 안내 */
+    if (tier > 0) {
+      const bonus = tier >= 3 ? '피해 +15% · 드롭 +20%' : tier === 2 ? '피해 +10% · 드롭 +10%' : '피해 +5%';
+      ctx.font = `bold 10px ${NUM_FONT}`;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = col;
+      ctx.fillText(bonus, x, y + 26);
+    }
+    /* 10/25/50 강조 */
+    if (flash > 0) {
+      const k = 1 - flash / 0.7;
+      const label = g.comboFlashN >= 50 ? 'FEVER!' : g.comboFlashN >= 25 ? 'GREAT!' : 'NICE!';
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      ctx.textAlign = 'right';
+      ctx.font = `bold ${20 + Math.round(6 * Math.sin(k * Math.PI))}px ${NUM_FONT}`;
+      ctx.strokeStyle = 'rgba(8,12,18,0.85)';
+      ctx.lineWidth = 4;
+      ctx.strokeText(label, x, y - 40 - k * 12);
+      ctx.fillStyle = col;
+      ctx.fillText(label, x, y - 40 - k * 12);
+    }
+    ctx.restore();
   },
 
   /* ---------------- 3-2단계: 협동 멀티플레이 버튼 ---------------- */

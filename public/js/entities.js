@@ -13,6 +13,45 @@ const JUMP_V = -650;
 const JUMP2_V = -545;
 const COMBO_WINDOW = 0.4;
 
+/* ============================================================
+   v40 — 전투 손맛 강화: 회피 대시 · 연속 콤보 · 상태이상 · 엘리트 몬스터
+   ============================================================ */
+/* 회피 대시 — 전방 급속 이동 + 짧은 무적 + 잔상 */
+const DODGE_TIME = 0.24;      // 대시 지속(초)
+const DODGE_SPEED = 780;      // 대시 속도(px/s)
+const DODGE_INVULN = 0.3;     // 무적 프레임(초)
+const DODGE_CD = 1.4;         // 쿨타임(초)
+const DODGE_GHOST_GAP = 0.055; // 잔상 간격(초) → 0.24초 동안 4~5겹
+
+/* 연속 콤보 — 3.5초 안에 때릴 때마다 쌓인다 */
+const COMBO_HOLD = 3.5;
+const COMBO_TIERS = [
+  { at: 10, dmg: 0.05, drop: 0 },
+  { at: 25, dmg: 0.10, drop: 0.10 },
+  { at: 50, dmg: 0.15, drop: 0.20 }
+];
+
+/* 상태이상 — 직업 스킬이 남기는 효과 (보스는 지속시간·피해 절반) */
+const STATUS_KINDS = {
+  stun:    { name: '기절', short: '기절', color: '#ffe066', dark: '#8a6a00', dur: 1.2 },
+  slow:    { name: '둔화', short: '둔화', color: '#8fd8ff', dark: '#1d4a66', dur: 2.5, mul: 0.45 },
+  freeze:  { name: '빙결', short: '빙결', color: '#bfe8ff', dark: '#1b3f5c', dur: 2.2, mul: 0.12 },
+  burn:    { name: '화상', short: '화상', color: '#ff9a3a', dark: '#6b2a00', dur: 3.0 },
+  bleed:   { name: '출혈', short: '출혈', color: '#ff5a6a', dark: '#5c0d14', dur: 3.0 },
+  defdown: { name: '방어 붕괴', short: '방어↓', color: '#c8a8ff', dark: '#3a2360', dur: 6.0, amp: 0.3 }
+};
+const STATUS_DOT_GAP = 0.5;   // 지속 피해 간격(초)
+
+/* 필드 엘리트 — 일반 몬스터 스폰 시 확률적으로 등장 */
+const MONSTER_ELITE = {
+  chance: 0.11,
+  hp: 2.2,
+  atk: 1.3,
+  scale: 1.15,
+  exp: 3,
+  meso: 3
+};
+
 const MONSTER_TYPES = {
   slime: { name: '초록 슬라임', hp: 26, exp: 9, dmg: 6, speed: 24, w: 45, h: 39, meso: [6, 14], potion: 0.16 },
   mushroom: { name: '주황버섯', hp: 48, exp: 16, dmg: 10, speed: 32, w: 51, h: 63, meso: [12, 24], potion: 0.2 },
@@ -853,9 +892,11 @@ const JOBS = {
     bonusText: '최대HP +60 · 공격력 +5',
     skills: [
       { id: 'charge', name: '돌진', key: 'R', mp: 12, cd: 5.5, color: '#ff9a5a',
-        desc: '전방으로 돌진하며 지나치는 적을 베어 넘깁니다 (관통).' },
+        inflict: { kind: 'stun', dur: 1.2 },
+        desc: '전방으로 돌진하며 지나치는 적을 베어 넘깁니다 (관통). 지나친 적은 1.2초 기절합니다.' },
       { id: 'whirl', name: '회전베기', key: 'T', mp: 20, cd: 8.5, color: '#ffcf6a',
-        desc: '360도 회전 강타로 주변의 적을 모두 쓸어버립니다.' }
+        inflict: { kind: 'stun', dur: 1.2 },
+        desc: '360도 회전 강타로 주변의 적을 모두 쓸어버립니다. 맞은 적은 1.2초 기절합니다.' }
     ]
   },
   archer: {
@@ -866,9 +907,11 @@ const JOBS = {
     bonusText: '공격력 +4 · 크리티컬 +6%p',
     skills: [
       { id: 'rapid', name: '속사', key: 'R', mp: 14, cd: 4.5, color: '#9ef0b8',
-        desc: '전방으로 화살 5발을 연달아 쏘아 봅니다.' },
+        inflict: { kind: 'slow', dur: 2.5 },
+        desc: '전방으로 화살 5발을 연달아 쏘아 봅니다. 맞은 적은 2.5초 둔해집니다.' },
       { id: 'pierce', name: '관통 화살', key: 'T', mp: 20, cd: 7.5, color: '#ffe06a',
-        desc: '긴 화살 한 발로 전방의 적들을 꿰뚫습니다.' }
+        inflict: { kind: 'bleed', dur: 3.0 },
+        desc: '긴 화살 한 발로 전방의 적들을 꿰뚫습니다. 꿰뚫린 적은 출혈로 계속 피를 흘립니다.' }
     ]
   },
   mage: {
@@ -881,7 +924,8 @@ const JOBS = {
       { id: 'teleport', name: '텔레포트', key: 'R', mp: 10, cd: 3.6, color: '#bff2ff',
         desc: '바라보는 방향으로 순간이동해 위기를 벗어납니다.' },
       { id: 'elemental', name: '원소 마법', key: 'T', mp: 24, cd: 6.5, color: '#c8a8ff',
-        desc: '전방에 원소 폭발을 일으켜 범위 피해를 줍니다.' }
+        inflict: { kind: 'burn', dur: 3.0 },
+        desc: '전방에 원소 폭발을 일으켜 범위 피해를 줍니다. 휩쓸린 적은 화상으로 타오릅니다.' }
     ]
   }
 };
@@ -903,7 +947,8 @@ const JOBS2 = {
     passiveText: '최대HP +120 · 공격력 +8 · 받는 피해 -12%',
     skill: {
       id: 'judgment', name: '심판의 일격', key: 'Y', mp: 30, cd: 11, color: '#ffe6a0',
-      desc: '성스러운 빛의 검을 내리쳐 전방을 정화합니다. 적중하면 HP를 회복합니다.'
+      inflict: { kind: 'stun', dur: 1.2 },
+      desc: '성스러운 빛의 검을 내리쳐 전방을 정화합니다. 적중하면 HP를 회복하고, 맞은 적은 1.2초 기절합니다.'
     }
   },
   ranger: {
@@ -914,7 +959,8 @@ const JOBS2 = {
     passiveText: '공격력 +6 · 치명타 +12%p · 이동속도 +12%',
     skill: {
       id: 'arrow_rain', name: '애로우 레인', key: 'Y', mp: 28, cd: 10, color: '#bfffe0',
-      desc: '전방 하늘에서 화살비를 쏟아 내 넓은 범위를 덮칩니다.'
+      inflict: { kind: 'bleed', dur: 2.5 },
+      desc: '전방 하늘에서 화살비를 쏟아 내 넓은 범위를 덮칩니다. 맞은 적은 출혈로 피를 흘립니다.'
     }
   },
   wizard: {
@@ -925,7 +971,8 @@ const JOBS2 = {
     passiveText: '공격력 +10 · MP 회복 +1.3/초 · 스킬 쿨타임 -20%',
     skill: {
       id: 'meteor', name: '별빛 유성', key: 'Y', mp: 34, cd: 12, color: '#d8c4ff',
-      desc: '별빛 유성을 떨어뜨려 착지점에 거대한 폭발을 일으킵니다.'
+      inflict: { kind: 'burn', dur: 3.5 },
+      desc: '별빛 유성을 떨어뜨려 착지점에 거대한 폭발을 일으킵니다. 휩쓸린 적은 화상으로 탑니다.'
     }
   }
 };
@@ -952,7 +999,8 @@ const JOBS3 = {
     passiveText: '최대HP +200 · 공격력 +12 · 받는 피해 -10%',
     ultimate: {
       id: 'sanctuary', name: '천상의 심판', key: 'U', mp: 55, cd: 26, color: '#fff2c0',
-      desc: '하늘에서 빛의 기둥을 내려 주변을 정화하고, 큰 피해와 함께 HP를 회복합니다. 잠깐 무적입니다.'
+      inflict: { kind: 'defdown', dur: 6.0 },
+      desc: '하늘에서 빛의 기둥을 내려 주변을 정화하고, 큰 피해와 함께 HP를 회복합니다. 잠깐 무적이며, 맞은 적은 방어가 무너집니다.'
     }
   },
   bowmaster: {
@@ -963,7 +1011,8 @@ const JOBS3 = {
     passiveText: '공격력 +10 · 치명타 +12%p · 이동속도 +8%',
     ultimate: {
       id: 'tempest', name: '폭풍의 화살', key: 'U', mp: 52, cd: 24, color: '#d8ffe8',
-      desc: '전방으로 18발의 화살을 폭풍처럼 쏟아 냅니다. 화살마다 바람이 엇갈려 궤적이 퍼집니다.'
+      inflict: { kind: 'slow', dur: 2.5 },
+      desc: '전방으로 18발의 화살을 폭풍처럼 쏟아 냅니다. 화살마다 바람이 엇갈려 궤적이 퍼지고, 맞은 적은 둔해집니다.'
     }
   },
   archmage: {
@@ -974,7 +1023,8 @@ const JOBS3 = {
     passiveText: '공격력 +14 · MP 회복 +1.2/초 · 스킬 쿨타임 -12%',
     ultimate: {
       id: 'starlight', name: '성좌 강림', key: 'U', mp: 60, cd: 28, color: '#e0d0ff',
-      desc: '전방에 다섯 개의 별을 떨어뜨려 넓은 범위를 연속으로 폭발시킵니다.'
+      inflict: { kind: 'freeze', dur: 2.2 },
+      desc: '전방에 다섯 개의 별을 떨어뜨려 넓은 범위를 연속으로 폭발시킵니다. 휩쓸린 적은 얼어붙습니다.'
     }
   }
 };
@@ -1984,6 +2034,92 @@ class Player {
     this.downBuffer = 0;
     this.dead = false;
     this.expFlash = 0;
+    /* v40 — 회피 대시 · 연속 콤보 */
+    this.dodgeT = 0;
+    this.dodgeCd = 0;
+    this.dodgeDir = 1;
+    this.dodgeGhostT = 0;
+    this.dodgePerfect = 0;     // 니어미스 강조 연출용
+    this.comboCount = 0;
+    this.comboHold = 0;
+    this.comboTier = 0;
+    this.comboPulse = 0;
+  }
+
+  /* ---------- v40 — 연속 콤보 보너스 ---------- */
+  /** 지금 콤보 단계의 피해 증가(0 / 0.05 / 0.10 / 0.15) */
+  get comboDmgBonus() {
+    let v = 0;
+    for (const t of COMBO_TIERS) if (this.comboCount >= t.at) v = t.dmg;
+    return v;
+  }
+  /** 지금 콤보 단계의 드롭 확률 증가(0 / 0 / 0.10 / 0.20) */
+  get comboDropBonus() {
+    let v = 0;
+    for (const t of COMBO_TIERS) if (this.comboCount >= t.at) v = t.drop;
+    return v;
+  }
+  /** 기본 공격 스킬(A)의 상태이상 — 직업 계열에 따라 다르다 */
+  get skillInflict() {
+    if (this.job === 'warrior') return { kind: 'stun', dur: 1.2 };
+    if (this.job === 'archer') return { kind: 'slow', dur: 2.5 };
+    if (this.job === 'mage') return { kind: 'burn', dur: 3.0 };
+    return null;
+  }
+  /** 콤보 적립 — 몬스터를 때릴 때마다 game이 부른다 */
+  addCombo(n) {
+    const before = this.comboCount;
+    this.comboCount += (n || 1);
+    this.comboHold = COMBO_HOLD;
+    this.comboPulse = 0.16;
+    let tier = 0;
+    for (let i = 0; i < COMBO_TIERS.length; i++) if (this.comboCount >= COMBO_TIERS[i].at) tier = i + 1;
+    const crossed = tier > this.comboTier && tier > 0;
+    this.comboTier = tier;
+    return { before, crossed, tier };
+  }
+  /* ---------- v40 — 회피 대시 ---------- */
+  get dodgeReady() { return this.dodgeCd <= 0 && !this.dead; }
+  dodge(dir, game) {
+    if (!this.dodgeReady || this.climbing) return false;
+    const d = (dir === -1 || dir === 1) ? dir : (this.facing || 1);
+    this.dodgeT = DODGE_TIME;
+    this.dodgeCd = DODGE_CD;
+    this.dodgeDir = d;
+    this.facing = d;
+    this.dodgeGhostT = 0;
+    this.invuln = Math.max(this.invuln, DODGE_INVULN);
+    this.attackTimer = 0;
+    this.hitDone = true;
+    if (Sound) Sound.play('dodge');
+    if (game) {
+      game.addEffect({ type: 'shockRing', x: this.x, y: this.y - 6, life: 0.28, maxLife: 0.28, r: 20, color: '#bff2ff' });
+      game.addEffect({ type: 'dodgeFlash', x: this.x, y: this.y - 34, life: 0.26, maxLife: 0.26, facing: d, color: '#d8f6ff' });
+      game.addFloat(this.x, this.y - 92, '회피!', '#bff2ff', 13);
+      for (let i = 0; i < 4; i++) {
+        game.addEffect({
+          type: 'spark', x: this.x - d * rand(4, 22), y: this.y - rand(8, 60),
+          vx: -d * rand(60, 160), vy: rand(-70, 10),
+          life: rand(0.18, 0.32), maxLife: 0.32, color: i % 2 ? '#ffffff' : '#bff2ff', len: 8
+        });
+      }
+    }
+    return true;
+  }
+  /** 대시 중 잔상 스냅샷 — 지금 모습을 한 겹 남긴다 */
+  dodgeGhost(game) {
+    if (!game) return;
+    game.addEffect({
+      type: 'dodgeGhost', x: this.x, y: this.y, life: 0.34, maxLife: 0.34,
+      facing: this.facing, t: game.time || 0,
+      snap: {
+        facing: this.facing, job: this.job, equip: this.equip,
+        onGround: true, vx: 0, vy: 0, walkPhase: this.walkPhase,
+        attackTimer: 0, attackKind: 'basic', attackStep: 1,
+        invuln: 0, dead: false, climbing: null,
+        enhLevel: () => 0
+      }
+    });
   }
 
   get equipAtk() {
@@ -2358,6 +2494,13 @@ class Player {
     this.downBuffer = Math.max(0, this.downBuffer - dt);
     if (Input.pressed('down')) this.downBuffer = 0.24;
     this.expFlash = Math.max(0, this.expFlash - dt);
+    /* v40 — 회버 대시 쿨타임 · 콤보 유지 시간 */
+    this.dodgeCd = Math.max(0, this.dodgeCd - dt);
+    this.comboPulse = Math.max(0, this.comboPulse - dt);
+    if (this.comboHold > 0) {
+      this.comboHold = Math.max(0, this.comboHold - dt);
+      if (this.comboHold === 0) { this.comboCount = 0; this.comboTier = 0; }
+    }
     if (this.comboTimer > 0) {
       this.comboTimer = Math.max(0, this.comboTimer - dt);
       if (this.comboTimer === 0) this.comboStep = 0;
@@ -2427,7 +2570,25 @@ class Player {
 
     /* ---------- 좌우 이동 (돌진 중에는 고정 속도) ---------- */
     const dir = (right ? 1 : 0) - (left ? 1 : 0);
-    if (this.dashT > 0) {
+
+    /* ---------- v40 — 회버 대시 (D · ←← / →→) ---------- */
+    const tapLeft = Input.doubleTap('left');
+    const tapRight = Input.doubleTap('right');
+    if ((Input.pressed('dodge') || tapLeft || tapRight) && this.dodgeReady) {
+      this.dodge(tapLeft ? -1 : tapRight ? 1 : (dir || this.facing), game);
+    }
+
+    if (this.dodgeT > 0) {
+      this.dodgeT = Math.max(0, this.dodgeT - dt);
+      this.vx = this.dodgeDir * DODGE_SPEED;
+      if (this.dodgeT === 0) this.vx *= 0.35;
+      /* 라테일풍 잔상 3~4겹 */
+      this.dodgeGhostT -= dt;
+      if (this.dodgeGhostT <= 0) {
+        this.dodgeGhostT = DODGE_GHOST_GAP;
+        this.dodgeGhost(game);
+      }
+    } else if (this.dashT > 0) {
       this.dashT = Math.max(0, this.dashT - dt);
       this.vx = this.facing * 640;
       if (this.dashT === 0) this.vx *= 0.4;
@@ -2616,7 +2777,9 @@ class Player {
         dmg = Math.max(1, Math.round(dmg));
         m.takeDamage(dmg, this.x, this.attackKind, crit, game, {
           knock: step === 3 ? 2.2 : step === 2 ? 1.25 : 1,
-          step
+          step,
+          /* v40 — 직업 스킬(A)은 상태이상을 남긴다 */
+          inflict: this.attackKind === 'skill' ? this.skillInflict : null
         });
         hitAny = true;
         if (crit) critAny = true;
@@ -2742,8 +2905,9 @@ class Player {
 let MONSTER_UID = 1;
 
 class Monster {
-  constructor(type, x, y) {
+  constructor(type, x, y, opts) {
     const cfg = MONSTER_TYPES[type];
+    opts = opts || {};
     this.id = MONSTER_UID++;
     this.sid = null;      // 3-2단계: 같은 방 사람끼리 같은 몬스터를 가리키는 id
     this.netRemote = false; // 남이 시뮬레이션하는 몬스터(스냅샷을 그림)
@@ -2751,11 +2915,21 @@ class Monster {
     this.cfg = cfg;
     this.name = cfg.name;
     this.isBoss = !!cfg.boss;
+    /* ---------- v40 — 필드 엘리트 ----------
+       스폰할 때 opts.rollElite === true 면 11% 확률로 추첨하고,
+       opts.elite 로 직접 지정할 수도 있다. (기본값은 일반 — 테스트·소환 몬스터가 흔들리지 않도록) */
+    const roll = opts.rollElite === true && opts.elite === undefined && !cfg.boss;
+    this.elite = (!cfg.boss) && (opts.elite === true || (roll && Math.random() < MONSTER_ELITE.chance));
+    const eMul = this.elite ? 1 : 0;
+    if (this.elite) this.name = '[엘리트] ' + cfg.name;
     this.x = x; this.y = y;
     this.homeX = x;
-    this.w = cfg.w; this.h = cfg.h;
-    this.maxHp = cfg.hp;
-    this.hp = cfg.hp;
+    this.w = Math.round(cfg.w * (1 + (MONSTER_ELITE.scale - 1) * eMul));
+    this.h = Math.round(cfg.h * (1 + (MONSTER_ELITE.scale - 1) * eMul));
+    this.maxHp = Math.round(cfg.hp * (this.elite ? MONSTER_ELITE.hp : 1));
+    this.hp = this.maxHp;
+    /* 접촉·원거리 공격력 — 엘리트는 1.3배 */
+    this.dmg = Math.max(1, Math.round(cfg.dmg * (this.elite ? MONSTER_ELITE.atk : 1)));
     this.vx = 0; this.vy = 0;
     this.onGround = true;
     this.facing = Math.random() < 0.5 ? -1 : 1;
@@ -2767,6 +2941,9 @@ class Monster {
     this.charge = 0;
     this.minion = false;
     this.landK = 0;   // 착지 스쿼시 연출용 (그래픽 전용)
+    /* ---------- v40 — 상태이상 (기절·둔화·빙결·화상·출혈·방어 붕괴) ---------- */
+    this.status = { stun: 0, slow: 0, freeze: 0, burn: 0, burnTick: 0, bleed: 0, bleedTick: 0, defdown: 0, slowMul: 1 };
+    this.statusFx = 0;      // 표시용 누적 시간
 
     /* 보스 전용 상태 */
     this.phase = 'idle';
@@ -2810,6 +2987,8 @@ class Monster {
       this.deadTimer += dt;
       return;
     }
+    /* v40 — 상태이상 타이머 · 지속 피해 */
+    this.tickStatus(dt, game);
     /* 진정 대기 — 공격·이동을 멈추고 조용히 앉아 있다 (연주 입력을 기다림) */
     if (this.state === 'calm') {
       this.calmTimer = Math.max(0, this.calmTimer - dt);
@@ -2835,6 +3014,16 @@ class Monster {
       this.y += this.vy * dt;
       this.land(game);
       if (this.resTimer <= 0) this.endResonance(game);
+      return;
+    }
+    /* v40 — 기절·빙결: 움직이지도 공격하지도 못한다 (중력과 착지만 적용) */
+    if (this.status.stun > 0 || this.status.freeze > 0) {
+      this.pose = this.status.freeze > 0 ? 'stand' : 'crouch';
+      this.vx = approach(this.vx, 0, 900 * dt);
+      this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+      this.x += this.vx * dt * 0.25;
+      this.y += this.vy * dt;
+      this.land(game);
       return;
     }
     if (this.isBoss) {
@@ -2937,7 +3126,7 @@ class Monster {
           this.shotCd = rand(3.0, 4.0);
           this.pose = 'slam';
           this.slamFlash = 0.3;
-          game.spawnZone({ x: p.x, y: map.groundY, r: 66, dmg: this.cfg.dmg - 6, delay: 0.62, color: '#e2b45a' });
+          game.spawnZone({ x: p.x, y: map.groundY, r: 66, dmg: this.dmg - 6, delay: 0.62, color: '#e2b45a' });
           game.shake(5);
           Sound.play('quake');
           game.addFloat(this.x, this.y - this.h - 16, '내리치기!', '#e2b45a', 12);
@@ -3002,7 +3191,8 @@ class Monster {
     }
 
     this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
-    this.x += this.vx * dt;
+    /* v40 — 둔화·빙결은 실제 이동 속도에 반영 */
+    this.x += this.vx * dt * this.status.slowMul;
     this.y += this.vy * dt;
     this.land(game);
     this.x = clamp(this.x, 20, MAPS[game.player.mapId].width - 20);
@@ -3158,7 +3348,7 @@ class Monster {
       game.spawnBolt({
         x: this.x + Math.cos(ang) * this.w * 0.3, y: baseY,
         vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
-        dmg: this.cfg.dmg - 6, r: 10, color: '#cfe4ff', kind: 'star'
+        dmg: this.dmg - 6, r: 10, color: '#cfe4ff', kind: 'star'
       });
     }
     Sound.play('boss2cast');
@@ -3176,7 +3366,7 @@ class Monster {
       const x = clamp(p.x + off, 60, map.width - 60);
       game.spawnZone({
         x, y: off === 0 ? p.y : map.groundY,
-        r: 60, dmg: this.cfg.dmg + 4, delay: this.rage ? 0.72 : 0.9
+        r: 60, dmg: this.dmg + 4, delay: this.rage ? 0.72 : 0.9
       });
     }
     game.addEffect({ type: 'ring', x: this.x, y: this.y - this.h * 0.5, life: 0.5, maxLife: 0.5 });
@@ -3190,7 +3380,7 @@ class Monster {
     const n = this.rage ? 2 : 1;
     for (let i = 0; i < n; i++) {
       const x = clamp(this.x + rand(-190, 190), 80, map.width - 80);
-      const m = new Monster('star_sprite', x, 452);
+      const m = new Monster('star_sprite', x, 452, { rollElite: false });
       m.minion = true;
       game.monsters.push(m);
       game.addSparkle(x, 452 - 30, '#cff0ff', 14);
@@ -3268,7 +3458,7 @@ class Monster {
 
   doBoss3Anchor(game) {
     this.pose = 'slam'; this.slamFlash = 0.35;
-    game.emitShockwave(this.x, this.y, this.cfg.dmg, true);
+    game.emitShockwave(this.x, this.y, this.dmg, true);
     game.addEffect({ type: 'slam', x: this.x, y: this.y, life: 0.68, maxLife: 0.68, big: true, color: '#9a856a' });
     Sound.play('quake'); game.shake(this.rage ? 15 : 12);
     this.b3phase = 'idle'; this.b3Cd = this.rage ? rand(1.0, 1.5) : rand(1.8, 2.5);
@@ -3285,7 +3475,7 @@ class Monster {
       game.spawnBolt({
         x: this.x + Math.cos(angle) * this.w * 0.3, y: sy,
         vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-        dmg: this.cfg.dmg - 7, r: 9, color: '#b8d6ff', kind: 'ghost'
+        dmg: this.dmg - 7, r: 9, color: '#b8d6ff', kind: 'ghost'
       });
     }
     Sound.play('boss3cast'); game.shake(4);
@@ -3298,7 +3488,7 @@ class Monster {
     const spread = this.rage ? 105 : 78;
     for (const side of [-1, 1]) {
       const x = clamp(p.x + side * spread + rand(-18, 18), 60, map.width - 60);
-      game.spawnZone({ x, y: map.groundY, r: this.rage ? 76 : 66, dmg: this.cfg.dmg - 5, delay: this.rage ? 0.56 : 0.78 });
+      game.spawnZone({ x, y: map.groundY, r: this.rage ? 76 : 66, dmg: this.dmg - 5, delay: this.rage ? 0.56 : 0.78 });
     }
     game.addEffect({ type: 'ring', x: p.x, y: map.groundY - 25, life: 0.55, maxLife: 0.55, color: '#b8d7d6' });
     Sound.play('magic');
@@ -3311,7 +3501,7 @@ class Monster {
     const count = Math.min(this.rage ? 2 : 1, 2 - minions);
     for (let i = 0; i < count; i++) {
       const x = clamp(this.x + rand(-180, 180), 80, map.width - 80);
-      const m = new Monster('wraith_sailor', x, map.groundY);
+      const m = new Monster('wraith_sailor', x, map.groundY, { rollElite: false });
       m.minion = true; game.monsters.push(m);
       game.addSparkle(x, map.groundY - 38, '#b8d6ff', 15);
     }
@@ -3429,7 +3619,7 @@ class Monster {
     this.slamFlash = 0.4;
     this.b4phase = 'idle';
     this.b4Cd = (this.b4Tier >= 3 ? rand(1.1, 1.6) : rand(1.8, 2.5));
-    game.emitShockwave(this.x, this.y, this.cfg.dmg, true);
+    game.emitShockwave(this.x, this.y, this.dmg, true);
     game.addEffect({ type: 'slam', x: this.x, y: this.y, life: 0.8, maxLife: 0.8, big: true, color: '#ffe6a0' });
     game.addEffect({ type: 'shockRing', x: this.x, y: this.y - 10, life: 0.55, maxLife: 0.55, r: 120, color: '#ffe6a0' });
     game.addSparkle(this.x, this.y - 20, '#ffe6a0', 20);
@@ -3449,7 +3639,7 @@ class Monster {
       game.spawnBolt({
         x: this.x + Math.cos(ang) * this.w * 0.3, y: sy,
         vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
-        dmg: this.cfg.dmg - 8, r: 10, color: '#ffd06a', kind: 'gear'
+        dmg: this.dmg - 8, r: 10, color: '#ffd06a', kind: 'gear'
       });
     }
     game.addEffect({ type: 'ring', x: this.x, y: sy, life: 0.45, maxLife: 0.45 });
@@ -3465,7 +3655,7 @@ class Monster {
     const spots = this.b4Tier >= 3 ? [0, -170, 170, -340, 340] : this.b4Tier === 2 ? [0, -160, 160] : [0, -140, 140];
     for (const off of spots) {
       const x = clamp(p.x + off, 60, map.width - 60);
-      game.spawnZone({ x, y: map.groundY, r: 62, dmg: this.cfg.dmg - 4, delay: this.b4Tier >= 3 ? 0.62 : 0.82, color: '#c8a8ff' });
+      game.spawnZone({ x, y: map.groundY, r: 62, dmg: this.dmg - 4, delay: this.b4Tier >= 3 ? 0.62 : 0.82, color: '#c8a8ff' });
     }
     game.addEffect({ type: 'magicCircle', x: p.x, y: map.groundY - 6, life: 0.8, maxLife: 0.8, r: 70, color: '#c8a8ff' });
     Sound.play('magic');
@@ -3478,7 +3668,7 @@ class Monster {
     const n = this.b4Tier >= 2 ? 2 : 1;
     for (let i = 0; i < n; i++) {
       const x = clamp(this.x + rand(-190, 190), 80, map.width - 80);
-      const m = new Monster('clock_doll', x, map.groundY);
+      const m = new Monster('clock_doll', x, map.groundY, { rollElite: false });
       m.minion = true;
       game.monsters.push(m);
       game.addSparkle(x, map.groundY - 34, '#ffd06a', 14);
@@ -3501,7 +3691,7 @@ class Monster {
     this.facing = p.x > this.x ? 1 : -1;
     game.addEffect({ type: 'shockRing', x: this.x, y: this.y - 40, life: 0.4, maxLife: 0.4, r: 60, color: '#8fd8ff' });
     for (const off of [-90, 90]) {
-      game.spawnZone({ x: clamp(this.x + off, 60, map.width - 60), y: map.groundY, r: 54, dmg: this.cfg.dmg - 10, delay: 0.55, color: '#8fd8ff' });
+      game.spawnZone({ x: clamp(this.x + off, 60, map.width - 60), y: map.groundY, r: 54, dmg: this.dmg - 10, delay: 0.55, color: '#8fd8ff' });
     }
     Sound.play('teleport');
     this.b4phase = 'idle';
@@ -3605,7 +3795,7 @@ class Monster {
     game.addDust(this.x, this.y, fromJump ? 18 : 10);
     game.addBurst(this.x, this.y - 10);
     game.addEffect({ type: 'slam', x: this.x, y: this.y, life: 0.62, maxLife: 0.62, big: !!fromJump });
-    game.emitShockwave(this.x, this.y, this.cfg.dmg, fromJump);
+    game.emitShockwave(this.x, this.y, this.dmg, fromJump);
   }
 
   doSummon(game) {
@@ -3617,7 +3807,7 @@ class Monster {
     for (let i = 0; i < 2; i++) {
       const t = pick(types);
       const x = clamp(this.x + spots[i] + rand(-30, 30), 80, MAPS[game.player.mapId].width - 80);
-      const m = new Monster(t, x, 452);
+      const m = new Monster(t, x, 452, { rollElite: false });
       m.minion = true;
       game.monsters.push(m);
       game.addSparkle(x, 452 - 30, '#b6ffc0', 14);
@@ -3653,6 +3843,116 @@ class Monster {
     else if (this.y < map.groundY - 2) this.onGround = false;
   }
 
+  /* ============================================================
+     v40 — 상태이상
+     ============================================================ */
+  /** 상태이상을 건다. 보스는 지속시간·피해가 절반(내성). */
+  applyStatus(kind, dur, game, src) {
+    const meta = STATUS_KINDS[kind];
+    if (!meta || this.state === 'dead') return false;
+    /* 진정·공명 대기 중인 보스는 흐름을 깨지 않게 걸지 않는다 */
+    if (this.isBoss && (this.state === 'calm' || this.state === 'resonate')) return false;
+    const s = this.status;
+    const bossK = this.isBoss ? 0.5 : 1;
+    const d = Math.max(0.1, (Number(dur) || meta.dur) * bossK);
+    if (kind === 'stun') s.stun = Math.max(s.stun, d);
+    else if (kind === 'slow') s.slow = Math.max(s.slow, d);
+    else if (kind === 'freeze') s.freeze = Math.max(s.freeze, d);
+    else if (kind === 'defdown') s.defdown = Math.max(s.defdown, d);
+    else if (kind === 'burn') {
+      s.burn = Math.max(s.burn, d);
+      if (s.burnTick <= 0) s.burnTick = 0.12;
+      this.burnDmg = Math.max(1, Math.round(((src && src.atk) || 10) * 0.20 * bossK));
+    } else if (kind === 'bleed') {
+      s.bleed = Math.max(s.bleed, d);
+      if (s.bleedTick <= 0) s.bleedTick = 0.12;
+      this.bleedDmg = Math.max(1, Math.round(((src && src.atk) || 10) * 0.16 * bossK));
+    }
+    this.refreshSlow();
+    if (game) {
+      const col = meta.color;
+      if (kind === 'freeze') {
+        game.addEffect({ type: 'freezeBurst', x: this.x, y: this.y - this.h * 0.5, life: 0.55, maxLife: 0.55, r: this.w * 0.7, color: col });
+      } else if (kind === 'burn') {
+        for (let i = 0; i < 5; i++) {
+          game.addEffect({
+            type: 'spark', x: this.x + rand(-this.w * 0.3, this.w * 0.3), y: this.y - rand(6, this.h),
+            vx: rand(-30, 30), vy: rand(-90, -30), life: rand(0.24, 0.4), maxLife: 0.4, color: '#ff9a3a', len: 8
+          });
+        }
+      } else if (kind === 'stun') {
+        game.addEffect({ type: 'stunStars', x: this.x, y: this.y - this.h - 6, life: 1.2, maxLife: 1.2, color: col });
+      }
+      game.addFloat(this.x, this.y - this.h - 8, meta.short, col, 11);
+    }
+    return true;
+  }
+
+  refreshSlow() {
+    let mul = 1;
+    if (this.status.slow > 0) mul = Math.min(mul, STATUS_KINDS.slow.mul);
+    if (this.status.freeze > 0) mul = Math.min(mul, STATUS_KINDS.freeze.mul);
+    this.status.slowMul = mul;
+  }
+
+  /** 남은 상태이상 목록 — 머리 위 아이콘·멀티 스냅샷에 쓴다 */
+  activeStatuses() {
+    const out = [];
+    const s = this.status;
+    for (const k of ['stun', 'freeze', 'burn', 'bleed', 'slow', 'defdown']) {
+      if (s[k] > 0) out.push({ kind: k, left: s[k] });
+    }
+    return out;
+  }
+
+  /** 지속 피해 — 방어력·콤보를 타지 않는 고정 피해 */
+  applyDot(dmg, game, color) {
+    if (this.state === 'dead' || dmg <= 0) return;
+    if (this.isBoss && (this.state === 'calm' || this.calmReady)) return;
+    this.hp -= dmg;
+    if (game) game.addDamage(this.x + rand(-6, 6), this.y - this.h - 4, dmg, false, color);
+    if (this.hp <= 0) {
+      this.hp = 0;
+      if (!this.netRemote && game) this.die(game);
+    }
+  }
+
+  tickStatus(dt, game) {
+    const s = this.status;
+    this.statusFx += dt;
+    let changed = false;
+    if (s.stun > 0) { s.stun = Math.max(0, s.stun - dt); changed = true; }
+    if (s.slow > 0) { s.slow = Math.max(0, s.slow - dt); changed = true; }
+    if (s.freeze > 0) { s.freeze = Math.max(0, s.freeze - dt); changed = true; }
+    if (s.defdown > 0) { s.defdown = Math.max(0, s.defdown - dt); changed = true; }
+    if (changed) this.refreshSlow();
+
+    if (s.burn > 0) {
+      s.burn = Math.max(0, s.burn - dt);
+      s.burnTick -= dt;
+      if (s.burnTick <= 0) {
+        s.burnTick = STATUS_DOT_GAP;
+        this.applyDot(this.burnDmg || 2, game, '#ff9a3a');
+      }
+    }
+    if (s.bleed > 0) {
+      s.bleed = Math.max(0, s.bleed - dt);
+      s.bleedTick -= dt;
+      if (s.bleedTick <= 0) {
+        s.bleedTick = STATUS_DOT_GAP;
+        this.applyDot(this.bleedDmg || 2, game, '#ff5a6a');
+      }
+    }
+    /* 불꽃·핏방울이 주기적으로 튀도록 */
+    if (game && (s.burn > 0 || s.bleed > 0) && Math.random() < dt * 6) {
+      game.addEffect({
+        type: 'spark', x: this.x + rand(-this.w * 0.32, this.w * 0.32), y: this.y - rand(4, this.h * 0.9),
+        vx: rand(-24, 24), vy: rand(-110, -40), life: rand(0.2, 0.36), maxLife: 0.36,
+        color: s.burn > 0 ? '#ff9a3a' : '#ff5a6a', len: 7
+      });
+    }
+  }
+
   takeDamage(dmg, fromX, kind, crit, game, opts) {
     if (this.state === 'dead') return;
     opts = opts || {};
@@ -3662,6 +3962,13 @@ class Monster {
        실제 HP·처치는 그 맵을 맡은 사람이 확정한다 */
     const ghost = !!(typeof Net !== 'undefined' && Net.active && this.netRemote);
     if (ghost) Net.forwardHit(this, dmg, fromX, kind, crit, opts);
+    /* v40 — 콤보 보너스(피해) · 방어 붕괴(받는 피해 증가)를 실제 계산에 반영 */
+    if (game && game.player) {
+      let mulK = 1;
+      if (typeof game.comboDamageMul === 'function') mulK *= game.comboDamageMul();
+      if (this.status.defdown > 0) mulK *= 1 + (STATUS_KINDS.defdown.amp || 0.3);
+      if (mulK !== 1) dmg = Math.max(1, Math.round(dmg * mulK));
+    }
     const knock = opts.knock || 1;
     const step = opts.step || 1;
     const wasResonating = this.state === 'resonate';
@@ -3693,6 +4000,12 @@ class Monster {
       Sound.play('crit');
     } else {
       Sound.play(step === 3 ? 'hit3' : 'hit');
+    }
+    /* v40 — 적중하면 연속 콤보가 쌓인다 */
+    if (game && typeof game.registerCombo === 'function') game.registerCombo(1, this);
+    /* v40 — 직업 스킬의 상태이상 */
+    if (opts.inflict && opts.inflict.kind) {
+      this.applyStatus(opts.inflict.kind, opts.inflict.dur, game, game && game.player);
     }
     if (this.hp <= 0) {
       this.hp = 0;
