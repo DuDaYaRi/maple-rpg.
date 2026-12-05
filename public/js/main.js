@@ -2677,10 +2677,11 @@ const Game = {
     for (const d of map.deco) {
       if (d.type === 'fence') Art.fence(ctx, d.x, d.y, cam, d.n || 3);
     }
-    // 덤불
+    // 덤불 (집 안·시계탑 내부에는 풀이 없다)
     const sc = Art.ensureScenery(map);
+    const indoor = map.interior || map.id === 'clocktower' || map.id === 'sanctum';
     const pondX = map.fishing ? [map.fishing.waterX - 30, map.fishing.waterX + map.fishing.waterW + 30] : null;
-    for (const b of sc.bushes) {
+    for (const b of (indoor ? [] : sc.bushes)) {
       const x = b.x - cam.x;
       if (x < -60 || x > GAME_W + 60) continue;
       if (pondX && b.x > pondX[0] && b.x < pondX[1]) continue;
@@ -2707,7 +2708,7 @@ const Game = {
       if (s.k > 0) Art.silhouette(ctx, s.x - cam.x, s.y, s.s, s.k, this.time, s.clap);
     }
 
-    for (const l of map.ladders) Art.drawLadder(ctx, l, cam, this.time);
+    for (const l of map.ladders) Art.drawLadder(ctx, l, cam, this.time, map);
 
     for (const d of map.deco) {
       if (d.type === 'lamp') Art.lamp(ctx, d.x, d.y, cam, this.time);

@@ -113,6 +113,87 @@ const ART_ASSETS = {
   'portrait-dodam': 'assets/portrait-dodam.webp'
 };
 
+/* ============================================================
+   v39 — 바닥·발판·사다리·소품 화풍 통일
+     · tools/gen_tiles.py 가 픽셀 단위로 그린 PNG를 public/assets/tiles/ 에서 읽는다
+     · 이미지가 아직 없으면(테스트·로드 실패) 기존 절차적 그리기로 폴백
+   ============================================================ */
+const TILE_DIR = 'assets/tiles/';
+const TILE_SET_IDS = ['town', 'hill', 'boss', 'highland', 'star_boss', 'coast', 'shipwreck',
+  'cloud_road', 'clocktower', 'sanctum', 'my_home', 'home_room'];
+/* 밧줄 사다리를 쓰는 지역 — 바닷가·난파선·구름 길 */
+const TILE_ROPE_SETS = { coast: 1, shipwreck: 1, cloud_road: 1 };
+/* 생성 일러스트 소품 (의뢰 게시판은 images 생성기로 만든 스프라이트) */
+const TILE_PROP_NAMES = ['lamp', 'fence', 'mailbox', 'sign', 'anchor', 'buoy', 'driftwood',
+  'lighthouse', 'mast', 'lifeboat', 'cauldron'];
+const TILE_GROUND_ANCHOR = 8;   // ground-*.png 위에서 지면선(발)까지의 픽셀
+const TILE_PLAT = { cap: 30, mid: 72, anchor: 8, h: 44 };
+const TILE_LADDER = { wood: { w: 28, step: 30, h: 30 }, rope: { w: 22, step: 36, h: 36 } };
+const TILE_QUESTBOARD = 'assets/prop-questboard.png';
+
+const TileArt = {
+  images: {},
+  patterns: {},
+
+  url(name) { return TILE_DIR + name + '.png'; },
+
+  load() {
+    if (typeof Image === 'undefined') return;
+    const load = (key, src) => {
+      if (this.images[key]) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      this.images[key] = img;
+    };
+    for (const id of TILE_SET_IDS) {
+      load('ground-' + id, this.url('ground-' + id));
+      load('plat-' + id, this.url('plat-' + id));
+    }
+    load('ladder-wood', this.url('ladder-wood'));
+    load('ladder-rope', this.url('ladder-rope'));
+    for (const n of TILE_PROP_NAMES) load('prop-' + n, this.url('prop-' + n));
+    load('prop-questboard', TILE_QUESTBOARD);
+    load('prop-cabin', 'assets/prop-cabin.png');
+  },
+
+  ready(img) { return !!(img && img.complete && img.naturalWidth > 0); },
+
+  get(key) { return this.ready(this.images[key]) ? this.images[key] : null; },
+
+  styleOf(map) {
+    const id = (map && (map.tileSet || map.id)) || 'town';
+    return TILE_SET_IDS.indexOf(id) >= 0 ? id : 'town';
+  },
+
+  ground(map) { return this.get('ground-' + this.styleOf(map)); },
+  plat(map) { return this.get('plat-' + this.styleOf(map)); },
+  ladder(map) {
+    const kind = TILE_ROPE_SETS[this.styleOf(map)] ? 'rope' : 'wood';
+    return this.get('ladder-' + kind);
+  },
+  prop(name) { return this.get('prop-' + name); },
+
+  /* 가운데 72px 조각을 가로 반복 패턴으로 (매 프레임 createPattern 방지) */
+  platPattern(ctx, img) {
+    const key = 'plat-' + this.styleOf({ id: img.__tileId || '' });
+    let pat = this.patterns[key];
+    if (pat && this.patterns[key + ':ctx'] === ctx) return pat;
+    if (typeof ctx.createPattern !== 'function' || typeof document === 'undefined' ||
+        !document.createElement) return null;
+    const c = document.createElement('canvas');
+    c.width = TILE_PLAT.mid;
+    c.height = img.height;
+    const g = c.getContext && c.getContext('2d');
+    if (!g) return null;
+    g.drawImage(img, TILE_PLAT.cap, 0, TILE_PLAT.mid, img.height, 0, 0, TILE_PLAT.mid, img.height);
+    pat = ctx.createPattern(c, 'repeat');
+    this.patterns[key] = pat;
+    this.patterns[key + ':ctx'] = ctx;
+    return pat;
+  }
+};
+
 const PLAYER_SHEET_CONFIG = {
   default: { path: 'assets/player-latale-sheet.png', cellW: 170, cellH: 186, anchorX: 79.83, anchorY: 173.22 },
   archer: { path: 'assets/player-latale-archer-sheet.png', cellW: 170, cellH: 186, anchorX: 72.84, anchorY: 175.29 },
@@ -2169,6 +2250,7 @@ const Art = {
     NpcSheet.load();
     PetSheet.load();
     TownSheet.load();
+    TileArt.load();
     if (typeof Image === 'undefined') return;
     for (const key of Object.keys(ART_ASSETS)) {
       if (this.images[key]) continue;
@@ -2969,7 +3051,111 @@ const Art = {
   /* ============================================================
      지형
      ============================================================ */
+  /* ============================================================
+     v39 — 타일/소품 스프라이트 그리기
+     ============================================================ */
+  drawTiledGround(ctx, map, cam, t) {
+    const img = TileArt.ground(map);
+    if (!img) return false;
+    const gy = map.groundY;
+    const w = img.width;
+    const top = Math.round(gy - TILE_GROUND_ANCHOR);
+    let off = -(cam.x % w);
+    if (off > 0) off -= w;
+    for (let x = off; x < GAME_W; x += w) {
+      ctx.drawImage(img, Math.round(x), top);
+    }
+    /* 집 안 — 창가 빛줄기 */
+    if (map.interior) {
+      ctx.save();
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = '#ffe9b0';
+      for (let i = 0; i < 4; i++) {
+        const x = (620 + i * 52 - cam.x * 0.98) % (GAME_W + 120) - 60;
+        ctx.beginPath();
+        ctx.moveTo(x, gy);
+        ctx.lineTo(x + 46, gy);
+        ctx.lineTo(x + 92, VIEW_BOTTOM);
+        ctx.lineTo(x + 46, VIEW_BOTTOM);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    return true;
+  },
+
+  drawTiledPlatforms(ctx, map, cam, t) {
+    const img = TileArt.plat(map);
+    if (!img) return false;
+    const tt = t || 0;
+    const cap = TILE_PLAT.cap, mid = TILE_PLAT.mid;
+    const grass = map.grassHi || '#7cd472';
+    const grassD = map.grassDark || '#3d8f42';
+    for (const pf of map.platforms) {
+      if (pf.ground) continue;
+      const sx = pf.x - cam.x;
+      if (sx > GAME_W + 40 || sx + pf.w < -40) continue;
+      ctx.save();
+      ctx.globalAlpha = 0.16;
+      pxRect(ctx, sx + 8, pf.y + 5, pf.w - 16, 8, '#000');
+      ctx.restore();
+      const y = Math.round(pf.y - TILE_PLAT.anchor);
+      const left = Math.round(sx);
+      ctx.drawImage(img, 0, 0, cap, img.height, left, y, cap, img.height);
+      const innerX = left + cap;
+      const innerW = pf.w - cap * 2;
+      if (innerW > 0) {
+        const pat = TileArt.platPattern(ctx, img);
+        if (pat) {
+          ctx.save();
+          ctx.translate(innerX, y);
+          ctx.fillStyle = pat;
+          ctx.fillRect(0, 0, innerW, img.height);
+          ctx.restore();
+        } else {
+          for (let mx = 0; mx < innerW; mx += mid) {
+            const seg = Math.min(mid, innerW - mx);
+            ctx.drawImage(img, cap, 0, seg, img.height, innerX + mx, y, seg, img.height);
+          }
+        }
+      }
+      ctx.drawImage(img, cap + mid, 0, cap, img.height,
+        Math.round(sx + pf.w - cap), y, cap, img.height);
+      /* 바람에 흔들리는 풀잎 — 정지된 타일 위에 생기를 */
+      for (let i = 16; i < pf.w - 16; i += 52) {
+        const gx = sx + i + ((i * 7) % 11);
+        const sway = Math.sin(tt * 1.7 + (pf.x + i) * 0.03) * 1.4;
+        pxRect(ctx, gx, pf.y - 3, 2, 4, grassD);
+        pxRect(ctx, gx + sway, pf.y - 7, 2, 5, grass);
+        pxRect(ctx, gx + 2, pf.y - 4, 2, 4, grassD);
+      }
+    }
+    return true;
+  },
+
+  drawTiledLadder(ctx, l, cam, t, map) {
+    const img = TileArt.ladder(map || {});
+    if (!img) return false;
+    const kind = TileArt.styleOf(map || {}) && TILE_ROPE_SETS[TileArt.styleOf(map || {})] ? 'rope' : 'wood';
+    const conf = TILE_LADDER[kind];
+    const x = Math.round(l.x - conf.w / 2);
+    const y0 = Math.round(l.top), y1 = Math.round(l.bottom);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x - 2, y0 - 6, conf.w + 4, y1 - y0 + 8);
+    ctx.clip();
+    for (let y = y0; y < y1; y += conf.step) {
+      ctx.drawImage(img, x, Math.round(y));
+    }
+    ctx.restore();
+    /* 위쪽 고정 — 발판 밑으로 살짝만 */
+    pxRect(ctx, x - 2, y0 - 2, conf.w + 4, 3, 'rgba(60,40,22,0.55)');
+    return true;
+  },
+
   drawGround(ctx, map, cam, t) {
+    if (this.drawTiledGround(ctx, map, cam, t)) return;
     const gy = map.groundY;
     const sc = this.ensureScenery(map);
     const night = !!map.night;
@@ -3104,9 +3290,26 @@ const Art = {
       const x = ((i * 130 - cam.x * 0.9) % (GAME_W + 160) + GAME_W + 160) % (GAME_W + 160) - 80;
       pxRect(ctx, x, 0, 16, 50, 'rgba(20,12,6,0.35)');
     }
+    /* 벽지 무늬 — 작은 단풍 다이아 */
+    for (let row = 0; row < 9; row++) {
+      for (let col = 0; col < 24; col++) {
+        const bx = ((col * 72 + (row % 2) * 36 - cam.x * 0.98) % (GAME_W + 120) + GAME_W + 120) % (GAME_W + 120) - 60;
+        const by = 76 + row * 42;
+        if (by > gy - 40) continue;
+        ctx.globalAlpha = 0.07;
+        pxRect(ctx, bx - 3, by, 7, 2, '#ffe9c0');
+        pxRect(ctx, bx - 1, by - 2, 3, 6, '#ffe9c0');
+        pxRect(ctx, bx, by - 4, 1, 2, '#ffe9c0');
+        ctx.globalAlpha = 1;
+      }
+    }
+    /* 천장 몰딩 · 허리선 */
+    pxRect(ctx, 0, 56, GAME_W, 4, 'rgba(255,226,180,0.12)');
+    pxRect(ctx, 0, gy - 40, GAME_W, 2, 'rgba(30,18,8,0.18)');
     /* 걸레받이 */
     pxRect(ctx, 0, gy - 26, GAME_W, 26, '#5a3a22');
     pxRect(ctx, 0, gy - 26, GAME_W, 4, '#7d5433');
+    pxRect(ctx, 0, gy - 22, GAME_W, 2, 'rgba(255,226,180,0.10)');
 
     /* 창문 — 바깥의 가을 풍경 + 빛줄기 */
     const win = (map.homeRoom && map.homeRoom.window) || { x: 660, y: 300 };
@@ -3128,6 +3331,17 @@ const Art = {
         const tx = wx - 52 + i * 34;
         this.tree(ctx, tx, wy + 40, 0.52 + (i % 2) * 0.16, i % 2 ? 'maple' : 'green', t, i * 1.7);
       }
+      /* 커튼 — 붉은 천 + 커튼봉 */
+      for (const cw of [-1, 1]) {
+        const cx0 = wx + cw * 74 - (cw > 0 ? 0 : 30);
+        pxRect(ctx, cx0, wy - 70, 30, 138, '#6b2f28');
+        pxRect(ctx, cx0 + 3, wy - 68, 24, 132, '#a8463a');
+        pxRect(ctx, cx0 + 6, wy - 68, 4, 130, '#c9604e');
+        pxRect(ctx, cx0 + 18, wy - 68, 3, 130, '#8a382f');
+        pxRect(ctx, cx0 + 1, wy + 6, 28, 6, '#e0b877');
+      }
+      pxRect(ctx, wx - 112, wy - 74, 224, 6, '#4a3020');
+      pxRect(ctx, wx - 112, wy - 74, 224, 2, '#8a6238');
       /* 창살 */
       pxRect(ctx, wx - 2, wy - 52, 4, 108, '#4a3020');
       pxRect(ctx, wx - 68, wy - 2, 136, 4, '#4a3020');
@@ -3646,6 +3860,11 @@ const Art = {
   drawHomeMailbox(ctx, box, cam, t) {
     const sx = box.x - cam.x;
     if (sx < -60 || sx > GAME_W + 60) return;
+    const img = TileArt.prop('mailbox');
+    if (img) {
+      ctx.drawImage(img, Math.round(sx - img.width / 2), Math.round(box.y - 93));
+      return;
+    }
     pxRect(ctx, sx - 3, box.y - 54, 6, 54, '#6b4423');
     pxRect(ctx, sx - 14, box.y - 70, 28, 20, '#8f3f34');
     pxRect(ctx, sx - 14, box.y - 70, 28, 4, '#c9553f');
@@ -3653,6 +3872,7 @@ const Art = {
   },
 
   drawPlatforms(ctx, map, cam, t) {
+    if (this.drawTiledPlatforms(ctx, map, cam, t)) return;
     const tt = t || 0;
     for (const pf of map.platforms) {
       if (pf.ground) continue;
@@ -3732,6 +3952,44 @@ const Art = {
   coastProp(ctx, d, cam, t) {
     const x = d.x - cam.x, y = d.y;
     if (x < -100 || x > GAME_W + 100) return;
+    const spriteName = { buoy: 'buoy', anchor: 'anchor', driftwood: 'driftwood',
+      lighthouse: 'lighthouse', mast: 'mast', lifeboat: 'lifeboat' }[d.type];
+    const art = spriteName ? TileArt.prop(spriteName) : null;
+    if (art) {
+      ctx.save();
+      if (d.type === 'buoy') {
+        ctx.globalAlpha = 0.16;
+        ctx.beginPath(); ctx.ellipse(x, y - 4, 22, 6, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#111'; ctx.fill(); ctx.globalAlpha = 1;
+        ctx.drawImage(art, Math.round(x - art.width / 2),
+          Math.round(y - art.height + 4 + Math.sin(t * 1.6 + x * 0.05) * 2));
+      } else if (d.type === 'anchor') {
+        ctx.globalAlpha = 0.18;
+        ctx.beginPath(); ctx.ellipse(x, y - 3, 30, 6, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#111'; ctx.fill(); ctx.globalAlpha = 1;
+        ctx.drawImage(art, Math.round(x - art.width / 2), Math.round(y - art.height + 3));
+      } else if (d.type === 'driftwood') {
+        ctx.drawImage(art, Math.round(x - art.width / 2), Math.round(y - art.height + 4));
+      } else if (d.type === 'lighthouse') {
+        ctx.drawImage(art, Math.round(x - art.width / 2), Math.round(y - art.height + 6));
+        ctx.globalAlpha = 0.28 + Math.sin(t * 2) * 0.08;
+        const beam = ctx.createLinearGradient(x, y - 140, x + 260, y - 210);
+        beam.addColorStop(0, 'rgba(232,226,176,0.34)');
+        beam.addColorStop(1, 'rgba(232,226,176,0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(x + 10, y - 140);
+        ctx.lineTo(x + 268, y - 206);
+        ctx.lineTo(x + 268, y - 142);
+        ctx.closePath(); ctx.fill();
+      } else if (d.type === 'mast') {
+        ctx.drawImage(art, Math.round(x - art.width / 2), Math.round(y - art.height + 4));
+      } else if (d.type === 'lifeboat') {
+        ctx.drawImage(art, Math.round(x - art.width / 2), Math.round(y - art.height + 5));
+      }
+      ctx.restore();
+      return;
+    }
     ctx.save();
     if (d.type === 'buoy') {
       ctx.globalAlpha = 0.18; ctx.beginPath(); ctx.ellipse(x, y - 4, 24, 6, 0, 0, Math.PI * 2); ctx.fillStyle = '#111'; ctx.fill(); ctx.globalAlpha = 1;
@@ -3779,16 +4037,23 @@ const Art = {
   },
 
   drawQuestBoard(ctx, board, cam, t, nearby) {
-    this.coastProp(ctx, { type: 'questBoard', x: board.x, y: board.y }, cam, t);
-    if (!nearby) return;
+    const img = TileArt.prop('questboard');
     const x = board.x - cam.x;
-    pxRect(ctx, x - 54, board.y - 119, 108, 22, 'rgba(255,245,214,0.95)');
-    pxRect(ctx, x - 54, board.y - 119, 108, 2, '#c69a57');
+    if (img) {
+      ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(board.y - img.height + 3));
+    } else {
+      this.coastProp(ctx, { type: 'questBoard', x: board.x, y: board.y }, cam, t);
+    }
+    if (!nearby) return;
+    const top = board.y - (img ? img.height : 84) - 26;
+    pxRect(ctx, x - 54, top, 108, 22, 'rgba(255,245,214,0.95)');
+    pxRect(ctx, x - 54, top, 108, 2, '#c69a57');
     ctx.save(); ctx.textAlign = 'center'; ctx.font = `bold 11px ${FONT}`; ctx.fillStyle = '#55402b';
-    ctx.fillText('↑ 의뢰 보기', x, board.y - 104); ctx.restore();
+    ctx.fillText('↑ 의뢰 보기', x, top + 15); ctx.restore();
   },
 
-  drawLadder(ctx, l, cam, t) {
+  drawLadder(ctx, l, cam, t, map) {
+    if (this.drawTiledLadder(ctx, l, cam, t, map)) return;
     const x = l.x - cam.x;
     if (x < -40 || x > GAME_W + 40) return;
     // 그림자
@@ -3924,6 +4189,13 @@ const Art = {
   house(ctx, x, baseY, s, cam, t) {
     const sx = x - cam.x;
     if (sx < -280 || sx > GAME_W + 280) return;
+    const cabin = TileArt.prop('cabin');
+    if (cabin) {
+      const w = Math.round(cabin.width * s);
+      const h = Math.round(cabin.height * s);
+      ctx.drawImage(cabin, Math.round(sx - w / 2), Math.round(baseY - h + 4 * s), w, h);
+      return;
+    }
     const w = 150 * s, h = 96 * s;
     // 그림자
     ctx.save();
@@ -4142,7 +4414,16 @@ const Art = {
   },
 
   fence(ctx, x, baseY, cam, n, t) {
+    const img = TileArt.prop('fence');
     const sx0 = x - cam.x;
+    if (img) {
+      for (let i = 0; i < n; i++) {
+        const sx = sx0 + i * 22 - 2;
+        if (sx < -50 || sx > GAME_W + 50) continue;
+        ctx.drawImage(img, Math.round(sx), Math.round(baseY - 33));
+      }
+      return;
+    }
     for (let i = 0; i < n; i++) {
       const sx = sx0 + i * 26;
       if (sx < -20 || sx > GAME_W + 20) continue;
@@ -4160,6 +4441,18 @@ const Art = {
   signpost(ctx, x, baseY, cam, text) {
     const sx = x - cam.x;
     if (sx < -120 || sx > GAME_W + 120) return;
+    const img = TileArt.prop('sign');
+    if (img) {
+      const y = Math.round(baseY - 90);
+      ctx.drawImage(img, Math.round(sx - img.width / 2), y);
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = `bold 11px ${FONT}`;
+      ctx.fillStyle = '#6b472b';
+      ctx.fillText(text, Math.round(sx + 1), y + 45);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.globalAlpha = 0.16;
     ctx.fillStyle = '#1a2a18';
@@ -4183,6 +4476,28 @@ const Art = {
   lamp(ctx, x, baseY, cam, t) {
     const sx = x - cam.x;
     if (sx < -48 || sx > GAME_W + 48) return;
+    const img = TileArt.prop('lamp');
+    if (img) {
+      const y = Math.round(baseY - 101);
+      const g = 0.6 + 0.4 * Math.sin(t * 2.6 + x * 0.05);
+      ctx.save();
+      ctx.globalAlpha = 0.42 * g;
+      const rg = ctx.createRadialGradient(sx, baseY - 81, 2, sx, baseY - 81, 62);
+      rg.addColorStop(0, 'rgba(255,228,150,0.95)');
+      rg.addColorStop(0.45, 'rgba(255,210,110,0.26)');
+      rg.addColorStop(1, 'rgba(255,200,90,0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(sx - 66, baseY - 146, 132, 132);
+      ctx.restore();
+      ctx.drawImage(img, Math.round(sx - img.width / 2), y);
+      for (let i = 0; i < 3; i++) {
+        const a = (t * 0.5 + i * 0.33) % 1;
+        ctx.globalAlpha = (1 - a) * 0.55;
+        pxRect(ctx, sx + Math.sin(a * 9 + i) * 4, baseY - 84 - a * 16, 2, 2, '#ffe9a8');
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
     pxRect(ctx, sx - 2, baseY - 64, 4, 64, '#454b57');
     pxRect(ctx, sx - 2, baseY - 64, 1.5, 64, '#6b7280');
     pxRect(ctx, sx - 8, baseY - 4, 16, 4, '#363b45');
@@ -6636,6 +6951,42 @@ const Art = {
   cauldron(ctx, x, baseY, cam, t) {
     const sx = x - cam.x;
     if (sx < -120 || sx > GAME_W + 120) return;
+    const img = TileArt.prop('cauldron');
+    if (img) {
+      ctx.save();
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = '#1a2a18';
+      ctx.beginPath(); ctx.ellipse(sx, baseY + 1, 40, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.drawImage(img, Math.round(sx - img.width / 2), Math.round(baseY - 94));
+      /* 화덕 불길 */
+      for (let i = 0; i < 4; i++) {
+        const f = Math.abs(Math.sin(t * 6 + i * 1.7));
+        pxRect(ctx, sx - 14 + i * 8, baseY - 12 - f * 9, 3, 8 + f * 6, i % 2 ? '#ff8a2a' : '#ffc63a');
+      }
+      /* 김이 오르는 솥 */
+      for (let i = 0; i < 3; i++) {
+        const a = (t * 0.8 + i * 0.33) % 1;
+        ctx.globalAlpha = 0.55 * (1 - a);
+        pixelCircle(ctx, sx - 9 + i * 10 + Math.sin(t * 2 + i) * 2, baseY - 58 - a * 26, 3 + a * 5, '#fff0d0');
+        ctx.globalAlpha = 1;
+      }
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = `bold 10px ${FONT}`;
+      const label = '제작 · 요리  (K)';
+      const tw = ctx.measureText(label).width + 14;
+      pxRect(ctx, sx - tw / 2, baseY - 112, tw, 16, 'rgba(40,26,14,0.72)');
+      ctx.fillStyle = '#ffe9b8';
+      ctx.fillText(label, sx, baseY - 100);
+      ctx.restore();
+      for (let i = 0; i < 3; i++) {
+        ctx.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(t * 3.4 + i * 2));
+        pxRect(ctx, sx - 30 + i * 30, baseY - 62 - Math.sin(t * 2 + i) * 6, 2.4, 2.4, '#ffe9a8');
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
     ctx.save();
     ctx.globalAlpha = 0.16;
     ctx.fillStyle = '#1a2a18';

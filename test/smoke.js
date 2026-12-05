@@ -80,7 +80,7 @@ for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entiti
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, PLAYER_SHEET_AURA, HIT_ATTR, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, ClimbSheet, CLIMB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos, JOBS2, JOB2_IDS, JOB2_LEVEL, job2For, EQUIP_SLOTS, EQUIP_SLOT_LABEL, OPT_KIND, optText, SHOP_ACCESSORIES, Cutscene, CUTSCENE_SCENES, CUTSCENE_ORDER, CUTSCENE_LABELS, CH6_MEMORIES, BUFF_KIND, Home, SEEDS, SEED_IDS, FURNITURE, FURNITURE_IDS, HOME_SLOTS, HOME_PLOTS, TROPHIES, Trophy, normalizeHome, fishTableFor, FISH_LISTS, REGION_NPC_STORY, RegionStory, normalizeRegion, REGION_NPC_TYPES, NPC_GLOW, NPC_TAG_COLOR, REGION_NPC_PALETTE, sd_npc })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, PLAYER_SHEET_AURA, HIT_ATTR, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, ClimbSheet, CLIMB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos, JOBS2, JOB2_IDS, JOB2_LEVEL, job2For, EQUIP_SLOTS, EQUIP_SLOT_LABEL, OPT_KIND, optText, SHOP_ACCESSORIES, Cutscene, CUTSCENE_SCENES, CUTSCENE_ORDER, CUTSCENE_LABELS, CH6_MEMORIES, BUFF_KIND, Home, SEEDS, SEED_IDS, FURNITURE, FURNITURE_IDS, HOME_SLOTS, HOME_PLOTS, TROPHIES, Trophy, normalizeHome, fishTableFor, FISH_LISTS, REGION_NPC_STORY, RegionStory, normalizeRegion, REGION_NPC_TYPES, NPC_GLOW, NPC_TAG_COLOR, REGION_NPC_PALETTE, sd_npc, TileArt, TILE_SET_IDS, TILE_PROP_NAMES, TILE_PLAT, TILE_LADDER })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -4735,6 +4735,133 @@ ok(!bgRenderErr, '배경 8종 위에 지면을 그려도 예외 없음', bgRende
 /* 원본(raw)도 저장소에 남아 있다 — 같은 화풍으로 다시 자를 수 있게 */
 ok(BG_MAPS.every(id => fs.existsSync(path.join(__dirname, '..', 'docs', 'art', 'bg-' + id + '-raw.png'))),
   'docs/art에 배경 원본 8종 보관');
+
+
+console.log('\n[38] v39 — 바닥·발판·사다리·소품 화풍 통일 (도트 타일)');
+
+/* PNG IHDR 에서 실제 픽셀 크기 */
+function pngSize(fp) {
+  if (!fs.existsSync(fp)) return null;
+  const b = fs.readFileSync(fp);
+  if (b.toString('ascii', 1, 4) !== 'PNG') return null;
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), kb: Math.round(b.length / 1024) };
+}
+const TILE_SETS = sandbox.TILE_SET_IDS;
+const TILE_PROP_NAMES = sandbox.TILE_PROP_NAMES;
+const TileArt = sandbox.TileArt;
+const tilePath = (rel) => path.join(__dirname, '..', 'public', rel);
+
+ok(Array.isArray(TILE_SETS) && TILE_SETS.length === 12 &&
+  Object.keys(MAPS).every(id => TILE_SETS.indexOf(id) >= 0),
+  '12개 지역 모두 자기 타일 세트를 가진다', { sets: TILE_SETS.length, maps: Object.keys(MAPS).length });
+
+let tileRows = [], tileOk = true;
+for (const id of TILE_SETS) {
+  const g = pngSize(tilePath('assets/tiles/ground-' + id + '.png'));
+  const pl = pngSize(tilePath('assets/tiles/plat-' + id + '.png'));
+  if (!g || g.w !== 512 || g.h !== 72 || g.kb < 1) tileOk = false;
+  if (!pl || pl.w !== 132 || pl.h !== 44 || pl.kb < 1) tileOk = false;
+  tileRows.push([id, g && g.w + 'x' + g.h, pl && pl.w + 'x' + pl.h]);
+}
+ok(tileOk, '바닥 12종(512×72) · 발판 12종(132×44) PNG가 모두 존재', tileRows);
+
+const ladWood = pngSize(tilePath('assets/tiles/ladder-wood.png'));
+const ladRope = pngSize(tilePath('assets/tiles/ladder-rope.png'));
+ok(ladWood && ladWood.w === 28 && ladWood.h === 30 && ladRope && ladRope.w === 22 && ladRope.h === 36,
+  '나무 사다리(28×30)·밧줄 사다리(22×36) 타일', { wood: ladWood, rope: ladRope });
+
+let propRows = [], propOk = true;
+for (const n of TILE_PROP_NAMES) {
+  const sz = pngSize(tilePath('assets/tiles/prop-' + n + '.png'));
+  if (!sz || sz.w < 20 || sz.h < 20) propOk = false;
+  propRows.push([n, sz && sz.w + 'x' + sz.h]);
+}
+ok(propOk, '가로등·울타리·우편함·표지판·닻·부표·표류목·등대·돛대·구명정·가마솥 소품 11종', propRows);
+
+const qb = pngSize(tilePath('assets/prop-questboard.png'));
+ok(qb && qb.w === 108 && qb.h === 108 && qb.kb >= 4,
+  '의뢰 게시판 스프라이트 108×108 (나무 지붕·의뢰 종이·단풍잎)', qb);
+ok(fs.existsSync(path.join(__dirname, '..', 'docs', 'art', 'questboard-raw.png')) &&
+  fs.existsSync(path.join(__dirname, '..', 'docs', 'art', 'sign-raw.png')),
+  'docs/art에 게시판·표지판 원본 생성 이미지 보관');
+
+ok(TileArt.styleOf({ id: 'unknown_map' }) === 'town' &&
+  TileArt.styleOf(MAPS.my_home) === 'my_home' &&
+  TileArt.styleOf({ id: 'cloud_road' }) === 'cloud_road',
+  '맵 id → 타일 세트 매핑 (모르는 맵은 마을로 폴백)');
+
+/* 이미지가 없으면 기존 절차적 그리기로 폴백 — 예외 없이 */
+let tileFallbackErr = null;
+try {
+  for (const id of ['town', 'coast', 'home_room', 'clocktower']) {
+    Art.drawGround(ctx, MAPS[id], { x: 120 }, 0.4);
+    Art.drawPlatforms(ctx, MAPS[id], { x: 120 }, 0.4);
+  }
+  Art.drawLadder(ctx, { x: 300, top: 340, bottom: 452 }, { x: 0 }, 0.4, MAPS.hill);
+} catch (e) { tileFallbackErr = e; }
+ok(!tileFallbackErr && sandbox.TileArt.get('ground-town') === null,
+  '타일 로드 전에는 절차적 폴백 (예외 없음)', tileFallbackErr && tileFallbackErr.message);
+
+/* 준비된 타일이 있으면 drawImage 로 타일을 그린다 */
+const tileDraws = [];
+const prevDrawImage = ctx.drawImage;
+ctx.drawImage = (...a) => { tileDraws.push(a); };
+let tileDrawErr = null;
+try {
+  TileArt.images['ground-town'] = { complete: true, naturalWidth: 512, naturalHeight: 72 };
+  TileArt.images['plat-town'] = { complete: true, naturalWidth: 132, naturalHeight: 44 };
+  TileArt.images['plat-hill'] = { complete: true, naturalWidth: 132, naturalHeight: 44 };
+  TileArt.images['ladder-wood'] = { complete: true, naturalWidth: 28, naturalHeight: 30 };
+  Art.drawGround(ctx, MAPS.town, { x: 300 }, 0.7);
+  Art.drawPlatforms(ctx, MAPS.hill, { x: 300 }, 0.7);
+  Art.drawLadder(ctx, { x: 290, top: 340, bottom: 452 }, { x: 0 }, 0.7, MAPS.hill);
+} catch (e) { tileDrawErr = e; }
+ctx.drawImage = prevDrawImage;
+ok(!tileDrawErr && tileDraws.length >= 6,
+  '바닥은 화면 폭만큼, 발판은 좌/가운데/우 3분할로 그린다', { draws: tileDraws.length, err: tileDrawErr && tileDrawErr.message });
+const platCapL = tileDraws.filter(a => a.length === 9 && a[1] === 0).length;
+const platCapR = tileDraws.filter(a => a.length === 9 && a[1] === 102).length;
+ok(platCapL >= 4 && platCapR >= 4, '발판 스프라이트의 양 끝 조각(0·102px)을 따로 잘라 쓴다', { left: platCapL, right: platCapR });
+delete TileArt.images['ground-town'];
+delete TileArt.images['plat-town'];
+delete TileArt.images['plat-hill'];
+delete TileArt.images['ladder-wood'];
+
+/* 소품 스프라이트: 준비되면 그리고, 없으면 기존 그리기 */
+let propDrawErr = null;
+try {
+  Art.drawQuestBoard(ctx, MAPS.town.questBoard, { x: 0 }, 1.2, true);
+  for (const d of MAPS.town.deco) {
+    if (d.type === 'sign') Art.signpost(ctx, d.x, d.y, { x: 0 }, d.text);
+    if (d.type === 'lamp') Art.lamp(ctx, d.x, d.y, { x: 0 }, 1.2);
+    if (d.type === 'fence') Art.fence(ctx, d.x, d.y, { x: 0 }, d.n, 1.2);
+    if (d.type === 'cauldron') Art.cauldron(ctx, d.x, d.y, { x: 0 }, 1.2);
+  }
+  for (const d of MAPS.coast.deco) {
+    if (['anchor', 'buoy', 'driftwood', 'lighthouse'].indexOf(d.type) >= 0) {
+      Art.coastProp(ctx, { type: d.type, x: d.x, y: d.y }, { x: 0 }, 1.2);
+    }
+  }
+} catch (e) { propDrawErr = e; }
+ok(!propDrawErr, '표지판·가로등·울타리·가마솥·해안 소품이 스프라이트 없이도 그려진다', propDrawErr && propDrawErr.message);
+
+let propSpriteErr = null;
+const propDraws = [];
+ctx.drawImage = (...a) => { propDraws.push(a); };
+try {
+  TileArt.images['prop-questboard'] = { complete: true, naturalWidth: 108, naturalHeight: 108 };
+  TileArt.images['prop-sign'] = { complete: true, naturalWidth: 108, naturalHeight: 92 };
+  TileArt.images['prop-lamp'] = { complete: true, naturalWidth: 34, naturalHeight: 104 };
+  Art.drawQuestBoard(ctx, MAPS.town.questBoard, { x: 0 }, 1.2, false);
+  Art.signpost(ctx, 940, 452, { x: 0 }, '단풍마을');
+  Art.lamp(ctx, 620, 452, { x: 0 }, 1.2);
+} catch (e) { propSpriteErr = e; }
+ctx.drawImage = prevDrawImage;
+ok(!propSpriteErr && propDraws.length === 3,
+  '게시판·표지판·가로등 스프라이트를 drawImage로 그린다', { n: propDraws.length, err: propSpriteErr && propSpriteErr.message });
+delete TileArt.images['prop-questboard'];
+delete TileArt.images['prop-sign'];
+delete TileArt.images['prop-lamp'];
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);
