@@ -230,6 +230,11 @@ const Game = {
       if (UI.panel === 'home') UI.closePanel();
       else UI.openHome();
     }
+    /* v15 — 인연 창 (N) */
+    if (Input.pressed('bonds') && UI.panel !== 'death') {
+      if (UI.panel === 'bonds') UI.closePanel();
+      else UI.openBonds();
+    }
     if (UI.panel === 'stats' && Input.pressed('close')) UI.closePanel();
     if (UI.panel === 'dex' && Input.pressed('close')) UI.closePanel();
     if (UI.panel === 'job' && Input.pressed('close')) UI.closePanel();
@@ -348,8 +353,17 @@ const Game = {
       }
     }
 
-    /* ---------- 4단계: 은동이 짖기 · 기타 선율 / 5단계: 직업 스킬 ---------- */
-    if (this.fish.state === 'idle' && !this.player.dead && !UI.panel) {
+    /* ---------- v15: 오두막 문 · 신발장 · 연습판 · 수문 (F 전용 — ↑는 포탈로 남긴다) ---------- */
+    if (!this.transition && Input.pressed('interact')) {
+      const sp = this.nearStoryPoint();
+      if (sp) {
+        Input.justDown.delete('interact'); Input.down.delete('interact');
+        this.useStoryPoint(sp);
+        return;
+      }
+    }
+
+    /* ---------- 4단계: 은동이 짖기 · 기타 선율 / 5단계: 직업 스킬 ---------- */    if (this.fish.state === 'idle' && !this.player.dead && !UI.panel) {
       if (Input.pressed('bark') && this.pet) this.pet.bark(this);
       if (Input.pressed('melody')) this.playMelody();
       if (Input.pressed('js1')) this.castJobSkill(0);
@@ -566,6 +580,89 @@ const Game = {
     const p = this.player;
     return MAPS[p.mapId].npcs.find(n =>
       Math.abs(p.x - n.x) < 62 && Math.abs(p.y - n.y) < 44);
+  },
+
+  /* ---------------- v15: 오두막·수문 이야기 지점 ---------------- */
+  nearStoryPoint() {
+    const p = this.player;
+    if (!p || p.dead) return null;
+    const map = MAPS[p.mapId];
+    if (!map || !map.storyProps) return null;
+    return map.storyProps.find(s => Math.abs(p.x - s.x) < 46 && Math.abs(p.y - s.y) < 46) || null;
+  },
+
+  /** F/↑ — 오두막 문 · 매각 상자 · 신발장 · 연습판 · 수문 */
+  useStoryPoint(sp) {
+    if (!sp) return false;
+    const p = this.player;
+    const st = p.story;
+    const ch = (typeof Story !== 'undefined') ? Story.chapter().n : 0;
+    const say = (text, color) => { if (typeof UI !== 'undefined') UI.toast(text, color || '#ffe9b8'); };
+    if (sp.id === 'door') {
+      if (ch === 1 && !st.hinge) {
+        Story.flag('hinge');
+        this.addFloat(sp.x, sp.y - 96, '경첩을 조였습니다', '#ffe9a6', 15);
+        say('문짝이 똑바로 닫힙니다 — 이제 매각 사진을 찍을 수 있습니다', '#ffe9b8');
+        Sound.play('enhance');
+      } else if (ch === 1 && !st.salePhoto) {
+        Story.flag('salePhoto');
+        this.addFloat(sp.x, sp.y - 96, '찰칵', '#cfe8ff', 15);
+        say('매각 사진을 찍었습니다 — 문이 처지지 않네요', '#cfe8ff');
+        Sound.play('select');
+      } else if (!st.hinge) {
+        say('헐거운 경첩입니다. 제1장에서 다시 살펴보세요', '#ffe9b8');
+      } else {
+        say('문짝이 똑바로 닫혀 있습니다', '#ffe9b8');
+      }
+      return true;
+    }
+    if (sp.id === 'boxes') {
+      say(st.salePhoto ? '매각 상자에 컵 하나가 남아 있습니다… 아직 비우지 않았습니다' : '아직 비우지 않은 매각 상자입니다. 끈이 묶여 있습니다', '#ffe9b8');
+      return true;
+    }
+    if (sp.id === 'shoeRack') {
+      if (!st.scoreCover) {
+        Story.flag('scoreCover');
+        this.addFloat(sp.x, sp.y - 90, '접힌 악보 표지', '#ffe9a6', 15);
+        say('가죽끈에 묶인 악보 표지 — 할아버지 이름만 보입니다', '#ffe9a6');
+        Sound.play('gather');
+      } else {
+        say('악보 표지의 접힌 윗부분은 아직 굳어 있습니다', '#ffe9b8');
+      }
+      return true;
+    }
+    if (sp.id === 'board') {
+      if (ch === 4 && !st.practice) {
+        Story.flag('practice');
+        this.addFloat(sp.x, sp.y - 90, '운지 숫자 4 · 세로획 두 번', '#ffe9a6', 15);
+        say('연습판에서 운지를 짚어 봅니다 — 4를 쓸 때 세로획이 두 번 남습니다', '#ffe9a6');
+        Sound.play('gather');
+      } else if (ch === 4) {
+        say('연습판의 건반이 조용히 눌려 있습니다', '#ffe9b8');
+      } else {
+        say('할아버지의 연습판입니다. 건반 하나가 아직 따뜻합니다', '#ffe9b8');
+      }
+      return true;
+    }
+    if (sp.id === 'sluice') {
+      if (ch === 2 && !st.sluice) {
+        if (!(st.pieces && st.pieces.water)) {
+          say('수문이 잠겨 있습니다 — 물빛의 멜로디가 먼저 필요합니다', '#8fd8ff');
+          return true;
+        }
+        Story.flag('sluice');
+        this.addFloat(sp.x, sp.y - 96, '수문이 열립니다', '#8fd8ff', 15);
+        say('낮은 박을 들려주자 수문이 하나씩 열립니다 — 잠긴 밭이 숨을 고릅니다', '#8fd8ff');
+        Sound.play('enhance');
+        this.addSparkle(sp.x, sp.y - 40, '#8fd8ff', 26);
+      } else if (st.sluice) {
+        say('열린 수문으로 물이 천천히 빠져나갑니다', '#8fd8ff');
+      } else {
+        say('아래 밭으로 물이 넘치는 수문입니다', '#8fd8ff');
+      }
+      return true;
+    }
+    return false;
   },
 
   /* ---------------- 4단계: 모닥불 ---------------- */
@@ -1767,7 +1864,7 @@ const Game = {
         hitAny = true;
       }
     }
-    const heal = Math.round(p.maxHp * (lv >= 3 ? 0.20 : lv >= 2 ? 0.16 : 0.10));
+    const heal = Math.round(p.maxHp * (lv >= 3 ? 0.20 : lv >= 2 ? 0.16 : 0.10) * (1 + (p.bondHeal || 0)));
     const before = p.hp;
     p.hp = Math.min(p.maxHp, p.hp + heal);
     /* 회복 연출 분리 — 발밑에서 올라오는 연둣빛 치유 파동 + 회복 십자 */
@@ -2767,6 +2864,29 @@ const Game = {
       if (d.type === 'sign') Art.signpost(ctx, d.x, d.y, cam, d.text);
       if (d.type === 'cauldron') Art.cauldron(ctx, d.x, d.y, cam, this.time);
       if (['buoy', 'anchor', 'driftwood', 'lighthouse', 'mast', 'lifeboat'].includes(d.type)) Art.coastProp(ctx, d, cam, this.time);
+      if (['saleBox', 'shoeRack', 'practiceBoard', 'sluice'].includes(d.type)) Art.storyProp(ctx, d, cam, this.time);
+    }
+
+    /* v15 — 가까운 이야기 지점의 안내 (문짝·신발장·연습판·수문) */
+    const sp = this.nearStoryPoint();
+    if (sp && !this.cutin) {
+      const sx = sp.x - cam.x;
+      const label = sp.id === 'door'
+        ? (this.player.story && this.player.story.hinge ? 'F 매각 사진' : 'F 경첩 살펴보기')
+        : sp.id === 'sluice'
+          ? (this.player.story && this.player.story.sluice ? '수문 열림' : 'F 수문 열기')
+          : 'F ' + sp.label;
+      ctx.save();
+      ctx.font = `bold 11px ${FONT}`;
+      ctx.textAlign = 'center';
+      const w = ctx.measureText(label).width + 18;
+      ctx.fillStyle = 'rgba(255,245,214,0.95)';
+      ctx.fillRect(sx - w / 2, sp.y - 108, w, 21);
+      ctx.fillStyle = '#c69a57';
+      ctx.fillRect(sx - w / 2, sp.y - 108, w, 2);
+      ctx.fillStyle = '#55402b';
+      ctx.fillText(label, sx, sp.y - 93);
+      ctx.restore();
     }
 
     if (map.id === 'town') Art.townDecor(ctx, map, cam, this.time, this.player.town.lv);
@@ -2928,11 +3048,20 @@ const Game = {
       ctx.globalAlpha = a * 0.85;
       ctx.textAlign = 'left';
       ctx.font = `12px ${FONT}`;
+      /* v15 — 게임 타이틀 (《한 박 너머》 · 단풍마을의 마지막 소절) */
+      ctx.textAlign = 'left';
+      ctx.font = `bold 26px ${FONT}`;
+      ctx.fillStyle = 'rgba(255,238,196,0.96)';
+      ctx.fillText(`《${GAME_TITLE}》`, 20, HUD_Y - 202);
+      ctx.font = `bold 11px ${FONT}`;
+      ctx.fillStyle = 'rgba(255,206,140,0.9)';
+      ctx.fillText(GAME_SUBTITLE, 24, HUD_Y - 184);
+      ctx.font = `12px ${FONT}`;
       const lines = [
         '← → 이동   Alt/Space/C 점프   공중에서 한 번 더 = 2단 점프   ↓+점프 하향',
         'Z/Ctrl/X 3연타 콤보   A/Shift 파워 슬래시   R·T 직업 스킬   E 기타 선율   Q 은동이 멍!',
         'D 또는 ←←/→→ 회피 대시 (0.3초 무적 + 잔상, 1.4초 쿨)   연속으로 때리면 COMBO 보너스',
-        '↑ 대화·모닥불·게시판 (Space는 점프)   F 낚시·채집   K 제작   I 장비/강화   B 도감   J 전직'
+        '↑ 대화·모닥불·게시판 (Space는 점프)   F 낚시·채집·경첩   K 제작   I 장비/강화   N 인연'
       ];
       const ty0 = HUD_Y - 106;
       lines.forEach((ln, i) => {

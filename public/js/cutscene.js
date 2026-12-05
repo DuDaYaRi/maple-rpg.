@@ -8,22 +8,25 @@
    ============================================================ */
 
 const CUTSCENE_SCENES = {
-  /* ---------------- 프롤로그 ---------------- */
+  /* ---------------- 프롤로그 · 일주일 ---------------- */
   prologue: {
     id: 'prologue',
     chapter: 0,
     kicker: 'PROLOGUE',
-    title: '도시에서 내려온 사람',
-    bg: null,
+    title: '일주일',
+    bg: 'cutscene-cabin',
     tint: 'rgba(10,16,30,0.55)',
     lines: [
-      { who: '나레이션', text: '새벽 두 시. 도시의 불빛은 꺼지지 않고, 책상 위엔 식은 커피와 답장하지 못한 메시지만 쌓여 있습니다.' },
-      { who: '나레이션', text: '어머니의 메시지가 도착했습니다. 「오두막 열쇠, 우편함에 넣어 뒀어. 쉬고 싶으면 가 봐. 아무도 안 뭐래.」' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '…아무도 안 뭐래, 라고.' },
-      { who: '은동이', text: '발밑에서 크림색 강아지가 고개를 들어 올려다봅니다. 이름표엔 「은동이」.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '할아버지가 너한테 했던 말, 기억나. "이 녀석은 노래를 알아본다"고 했지. …지금 가자.' },
-      { who: '나레이션', bg: 'cutscene-cabin', tint: 'rgba(255,170,90,0.06)', text: '세 시간을 달려 도착한 오두막. 문 앞에 낡은 기타 한 자루가 기대어 있고, 발밑에서 단풍잎이 바스락거립니다.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '…돌아왔네. 할아버지.' }
+      { who: '나레이션', text: '버스가 멀어지고, 기타 가방에 묶인 빈 상자가 달각거립니다. 삼 년 만에 돌아온 오두막은 문짝부터 처져 있습니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '집은 일주일이면 비워요… 차는 마당까지 들어와요.' },
+      { who: '나레이션', text: '매수인과 통화를 끊고 일주일 뒤 날짜에 방문 표시를 남깁니다. 상자를 문 앞에 내려놓자 은동이가 빈 칸 하나를 차지합니다.' },
+      { who: '나레이션', text: '처진 문짝이 문턱을 긁고, 사진을 찍자 문을 받치던 유준의 손이 함께 찍힙니다. 유준은 그 사진을 지웁니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '경첩만 갈면 됩니다… 사진은 그때 다시 찍을게요.' },
+      { who: '나레이션', text: '식탁 위에 접힌 편지가 놓여 있습니다. 옆에는 성냥 한 개비도 들지 않는 빈 성냥갑이 있습니다.' },
+      { who: '할아버지의 편지', text: '"불은 내가 끄고 갔으니, 네가 다시 피워라."' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '쓰레기 봉투요… 아뇨, 이건 제가 가져갈게요.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '문밖 정리 봉투 가져왔어요. …그 편지는 버리지 마세요.' },
+      { who: '나레이션', text: '편지는 접힌 자국 그대로 코트 안주머니에 들어갑니다. 매수인이 오기까지, 일주일.' }
     ]
   },
 
@@ -32,15 +35,17 @@ const CUTSCENE_SCENES = {
     id: 'ch1',
     chapter: 1,
     kicker: 'CHAPTER 1',
-    title: '모닥불에 불을 붙이며',
+    title: '팔 집',
     bg: 'bg-town',
     tint: 'rgba(30,46,70,0.42)',
     lines: [
-      { who: '나레이션', text: '단풍마을의 모닥불은 오래 꺼져 있습니다. 재는 차갑고, 마을은 숨을 죽인 채입니다.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '할아버지가 늘 불을 지피던 자리… 장작은 아직 말라 있네.' },
-      { who: '은동이', text: '은동이가 재 위에 코를 킁킁대다가, 유준의 바지를 물고 모닥불 쪽으로 당깁니다.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'happy', side: 'right', text: '그래, 너도 기억하는구나. 불씨 하나만 살리면 뭐가 달라질까.' },
-      { who: '나레이션', text: '불씨가 작게 살아납니다. 마을의 멜로디가 아직 꺼지지 않았다는 듯이.' }
+      { who: '나레이션', text: '단풍마을의 모닥불은 삼 년째 꺼져 있습니다. 재는 차갑고, 광장은 숨을 죽인 채입니다.' },
+      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'base', side: 'left', text: '코부터 까매졌잖여. 거기 그만 긁고 이리 와.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '방금 그 줄이요… 한 번만 더 쳐 볼게요.' },
+      { who: '나레이션', text: '은동이 코를 닦으려 낮춘 손이 현을 스칩니다. 재 아래가 붉어지는데, 장작은 그대로 어둡습니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '장작은 안 붙는데… 재만 빛이 나요.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '그 소리에만 반응하는 거예요. 이 집은 오래 그랬어요.' },
+      { who: '나레이션', text: 'E로 기타를 울려 첫 화음을 재에 닿게 하세요. 오두막의 마지막 소절은 아직 비어 있습니다.' }
     ]
   },
 
@@ -49,15 +54,17 @@ const CUTSCENE_SCENES = {
     id: 'ch2',
     chapter: 2,
     kicker: 'CHAPTER 2',
-    title: '물가에 뜬 첫 번째 음표',
+    title: '아래 밭부터',
     bg: 'bg-town',
     tint: 'rgba(70,140,180,0.28)',
     lines: [
-      { who: '나레이션', text: '제1장의 불씨가 마을에 온기를 돌려주었습니다. 그러나 물가에는 아직 누군가의 기다림이 떠 있습니다.' },
-      { who: '마리', portrait: 'portrait-mari', expr: 'happy', side: 'left', text: '모닥불이 살아났네요. …물 위에 악보 한 장이 떠내려왔다는 소문, 들으셨어요?' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '악보요? 할아버지가 쓰던 그 종이 같은데.' },
-      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '부두에서 낚싯대로 건져 보세요. 젖은 종이는 오래 기다리지 못해요.' },
-      { who: '나레이션', text: '제2장 · 물가에 뜬 첫 번째 음표 — 유준은 낡은 낚싯대를 메고 부두로 향합니다.' }
+      { who: '나레이션', text: '낚싯대 끈이 오래 접혀 있습니다. 마리가 그 끈을 유준의 왼손에 걸어 줍니다.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'base', side: 'left', text: '왼손 내밀어 봐요. 거기에 끈 걸면 딱 맞아요.' },
+      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'base', side: 'left', text: '찌는 달아나는 거 아녀. 내려갈 때까지 기다려.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '…기다리는 건 자신 없는데요.' },
+      { who: '나레이션', text: '두 번째에 찌가 잠기고, 줄을 타고 물빛이 올라옵니다. 그런데 언덕 아래에서 둑 무너지는 소리가 납니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '사람부터요. 짐은 나중에 옮길게요.' },
+      { who: '나레이션', text: '언덕 아래 수문이 잠겨 있습니다. 물빛의 낮은 박을 들려주면, 하나씩 열릴지도 모릅니다.' }
     ]
   },
 
@@ -66,15 +73,15 @@ const CUTSCENE_SCENES = {
     id: 'ch3',
     chapter: 3,
     kicker: 'CHAPTER 3',
-    title: '어둠 속 버섯 숲의 자장가',
+    title: '눈을 감는 박자',
     bg: 'bg-hill',
     tint: 'rgba(44,26,70,0.45)',
     lines: [
-      { who: '나레이션', text: '악보의 멜로디가 물빛 음표로 피어났습니다. 그러나 언덕 너머 숲은 아직 잠들지 못하고 있습니다.' },
-      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'serious', side: 'left', text: '버섯 숲 깊은 데서 킹슬라임이 폭주한대. 잠이 흐트러지면 나무도 같이 아파하지.' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '자장가가 필요하다는 거군요. 제가 불러 볼게요.' },
-      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '무리하지 마세요. 숲은 소리를 기억하니까, 천천히요.' },
-      { who: '나레이션', text: '제3장 · 어둠 속 버섯 숲의 자장가 — 기타를 메고 숲으로 향합니다.' }
+      { who: '나레이션', text: '물빛 음표가 줄을 타고 올라왔습니다. 그러나 언덕 너머 숲은 아직 잠들지 못하고 있습니다.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '나무가 아파하고 있어요. 숲이 잠을 못 자면요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '자장가가 필요하다는 거군요.' },
+      { who: '나레이션', text: '숲의 안개가 낮게 깔립니다. 작은 슬라임들이 한꺼번에 숨고, 은동이가 유준의 발뒤꿈치에 붙습니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '눈이 안 감겨 있어요. 계속.' }
     ]
   },
 
@@ -83,15 +90,18 @@ const CUTSCENE_SCENES = {
     id: 'ch4',
     chapter: 4,
     kicker: 'CHAPTER 4',
-    title: '마을의 합주',
+    title: '한 박 먼저',
     bg: 'bg-town',
     tint: 'rgba(255,170,80,0.10)',
     lines: [
-      { who: '나레이션', text: '킹슬라임이 조용히 잠들고, 수호 단풍나무가 두 번째로 황금빛으로 피어났습니다.' },
-      { who: '마리', portrait: 'portrait-mari', expr: 'happy', side: 'left', text: '나무가 피었어요…! 마을 사람들도 이 빛을 봐야 해요.' },
-      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'laugh', side: 'left', text: '허허, 합주라면 내 장구 하나쯤은 빌려 주지. 모닥불 앞으로 모이자고!' },
-      { who: '유준', portrait: 'portrait-yujun', expr: 'happy', side: 'right', text: '세 조각이 모였으니… 이번엔 혼자가 아니네요.' },
-      { who: '나레이션', text: '제4장 · 마을의 합주 — 오래 잊고 있던 소리가 사람들 사이에서 시작됩니다.' }
+      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'laugh', side: 'left', text: '온천물로 데우면 국이 더 고소해. 한 번 먹어 봐.' },
+      { who: '나레이션', text: '국자를 테두리에 두 번 치자 소하가 고원에서 내려와 한 그릇을 받습니다. 은동이 몫은 따로 덜어 둡니다.' },
+      { who: '소하', portrait: 'portrait-soha', expr: 'base', side: 'left', text: '여기 한 자리 비었어요. 이쪽으로 조금만 와요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '이 나사 좀 잡아 주세요… 제가 밑을 받칠게요.' },
+      { who: '나레이션', text: '악보에 운지 숫자 4를 쓰고, 세로획을 한 번 더 긋습니다. 흔들리는 의자 다리 밑에는 남은 경첩 조각을 받칩니다.' },
+      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'base', side: 'left', text: '내가 빠르면 한 박 쉬어. 나도 시방 세고 있응께.' },
+      { who: '소하', portrait: 'portrait-soha', expr: 'base', side: 'left', text: '들었어요? 은동이 방금 그 음에 딱 들어왔어요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '방금 줄 막았는데요… 이 소리, 저만 들었어요?' }
     ]
   },
 
@@ -205,11 +215,11 @@ const CUTSCENE_ORDER = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'd
 
 /* 다시보기 카드 문구 */
 const CUTSCENE_LABELS = {
-  prologue: { name: '프롤로그', sub: '도시에서 내려온 사람' },
-  ch1: { name: '제1장', sub: '모닥불에 불을 붙이며' },
-  ch2: { name: '제2장', sub: '물가에 뜬 첫 번째 음표' },
-  ch3: { name: '제3장', sub: '어둠 속 버섯 숲의 자장가' },
-  ch4: { name: '제4장', sub: '마을의 합주' },
+  prologue: { name: '프롤로그', sub: '일주일' },
+  ch1: { name: '제1장', sub: '팔 집' },
+  ch2: { name: '제2장', sub: '아래 밭부터' },
+  ch3: { name: '제3장', sub: '눈을 감는 박자' },
+  ch4: { name: '제4장', sub: '한 박 먼저' },
   ch5: { name: '제5장', sub: '안개 너머의 뱃노래' },
   ch6: { name: '제6장', sub: '단풍나무 아래 남은 악보' },
   discover: { name: '제6장 · 악보', sub: '단풍나무 아래에서' },

@@ -1388,7 +1388,12 @@ const MAPS = {
       { type: 'sign', x: 170, y: 452, text: '← 마을' },
       { type: 'sign', x: 1500, y: 246, text: '↑ 보스' },
       { type: 'sign', x: 1790, y: 452, text: '별빛 고원 →' },
-      { type: 'fence', x: 1620, y: 452, n: 4 }
+      { type: 'fence', x: 1620, y: 452, n: 4 },
+      { type: 'sluice', x: 1430, y: 452 }
+    ],
+    /* v15 — 아래 밭으로 물이 넘치는 수문 */
+    storyProps: [
+      { id: 'sluice', x: 1430, y: 452, label: '잠긴 수문' }
     ],
     start: { x: 150, y: 452 },
     hint: '사다리 앞에서 ↑ / ↓ · 우측 최상단 포탈 = 보스맵'
@@ -1817,7 +1822,13 @@ const MAPS = {
       { type: 'sign', x: 230, y: 452, text: '← 단풍마을' },
       { type: 'sign', x: 690, y: 452, text: '유준의 오두막' },
       { type: 'fence', x: 1490, y: 452, n: 3 },
-      { type: 'lamp', x: 760, y: 452 }
+      { type: 'lamp', x: 760, y: 452 },
+      { type: 'saleBox', x: 640, y: 452 }
+    ],
+    /* v15 — 시나리오 1단계: 오두막 문 · 매각 상자 */
+    storyProps: [
+      { id: 'door', x: 500, y: 452, label: '문짝 · 경첩' },
+      { id: 'boxes', x: 640, y: 452, label: '매각 상자' }
     ],
     start: { x: 130, y: 452 },
     hint: '문 앞에서 ↑ 집 안으로 · 텃밭 앞에서 ↑ · H 내 집 가구/텃밭/트로피'
@@ -1852,7 +1863,15 @@ const MAPS = {
       },
       rug: { x: 600, y: 452 }
     },
-    deco: [],
+    deco: [
+      { type: 'shoeRack', x: 250, y: 452 },
+      { type: 'practiceBoard', x: 640, y: 452 }
+    ],
+    /* v15 — 신발장 아래 악보 표지 · 연습판 */
+    storyProps: [
+      { id: 'shoeRack', x: 250, y: 452, label: '신발장 아래' },
+      { id: 'board', x: 640, y: 452, label: '연습판' }
+    ],
     start: { x: 150, y: 452 },
     hint: '가구 앞에서 ↑ 또는 H · 트로피 선반에서 ↑ · 왼쪽으로 나가면 마당'
   }
@@ -2155,7 +2174,12 @@ class Player {
     return total;
   }
   /** 처치 시 회복량 */
-  killRecover() { const o = this.optTotal; return { hp: o.killHp, mp: o.killMp }; }
+  killRecover() {
+    const o = this.optTotal;
+    /* 인연 — 은동이 1단계: 처치 시 HP +8 */
+    const bondHp = (typeof Story !== 'undefined' && Story.bondBonus) ? Story.bondBonus('killHp', this.story) : 0;
+    return { hp: o.killHp + bondHp, mp: o.killMp };
+  }
   get buffAtk() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'atk') n += b.value; return n; }
   get buffHp() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'maxhp') n += b.value; return n; }
   get buffCrit() { let n = 0; for (const b of (this.buffs || [])) if (b.kind === 'crit') n += b.value; return n; }
@@ -2167,6 +2191,15 @@ class Player {
   get trophyBonus() {
     return (typeof Trophy !== 'undefined') ? Trophy.bonus(this) : { hp: 0, atk: 0, crit: 0, exp: 0 };
   }
+  /* ---------- v15 인연(Bond) 보너스 — 단계마다 실제 능력치에 합산 ---------- */
+  bondBonus(kind) {
+    return (typeof Story !== 'undefined' && Story.bondBonus) ? Story.bondBonus(kind, this.story) : 0;
+  }
+  get bondHp() { return this.bondBonus('hp'); }
+  get bondCrit() { return this.bondBonus('crit'); }
+  get bondCritDmg() { return this.bondBonus('critDmg'); }
+  get bondHeal() { return this.bondBonus('heal'); }
+  get bondShop() { return this.bondBonus('shop'); }
   /* ---------- v14 내실 중심 성장 ---------- */
   get baseAtk() { return baseAtkFor(this.level); }
   get baseHp() { return baseHpFor(this.level); }
@@ -2193,6 +2226,7 @@ class Player {
       { key: 'dex', label: '도감', atk: this.dexAtk, hp: this.dexHp, hint: `${this.dexTotal()}종 수집` },
       { key: 'trophy', label: '보스 트로피', atk: this.trophyBonus.atk, hp: this.trophyBonus.hp, hint: '집에 전시한 트로피' },
       { key: 'town', label: '모닥불', atk: this.townBonus.atk, hp: this.townBonus.hp, hint: townUp.name },
+      { key: 'bond', label: '인연', atk: 0, hp: this.bondHp, hint: 'NPC 인연 (N)' },
       { key: 'buff', label: '요리 · 버프', atk: this.buffAtk, hp: this.buffHp, hint: buffTime > 0 ? `${buffTime}초 남음` : '지금은 없음' },
       { key: 'job', label: '직업', atk: this.jobAtk + this.job2Atk + this.job3Atk, hp: this.jobHp + this.job2Hp + this.job3Hp, hint: this.jobName },
       { key: 'legacy', label: '이전 수련 기록', atk: this.legacyAtk, hp: this.legacyHp, hint: this.legacy && this.legacy.points ? `${this.legacy.points}점 환산` : '없음' }
@@ -2218,7 +2252,7 @@ class Player {
   get jobTag() {
     const j3 = this.job3Data; if (j3) return j3.tag;
     const j2 = this.job2Data; if (j2) return j2.tag;
-    const j = this.jobData; return j ? j.tag : '단풍 RPG';
+    const j = this.jobData; return j ? j.tag : (typeof GAME_TITLE !== 'undefined' ? GAME_TITLE : '한 박 너머');
   }
   /** 지금 쓸 수 있는 스킬 (1차 2개 + 2차 1개) — HUD 슬롯 R·T·Y */
   get skillList() {
@@ -2277,7 +2311,7 @@ class Player {
   /** 스킬 쿨타임 배율 (1 = 그대로) */
   get cdrMult() { return clamp(1 - (this.optTotal.cdr + this.job2Cdr + this.job3Cdr + this.setStat('cdr')), 0.4, 1); }
   /** 크리티컬 피해 배율 */
-  get critDmgMult() { return 1.7 + this.optTotal.critDmg; }
+  get critDmgMult() { return 1.7 + this.optTotal.critDmg + this.bondCritDmg; }
   /** 1초당 MP 자연 회복 */
   get mpRegen() { return 0.5 + this.job2MpRegen + this.job3MpRegen; }
   /** 받는 피해 감소율 (버프 · 2·3차 패시브 · 장신구 · 세트) */
@@ -2313,10 +2347,10 @@ class Player {
   get dexAtk() { return this.dexBonus('atk'); }
   get dexHp() { return this.dexBonus('hp'); }
   get dexCrit() { return this.dexBonus('crit'); }
-  get maxHp() { return this.baseHp + this.jobHp + this.job2Hp + this.job3Hp + this.setStat('hp') + this.dexHp + this.equipHp + this.buffHp + this.optTotal.hp + this.trophyBonus.hp + this.townBonus.hp + this.legacyHp; }
+  get maxHp() { return this.baseHp + this.jobHp + this.job2Hp + this.job3Hp + this.setStat('hp') + this.dexHp + this.equipHp + this.buffHp + this.optTotal.hp + this.trophyBonus.hp + this.townBonus.hp + this.legacyHp + this.bondHp; }
   get maxMp() { return 30 + (this.level - 1) * 6 + this.jobMp; }
   get atk() { return this.baseAtk + this.jobAtk + this.job2Atk + this.job3Atk + this.setStat('atk') + this.dexAtk + this.equipAtk + this.buffAtk + this.optTotal.atk + this.trophyBonus.atk + this.townBonus.atk + this.legacyAtk; }
-  get critChance() { return clamp(0.12 + this.buffCrit + this.jobCrit + this.job2Crit + this.job3Crit + this.setStat('crit') + this.dexCrit + this.optTotal.crit + this.trophyBonus.crit, 0, 0.85); }
+  get critChance() { return clamp(0.12 + this.buffCrit + this.jobCrit + this.job2Crit + this.job3Crit + this.setStat('crit') + this.dexCrit + this.optTotal.crit + this.trophyBonus.crit + this.bondCrit, 0, 0.85); }
   get expNeed() { return expNeedFor(this.level); }
 
   /** 강화 단계별 누적 추가 능력치 */
@@ -2873,7 +2907,7 @@ class Player {
     }
     this.potions[kind]--;
     if (kind === 'hp' || kind === 'hp_big') {
-      const amount = kind === 'hp_big' ? 120 : 45;
+      const amount = Math.round((kind === 'hp_big' ? 120 : 45) * (1 + (this.bondHeal || 0)));
       this.hp = Math.min(this.maxHp, this.hp + amount);
       game.addFloat(this.x, this.y - 76, `+${amount} HP`, '#7ef29a', 15);
     } else {

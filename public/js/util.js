@@ -25,12 +25,19 @@ const escapeHtml = (s) => String(s === undefined || s === null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
+/* ---------- 타이틀 (v15: tools/set-title.js 로 한 곳에서 교체) ---------- */
+/* 임시 제목 — 사용자 확정 전. 최종 배포 전에 set-title.js 로 한 단어 제목을 넣는다. */
+const GAME_TITLE = '여음록';
+const GAME_SUBTITLE = '단풍마을의 마지막 소절';
+const GAME_TITLE_FULL = `${GAME_TITLE} — ${GAME_SUBTITLE}`;
+const GAME_TITLE_LOCKED = true;
+
 /* ---------- 저장 ---------- */
 const SAVE_KEY = 'maple-rpg-save-v1';
 const SAVE_CODE_PREFIX = 'MAPLE1';
 
 const Save = {
-  VERSION: 14,
+  VERSION: 15,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -193,7 +200,7 @@ const Save = {
     const raw = code.trim().replace(/\s+/g, '');
     const parts = raw.split('.');
     if (parts.length !== 3 || parts[0] !== SAVE_CODE_PREFIX) {
-      return { ok: false, error: '단풍 RPG 세이브 코드가 아닙니다' };
+      return { ok: false, error: `${GAME_TITLE} 세이브 코드가 아닙니다` };
     }
     if (this.checksum(parts[1]) !== parts[2].toLowerCase()) {
       return { ok: false, error: '코드가 손상되었습니다 — 처음부터 끝까지 다시 복사해 주세요' };
@@ -725,7 +732,7 @@ const KEYMAP = {
   KeyQ: 'bark', KeyE: 'melody',
   KeyR: 'js1', KeyT: 'js2', KeyY: 'js3', KeyU: 'js4', KeyB: 'dex', KeyJ: 'job',
   KeyH: 'home',
-  KeyM: 'multi', Enter: 'chat', NumpadEnter: 'chat',
+  KeyM: 'multi', KeyN: 'bonds', Enter: 'chat', NumpadEnter: 'chat',
   Numpad1: 'hp', Numpad2: 'mp', Numpad3: 'food'
 };
 
