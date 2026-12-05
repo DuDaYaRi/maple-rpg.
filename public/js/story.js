@@ -179,7 +179,7 @@ const STORY_CHAPTERS = [
     campfireRepeat: '경첩은 아직 헐겁고, 접힌 악보는 할아버지 이름만 보이는 채로 굳어 있습니다. 오늘은 무엇부터 손댈까요, 은동아.',
     /* 1-1 · 첫 화음 뒤 66자 */
     campfireLit: '재 밑에서 붉은 빛이 한 번 숨을 쉬었습니다. 장작은 아직 어둡지만, 손끝에 남은 화음이 마을 끝까지 번진 듯합니다.',
-    hint: '오두막 문 앞에서 F로 경첩을 살펴보세요.',
+    hint: '마을 왼쪽 끝 길로 오두막에 가서, 문 앞에서 F.',
     goals: [
       { id: 'hinge', text: '오두막 경첩 살펴보기', need: 1, get: (s) => s.hinge || 0 },
       { id: 'photo', text: '매각 사진 찍기', need: 1, get: (s) => s.salePhoto || 0 },
