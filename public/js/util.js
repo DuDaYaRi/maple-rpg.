@@ -30,7 +30,7 @@ const SAVE_KEY = 'maple-rpg-save-v1';
 const SAVE_CODE_PREFIX = 'MAPLE1';
 
 const Save = {
-  VERSION: 11,
+  VERSION: 12,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -132,6 +132,21 @@ const Save = {
     if (typeof JOBS3 !== 'undefined') {
       out.job3 = (out.job3 && JOBS3[out.job3] && out.job2 && JOBS3[out.job3].base === out.job2) ? out.job3 : null;
     } else out.job3 = out.job3 || null;
+    /* v12: 텃밭 씨앗 · 집(가구 배치·텃밭 성장·트로피) — v1~v11 은 빈 집으로 병합 */
+    const knownSeed = (typeof SEEDS !== 'undefined') ? SEEDS : null;
+    if (!out.seeds || typeof out.seeds !== 'object' || Array.isArray(out.seeds)) {
+      out.seeds = {};
+    } else {
+      const seeds = {};
+      for (const k of Object.keys(out.seeds)) {
+        const n = Math.floor(Number(out.seeds[k]));
+        if (n > 0 && (!knownSeed || knownSeed[k])) seeds[k] = n;
+      }
+      out.seeds = seeds;
+    }
+    out.home = typeof normalizeHome === 'function'
+      ? normalizeHome(out.home)
+      : (out.home && typeof out.home === 'object' ? out.home : { furn: {}, owned: [], garden: [], seen: [] });
     return out;
   },
 
@@ -678,6 +693,7 @@ const KEYMAP = {
   KeyI: 'stats', KeyK: 'craft', KeyL: 'quest', KeyF: 'interact', Escape: 'close',
   KeyQ: 'bark', KeyE: 'melody',
   KeyR: 'js1', KeyT: 'js2', KeyY: 'js3', KeyU: 'js4', KeyB: 'dex', KeyJ: 'job',
+  KeyH: 'home',
   KeyM: 'multi', Enter: 'chat', NumpadEnter: 'chat',
   Numpad1: 'hp', Numpad2: 'mp', Numpad3: 'food'
 };

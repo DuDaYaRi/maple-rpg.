@@ -215,6 +215,11 @@ const Game = {
       if (UI.panel === 'quests') UI.closePanel();
       else UI.openQuests();
     }
+    /* 3번 — H: 내 집 (가구·텃밭·트로피) */
+    if (Input.pressed('home') && UI.panel !== 'death') {
+      if (UI.panel === 'home') UI.closePanel();
+      else UI.openHome();
+    }
     if (UI.panel === 'stats' && Input.pressed('close')) UI.closePanel();
     if (UI.panel === 'dex' && Input.pressed('close')) UI.closePanel();
     if (UI.panel === 'job' && Input.pressed('close')) UI.closePanel();
@@ -341,6 +346,28 @@ const Game = {
       if (Input.pressed('js2')) this.castJobSkill(1);
       if (Input.pressed('js3')) this.castJobSkill(2);
       if (Input.pressed('js4')) this.castJobSkill(3);
+    }
+
+    /* ---------- 3번: 내 집 — 텃밭 · 트로피 · 가구 (F / ↑) ---------- */
+    if (!this.transition && (Input.pressed('interact') || Input.pressed('up'))) {
+      const plotIdx = this.nearHomePlot();
+      if (plotIdx >= 0) {
+        Input.justDown.delete('interact'); Input.down.delete('interact');
+        Input.justDown.delete('up'); Input.down.delete('up');
+        UI.openHome('garden', plotIdx);
+        return;
+      }
+      if (this.nearTrophyShelf()) {
+        Input.justDown.delete('interact'); Input.down.delete('interact');
+        Input.justDown.delete('up'); Input.down.delete('up');
+        this.trophyTalk();
+        return;
+      }
+      if (this.player.mapId === 'home_room' && Input.pressed('interact')) {
+        Input.justDown.delete('interact'); Input.down.delete('interact');
+        UI.openHome('furn');
+        return;
+      }
     }
 
     /* ---------- 생활 콘텐츠 입력 (채집 · 낚시) ---------- */
@@ -584,6 +611,58 @@ const Game = {
     return (Math.abs(p.x - board.x) < 70 && Math.abs(p.y - board.y) < 48) ? board : null;
   },
 
+  /* ---------------- 3번: 내 집 · 텃밭 ---------------- */
+  /** 텃밭 칸 앞이면 그 인덱스, 아니면 -1 */
+  nearHomePlot() {
+    const map = MAPS[this.player.mapId];
+    if (map.id !== 'my_home' || !map.home) return -1;
+    const p = this.player;
+    const plots = map.home.plots || [];
+    for (let i = 0; i < plots.length; i++) {
+      if (Math.abs(p.x - plots[i].x) < 44 && Math.abs(p.y - plots[i].y) < 42) return i;
+    }
+    return -1;
+  },
+
+  /** 집 안 트로피 선반 앞인가 */
+  nearTrophyShelf() {
+    const map = MAPS[this.player.mapId];
+    if (map.id !== 'home_room' || !map.homeRoom || !map.homeRoom.shelf) return false;
+    const sh = map.homeRoom.shelf;
+    return Math.abs(this.player.x - sh.x) < 140 && Math.abs(this.player.y - map.groundY) < 70;
+  },
+
+  /** 집 안 가구 앞이면 슬롯 id */
+  nearHomeFurniture() {
+    const map = MAPS[this.player.mapId];
+    if (map.id !== 'home_room' || !map.homeRoom || !map.homeRoom.slots) return null;
+    const slots = map.homeRoom.slots;
+    for (const slot of HOME_SLOTS) {
+      const pos = slots[slot.id];
+      if (pos && Math.abs(this.player.x - pos.x) < 70) return slot.id;
+    }
+    return null;
+  },
+
+  /** 선반 앞에서 F — 전시한 보스 트로피가 한 마디 한다 */
+  trophyTalk() {
+    const p = this.player;
+    const list = Trophy.list(p).filter(t => t.unlocked);
+    if (!list.length) {
+      UI.toast('아직 전시할 트로피가 없습니다 — 보스를 처치해 보세요', '#ffd9a0');
+      Sound.play('deny');
+      return false;
+    }
+    this.trophyIdx = ((this.trophyIdx || 0) + 1) % list.length;
+    const t = list[this.trophyIdx];
+    UI.toast(`${t.name} — ${t.line} (${t.bonusText})`, t.color);
+    this.addSparkle(p.x, p.y - 60, t.color, 12);
+    if (p.home && !p.home.seen.includes(t.id)) p.home.seen.push(t.id);
+    Sound.play('select');
+    this.saveGame();
+    return true;
+  },
+
   /* ---------------- 3단계: 채집 ---------------- */
   nearGather(maxDist) {
     const p = this.player;
@@ -709,8 +788,8 @@ const Game = {
     const k = 1 - st.biteT / st.biteWindow;
     /* 입질 직후 빠르게 낙으면 PERFECT (게이지 앞구간) — 늦으면 성공만 */
     const perfect = k <= 0.45;
-    const id = rollFish(perfect);
     const p = this.player;
+    const id = rollFish(perfect, { mapId: p.mapId, hour: new Date().getHours() });
     const m = MATERIALS[id];
     st.perfect = perfect;
     st.result = id;
@@ -1892,24 +1971,28 @@ const Game = {
     if (typeof Story !== 'undefined') Story.onKill(m.type);
     this.recordCodex('monsters', m.type);
     if (typeof QuestSystem !== 'undefined') QuestSystem.event('kill', m.type, 1);
+    const expMult = 1 + p.buffExp + p.trophyBonus.exp;
     p.gainExp(m.cfg.exp, this);
+    /* 3번 — 사냥 틱이 텃밭 성장을 돕는다 */
+    Home.tickKills(p, 1);
+    const dropMult = 1 + p.buffDrop;
     // 메소 드롭
     const amount = randInt(m.cfg.meso[0], m.cfg.meso[1]);
     const n = amount > m.cfg.meso[1] * 0.8 ? 2 : 1;
     for (let i = 0; i < n; i++) {
       this.drops.push(new Drop('meso', m.x + rand(-10, 10), m.y - 18, Math.max(2, Math.round(amount / n))));
     }
-    if (Math.random() < m.cfg.potion) {
+    if (Math.random() < Math.min(1, m.cfg.potion * dropMult)) {
       this.drops.push(new Drop(Math.random() < 0.6 ? 'hp' : 'mp', m.x + rand(-14, 14), m.y - 20));
     }
     // 장비 드롭
-    const itemId = rollEquip(m.type);
+    const itemId = rollEquip(m.type, dropMult);
     if (itemId) this.drops.push(new Drop('equip', m.x + rand(-8, 8), m.y - 26, 0, itemId));
     // 3단계: 전리품 재료 (자동 줍기)
-    for (const l of rollLoot(m.type)) {
+    for (const l of rollLoot(m.type, dropMult)) {
       this.drops.push(new Drop('mat', m.x + rand(-16, 16), m.y - 24, l.n, l.id));
     }
-    this.addFloat(m.x, m.y - m.h - 34, `EXP +${m.cfg.exp}`, '#a8f0b8', 12);
+    this.addFloat(m.x, m.y - m.h - 34, `EXP +${Math.round(m.cfg.exp * expMult)}`, '#a8f0b8', 12);
     /* 장신구 특수 옵션 — 처치 시 HP/MP 회복 */
     const rec = p.killRecover();
     if (rec.hp && p.hp < p.maxHp) {
@@ -1938,6 +2021,7 @@ const Game = {
     if (m.type === 'boss3') { this.onBoss3Killed(m); return; }
     if (m.type === 'boss4') { this.onBoss4Killed(m); return; }
     if (this.bossPeace) this.bossPeace.boss = true;
+    this.recordCodex('bosses', 'boss');
     const storyBoss = (typeof Story !== 'undefined' && this.player.story && this.player.story.ch === 3 && !this.player.story.ending);
     /* 검수 반영 — 연주로 잠재운 경우 bossdie 폭발·큰 흔들림 없이 조용히 */
     const calm = !!m.calmed;
@@ -2424,6 +2508,39 @@ const Game = {
         return;
       }
     }
+    // 3번 — 내 집 텃밭 클릭
+    const homeMap = MAPS[this.player.mapId];
+    if (homeMap.id === 'my_home' && homeMap.home) {
+      const wxc = mx + this.camera.x;
+      const plots = homeMap.home.plots || [];
+      for (let i = 0; i < plots.length; i++) {
+        if (Math.abs(wxc - plots[i].x) < 40 && my > plots[i].y - 90 && my < plots[i].y + 26) {
+          if (Math.abs(this.player.x - plots[i].x) < 110) UI.openHome('garden', i);
+          else UI.toast('텃밭 가까이 가야 합니다', '#ffd9a0');
+          return;
+        }
+      }
+    }
+    // 3번 — 집 안 트로피 선반 · 가구 클릭
+    if (homeMap.id === 'home_room') {
+      const wxc = mx + this.camera.x;
+      const sh = homeMap.homeRoom && homeMap.homeRoom.shelf;
+      if (sh && Math.abs(wxc - sh.x) < 150 && my > sh.y - 60 && my < sh.y + 70) {
+        if (Math.abs(this.player.x - sh.x) < 200) this.trophyTalk();
+        else UI.toast('선반 가까이 가야 합니다', '#ffd9a0');
+        return;
+      }
+      const slots = (homeMap.homeRoom && homeMap.homeRoom.slots) || {};
+      for (const slot of HOME_SLOTS) {
+        const pos = slots[slot.id];
+        if (!pos) continue;
+        if (Math.abs(wxc - pos.x) < 70 && my > pos.y - 210 && my < pos.y + 14) {
+          if (Math.abs(this.player.x - pos.x) < 120) UI.openHome('furn');
+          else UI.toast('가구 가까이 가야 합니다', '#ffd9a0');
+          return;
+        }
+      }
+    }
     // NPC 클릭
     const wx = mx + this.camera.x;
     const npc = MAPS[this.player.mapId].npcs.find(n =>
@@ -2466,6 +2583,9 @@ const Game = {
       this.castJobSkill(2);
     } else if (action === 'js4') {
       this.castJobSkill(3);
+    } else if (action === 'home') {
+      if (UI.panel === 'home') UI.closePanel();
+      else UI.openHome();
     } else if (action === 'craft') {
       if (UI.panel === 'craft') UI.closePanel();
       else UI.openCraft();
@@ -2543,6 +2663,13 @@ const Game = {
       }
     }
     if (map.id === 'town') Art.drawTownBuildings(ctx, map, cam, this.time, this.player.town.lv);
+    /* 3번 — 유준의 오두막: 집·텃밭·우편함 */
+    if (map.id === 'my_home') {
+      const hd = map.home || {};
+      if (hd.cabin) Art.house(ctx, hd.cabin.x, hd.cabin.y, hd.cabin.s || 1.4, cam, this.time);
+      if (hd.mailbox) Art.drawHomeMailbox(ctx, hd.mailbox, cam, this.time);
+    }
+    if (map.id === 'home_room') Art.drawHomeRoom(ctx, map, cam, this.time, this.player);
     for (const d of map.deco) {
       if (d.type === 'fence') Art.fence(ctx, d.x, d.y, cam, d.n || 3);
     }
@@ -2591,10 +2718,15 @@ const Game = {
     for (const g of this.gathers) Art.gatherNode(ctx, g, cam, this.time);
 
     for (const pt of map.portals) {
+      /* 집 문은 그림으로 안내하므로 포탈 소용돌이는 생략 */
+      if ((map.id === 'my_home' && pt.to === 'home_room') || (map.id === 'home_room' && pt.to === 'my_home')) continue;
       const near = Math.abs(this.player.x - (pt.x + pt.w / 2)) < 76 &&
         this.player.y > pt.y - 30 && this.player.y < pt.y + pt.h + 20;
       Art.drawPortal(ctx, pt, cam, this.time, near);
     }
+
+    /* 3번 — 마당 텃밭 (6칸) */
+    if (map.id === 'my_home') Art.drawHomeGarden(ctx, map, cam, this.time, this.player.home.garden, Date.now());
 
     // 그림자
     const shadow = (x, y, w) => {

@@ -328,6 +328,17 @@ BGM_TRACKS.town_warm = Object.assign({}, BGM_TRACKS.town, {
   })
 });
 
+/* 3번 — 유준의 오두막: 마을 테마를 더 느리고 다정하게 줄인 오르골 루프 */
+BGM_TRACKS.home = Object.assign({}, BGM_TRACKS.town_warm, {
+  id: 'home',
+  name: '유준의 오두막',
+  desc: '벽난로 옆 오르골 — 느린 박자의 따뜻한 집 테마',
+  bpm: 60,
+  mix: 1.15,
+  arp: { rate: 3, offset: 0, seq: [0, 2, 1, 3], oct: 1, v: 0.05, dur: 1.3, wave: 'triangle', filt: 2800 },
+  pad: { v: 0.05, attack: 1.2, release: 1.8, filt: 820 }
+});
+
 /* ============================================================
    3차 — 구름 위의 단풍 길 · 잊혀진 시계탑 · 성소 제단
      고원/난파선/보스 테마의 변주로 새 지역의 공기를 만든다.
@@ -404,6 +415,7 @@ const BGM = {
   /* ---------- 트랙 선택 규칙 ---------- */
   trackFor(mapId, opts) {
     const o = opts || {};
+    if (mapId === 'my_home' || mapId === 'home_room') return 'home';
     if (mapId === 'shipwreck') return o.calm ? 'shipwreck_calm' : 'shipwreck';
     if (mapId === 'coast') return 'coast';
     if (mapId === 'boss' || mapId === 'star_boss') return o.calm ? 'boss_calm' : 'boss';

@@ -56,7 +56,24 @@ const ICON_SVG = {
   cape_chrono: `<svg viewBox="0 0 32 32"><path d="M11 5 Q16 3 21 5 L25 27 Q16 30 7 27 Z" fill="#f2ecdc"/><path d="M11 5 L16 26 L21 5 Z" fill="#fffaf0" opacity=".85"/><path d="M9 12 Q16 9 23 12" stroke="#d8b866" stroke-width="1.6" fill="none"/><path d="M7 27 Q16 30 25 27" stroke="#b88f3a" stroke-width="1.8" fill="none"/><circle cx="16" cy="19" r="3.4" fill="#ffe6a0" stroke="#b88f3a" stroke-width="1"/><path d="M16 16.8 L16 19 L17.6 20" stroke="#8a6a2a" stroke-width="1.1" fill="none"/><rect x="13.4" y="3" width="5.2" height="3" rx="1.4" fill="#ffe6a0"/></svg>`,
   mat_veil: `<svg viewBox="0 0 32 32"><path d="M5 19 Q8 9 16 9 Q24 9 27 19 Q21 22 16 22 Q11 22 5 19 Z" fill="#d8f2ff"/><path d="M8 18 Q11 12 16 12 Q21 12 24 18 Q20 20 16 20 Q12 20 8 18 Z" fill="#ffffff" opacity=".9"/><path d="M5 22 Q11 25 16 24 Q21 25 27 22" stroke="#a8d4e8" stroke-width="1.4" fill="none"/><circle cx="11" cy="16" r="1.2" fill="#bfe4f4"/><circle cx="21" cy="15" r="1" fill="#bfe4f4"/></svg>`,
   mat_cog: `<svg viewBox="0 0 32 32"><g transform="translate(16 16)"><g fill="#c9a24a"><rect x="-2.6" y="-15" width="5.2" height="6" rx="1"/><rect x="-2.6" y="9" width="5.2" height="6" rx="1"/><rect x="-15" y="-2.6" width="6" height="5.2" rx="1"/><rect x="9" y="-2.6" width="6" height="5.2" rx="1"/><rect x="-12.6" y="-12.6" width="6" height="6" rx="1" transform="rotate(45 -9.6 -9.6)"/><rect x="6.6" y="-12.6" width="6" height="6" rx="1" transform="rotate(-45 9.6 -9.6)"/><rect x="-12.6" y="6.6" width="6" height="6" rx="1" transform="rotate(-45 -9.6 9.6)"/><rect x="6.6" y="6.6" width="6" height="6" rx="1" transform="rotate(45 9.6 9.6)"/></g><circle cx="0" cy="0" r="11" fill="#e8c46a"/><circle cx="0" cy="0" r="7.4" fill="#fff2c0"/><circle cx="0" cy="0" r="3.2" fill="#8a6a2a"/></g></svg>`,
-  mat_time: `<svg viewBox="0 0 32 32"><path d="M16 2 L22 9 L26 18 L18 28 L10 28 L5 18 L9 9 Z" fill="#ffe6a0"/><path d="M16 6 L20 11 L23 18 L17 24 L12 24 L9 18 L12 11 Z" fill="#fff8e0"/><circle cx="16" cy="16" r="5" fill="none" stroke="#c9a24a" stroke-width="1.4"/><path d="M16 12 L16 16 L19 17.6" stroke="#8a6a2a" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M27 5 L28 7 L30 7.8 L28 8.6 L27 10.8 L26 8.6 L24 7.8 L26 7 Z" fill="#ffffff"/></svg>`
+  mat_time: `<svg viewBox="0 0 32 32"><path d="M16 2 L22 9 L26 18 L18 28 L10 28 L5 18 L9 9 Z" fill="#ffe6a0"/><path d="M16 6 L20 11 L23 18 L17 24 L12 24 L9 18 L12 11 Z" fill="#fff8e0"/><circle cx="16" cy="16" r="5" fill="none" stroke="#c9a24a" stroke-width="1.4"/><path d="M16 12 L16 16 L19 17.6" stroke="#8a6a2a" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M27 5 L28 7 L30 7.8 L28 8.6 L27 10.8 L26 8.6 L24 7.8 L26 7 Z" fill="#ffffff"/></svg>`,
+  /* 3번 — 텃밭 작물 · 희귀 어종 · 새 요리 */
+  crop_strawberry: `<svg viewBox="0 0 32 32"><path d="M16 11 C10 11 6 15 6 20 C6 26 11 29 16 29 C21 29 26 26 26 20 C26 15 22 11 16 11 Z" fill="#e2462e"/><path d="M16 13 C11 13 8 16 8 20 C8 25 12 27 16 27" fill="#ff6a7a" opacity=".7"/><path d="M11 8 L16 12 L21 8 L19 14 H13 Z" fill="#3f9a52"/><circle cx="12" cy="18" r="1.3" fill="#ffe0a8"/><circle cx="19" cy="17" r="1.3" fill="#ffe0a8"/><circle cx="16" cy="22" r="1.3" fill="#ffe0a8"/><circle cx="21" cy="23" r="1" fill="#ffe0a8"/><circle cx="11" cy="24" r="1" fill="#ffe0a8"/></svg>`,
+  crop_goldmush: `<svg viewBox="0 0 32 32"><rect x="12" y="17" width="8" height="12" rx="2.4" fill="#f6e3b8"/><path d="M3 16 Q16 2 29 16 Q16 20 3 16 Z" fill="#e2a018"/><path d="M6 14 Q16 7 26 14 Q16 17 6 14 Z" fill="#ffc23a"/><circle cx="11" cy="12" r="2" fill="#fff3b0"/><circle cx="20" cy="11" r="1.6" fill="#fff3b0"/><circle cx="16" cy="15" r="1.6" fill="#fff3b0"/><path d="M24 4 L25 6 L27 6.8 L25 7.6 L24 9.6 L23 7.6 L21 6.8 L23 6 Z" fill="#fff8dc"/></svg>`,
+  crop_starherb: `<svg viewBox="0 0 32 32"><rect x="15" y="13" width="2" height="16" fill="#5a7a9a"/><path d="M16 18 C10 16 6 12 6 8 C12 9 16 12 16 18 Z" fill="#8fa8e8"/><path d="M16 15 C22 13 26 9 26 5 C20 6 16 9 16 15 Z" fill="#b6c8ff"/><path d="M16 25 C11 23 8 20 8 17 C13 18 16 20 16 25 Z" fill="#7f9ae0"/><path d="M16 2 L17.2 5 L20 6 L17.2 7 L16 10 L14.8 7 L12 6 L14.8 5 Z" fill="#ffffff"/></svg>`,
+  crop_turnip: `<svg viewBox="0 0 32 32"><path d="M16 10 C10 10 7 15 8 21 C9 27 13 30 16 30 C19 30 23 27 24 21 C25 15 22 10 16 10 Z" fill="#f4f0ff"/><path d="M16 11 C11 12 9 16 10 21 C11 25 13 27 16 27" fill="#fffaf0" opacity=".8"/><path d="M12 12 L10 4 L16 9 Z" fill="#5cc063"/><path d="M16 10 L16 3 L20 9 Z" fill="#6fd070"/><path d="M18 11 L24 6 L22 12 Z" fill="#5cc063"/><path d="M9 18 q7 3 14 0" stroke="#c58cff" stroke-width="2" fill="none"/><path d="M10 23 q6 2 12 0" stroke="#8fd8ff" stroke-width="2" fill="none"/></svg>`,
+  seed_strawberry: `<svg viewBox="0 0 32 32"><path d="M6 18 Q16 6 26 18 Q16 24 6 18 Z" fill="#a86a3a"/><path d="M8 18 Q16 10 24 18 Q16 22 8 18 Z" fill="#cf9a5a"/><circle cx="12" cy="17" r="1.6" fill="#ff6a7a"/><circle cx="17" cy="15.5" r="1.6" fill="#ff6a7a"/><circle cx="21" cy="18" r="1.4" fill="#ff6a7a"/><path d="M16 11 L16 5 M13 8 Q16 6 19 8" stroke="#4f8a3a" stroke-width="1.6" fill="none"/></svg>`,
+  seed_goldmush: `<svg viewBox="0 0 32 32"><path d="M7 19 Q16 8 25 19 Q16 23 7 19 Z" fill="#c98a12"/><path d="M9 18 Q16 11 23 18 Q16 21 9 18 Z" fill="#ffc23a"/><rect x="13" y="19" width="6" height="7" rx="1.6" fill="#f6e3b8"/><circle cx="13" cy="16" r="1.2" fill="#fff3b0"/><circle cx="19" cy="16" r="1.2" fill="#fff3b0"/></svg>`,
+  seed_starherb: `<svg viewBox="0 0 32 32"><path d="M16 28 L11 17 L16 20 L21 17 Z" fill="#8fa8e8"/><path d="M16 20 L16 5" stroke="#b6c8ff" stroke-width="2"/><path d="M16 4 L17.2 7 L20 8 L17.2 9 L16 12 L14.8 9 L12 8 L14.8 7 Z" fill="#ffffff"/><path d="M16 26 L9 30 L15 22 Z" fill="#5a7a9a"/><path d="M16 26 L23 30 L17 22 Z" fill="#5a7a9a"/></svg>`,
+  seed_turnip: `<svg viewBox="0 0 32 32"><path d="M16 12 C11 12 9 16 10 21 C11 26 14 28 16 28 C18 28 21 26 22 21 C23 16 21 12 16 12 Z" fill="#f4f0ff"/><path d="M16 12 L16 4 L20 10 Z" fill="#5cc063"/><path d="M14 12 L9 7 L12 13 Z" fill="#6fd070"/><path d="M10 19 q6 2 12 0" stroke="#c58cff" stroke-width="1.8" fill="none"/></svg>`,
+  mat_emberkoi: `<svg viewBox="0 0 32 32"><ellipse cx="17" cy="16" rx="11" ry="6.5" fill="#ff8a4a"/><ellipse cx="17" cy="14.6" rx="9" ry="3.2" fill="#ffd0a0"/><path d="M7 16 L1 11 L1 21 Z" fill="#c94a1a"/><circle cx="23" cy="14.4" r="1.7" fill="#1c2233"/><path d="M9 12 q4 -3 8 0" stroke="#ffe0a8" stroke-width="1.4" fill="none"/><path d="M24 5 L25.4 8 L28.4 9.4 L25.4 10.8 L24 13.8 L22.6 10.8 L19.6 9.4 L22.6 8 Z" fill="#ffe6a0"/></svg>`,
+  mat_mistray: `<svg viewBox="0 0 32 32"><path d="M4 20 Q16 6 28 20 Q16 26 4 20 Z" fill="#a8d8e8"/><path d="M7 19 Q16 10 25 19 Q16 23 7 19 Z" fill="#e0f4fa"/><path d="M28 20 L32 17 L32 23 Z" fill="#6aa8bc"/><circle cx="12" cy="16" r="1.3" fill="#3a5a6a"/><circle cx="19" cy="15" r="1.1" fill="#3a5a6a"/><path d="M2 12 q6 -4 12 0 M18 8 q6 -4 12 0" stroke="#d8f2ff" stroke-width="1.4" fill="none" opacity=".8"/></svg>`,
+  mat_mooneel: `<svg viewBox="0 0 32 32"><path d="M3 19 Q9 12 16 16 Q23 20 29 14 Q26 24 18 24 Q10 24 3 19 Z" fill="#7f9ae0"/><path d="M6 19 Q11 14 16 17 Q21 20 26 16" stroke="#d8e4ff" stroke-width="2" fill="none"/><circle cx="24" cy="14" r="1.5" fill="#1c2233"/><path d="M25 4 A7 7 0 1 0 29 14 A5.6 5.6 0 1 1 25 4 Z" fill="#ffe6a0"/></svg>`,
+  dish_pie: `<svg viewBox="0 0 32 32"><ellipse cx="16" cy="23" rx="13" ry="4.4" fill="#dfe7ee"/><path d="M5 22 L7 13 L25 13 L27 22 Z" fill="#d99a4a"/><path d="M7 13 Q16 9 25 13 Q16 16 7 13 Z" fill="#f0bc72"/><path d="M9 14 L12 14 M14 13.4 L17 13.4 M19 13.6 L22 13.6" stroke="#c9772a" stroke-width="1.4"/><circle cx="12" cy="12" r="2" fill="#e2462e"/><circle cx="17" cy="11.4" r="2.2" fill="#e2462e"/><circle cx="22" cy="12.4" r="1.8" fill="#e2462e"/><path d="M11 8 q2 -2 0 -4" stroke="#fff0d0" stroke-width="1.2" fill="none" opacity=".7"/></svg>`,
+  dish_cream: `<svg viewBox="0 0 32 32"><path d="M5 16 H27 L24 26 Q23 28 21 28 H11 Q9 28 8 26 Z" fill="#e8dcc0"/><rect x="4" y="13.5" width="24" height="3.4" rx="1.7" fill="#f4ecd8"/><ellipse cx="16" cy="14.6" rx="10" ry="2.6" fill="#ffe0a8"/><circle cx="12" cy="13" r="2" fill="#ffd08a"/><circle cx="19" cy="12" r="1.6" fill="#ffc23a"/><path d="M11 6 q2 -3 0 -4" stroke="#fff0d0" stroke-width="1.4" fill="none" opacity=".7"/><path d="M20 6 q2 -3 0 -4" stroke="#fff0d0" stroke-width="1.4" fill="none" opacity=".6"/></svg>`,
+  dish_tea: `<svg viewBox="0 0 32 32"><path d="M8 14 H24 L22 24 Q21 27 18 27 H14 Q11 27 10 24 Z" fill="#8fa8e8"/><path d="M8 14 H24 L23 18 H9 Z" fill="#b6c8ff"/><path d="M24 16 Q30 17 28 22 Q27 24 24 23" fill="none" stroke="#8fa8e8" stroke-width="2"/><ellipse cx="16" cy="13.4" rx="9" ry="2.4" fill="#dfe8ff"/><path d="M18 4 L19.2 7 L22 8 L19.2 9 L18 12 L16.8 9 L14 8 L16.8 7 Z" fill="#fff8dc"/><path d="M11 7 q2 -3 0 -4" stroke="#e8f0ff" stroke-width="1.2" fill="none" opacity=".7"/></svg>`,
+  dish_eel: `<svg viewBox="0 0 32 32"><ellipse cx="16" cy="24" rx="13" ry="4" fill="#dfe7ee"/><path d="M6 21 Q12 12 16 18 Q20 24 26 16 Q25 24 18 25 Q10 26 6 21 Z" fill="#8a6a4a"/><path d="M8 20 Q13 13 16 18 Q20 22 25 16" stroke="#c99a6a" stroke-width="1.8" fill="none"/><path d="M7 23 q9 3 18 -1" stroke="#ffe6a0" stroke-width="1.4" fill="none"/><circle cx="8" cy="18" r="1.4" fill="#2a1a12"/><path d="M12 14 q3 -3 6 0" stroke="#5c8a3a" stroke-width="1.3" fill="none"/></svg>`,
+  dish_salad: `<svg viewBox="0 0 32 32"><path d="M4 16 H28 L25 26 Q24 28 21 28 H11 Q8 28 7 26 Z" fill="#e8f0e4"/><path d="M6 16 H26" stroke="#c8d8c4" stroke-width="2"/><circle cx="11" cy="14" r="4" fill="#6fd070"/><circle cx="17" cy="12.5" r="4.4" fill="#8fe08a"/><circle cx="23" cy="14" r="3.6" fill="#5cc063"/><path d="M9 13 L13 15 M18 11 L21 14" stroke="#c58cff" stroke-width="1.8"/><circle cx="14" cy="10" r="1.5" fill="#e2462e"/><circle cx="21" cy="9.6" r="1.3" fill="#e2462e"/></svg>`
 };
 
 /* 생성 초상화 경로 — art.js의 에셋 표를 따른다 (없으면 기본 경로) */
@@ -83,12 +100,15 @@ const UI = {
   craftEl: null,
   deathEl: null,
   fireEl: null,
+  homeEl: null,
   jobEl: null,
   dexEl: null,
   questsEl: null,
   saveEl: null,
   multiEl: null,
   pendingImport: null,
+  homeTab: 'furn',
+  homePlot: -1,
   hintAlpha: 1,
 
   init(game) {
@@ -98,6 +118,7 @@ const UI = {
     this.craftEl = document.getElementById('craftwin');
     this.deathEl = document.getElementById('deathwin');
     this.fireEl = document.getElementById('firewin');
+    this.homeEl = document.getElementById('homewin');
     this.jobEl = document.getElementById('jobwin');
     this.dexEl = document.getElementById('dexwin');
     this.questsEl = document.getElementById('questwin');
@@ -107,6 +128,7 @@ const UI = {
     this.buildStats();
     this.buildCraft();
     this.buildCampfire();
+    this.buildHome();
     this.buildJob();
     this.buildDex();
     this.buildQuests();
@@ -455,6 +477,293 @@ const UI = {
     this.refresh();
     this.statsEl.classList.add('show');
     Sound.play('select');
+  },
+
+  /* ---------------- 3번 — 내 집 (가구 · 텃밭 · 트로피) ---------------- */
+  buildHome() {
+    if (!this.homeEl) return;
+    this.homeEl.innerHTML = `
+      <div class="win-title home-title">
+        <span>내 집 — 유준의 오두막</span>
+        <button class="win-close" data-close="1">✕</button>
+      </div>
+      <div class="win-body home-body">
+        <div class="home-tabs">
+          <button data-home-tab="furn">가구</button>
+          <button data-home-tab="garden">텃밭</button>
+          <button data-home-tab="trophy">트로피</button>
+        </div>
+        <div class="home-scroll" id="home-scroll"></div>
+        <div class="my-meso"><span class="coin"></span> 내 메소 <b class="my-meso-v">0</b></div>
+      </div>`;
+    const close = this.homeEl.querySelector('[data-close]');
+    if (close && close.addEventListener) close.addEventListener('click', () => this.closePanel());
+    this.homeEl.querySelectorAll('[data-home-tab]').forEach(b => {
+      if (b.addEventListener) b.addEventListener('click', () => {
+        this.homeTab = b.dataset.homeTab;
+        this.homePlot = -1;
+        this.renderHome();
+      });
+    });
+    this.renderHome();
+  },
+
+  /** H 키 / 문 앞 / 텃밭 앞 — tab 을 주면 그 탭으로, plot 을 주면 텃밭 탭에서 그 칸을 강조 */
+  openHome(tab, plot) {
+    if (this.panel === 'home' && !tab) { this.closePanel(); return; }
+    this.closePanel();
+    this.panel = 'home';
+    this.game.paused = true;
+    this.homeTab = tab || this.homeTab || 'furn';
+    this.homePlot = (plot === undefined || plot === null) ? -1 : plot;
+    if (this.homePlot >= 0) this.homeTab = 'garden';
+    this.renderHome();
+    if (this.homeEl) this.homeEl.classList.add('show');
+    Sound.play('select');
+  },
+
+  homeTimeText(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    return m > 0 ? `${m}분 ${String(s % 60).padStart(2, '0')}초` : `${s}초`;
+  },
+
+  renderHome() {
+    if (!this.homeEl) return;
+    const scroll = document.getElementById('home-scroll');
+    if (!scroll) return;
+    const p = this.game.player;
+    p.home = normalizeHome(p.home);
+    const tab = this.homeTab || 'furn';
+    this.homeEl.querySelectorAll('[data-home-tab]').forEach(b => {
+      if (b.classList) b.classList.toggle('active', b.dataset.homeTab === tab);
+    });
+    let html = '';
+    if (tab === 'furn') html = this.homeFurnHtml(p);
+    else if (tab === 'garden') html = this.homeGardenHtml(p);
+    else html = this.homeTrophyHtml(p);
+    scroll.innerHTML = html;
+    const meso = this.homeEl.querySelector('.my-meso-v');
+    if (meso) meso.textContent = fmt(p.meso);
+    scroll.querySelectorAll('[data-furn-buy]').forEach(b => {
+      if (b.addEventListener) b.addEventListener('click', () => this.buyFurniture(b.dataset.furnBuy));
+    });
+    scroll.querySelectorAll('[data-furn-place]').forEach(b => {
+      if (b.addEventListener) b.addEventListener('click', () => this.placeFurniture(b.dataset.furnPlace));
+    });
+    scroll.querySelectorAll('[data-furn-remove]').forEach(b => {
+      if (b.addEventListener) b.addEventListener('click', () => this.removeFurniture(b.dataset.furnRemove));
+    });
+    scroll.querySelectorAll('[data-plot-select]').forEach(b => {
+      if (b.addEventListener) b.addEventListener('click', () => { this.homePlot = Number(b.dataset.plotSelect); this.renderHome(); });
+    });
+    scroll.querySelectorAll('[data-plot-plant]').forEach(b => {
+      if (b.addEventListener) b.addEventListener('click', () => this.plantSeed(Number(b.dataset.plotPlant), b.dataset.seed));
+    });
+    scroll.querySelectorAll('[data-plot-water]').forEach(b => {
+      if (b.addEventListener) b.addEventListener('click', () => this.waterPlot(Number(b.dataset.plotWater)));
+    });
+    scroll.querySelectorAll('[data-plot-harvest]').forEach(b => {
+      if (b.addEventListener) b.addEventListener('click', () => this.harvestPlot(Number(b.dataset.plotHarvest)));
+    });
+  },
+
+  homeFurnHtml(p) {
+    let html = '<p class="home-lead">가구를 사서 슬롯에 배치합니다. 같은 슬롯에는 하나만 놓을 수 있고, 다른 가구로 교체할 수 있습니다.</p>';
+    for (const slot of HOME_SLOTS) {
+      const cur = p.home.furn[slot.id] || null;
+      const items = FURNITURE_IDS.filter(id => FURNITURE[id].slot === slot.id);
+      html += `<h4 class="shop-section-title">${slot.name}${cur ? ` · ${FURNITURE[cur].name} 배치 중` : ' · 비어 있음'}</h4><div class="home-furn-grid">`;
+      for (const id of items) {
+        const it = FURNITURE[id];
+        const owned = p.home.owned.includes(id);
+        const placed = cur === id;
+        const action = placed
+          ? `<button data-furn-remove="${slot.id}">빼기</button>`
+          : owned
+            ? `<button data-furn-place="${id}">배치</button>`
+            : `<button data-furn-buy="${id}"${p.meso < it.price ? ' disabled' : ''}>구매</button>`;
+        html += `<article class="home-furn-card${placed ? ' placed' : ''}${owned ? ' owned' : ''}">
+          <div class="home-furn-emoji" style="--furn:${it.color}">${it.icon}</div>
+          <b>${it.name}</b><span>${it.desc}</span>
+          <em>${placed ? '배치 중' : owned ? '보유 중' : `${fmt(it.price)} 메소`}</em>${action}
+        </article>`;
+      }
+      html += '</div>';
+    }
+    return html;
+  },
+
+  homeGardenHtml(p) {
+    const now = Date.now();
+    let html = '<p class="home-lead">텃밭 6칸 — 씨앗을 심고 물을 주면 빨리 자랍니다. 실제 시간이 흐르고, 몬스터를 처치해도 조금씩 자랍니다.</p>';
+    /* 씨앗 보유 */
+    const ownedSeeds = SEED_IDS.filter(id => p.seeds && p.seeds[id] > 0);
+    html += '<div class="mat-bank">' + (ownedSeeds.length
+      ? ownedSeeds.map(id => `<span class="mat-chip"><i>${ICON_SVG[SEEDS[id].icon] || ''}</i>${SEEDS[id].name.replace(' 씨앗', '')}<b>${p.seeds[id]}</b></span>`).join('')
+      : '<span class="mat-chip dim">씨앗이 없습니다 — 덕팔 상점의 "텃밭 씨앗"에서 사세요</span>') + '</div>';
+
+    /* 선택한 칸 */
+    const sel = this.homePlot >= 0 ? Math.min(HOME_PLOTS - 1, this.homePlot) : -1;
+    if (sel >= 0) html += this.homePlotHtml(p, sel, now);
+    html += '<div class="home-plots">';
+    for (let i = 0; i < HOME_PLOTS; i++) {
+      const plot = p.home.garden[i];
+      const ready = plot && Home.ready(plot, now);
+      const pr = plot ? Home.progress(plot, now) : 0;
+      html += `<button class="home-plot${sel === i ? ' sel' : ''}${ready ? ' ready' : ''}" data-plot-select="${i}">
+        <b>${i + 1}번 칸</b>
+        <span>${plot ? (ready ? '수확 가능' : `${Math.round(pr * 100)}%`) : '비어 있음'}</span>
+        <i class="home-plot-bar"><u style="width:${Math.round(pr * 100)}%;background:${plot ? SEEDS[plot.seed].color : 'transparent'}"></u></i>
+      </button>`;
+    }
+    html += '</div>';
+    return html;
+  },
+
+  homePlotHtml(p, i, now) {
+    const plot = p.home.garden[i];
+    let html = `<div class="home-plot-detail"><h4>${i + 1}번 칸</h4>`;
+    if (!plot) {
+      const ownedSeeds = SEED_IDS.filter(id => p.seeds && p.seeds[id] > 0);
+      html += ownedSeeds.length
+        ? `<span>심을 씨앗을 고르세요</span><div class="home-seed-row">` + ownedSeeds.map(id =>
+          `<button data-plot-plant="${i}" data-seed="${id}"><i>${ICON_SVG[SEEDS[id].icon] || ''}</i>${SEEDS[id].name}<em>${SEEDS[id].desc}</em></button>`).join('') + '</div>'
+        : '<span>씨앗이 없습니다. 덕팔 상점 → 구매 → 텃밭 씨앗에서 사요.</span>';
+    } else {
+      const def = SEEDS[plot.seed];
+      const pr = Home.progress(plot, now);
+      const ready = pr >= 1;
+      const left = Math.max(0, def.grow - Home.elapsed(plot, now));
+      html += `<div class="home-plot-row"><i>${ICON_SVG[def.icon] || ''}</i><b>${MATERIALS[def.crop].name}</b></div>`;
+      if (ready) html += `<span class="home-ready-text">다 익었습니다 — 수확하세요!</span><button class="big-btn" data-plot-harvest="${i}">수확하기 (${MATERIALS[def.crop].name})</button>`;
+      else {
+        html += `<span>${plot.watered ? '물을 준 밭 — 성장 1.6배' : '물을 주면 성장이 빨라집니다'} · 남은 시간 약 ${this.homeTimeText(left)}</span>`;
+        html += plot.watered
+          ? '<button class="big-btn" disabled>물 주기 완료</button>'
+          : `<button class="big-btn" data-plot-water="${i}">물 주기</button>`;
+      }
+    }
+    html += '</div>';
+    return html;
+  },
+
+  homeTrophyHtml(p) {
+    const list = Trophy.list(p).filter(t => t.unlocked);
+    const bonus = Trophy.bonus(p);
+    const parts = [];
+    if (bonus.hp) parts.push(`최대HP +${bonus.hp}`);
+    if (bonus.atk) parts.push(`공격력 +${bonus.atk}`);
+    if (bonus.crit) parts.push(`크리티컬 +${Math.round(bonus.crit * 100)}%p`);
+    if (bonus.exp) parts.push(`경험치 +${Math.round(bonus.exp * 100)}%`);
+    let html = `<p class="home-lead">보스를 처치하면 트로피가 해금되고 집 선반에 전시됩니다. 전시 중인 트로피의 보너스는 항상 적용됩니다.</p>
+      <div class="home-trophy-sum">전시 ${list.length} / ${TROPHIES.length} · 보너스 ${parts.length ? parts.join(' · ') : '없음'}</div><div class="home-trophy-grid">`;
+    for (const t of TROPHIES) {
+      const on = list.some(x => x.id === t.id);
+      html += `<article class="home-trophy-card${on ? ' on' : ''}" style="--tcol:${t.color}">
+        <div class="home-trophy-icon">${on ? '★' : '☆'}</div>
+        <b>${on ? t.name : '? ? ?'}</b>
+        <span>${on ? t.bonusText : '해당 보스를 처치하면 해금됩니다'}</span>
+        <em>${on ? t.line : ''}</em>
+      </article>`;
+    }
+    html += '</div>';
+    return html;
+  },
+
+  buyFurniture(id) {
+    const p = this.game.player;
+    const item = FURNITURE[id];
+    if (!Home.buy(p, id)) {
+      this.toast(item && p.meso < item.price ? '메소가 부족합니다' : '이미 보유한 가구입니다', '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    Sound.play('buy');
+    this.toast(`${item.name} 구매 완료 (-${fmt(item.price)} 메소)`, '#ffe6a3');
+    this.game.saveGame();
+    this.renderHome();
+    return true;
+  },
+
+  placeFurniture(id) {
+    const p = this.game.player;
+    const item = FURNITURE[id];
+    if (!Home.place(p, id)) { this.toast('배치할 수 없습니다', '#ffb3b3'); Sound.play('deny'); return false; }
+    Sound.play('select');
+    this.toast(`${item.name}을(를) ${HOME_SLOTS.find(s => s.id === item.slot).name}에 배치했습니다`, '#ffe6a3');
+    this.game.saveGame();
+    this.renderHome();
+    return true;
+  },
+
+  removeFurniture(slot) {
+    const p = this.game.player;
+    if (!Home.remove(p, slot)) return false;
+    Sound.play('select');
+    this.toast('가구를 빼 두었습니다 (소유는 유지)', '#dcefff');
+    this.game.saveGame();
+    this.renderHome();
+    return true;
+  },
+
+  buySeed(id, n) {
+    const p = this.game.player;
+    const seed = SEEDS[id];
+    const count = Math.max(1, Math.floor(Number(n) || 1));
+    if (!seed) return false;
+    const total = seed.price * count;
+    if (p.meso < total) { this.toast('메소가 부족합니다', '#ffb3b3'); Sound.play('deny'); return false; }
+    p.meso -= total;
+    p.seeds = p.seeds || {};
+    p.seeds[id] = (p.seeds[id] || 0) + count;
+    Sound.play('buy');
+    this.toast(`${seed.name} ${count}개 구매 (-${fmt(total)} 메소)`, '#ffe6a3');
+    this.refresh();
+    this.game.saveGame();
+    if (this.panel === 'shop' && this.activeNpc) this.renderNpc(this.activeNpc);
+    if (this.panel === 'home') this.renderHome();
+    return true;
+  },
+
+  plantSeed(plot, seedId) {
+    const p = this.game.player;
+    if (!Home.plant(p, plot, seedId)) {
+      this.toast('심을 수 없습니다 (씨앗 부족 또는 이미 심음)', '#ffb3b3');
+      Sound.play('deny');
+      return false;
+    }
+    Sound.play('gather');
+    this.toast(`${SEEDS[seedId].name}을(를) ${plot + 1}번 칸에 심었습니다`, '#b6ffc8');
+    this.game.addSparkle(this.game.player.x, this.game.player.y - 20, '#b6ffc8', 10);
+    this.game.saveGame();
+    this.renderHome();
+    return true;
+  },
+
+  waterPlot(plot) {
+    const p = this.game.player;
+    if (!Home.water(p, plot)) { this.toast('지금은 물을 줄 수 없습니다', '#ffb3b3'); Sound.play('deny'); return false; }
+    Sound.play('splash');
+    this.toast('물을 주었습니다 — 성장이 1.6배 빨라집니다', '#8fd8ff');
+    this.game.saveGame();
+    this.renderHome();
+    return true;
+  },
+
+  harvestPlot(plot) {
+    const p = this.game.player;
+    const got = Home.harvest(p, plot);
+    if (!got) { this.toast('아직 다 익지 않았습니다', '#ffb3b3'); Sound.play('deny'); return false; }
+    const mat = MATERIALS[got.crop];
+    Sound.play('catch');
+    this.toast(`${mat.name} ${got.n}개 수확! (보유 ${p.matCount(got.crop)})`, mat.color);
+    this.game.addSparkle(this.game.player.x, this.game.player.y - 40, mat.color, 18);
+    this.game.addFloat(this.game.player.x, this.game.player.y - 84, `${mat.name} +${got.n}`, mat.color, 15);
+    if (this.game.recordMaterialDex) this.game.recordMaterialDex(got.crop);
+    this.game.saveGame();
+    this.renderHome();
+    return true;
   },
 
   /* ---------------- 제작대 / 요리솥 ---------------- */
@@ -1194,6 +1503,18 @@ const UI = {
 
   shopBuyHtml(deliverBtn) {
     const p = this.game.player;
+    /* 3번 — 텃밭 씨앗 */
+    const seedRows = SEED_IDS.map(id => {
+      const s = SEEDS[id];
+      const own = (p.seeds && p.seeds[id]) || 0;
+      return `<div class="shop-item">
+        <div class="weapon-shop-icon">${ICON_SVG[s.icon] || ''}</div>
+        <div class="si-info"><b>${s.name}</b><span>${s.desc}${own ? ` · 보유 ${own}` : ''}</span></div>
+        <div class="si-price">${fmt(s.price)}<em>메소</em></div>
+        <button data-buy-seed="${id}" data-n="1"${p.meso < s.price ? ' disabled' : ''}>구매</button>
+        <button data-buy-seed="${id}" data-n="3"${p.meso < s.price * 3 ? ' disabled' : ''}>3개</button>
+      </div>`;
+    }).join('');
     const row = (kind, title, desc, price, icon, qty) => `
       <div class="shop-item">
         <div class="ic ${icon} big"></div>
@@ -1201,8 +1522,7 @@ const UI = {
         <div class="si-price">${fmt(price)}<em>메소</em></div>
         ${qty.map(n => `<button data-buy="${kind}" data-n="${n}"${p.meso < price * n ? ' disabled' : ''}>${n > 1 ? `${n}개` : '구매'}</button>`).join('')}
       </div>`;
-    const weapons = Object.keys(ITEMS).filter(id => ITEMS[id].slot === 'weapon' && ITEMS[id].job && ITEMS[id].price);
-    const weaponRows = weapons.map(id => {
+    const weapons = Object.keys(ITEMS).filter(id => ITEMS[id].slot === 'weapon' && ITEMS[id].job && ITEMS[id].price);    const weaponRows = weapons.map(id => {
       const it = ITEMS[id];
       return `<div class="shop-item job-weapon-item">
         <div class="weapon-shop-icon">${ICON_SVG[it.icon] || ''}</div>
@@ -1229,6 +1549,8 @@ const UI = {
       ${row('hp_big', '고급 회복약', `HP 120 회복 · 보유 ${p.potions.hp_big}`, 110, 'hp', [1])}
       ${row('secret_scroll', '덕팔의 비법 스크롤', '즉시 180초 공격력 +8', 350, 'scroll', [1])}
       ${row('enh_boost', '강화 보조 주문서', `다음 강화 성공률 +8%p · 보유 ${p.enhBoost}장`, 400, 'enh-boost', [1])}
+      <h4 class="shop-section-title">텃밭 씨앗</h4>
+      ${seedRows}
       <h4 class="shop-section-title">직업 전용 무기</h4>
       ${weaponRows}
       <h4 class="shop-section-title">장신구 · 반지 &amp; 망토</h4>
@@ -1373,6 +1695,9 @@ const UI = {
       });
       this.npcEl.querySelectorAll('[data-buy-item]').forEach(b => {
         if (b.addEventListener) b.addEventListener('click', () => this.buyShopItem(b.dataset.buyItem));
+      });
+      this.npcEl.querySelectorAll('[data-buy-seed]').forEach(b => {
+        if (b.addEventListener) b.addEventListener('click', () => this.buySeed(b.dataset.buySeed, b.dataset.n));
       });
       this.npcEl.querySelectorAll('[data-sell-equip]').forEach(b => {
         if (b.addEventListener) b.addEventListener('click', () => this.sellShop('equip', b.dataset.sellEquip, b.dataset.n));
@@ -1700,7 +2025,7 @@ const UI = {
     this.dialogIdx = 0;
     this.dialogRerender = null;
     this.game.paused = false;
-    [this.statsEl, this.npcEl, this.craftEl, this.fireEl, this.jobEl, this.dexEl, this.questsEl, this.saveEl, this.multiEl].forEach(el => el && el.classList.remove('show'));
+    [this.statsEl, this.npcEl, this.craftEl, this.fireEl, this.jobEl, this.dexEl, this.questsEl, this.saveEl, this.multiEl, this.homeEl].forEach(el => el && el.classList.remove('show'));
   },
 
   /* ---------------- 토스트 ---------------- */
@@ -1932,18 +2257,20 @@ const UI = {
     ctx.restore();
 
     // 버튼 (제작 / 도감 / 저장·이어하기 / 효과음 / BGM)
-    this.iconButton(ctx, 780, y0 + 14, 32, 32, 'craft', g);
-    this.iconButton(ctx, 816, y0 + 14, 32, 32, 'dex', g);
-    this.iconButton(ctx, 852, y0 + 14, 32, 32, 'save', g);
-    this.iconButton(ctx, 888, y0 + 14, 32, 32, 'mute', g);
-    this.iconButton(ctx, 924, y0 + 14, 32, 32, 'bgm', g);
+    /* 3번 — 집 버튼을 넣기 위해 6개를 28px로 줄였다 (780..958) */
+    this.iconButton(ctx, 780, y0 + 16, 28, 28, 'craft', g);
+    this.iconButton(ctx, 810, y0 + 16, 28, 28, 'home', g);
+    this.iconButton(ctx, 840, y0 + 16, 28, 28, 'dex', g);
+    this.iconButton(ctx, 870, y0 + 16, 28, 28, 'save', g);
+    this.iconButton(ctx, 900, y0 + 16, 28, 28, 'mute', g);
+    this.iconButton(ctx, 930, y0 + 16, 28, 28, 'bgm', g);
 
     // 3-2단계: 협동 멀티플레이 버튼 (HUD 바로 위 오른쪽)
     this.coopButton(ctx, g);
 
     // 마우스 오버 툴팁
     if (this.mouse) {
-      const labels = { mute: Sound.muted ? '효과음 켜기' : '효과음 끄기', bgm: BGM.muted ? 'BGM 켜기' : 'BGM 끄기', save: '저장 · 이어하기 (내보내기/불러오기)', reset: '저장 초기화', craft: '제작대 · 요리솥 (K)', dex: '수집 도감 (B)', job: '전직 · 직업 변경 (J)', food: '요리 섭취 (3)', 'potion:hp': 'HP 포션 (1)', 'potion:mp': 'MP 포션 (2)', bark: '은동이 멍! (Q)', melody: '기타 선율 (E)',
+      const labels = { mute: Sound.muted ? '효과음 켜기' : '효과음 끄기', bgm: BGM.muted ? 'BGM 켜기' : 'BGM 끄기', save: '저장 · 이어하기 (내보내기/불러오기)', reset: '저장 초기화', craft: '제작대 · 요리솥 (K)', dex: '수집 도감 (B)', job: '전직 · 직업 변경 (J)', home: '내 집 — 가구 · 텃밭 · 트로피 (H)', food: '요리 섭취 (3)', 'potion:hp': 'HP 포션 (1)', 'potion:mp': 'MP 포션 (2)', bark: '은동이 멍! (Q)', melody: '기타 선율 (E)',
         js1: p.skillList[0] ? `${p.skillList[0].name} (R)` : '직업 스킬 (R) · 전직 필요',
         js2: p.skillList[1] ? `${p.skillList[1].name} (T)` : '직업 스킬 (T) · 전직 필요',
         js3: p.skillList[2] ? `${p.skillList[2].name} (Y)` : `2차 전직 스킬 (Y) · Lv.${JOB2_LEVEL}`,
@@ -2320,7 +2647,7 @@ const UI = {
     for (const b of buffs) {
       const kind = BUFF_KIND[b.kind] || { name: '버프', color: '#ffe9a8' };
       const effect = b.kind === 'def' ? `-${Math.round(b.value * 100)}%`
-        : b.kind === 'crit' ? `+${Math.round(b.value * 100)}%`
+        : (b.kind === 'crit' || b.kind === 'exp' || b.kind === 'drop' || b.kind === 'move') ? `+${Math.round(b.value * 100)}%`
           : `+${Math.round(b.value)}`;
       const label = `${kind.name} ${effect} · ${Math.ceil(b.time)}s`;
       ctx.font = `bold 11px ${FONT}`;
@@ -2420,6 +2747,20 @@ const UI = {
       ctx.fillRect(-9, 5, 18, 3.4);
       ctx.fillRect(-5, 5, 3.4, 5);
       ctx.fillRect(2, 5, 3.4, 5);
+    } else if (kind === 'home') {
+      /* 지붕 + 굴뚝 */
+      ctx.fillStyle = '#ffe9b8';
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(11, -1);
+      ctx.lineTo(-11, -1);
+      ctx.closePath(); ctx.fill();
+      ctx.fillRect(-8, -1, 16, 10);
+      ctx.fillStyle = '#8a6a2a';
+      ctx.fillRect(-2.4, 3, 4.8, 6);
+      ctx.fillRect(-7, 1.5, 3, 3);
+      ctx.fillStyle = '#ffe9b8';
+      ctx.fillRect(4, -10, 3, 5);
     } else if (kind === 'save') {
       // 저장 · 이어하기 — 디스크 + 위아래 교환 화살표
       ctx.fillStyle = '#ffe9b8';

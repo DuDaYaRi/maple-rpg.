@@ -11,7 +11,7 @@
 const ROOM_MAX = 4;
 const CODE_RE = /^[A-Z0-9]{4,8}$/;
 const MAPS = ['town', 'hill', 'boss', 'highland', 'star_boss', 'coast', 'shipwreck',
-  'cloud_road', 'clocktower', 'sanctum'];
+  'cloud_road', 'clocktower', 'sanctum', 'my_home', 'home_room'];
 /* 초당 메시지 상한 — 클라이언트는 초당 ~40개(상태 15 + 몬스터 10 + 여유)를 보낸다 */
 const RATE_LIMIT = 90;
 
