@@ -2060,7 +2060,9 @@ const UI = {
       <div class="multi-room">
         <div class="multi-room-label">방 코드</div>
         <div class="multi-code-big">${escapeHtml(net.code)}</div>
-        <div class="multi-room-sub">${net.members.size} / ${net.max}명 · ${isHost ? '내가 방장' : '친구가 방장'}</div>
+        <div class="multi-room-sub">${net.status === 'online'
+          ? `${net.members.size} / ${net.max}명 · ${isHost ? '내가 방장' : '친구가 방장'}`
+          : (net.status === 'retrying' ? '다시 연결하는 중...' : '연결하는 중...')}</div>
       </div>
       <div class="multi-row">
         <button class="multi-btn" data-act="copy">초대 링크 복사</button>
