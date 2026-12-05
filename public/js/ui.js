@@ -422,6 +422,8 @@ const UI = {
   },
 
   refresh() {
+    /* 창 내용이 다시 그려지면 예전 카드가 남지 않도록 툴팁을 접는다 */
+    this.hideTip();
     const p = this.game.player;
     if (!this.statsEl) return;
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
