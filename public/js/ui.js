@@ -2339,6 +2339,7 @@ const UI = {
         </div>
         <p class="save-msg" id="save-msg"></p>
         <p class="save-warn">불러오면 지금 진행 상황은 사라져요. 불러오기 전에 확인 창이 한 번 더 뜨고, 확인해야 적용돼요.</p>
+        <p class="tip">화면이 무거우면 <b>F3</b>으로 스킬 이펙트 강도(낮음·보통·높음)를 바꿀 수 있어요.</p>
         <div class="save-divider"></div>
         <div class="save-row"><button id="save-reset" class="danger">저장 초기화</button></div>
       </div>`;
