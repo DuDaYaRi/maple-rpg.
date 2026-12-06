@@ -3766,7 +3766,7 @@ class Monster {
       this.b2phase = 'idle';
       this.b2Cd = 0.9;
       Sound.play('boss2warn');
-      game.addFloat(this.x, this.y - this.h - 26, '별빛이 격해집니다!', '#c8a8ff', 16);
+      game.addFloat(this.x, this.y - this.h - 26, '별빛이 격해져요!', '#c8a8ff', 16);
       game.shake(6);
     }
 
@@ -3812,7 +3812,7 @@ class Monster {
       this.b2phase = 'zone_wind';
       this.b2Timer = this.rage ? 0.6 : 0.8;
       Sound.play('boss2warn');
-      game.addFloat(this.x, this.y - this.h - 26, '별이 떨어집니다!', '#c8a8ff', 15);
+      game.addFloat(this.x, this.y - this.h - 26, '별이 떨어져요!', '#c8a8ff', 15);
     } else {
       this.b2phase = 'summon_wind';
       this.b2Timer = 0.6;
@@ -3892,7 +3892,7 @@ class Monster {
       this.b3phase = 'idle';
       this.b3Cd = 0.7;
       Sound.play('boss3warn');
-      game.addFloat(this.x, this.y - this.h - 28, '안개가 격해집니다!', '#b7d8df', 16);
+      game.addFloat(this.x, this.y - this.h - 28, '안개가 격해져요!', '#b7d8df', 16);
       game.shake(7);
     }
 
@@ -4081,7 +4081,7 @@ class Monster {
       if (onBeat) {
         const d = Math.round(this.maxHp * 0.06);
         this.hp = Math.max(Math.ceil(this.maxHp * 0.60), this.hp - d);
-        game.addFloat(p.x, p.y - 104, '빈 박 — 초침이 흔들립니다', '#ffe6a0', 16);
+        game.addFloat(p.x, p.y - 104, '빈 박 — 초침이 흔들려요', '#ffe6a0', 16);
         game.addSparkle(eb.x, map.groundY - 30, '#ffe6a0', 24);
         game.addEffect({ type: 'shockRing', x: eb.x, y: map.groundY - 10, life: 0.5, maxLife: 0.5, r: 90, color: '#ffe6a0', thin: true });
         game.shake(5);
@@ -4129,7 +4129,7 @@ class Monster {
       this.b4phase = 'idle';
       this.b4Cd = 0.8;
       Sound.play('chronowarn');
-      game.addFloat(this.x, this.y - this.h - 30, '시간이 빨라집니다!', '#ffe6a0', 17);
+      game.addFloat(this.x, this.y - this.h - 30, '시간이 빨라져요!', '#ffe6a0', 17);
       game.shake(7);
     }
     if (this.b4Tier < 3 && ratio <= 0.28) {
@@ -4137,7 +4137,7 @@ class Monster {
       this.b4phase = 'idle';
       this.b4Cd = 0.6;
       Sound.play('chronowarn');
-      game.addFloat(this.x, this.y - this.h - 30, '초침이 미쳐 갑니다!', '#ffd06a', 18);
+      game.addFloat(this.x, this.y - this.h - 30, '초침이 미쳐 가요!', '#ffd06a', 18);
       game.shake(9);
       game.addEffect({ type: 'pillar', x: this.x, y: this.y, life: 1.2, maxLife: 1.2, color: '#ffe6a0' });
     }
@@ -4321,7 +4321,7 @@ class Monster {
     if (!this.calmed && game) {
       const heal = Math.round(this.maxHp * 0.03);
       this.hp = Math.min(this.maxHp, this.hp + heal);
-      if (typeof game.addFloat === 'function') game.addFloat(this.x, this.y - this.h - 30, '시간이 되감깁니다', '#c8a8ff', 14);
+      if (typeof game.addFloat === 'function') game.addFloat(this.x, this.y - this.h - 30, '시간이 되감겨요', '#c8a8ff', 14);
       if (typeof UI !== 'undefined') UI.toast('공명하지 못했어요 — 크로노스가 초침을 되감았어요', '#c8a8ff');
     }
     this.b4phase = 'idle';

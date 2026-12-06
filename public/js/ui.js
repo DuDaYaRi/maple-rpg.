@@ -177,7 +177,7 @@ const UI = {
           <div class="row"><span>특수 옵션</span><b id="st-opt">없음</b></div>
           <div class="row"><span>세트 효과</span><b id="st-set">없음</b></div>
           <div class="row"><span>칭호</span><b id="st-title">-</b></div>
-          <p class="tip">AP 대신 <b>장비 강화(+1~+7) · 장신구 · 도감 · 보스 트로피 · 모닥불 · 요리</b>로 강해집니다.<br>레벨업은 기본 성장만 조금 줍니다.</p>
+          <p class="tip">AP 대신 <b>장비 강화(+1~+7) · 장신구 · 도감 · 보스 트로피 · 모닥불 · 요리</b>로 강해져요.<br>레벨업은 기본 성장만 조금 주고요.</p>
           <button class="job-open-btn" id="st-jobopen">전직 / 직업 변경 (J)</button>
           <button class="job-open-btn save-open-btn" id="st-saveopen">세이브 내보내기 / 불러오기</button>
         </div>
@@ -484,10 +484,10 @@ const UI = {
       <div class="win-body bond-body">
         <div class="bond-head">
           <b id="bond-sum">0곳</b>
-          <span>인연 단계가 오를수록 능력치와 내실 보너스가 함께 오릅니다.</span>
+          <span>인연 단계가 오를수록 능력치와 내실 보너스가 같이 올라요.</span>
         </div>
         <div class="bond-scroll" id="bond-list"></div>
-        <p class="tip">인연은 <b>그 사람의 문제를 끝까지 돕고 · 이야기를 듣고 · 함께 먹고 연주하면</b> 오릅니다.<br>합주 게이지에도 인연 하나가 한 겹씩 더해집니다.</p>
+        <p class="tip">인연은 <b>그 사람의 문제를 끝까지 돕고 · 이야기를 듣고 · 함께 먹고 연주하면</b> 올라요.<br>합주 게이지에도 인연 하나가 한 겹씩 더해지고요.</p>
       </div>`;
     const btn = this.bondEl.querySelector('[data-close]');
     if (btn && btn.addEventListener) btn.addEventListener('click', () => this.closePanel());
@@ -2466,7 +2466,7 @@ const UI = {
     const data = this.pendingImport;
     this.pendingImport = null;
     Sound.play('load');
-    this.setSaveMsg('세이브를 불러옵니다...', true);
+    this.setSaveMsg('세이브를 불러올게요…', true);
     return this.game.applySaveData(data);
   },
 
@@ -3474,7 +3474,7 @@ const UI = {
       ctx.fillStyle = '#ffe9b8';
       ctx.font = `11px ${FONT}`;
       const last = r.lastLine;
-      ctx.fillText(last ? `${last.who} — ${last.text}` : '인연의 화음이 들려옵니다…', x + 10, y + 48);
+      ctx.fillText(last ? `${last.who} — ${last.text}` : '인연의 화음이 들려와요…', x + 10, y + 48);
     } else if (r.phase === 3 || r.phase === 4) {
       const w = 460, h = 66, x = cx - w / 2, y = 92;
       ctx.fillStyle = 'rgba(14,10,6,0.9)';

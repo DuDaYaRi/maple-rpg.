@@ -825,7 +825,7 @@ const Game = {
     if (sp.id === 'tideLantern1' || sp.id === 'tideLantern2' || sp.id === 'tideLantern3') {
       if (ch === 6 && !st.ch6Complete && (st.lanterns || 0) < 3) {
         if (Story.progress('lantern')) {
-          this.addFloat(sp.x, sp.y - 96, '유도등이 밝아집니다', '#ffe6a0', 15);
+          this.addFloat(sp.x, sp.y - 96, '유도등이 밝아져요', '#ffe6a0', 15);
           this.addSparkle(sp.x, sp.y - 40, '#ffe6a0', 24);
           Sound.play('enhance');
         }
@@ -960,7 +960,7 @@ const Game = {
           return true;
         }
         Story.flag('sluice');
-        this.addFloat(sp.x, sp.y - 96, '수문이 열립니다', '#8fd8ff', 15);
+        this.addFloat(sp.x, sp.y - 96, '수문이 열려요', '#8fd8ff', 15);
         say('낮은 박을 들려주자 수문이 하나씩 열려요 — 잠긴 밭이 숨을 고르고요', '#8fd8ff');
         Sound.play('enhance');
         this.addSparkle(sp.x, sp.y - 40, '#8fd8ff', 26);
@@ -1444,15 +1444,15 @@ const Game = {
     if (!sk) {
       if (slot === 3) {
         if (p.job2 && typeof JOB3_LEVEL !== 'undefined' && p.level < JOB3_LEVEL) {
-          UI.toast(`Lv.${JOB3_LEVEL} 3차 전직을 하면 U 궁극기가 열립니다 (J)`, '#ffe6a0');
+          UI.toast(`Lv.${JOB3_LEVEL} 3차 전직을 하면 U 궁극기가 열려요 (J)`, '#ffe6a0');
         } else if (p.job2) {
-          UI.toast('J 키로 3차 전직을 하면 U 궁극기가 열립니다', '#ffe6a0');
+          UI.toast('J 키로 3차 전직을 하면 U 궁극기가 열려요', '#ffe6a0');
         } else {
-          UI.toast('2차 전직 후 3차 전직을 하면 U 궁극기가 열립니다 (J)', '#ffd9a0');
+          UI.toast('2차 전직 후 3차 전직을 하면 U 궁극기가 열려요 (J)', '#ffd9a0');
         }
         Sound.play('deny');
       } else if (slot === 2) {
-        UI.toast(`Lv.${JOB2_LEVEL} 2차 전직을 하면 Y 키 스킬이 열립니다 (J)`, '#ffd9a0');
+        UI.toast(`Lv.${JOB2_LEVEL} 2차 전직을 하면 Y 키 스킬이 열려요 (J)`, '#ffd9a0');
         Sound.play('deny');
       }
       return false;
@@ -2086,7 +2086,7 @@ const Game = {
       this.levelFlash = Math.max(this.levelFlash, 0.5);
       UI.enhanceFx(true, `+${lv + 1} 강화 성공!`, ITEMS[id].name);
       UI.toast(`${ITEMS[id].name} +${lv + 1} 강화 성공! (확률 ${Math.round(successRate * 100)}%)`, '#ffd84a');
-      if (lv + 1 === ENH_MAX) UI.toast('최고 강화 달성! 무기에서 은은한 광채가 흐릅니다', '#ffe06a');
+      if (lv + 1 === ENH_MAX) UI.toast('최고 강화 달성! 무기에서 은은한 광채가 흘러요', '#ffe06a');
     } else {
       p.meso += Math.floor(cost.meso / 2);
       Sound.play('enhfail');
@@ -2205,7 +2205,7 @@ const Game = {
     this.addFloat(p.x, p.y - 100, `+${Math.round(p.hp - before)} HP`, '#7ef29a', 14);
     if (hitAny) this.shake(4);
     this.addSparkle(p.x, p.y - 40, '#ffe9a6', 12);
-    UI.toast(lv >= 3 ? '남은 악보의 선율 — 마을이 함께 울립니다' : lv >= 2 ? '기타 선율 · 어쿠스틱 코드 — 정령들이 잠잠해집니다' : '기타 선율 — 정령들이 잠잠해집니다', '#ffe9a6');
+    UI.toast(lv >= 3 ? '남은 악보의 선율 — 마을이 함께 울려요' : lv >= 2 ? '기타 선율 · 어쿠스틱 코드 — 정령들이 잠잠해져요' : '기타 선율 — 정령들이 잠잠해져요', '#ffe9a6');
     this.saveGame();
     return true;
   },
@@ -2597,7 +2597,7 @@ const Game = {
     this.levelFlash = calm ? 0.8 : 1.4;
     if (calm) { this.shake(3); Sound.play('guitar2'); }
     else { this.shake(14); Sound.play('bossdie'); }
-    UI.toast(calm ? (meta ? meta.toast : `${m.name}이 조용해집니다`) : `${m.name} 처치!`, calm ? (meta ? meta.color : '#ffe06a') : '#ffe06a');
+    UI.toast(calm ? (meta ? meta.toast : `${m.name}이 조용해져요`) : `${m.name} 처치!`, calm ? (meta ? meta.color : '#ffe06a') : '#ffe06a');
     this.addFloat(m.x, m.y - m.h - 40, calm ? (meta ? meta.float : '진정') : 'DOWN!', calm ? (meta ? meta.color : '#ffe06a') : '#ffe06a', calm ? 20 : 22);
     if (calm) {
       for (let i = 0; i < 16; i++) {
@@ -2824,7 +2824,7 @@ const Game = {
       UI.toast(`Lv.${JOB2_LEVEL} 달성! J 키로 2차 전직(${j2 ? j2.name : ''})을 할 수 있어요`, '#ffd9a0');
     } else if (p.job2 && !p.job3 && p.level >= JOB3_LEVEL) {
       const j3 = (typeof JOBS3 !== 'undefined') ? JOBS3[job3For(p.job2)] : null;
-      UI.toast(`Lv.${JOB3_LEVEL} 달성! J 키로 3차 전직(${j3 ? j3.name : ''})과 U 궁극기가 열립니다`, '#ffe6a0');
+      UI.toast(`Lv.${JOB3_LEVEL} 달성! J 키로 3차 전직(${j3 ? j3.name : ''})과 U 궁극기가 열려요`, '#ffe6a0');
     }
     this.saveGame();
   },

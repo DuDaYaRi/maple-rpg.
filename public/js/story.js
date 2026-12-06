@@ -1259,10 +1259,10 @@ const Story = {
     if (bossType === 'boss_water') {
       s.rootBoss = 1;
       if (typeof Game !== 'undefined' && Game.player) {
-        Game.addFloat(Game.player.x, Game.player.y - 100, '물길이 나뉩니다', '#8fd8ff', 17);
+        Game.addFloat(Game.player.x, Game.player.y - 100, '물길이 나뉘어요', '#8fd8ff', 17);
         Game.addSparkle(Game.player.x, Game.player.y - 52, '#8fd8ff', 26);
       }
-      if (typeof UI !== 'undefined') UI.toast('골잠이가 수문을 제 앞발로 받쳐 줍니다', '#8fd8ff');
+      if (typeof UI !== 'undefined') UI.toast('골잠이가 수문을 제 앞발로 받쳐 줘요', '#8fd8ff');
       this.checkBondEvents(); this.check(); this.save();
       return true;
     }
@@ -1270,7 +1270,7 @@ const Story = {
       if (s.ch === 6 && !s.ch6Complete) {
         s.whale = 1;
         if (typeof Game !== 'undefined' && Game.player) {
-          Game.addFloat(Game.player.x, Game.player.y - 100, '고래가 길을 비춥니다', '#b8e8ff', 17);
+          Game.addFloat(Game.player.x, Game.player.y - 100, '고래가 길을 비춰요', '#b8e8ff', 17);
           Game.addSparkle(Game.player.x, Game.player.y - 52, '#b8e8ff', 26);
         }
         if (typeof UI !== 'undefined') UI.toast('등불등이 암초의 위치를 비춰요', '#b8e8ff');
@@ -1285,7 +1285,7 @@ const Story = {
         Game.addFloat(Game.player.x, Game.player.y - 100, '반송이 시작돼요', '#f0d8ff', 17);
         Game.addSparkle(Game.player.x, Game.player.y - 52, '#f0d8ff', 26);
       }
-      if (typeof UI !== 'undefined') UI.toast('호롱이 제 발밑의 봉투부터 주워 돌려줍니다', '#f0d8ff');
+      if (typeof UI !== 'undefined') UI.toast('호롱이 제 발밑의 봉투부터 주워 돌려줘요', '#f0d8ff');
       this.checkBondEvents(); this.check(); this.save();
       return true;
     }
@@ -1308,7 +1308,7 @@ const Story = {
         s.ch7Boss = 1;
         if (typeof Game !== 'undefined' && Game.player) {
           Game.addSparkle(Game.player.x, Game.player.y - 52, '#ffe6a0', 26);
-          Game.addFloat(Game.player.x, Game.player.y - 100, '시간이 다시 흐릅니다', '#ffe6a0', 17);
+          Game.addFloat(Game.player.x, Game.player.y - 100, '시간이 다시 흘러요', '#ffe6a0', 17);
         }
         if (typeof UI !== 'undefined') UI.toast('제7장 목표 — 크로노스와 공명했어요', '#ffe6a0');
       }
