@@ -2280,6 +2280,8 @@ const fogKinds = G.hazards.map(h => h.kind);
 ok(anchorKinds.length === 2 && anchorKinds.every(k => k === 'shock') && anchorWaves.some(h => h.dir === -1 && h.speed === 430) && anchorWaves.some(h => h.dir === 1 && h.speed === 430) && shantyKinds.length === 5 && shantyKinds.every(k => k === 'bolt') && fogKinds.length === 2 && fogKinds.every(k => k === 'zone'), '루카 3패턴이 양방향·Game.update 지원 hazard를 사용');
 G.hazards = [{ kind: 'zone', x: G.player.x, y: G.player.y, r: 70, dmg: 30, timer: 0.001, life: 1, maxLife: 1, hit: false, owner: 'boss' }];
 G.player.invuln = 0; G.player.hp = G.player.maxHp;
+/* v45 — 직전 전투의 히트스톱이 남아 있으면 1프레임이 짧아진다 (연출상 의도된 동작) */
+G.hitStop = 0;
 const zoneHp = G.player.hp;
 step(1);
 ok(G.player.hp < zoneHp, '루카 안개 장판 zone이 Game.update에서 피해 처리');
@@ -5748,5 +5750,119 @@ console.log('\n[v46] 나레이션 서술체 · 인물별 어투');
     RegionStory.npc('clockwright').pages.filter(t => !/(네|지|세|게|까|군)[.?!]?$/.test(t.trim())));
 }
 
+/* (11) v45 — 스킬 이펙트 강화 · 이펙트 강도 옵션 */
+console.log('\n[11] v45 스킬 이펙트 강화');
+const FX_LEVELS_V45 = vm.runInContext('FX_LEVELS', sandbox);
+ok(Array.isArray(FX_LEVELS_V45) && FX_LEVELS_V45.length === 3 &&
+  FX_LEVELS_V45[0].scale < FX_LEVELS_V45[1].scale && FX_LEVELS_V45[1].scale < FX_LEVELS_V45[2].scale,
+  '이펙트 강도 3단계(낮음·보통·높음)와 파티클 배율');
+const prevFxIdx = G.fxLevelIdx;
+G.setFxLevel(0, true);
+ok(G.fxLevel().id === 'low' && G.fxCap() === FX_LEVELS_V45[0].cap, '낮음 — 파티클 상한 110');
+G.cycleFxLevel();
+ok(G.fxLevel().id === 'normal', 'F3 순환 — 낮음 → 보통');
+G.setFxLevel(2, true);
+ok(G.fxLevel().id === 'high' && G.fxN(10) === 10, '높음 — 기준 파티클 수 그대로');
+G.setFxLevel(0, true);
+ok(G.fxN(10) === 4, '낮음 — 파티클 수 40%로 축소');
+G.setFxLevel(prevFxIdx, true);
+ok(G.fxLevel().id === 'normal' && G.fxN(10) === 7, '보통 — 파티클 수 70%로 축소');
+
+/* 새 이펙트 타입 전부 — 스텁 ctx로도 예외 없이 그린다 */
+const v45FxSamples = [
+  { type: 'rayBurst', x: 0, y: 0, len: 40, color: '#bff2ff' },
+  { type: 'runeRing', x: 0, y: 0, r: 40 },
+  { type: 'bladeFan', x: 0, y: 0, r: 60 },
+  { type: 'shard', x: 0, y: 0, vx: 40, vy: -20, len: 8, wide: 2 },
+  { type: 'shard', x: 0, y: 0, vx: 40, vy: -20, dark: true },
+  { type: 'crack', x: 0, y: 0, r: 60, seed: 3 },
+  { type: 'darkWave', x: 0, y: 0, r: 90 },
+  { type: 'sigil', x: 0, y: 0, r: 60, owner: 'boss' },
+  { type: 'sigil', x: 0, y: 0, r: 60, owner: 'player' },
+  { type: 'constellation', x: 0, y: 0, points: [[-40, 10], [0, -10], [40, 6]] },
+  { type: 'auraOrb', x: 0, y: 0, r: 30 },
+  { type: 'auraOrb', x: 0, y: 0, r: 30, dark: true },
+  { type: 'wisp', x: 0, y: 0, vx: 10, vy: -10, dark: true }
+];
+let v45DrawErr = null;
+for (const e of v45FxSamples) {
+  e.life = 0.15; e.maxLife = 0.3;
+  try { Art.drawEffect(ctx, e, 10, 1.2); } catch (err) { v45DrawErr = e.type + ': ' + err.message; break; }
+}
+ok(!v45DrawErr, 'v45 신규 이펙트 9종 렌더 예외 없음', v45DrawErr);
+
+/* 판독용 윤곽 — 장판·탄·지진파 위에 다시 그려도 예외 없음 */
+let v45OverlayErr = null;
+try {
+  Art.hazardOverlay(ctx, { kind: 'zone', x: 10, y: 20, r: 60, timer: 0.4, maxLife: 1.0, owner: 'boss' }, 10, 1);
+  Art.hazardOverlay(ctx, { kind: 'zone', x: 10, y: 20, r: 60, timer: 0, maxLife: 1.0, owner: 'player' }, 10, 1);
+  Art.hazardOverlay(ctx, { kind: 'bolt', x: 10, y: 20, r: 9 }, 10, 1);
+  Art.hazardOverlay(ctx, { kind: 'shock', x: 10, y: 20 }, 10, 1);
+} catch (err) { v45OverlayErr = err.message; }
+ok(!v45OverlayErr, '적 탄·장판 판독용 윤곽 렌더 예외 없음', v45OverlayErr);
+
+/* 스킬별 실루엣 표식 — 같은 색 복붙이 아니라 서로 다른 도형을 쓰는지 */
+const fxTraceTypes = () => G.effects.map(e => e.type);
+const hasAll = (need) => need.every(t => fxTraceTypes().includes(t));
+const fxP = G.player;
+fxP.x = 420; fxP.y = 452; fxP.facing = 1; fxP.dead = false; fxP.invuln = 999;
+const fxMap = MAPS[fxP.mapId] || MAPS.town;
+G.monsters = [];
+const skillSilhouettes = [];
+function probe(label, need, fn) {
+  G.effects = [];
+  try { fn(); } catch (err) { skillSilhouettes.push(label + ' 예외: ' + err.message); return; }
+  if (!hasAll(need)) skillSilhouettes.push(label + ' → ' + fxTraceTypes().join(','));
+}
+probe('돌진', ['rayBurst', 'shard'], () => G.fxCharge(fxP));
+probe('회전베기', ['bladeFan', 'rayBurst'], () => G.fxWhirl(fxP));
+probe('속사', ['windSpiral', 'arrowStreak', 'rayBurst'], () => G.fxRapid(fxP));
+probe('관통 화살', ['beam', 'rayBurst', 'shard'], () => G.fxPierce(fxP));
+probe('텔레포트', ['rift', 'runeRing', 'auraOrb'], () => G.fxTeleport(fxP.x - 100, fxP.y, fxP));
+probe('원소 마법', ['magicCircle', 'runeRing', 'rayBurst'], () => G.fxElemental(fxP, fxP.x + 180));
+probe('심판의 일격', ['fallBlade', 'holyCross', 'runeRing', 'rayBurst'], () => G.fxJudgment(fxP, fxP.x + 90));
+probe('애로우 레인', ['windSpiral', 'runeRing', 'pillar'], () => G.fxArrowRain(fxP));
+probe('별빛 유성', ['meteorFall', 'runeRing', 'shard'], () => G.fxMeteor(fxP, fxP.x + 200));
+probe('천상의 심판', ['pillar', 'holyCross', 'runeRing', 'rayBurst'], () => G.castSanctuary(fxP, fxMap, null));
+probe('폭풍의 화살', ['windSpiral', 'arrowStreak', 'runeRing'], () => G.castTempest(fxP, null));
+probe('성좌 강림', ['constellation', 'meteorFall', 'runeRing'], () => G.castStarlight(fxP, fxMap, null));
+ok(skillSilhouettes.length === 0, '플레이어 스킬 12종이 서로 다른 도형 조합으로 터진다', skillSilhouettes);
+
+/* 보스 전조·강타·장판 — 어두운 결 */
+G.effects = [];
+const fxBoss = new Monster('boss3', 500, 452, { rollElite: false });
+fxBoss.chooseBoss3Pattern(G, 160);
+const tellTypes = fxTraceTypes();
+ok(tellTypes.includes('sigil') && tellTypes.includes('auraOrb'), '보스 예열에 바닥 인장 + 모으는 기운 (전조 판독)', tellTypes);
+G.effects = [];
+G.fxBossSlam(fxBoss, true);
+const slamTypes = fxTraceTypes();
+ok(slamTypes.includes('darkWave') && slamTypes.includes('crack') && slamTypes.includes('shard'), '보스 강타에 어두운 파동·갈라진 땅·잔해', slamTypes);
+G.effects = [];
+G.hazards = [];
+G.spawnZone({ x: 500, y: 452, r: 60, dmg: 10, delay: 0.6 });
+ok(fxTraceTypes().includes('sigil') && G.hazards.length === 1 && G.hazards[0].kind === 'zone', '보스 장판은 어두운 인장 전조를 먼저 깐다');
+G.effects = [];
+G.hazards = [];
+G.spawnZone({ x: 500, y: 452, r: 60, dmg: 10, delay: 0.6, owner: 'player' });
+ok(fxTraceTypes().includes('runeRing') && !fxTraceTypes().includes('sigil'), '플레이어 장판은 밝은 룬 (보스 전조와 구분)');
+G.hazards = [];
+
+/* 적중 히트스톱 + 이펙트 상한 */
+G.hitStop = 0;
+const fxMob = new Monster('slime', 400, 452, { rollElite: false });
+fxMob.takeDamage(5, 380, 'skill', false, G, { step: 3, knock: 1 });
+ok(G.hitStop > 0, '스킬 적중에 짧은 히트스톱이 걸린다', G.hitStop);
+const prevFx2 = G.fxLevelIdx;
+G.setFxLevel(0, true);
+G.effects = [];
+for (let i = 0; i < 40; i++) G.fxWhirl(fxP);
+ok(G.effects.length <= G.fxCap(), '낮음 — 효과를 반복해도 상한(110)을 넘지 않는다', G.effects.length);
+G.setFxLevel(2, true);
+G.effects = [];
+for (let i = 0; i < 40; i++) G.fxWhirl(fxP);
+ok(G.effects.length <= G.fxCap(), '높음 — 효과를 반복해도 상한(300)을 넘지 않는다', G.effects.length);
+G.setFxLevel(prevFx2, true);
+G.effects = [];
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

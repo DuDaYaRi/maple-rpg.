@@ -7634,6 +7634,62 @@ const Art = {
     }
   },
 
+  /* v45 — 적 탄·장판이 스킬 이펙트에 묻히지 않도록 맨 위에 한 번 더 그리는 판독용 윤곽 */
+  hazardOverlay(ctx, hz, sx, t) {
+    if (!hz) return;
+    if (hz.kind === 'zone') {
+      const isBoss = hz.owner !== 'player';
+      if (hz.timer <= 0) return;
+      const p = 1 - clamp(hz.timer / Math.max(0.001, hz.maxLife - 0.5), 0, 1);
+      ctx.save();
+      /* 밝은 경계 — 어떤 이펙트 위에서도 장판의 크기가 읽힌다 */
+      ctx.globalAlpha = 0.92;
+      ctx.strokeStyle = isBoss ? '#ffd8e8' : '#e6fbff';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(sx, hz.y, hz.r, hz.r * 0.34, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      /* 바로 안쪽의 어두운 선 — 밝은 바닥에서도 테두리가 살아난다 */
+      ctx.globalAlpha = 0.65;
+      ctx.strokeStyle = 'rgba(16,6,14,0.85)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(sx, hz.y, hz.r - 1.6, hz.r * 0.34 - 1, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      /* 채워지는 진행 원 */
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = isBoss ? '#e46a9a' : '#7fe8ff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, hz.y, hz.r * clamp(p, 0.02, 1), hz.r * 0.34 * clamp(p, 0.02, 1), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (hz.kind === 'bolt') {
+      /* 탄의 중심은 흰 점, 테두리는 어둡게 — 밝은 이펙트 속에서도 탄이 보인다 */
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = 'rgba(24,6,16,0.75)';
+      ctx.beginPath(); ctx.arc(sx, hz.y, hz.r * 0.92, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(sx, hz.y, hz.r * 0.42, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      return;
+    }
+    if (hz.kind === 'shock') {
+      ctx.save();
+      ctx.globalAlpha = 0.8;
+      ctx.strokeStyle = 'rgba(255,238,246,0.9)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(sx, hz.y - 8, 18, 22, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  },
+
   /* 플레이어 화살 */
   shot(ctx, s, sx, t) {
     ctx.save();
@@ -7840,7 +7896,7 @@ const Art = {
     const col = e.color || '#ffe9a0';
     const len = e.len || 420;
     const fade = Math.max(0, 1 - k);
-    const w = (e.big ? 18 : 11) * (1 - k * 0.7);
+    const w = (e.thin ? (e.big ? 7 : 4) : (e.big ? 18 : 11)) * (1 - k * 0.7);
     ctx.save();
     ctx.translate(sx, e.y);
     ctx.scale(e.facing < 0 ? -1 : 1, 1);
@@ -8271,7 +8327,7 @@ const Art = {
       }
       case 'levelup': this.levelUpFx(ctx, sx, e.y, k, e.life); break;
       case 'critburst': this.critBurst(ctx, sx, e.y, k, e.big); break;
-      case 'pillar': this.lightPillar(ctx, sx, e.y, k, e.color); break;
+      case 'pillar': this.lightPillar(ctx, sx, e.y, k, e.color, e.thin); break;
       case 'soothe': this.sootheWave(ctx, sx, e.y, k); break;
       case 'impact': this.impactStar(ctx, sx, e.y, k, e.color); break;
       /* 13단계 — 스킬 이펙트 고도화 */
@@ -8285,6 +8341,17 @@ const Art = {
       case 'arrowStreak': this.arrowStreakFx(ctx, sx, e, k); break;
       case 'spark': this.sparkFx(ctx, sx, e, k); break;
       case 'healWave': this.healWaveFx(ctx, sx, e, k); break;
+      /* v45 — 스킬 이펙트 강화 */
+      case 'rayBurst': this.rayBurstFx(ctx, sx, e, k); break;
+      case 'runeRing': this.runeRingFx(ctx, sx, e, k); break;
+      case 'bladeFan': this.bladeFanFx(ctx, sx, e, k); break;
+      case 'shard': this.shardFx(ctx, sx, e, k); break;
+      case 'crack': this.crackFx(ctx, sx, e, k); break;
+      case 'darkWave': this.darkWaveFx(ctx, sx, e, k); break;
+      case 'sigil': this.sigilFx(ctx, sx, e, k); break;
+      case 'constellation': this.constellationFx(ctx, sx, e, k); break;
+      case 'auraOrb': this.auraOrbFx(ctx, sx, e, k); break;
+      case 'wisp': this.wispFx(ctx, sx, e, k); break;
       /* 3-1단계 — 2차 전직 스킬 */
       case 'holyCross': this.holyCrossFx(ctx, sx, e, k); break;
       case 'fallBlade': this.fallBladeFx(ctx, sx, e, k); break;
@@ -8292,6 +8359,396 @@ const Art = {
       case 'meteorFall': this.meteorFallFx(ctx, sx, e, k); break;
       default: break;
     }
+  },
+
+  /* ============================================================
+     v45 — 스킬 이펙트 강화 (플레이어=밝고 시원한 빛 / 보스=무겁고 어두운 결)
+       rayBurst · runeRing · bladeFan · shard · crack · darkWave · sigil · constellation · auraOrb
+     ============================================================ */
+  /** 한 점에서 뻗는 빛살 — 밝은 타격 섬광 (플레이어) */
+  rayBurstFx(ctx, sx, e, k) {
+    const col = e.color || '#d8f6ff';
+    const core = e.core || '#ffffff';
+    const fade = Math.max(0, 1 - k);
+    if (fade <= 0) return;
+    const len = (e.len || 44) * (0.34 + k * 1.05);
+    const n = e.rays || 12;
+    const spin = (e.spin || 0) + k * (e.spinRate || 0.6);
+    ctx.save();
+    ctx.translate(sx, e.y);
+    ctx.globalCompositeOperation = 'lighter';
+    /* 중심 백광 */
+    const g = ctx.createRadialGradient(0, 0, 1, 0, 0, len * 0.9);
+    g.addColorStop(0, rgbaOf(core, 0.92 * fade));
+    g.addColorStop(0.3, rgbaOf(col, 0.52 * fade));
+    g.addColorStop(1, rgbaOf(col, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, len * 0.9, 0, Math.PI * 2); ctx.fill();
+    /* 길고 짧은 빛살 교차 */
+    for (let i = 0; i < n; i++) {
+      const ang = spin + i * (Math.PI * 2 / n) + (i % 2) * 0.11;
+      const l = len * (i % 2 ? 0.58 : 1);
+      const w = i % 2 ? 0.035 : 0.055;
+      ctx.globalAlpha = fade * (i % 2 ? 0.5 : 0.85);
+      ctx.fillStyle = i % 2 ? col : core;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang - w) * 5, Math.sin(ang - w) * 5);
+      ctx.lineTo(Math.cos(ang) * l, Math.sin(ang) * l);
+      ctx.lineTo(Math.cos(ang + w) * 5, Math.sin(ang + w) * 5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+
+  /** 회전하는 룬 링 — 마법 시전·착지의 의식적인 문양 (magicCircle 과 다른 윤곽) */
+  runeRingFx(ctx, sx, e, k) {
+    const col = e.color || '#8fe8ff';
+    const a = Math.max(0, 1 - k) * (e.fadeIn ? Math.min(1, k * 4) : 1);
+    if (a <= 0) return;
+    const R = (e.r || 52) * (0.86 + 0.14 * Math.sin(k * 5));
+    const dir = e.dir === -1 ? -1 : 1;
+    const spin = (e.spin || 0) + dir * k * 2.1;
+    ctx.save();
+    ctx.translate(sx, e.y);
+    ctx.scale(1, 0.46);
+    ctx.globalCompositeOperation = 'lighter';
+    /* 옅은 원판 */
+    const disc = ctx.createRadialGradient(0, 0, 2, 0, 0, R);
+    disc.addColorStop(0, rgbaOf(col, 0.16 * a));
+    disc.addColorStop(0.8, rgbaOf(col, 0.06 * a));
+    disc.addColorStop(1, rgbaOf(col, 0));
+    ctx.fillStyle = disc;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+    /* 바깥 링 + 12 눈금 */
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.78, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const ang = spin + i * (Math.PI * 2 / 12);
+      const r0 = R * (i % 3 === 0 ? 0.8 : 0.87);
+      ctx.lineWidth = i % 3 === 0 ? 2.6 : 1.6;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * r0, Math.sin(ang) * r0);
+      ctx.lineTo(Math.cos(ang) * R * 1.03, Math.sin(ang) * R * 1.03);
+      ctx.stroke();
+    }
+    /* 안쪽 다이아 룬 3개 */
+    ctx.globalAlpha = a * 0.85;
+    for (let i = 0; i < 3; i++) {
+      const ang = -spin * 1.4 + i * (Math.PI * 2 / 3);
+      const px2 = Math.cos(ang) * R * 0.52, py2 = Math.sin(ang) * R * 0.52;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(px2, py2 - 4); ctx.lineTo(px2 + 3.4, py2);
+      ctx.lineTo(px2, py2 + 4); ctx.lineTo(px2 - 3.4, py2);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  },
+
+  /** 비대칭 회전 검날 — 회전베기의 실루엣을 아크와 구분한다 */
+  bladeFanFx(ctx, sx, e, k) {
+    const col = e.color || '#ffcf6a';
+    const fade = Math.max(0, 1 - k);
+    if (fade <= 0) return;
+    const R = (e.r || 78) * (0.7 + k * 0.55);
+    const spin = (e.spin || 0) + k * 7.2;
+    ctx.save();
+    ctx.translate(sx, e.y);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 4; i++) {
+      const ang = spin + i * (Math.PI / 2);
+      const long = R * (0.86 + (i % 2) * 0.2);
+      ctx.globalAlpha = fade * (0.72 - i * 0.1);
+      const g = ctx.createLinearGradient(Math.cos(ang) * R * 0.2, Math.sin(ang) * R * 0.2, Math.cos(ang) * long, Math.sin(ang) * long);
+      g.addColorStop(0, rgbaOf(col, 0.06));
+      g.addColorStop(0.55, rgbaOf(col, 0.5));
+      g.addColorStop(1, 'rgba(255,255,255,0.95)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang - 0.46) * R * 0.34, Math.sin(ang - 0.46) * R * 0.34);
+      ctx.quadraticCurveTo(Math.cos(ang - 0.1) * long * 0.8, Math.sin(ang - 0.1) * long * 0.8, Math.cos(ang) * long, Math.sin(ang) * long);
+      ctx.quadraticCurveTo(Math.cos(ang + 0.1) * long * 0.8, Math.sin(ang + 0.1) * long * 0.8, Math.cos(ang + 0.46) * R * 0.34, Math.sin(ang + 0.46) * R * 0.34);
+      ctx.closePath();
+      ctx.fill();
+    }
+    /* 중심의 하얀 칼자루 섬광 */
+    ctx.globalAlpha = fade * 0.9;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, 7 * (1 - k * 0.5), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  },
+
+  /** 부서지는 파편 — 밝은 유리 조각(플레이어) / 검은 잔해(보스 e.dark) */
+  shardFx(ctx, sx, e, k) {
+    const a = Math.max(0, 1 - k);
+    if (a <= 0) return;
+    const col = e.color || (e.dark ? '#3a1830' : '#d8f6ff');
+    const ang = Math.atan2(e.vy || 0, e.vx || 0);
+    const len = (e.len || 9) * (0.5 + a * 0.8);
+    const wide = (e.wide || 3) * (0.6 + a * 0.6);
+    ctx.save();
+    ctx.translate(sx, e.y);
+    ctx.rotate(ang + (e.rot || 0) * k);
+    if (!e.dark) ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = a * (e.dark ? 0.92 : 0.88);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(len, 0); ctx.lineTo(-len * 0.35, -wide); ctx.lineTo(-len * 0.7, 0); ctx.lineTo(-len * 0.35, wide);
+    ctx.closePath(); ctx.fill();
+    if (!e.dark) {
+      ctx.globalAlpha = a * 0.55;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-len * 0.3, -0.9, len * 0.9, 1.8);
+    } else {
+      /* 검은 잔해의 날카로운 테두리 */
+      ctx.globalAlpha = a * 0.75;
+      ctx.strokeStyle = e.rim || 'rgba(208,120,150,0.75)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.restore();
+  },
+
+  /** 땅이 갈라지는 금 — 보스 강타의 착지 */
+  crackFx(ctx, sx, e, k) {
+    const a = Math.max(0, 1 - k);
+    if (a <= 0) return;
+    const spread = (e.r || 90) * (0.25 + k * 0.95);
+    const col = e.color || '#d06a7a';
+    const dark = e.color2 || '#160a12';
+    ctx.save();
+    ctx.translate(sx, e.y);
+    ctx.globalAlpha = a * 0.9;
+    ctx.lineCap = 'round';
+    for (let b = 0; b < (e.branches || 5); b++) {
+      const seed = (e.seed || 7) + b * 13.7;
+      let ang = (b / (e.branches || 5)) * Math.PI * 2 + Math.sin(seed) * 0.5;
+      let px2 = 0, py2 = 0;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      let segs = 4;
+      let r = spread;
+      for (let s = 0; s < segs; s++) {
+        ang += Math.sin(seed * (s + 1.7)) * 0.42;
+        px2 += Math.cos(ang) * (r / segs);
+        py2 += Math.sin(ang) * (r / segs) * 0.42;
+        ctx.lineTo(px2, py2);
+        if (s === 1 || s === 2) {
+          /* 가지 하나 */
+          const bx = px2 + Math.cos(ang + 0.9) * r * 0.16;
+          const by = py2 + Math.sin(ang + 0.9) * r * 0.16 * 0.42;
+          ctx.moveTo(px2, py2); ctx.lineTo(bx, by); ctx.moveTo(px2, py2);
+        }
+      }
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 5.2 * a + 1;
+      ctx.stroke();
+      ctx.strokeStyle = rgbaOf(col, 0.8 * a);
+      ctx.lineWidth = 2.1 * a + 0.6;
+      ctx.stroke();
+    }
+    /* 갈라진 틈에서 새어 나오는 어두운 열기 */
+    const g = ctx.createRadialGradient(0, 0, 3, 0, 0, spread * 0.7);
+    g.addColorStop(0, rgbaOf(col, 0.28 * a));
+    g.addColorStop(1, rgbaOf(col, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(0, 0, spread * 0.7, spread * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  },
+
+  /** 무겁게 밀려오는 어두운 파동 — 보스의 지면 강타 (톱니 진 테두리) */
+  darkWaveFx(ctx, sx, e, k) {
+    const a = Math.max(0, 1 - k);
+    if (a <= 0) return;
+    const R = (e.r || 110) * (0.16 + k * 1.06);
+    const col = e.color || '#8a2a4a';
+    const n = e.jag || 26;
+    ctx.save();
+    ctx.translate(sx, e.y);
+    ctx.scale(1, e.squash || 0.42);
+    /* 어두운 몸통 — 화면에서 검은 덩어리로 읽힌다 */
+    ctx.globalAlpha = a * 0.55;
+    ctx.fillStyle = e.body || 'rgba(22,8,18,0.85)';
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const ang = (i / n) * Math.PI * 2;
+      const jag = 1 + Math.sin(i * 2.7 + (e.seed || 0)) * 0.055;
+      const rr = R * jag;
+      const px2 = Math.cos(ang) * rr, py2 = Math.sin(ang) * rr;
+      if (i === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+    }
+    ctx.closePath();
+    ctx.fill();
+    /* 안쪽은 비우고 테두리만 밝게 — 전조 위에 얹혀도 바닥이 보인다 */
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 5.2 * a + 1.4;
+    ctx.stroke();
+    ctx.globalAlpha = a * 0.6;
+    ctx.strokeStyle = 'rgba(255,190,210,0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const ang = (i / n) * Math.PI * 2;
+      const jag = 1 + Math.sin(i * 2.7 + (e.seed || 0)) * 0.055;
+      const rr = R * jag * 0.96;
+      const px2 = Math.cos(ang) * rr, py2 = Math.sin(ang) * rr;
+      if (i === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  },
+
+  /** 보스 전조 문양 — 바닥에 먼저 깔리고 안쪽 원이 오므라든다 (player=밝은 청록 / boss=자주) */
+  sigilFx(ctx, sx, e, k) {
+    const a = Math.max(0, 1 - k) * (e.linger ? 1 : Math.min(1, k * 6));
+    if (a <= 0) return;
+    const R = (e.r || 66);
+    const boss = e.owner !== 'player';
+    const col = e.color || (boss ? '#b0496e' : '#7fe8ff');
+    const spin = (e.spin || 0) + k * (e.dir === -1 ? -1.4 : 1.4);
+    ctx.save();
+    ctx.translate(sx, e.y);
+    ctx.scale(1, 0.4);
+    /* 바닥의 어두운 원판 — 이펙트가 밝아도 전조의 경계가 남는다 */
+    ctx.globalAlpha = a * (boss ? 0.55 : 0.3);
+    ctx.fillStyle = boss ? 'rgba(18,6,14,0.78)' : 'rgba(6,26,34,0.5)';
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+    /* 바깥 테두리 */
+    ctx.globalAlpha = a * 0.95;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = boss ? 3.4 : 2.6;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+    /* 안쪽으로 오므라드는 링 — 남은 시간이 눈으로 읽힌다 */
+    const inner = R * clamp(1 - k * 1.02, 0.08, 1);
+    ctx.globalAlpha = a * 0.85;
+    ctx.lineWidth = boss ? 2.6 : 2;
+    ctx.beginPath(); ctx.arc(0, 0, inner, 0, Math.PI * 2); ctx.stroke();
+    /* 회전 눈금 */
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 8; i++) {
+      const ang = spin + i * (Math.PI / 4);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * R * 0.86, Math.sin(ang) * R * 0.86);
+      ctx.lineTo(Math.cos(ang) * R * 0.99, Math.sin(ang) * R * 0.99);
+      ctx.stroke();
+    }
+    /* 중심 표식 */
+    ctx.globalAlpha = a * (boss ? 0.9 : 0.7);
+    ctx.fillStyle = col;
+    const s2 = boss ? 5 : 4;
+    ctx.beginPath();
+    ctx.moveTo(0, -s2); ctx.lineTo(s2 * 1.6, 0); ctx.lineTo(0, s2); ctx.lineTo(-s2 * 1.6, 0);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  },
+
+  /** 성좌 — 점들을 잇는 별자리 선 (아크메이지 궁극기) */
+  constellationFx(ctx, sx, e, k) {
+    const a = Math.max(0, 1 - k * 0.9);
+    if (a <= 0) return;
+    const pts = e.points || [];
+    const col = e.color || '#e0d0ff';
+    const reveal = Math.min(1, k * 2.2);
+    ctx.save();
+    ctx.translate(sx, e.y);
+    ctx.globalCompositeOperation = 'lighter';
+    /* 선 */
+    ctx.globalAlpha = a * 0.75;
+    ctx.strokeStyle = rgbaOf(col, 0.8);
+    ctx.lineWidth = 1.6;
+    const upto = (pts.length - 1) * reveal;
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      if (i > upto) break;
+      const p0 = pts[i];
+      if (i === 0) ctx.moveTo(p0[0], p0[1]);
+      else {
+        const prev = pts[i - 1];
+        const t2 = Math.min(1, upto - (i - 1));
+        ctx.lineTo(prev[0] + (p0[0] - prev[0]) * t2, prev[1] + (p0[1] - prev[1]) * t2);
+      }
+    }
+    ctx.stroke();
+    /* 별 */
+    for (let i = 0; i < pts.length; i++) {
+      if (i > upto + 0.001) break;
+      const [px2, py2] = pts[i];
+      const tw = 0.75 + 0.25 * Math.sin(k * 26 + i * 1.7);
+      ctx.globalAlpha = a * tw;
+      this.starSpark(ctx, px2, py2, e.big ? 4.4 : 3.2, i % 3 ? '#ffffff' : col);
+    }
+    ctx.restore();
+  },
+
+  /** 떠다니는 작은 기운 — 안개·망령의 잔향, 어두운 쪽은 속이 검게 */
+  wispFx(ctx, sx, e, k) {
+    const a = Math.max(0, 1 - k);
+    if (a <= 0) return;
+    const r = (e.r || 3) * (0.6 + a * 0.8);
+    const col = e.color || (e.dark ? '#4a8a9a' : '#c8f0ff');
+    const tail = 12;
+    ctx.save();
+    ctx.translate(sx, e.y);
+    if (!e.dark) ctx.globalCompositeOperation = 'lighter';
+    const sp = Math.hypot(e.vx || 0, e.vy || 0) || 1;
+    const nx = (e.vx || 0) / sp, ny = (e.vy || 0) / sp;
+    const g = ctx.createLinearGradient(0, 0, -nx * tail, -ny * tail);
+    g.addColorStop(0, rgbaOf(col, 0.55 * a));
+    g.addColorStop(1, rgbaOf(col, 0));
+    ctx.strokeStyle = g;
+    ctx.lineWidth = r * 1.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-nx * tail, -ny * tail); ctx.stroke();
+    const orb = ctx.createRadialGradient(0, 0, 0.5, 0, 0, r * 2.2);
+    if (e.dark) {
+      orb.addColorStop(0, rgbaOf(col, 0.9 * a));
+      orb.addColorStop(0.5, 'rgba(10,4,8,' + (0.5 * a) + ')');
+      orb.addColorStop(1, 'rgba(8,2,6,0)');
+    } else {
+      orb.addColorStop(0, 'rgba(255,255,255,' + (0.9 * a) + ')');
+      orb.addColorStop(0.45, rgbaOf(col, 0.5 * a));
+      orb.addColorStop(1, rgbaOf(col, 0));
+    }
+    ctx.fillStyle = orb;
+    ctx.beginPath(); ctx.arc(0, 0, r * 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  },
+
+  /** 맺히는 기운 — 보스 예열(어둡게) / 플레이어 시전(밝게) */
+  auraOrbFx(ctx, sx, e, k) {
+    const a = Math.max(0, 1 - k);
+    if (a <= 0) return;
+    const pulse = 0.9 + 0.1 * Math.sin(k * 18);
+    const R = (e.r || 34) * (0.35 + k * 0.75) * pulse;
+    const col = e.color || (e.dark ? '#5a1030' : '#bff2ff');
+    ctx.save();
+    ctx.translate(sx, e.y);
+    if (!e.dark) ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(0, 0, 1, 0, 0, R);
+    if (e.dark) {
+      g.addColorStop(0, rgbaOf(col, 0.85 * a));
+      g.addColorStop(0.55, 'rgba(14,4,10,' + (0.55 * a) + ')');
+      g.addColorStop(1, 'rgba(10,2,8,0)');
+    } else {
+      g.addColorStop(0, 'rgba(255,255,255,' + (0.85 * a) + ')');
+      g.addColorStop(0.45, rgbaOf(col, 0.5 * a));
+      g.addColorStop(1, rgbaOf(col, 0));
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
+    /* 테두리 고리 */
+    ctx.globalAlpha = a * (e.dark ? 0.8 : 0.55);
+    ctx.strokeStyle = e.dark ? col : '#ffffff';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.78, k * 5, k * 5 + Math.PI * 1.4); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.78, k * 5 + Math.PI, k * 5 + Math.PI * 2.4); ctx.stroke();
+    ctx.restore();
   },
 
   /* ============================================================
@@ -8531,17 +8988,17 @@ const Art = {
   },
 
   /* 장비 강화 성공 — 하늘로 치솟는 빛기둥 */
-  lightPillar(ctx, x, y, k, color) {
+  lightPillar(ctx, x, y, k, color, thin) {
     const col = color || '#ffe06a';
     const fade = k < 0.18 ? k / 0.18 : Math.max(0, 1 - (k - 0.18) / 0.82);
     ctx.save();
-    ctx.globalAlpha = fade;
-    const w = 26 + Math.sin(k * 22) * 4;
-    const top = y - 300 - k * 46;
+    ctx.globalAlpha = fade * (thin ? 0.75 : 1);
+    const w = (thin ? 9 : 26) + Math.sin(k * 22) * (thin ? 1.6 : 4);
+    const top = y - (thin ? 150 : 300) - k * 46;
     const g = ctx.createLinearGradient(0, top, 0, y + 8);
-    g.addColorStop(0, 'rgba(255,255,255,0)');
-    g.addColorStop(0.25, 'rgba(255,246,190,0.55)');
-    g.addColorStop(0.7, 'rgba(255,214,90,0.85)');
+    g.addColorStop(0, rgbaOf(col, 0));
+    g.addColorStop(0.25, rgbaOf(col, 0.5));
+    g.addColorStop(0.7, rgbaOf(col, 0.78));
     g.addColorStop(1, 'rgba(255,255,255,0.9)');
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -8558,13 +9015,14 @@ const Art = {
     ctx.fillStyle = '#fffdf0';
     ctx.fillRect(x - 6, top + 40, 12, y - top - 34);
     /* 아래로 퍼지는 빛무리 */
-    const base = ctx.createRadialGradient(x, y, 2, x, y, 90 + k * 40);
-    base.addColorStop(0, `rgba(255,250,214,${0.75 * fade})`);
+    const baseR = thin ? 44 : 90;
+    const base = ctx.createRadialGradient(x, y, 2, x, y, baseR + k * 40);
+    base.addColorStop(0, 'rgba(255,250,214,' + (0.75 * fade) + ')');
     base.addColorStop(0.4, `rgba(255,206,80,${0.35 * fade})`);
     base.addColorStop(1, 'rgba(255,190,50,0)');
     ctx.fillStyle = base;
     ctx.beginPath();
-    ctx.ellipse(x, y, 90 + k * 40, 34 + k * 16, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, y, baseR + k * 40, (baseR + k * 40) * 0.38, 0, 0, Math.PI * 2);
     ctx.fill();
     /* 떠오르는 파편 */
     for (let i = 0; i < 14; i++) {

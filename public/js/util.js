@@ -740,6 +740,8 @@ const KEYMAP = {
   KeyR: 'js1', KeyT: 'js2', KeyY: 'js3', KeyU: 'js4', KeyB: 'dex', KeyJ: 'job',
   KeyH: 'home',
   KeyM: 'multi', KeyN: 'bonds', Enter: 'chat', NumpadEnter: 'chat',
+  /* v45 — 스킬 이펙트 강도 순환 (낮음 → 보통 → 높음) */
+  F3: 'fxlevel',
   Numpad1: 'hp', Numpad2: 'mp', Numpad3: 'food'
 };
 

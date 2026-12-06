@@ -3,6 +3,14 @@
 /* ============================================================
    단풍 RPG — 게임 루프 / 전투 / 맵 이동 / 저장
    ============================================================ */
+/* v45 — 스킬 이펙트 강도 프리리셋 (F3으로 순환, localStorage에 기억) */
+const FX_LEVELS = [
+  { id: 'low', name: '낮음', scale: 0.4, cap: 110 },
+  { id: 'normal', name: '보통', scale: 0.7, cap: 190 },
+  { id: 'high', name: '높음', scale: 1, cap: 300 }
+];
+const FX_STORE_KEY = 'maple-fx-level';
+
 const Game = {
   canvas: null,
   ctx: null,
@@ -48,6 +56,8 @@ const Game = {
   /* v40 — 콤보 10/25/50 강조 연출 타이머 */
   comboFlashT: 0,
   comboFlashN: 0,
+  /* v45 — 이펙트 강도 프리셋 인덱스 (FX_LEVELS) */
+  fxLevelIdx: 1,
 
   init() {
     this.canvas = document.getElementById('game');
@@ -58,6 +68,8 @@ const Game = {
     this.player = new Player(saved);
     if (saved && saved.muted) Sound.muted = true;
     if (saved && saved.bgmMuted) BGM.muted = true;
+    /* v45 — 이펙트 강도: 저장된 값을 읽고, 없으면 기기(모바일)에 맞춰 시작 */
+    this.fxLevelIdx = this.loadFxLevel();
     if (!MAPS[this.player.mapId]) this.player.mapId = 'town';
 
     Input.init();
@@ -182,6 +194,9 @@ const Game = {
     this.chapterFlash = 1.2;
     this.shake(10);
     this.addEffect({ type: 'melody', x: p ? p.x : GAME_W / 2, y: p ? p.y - 40 : 240, life: 1.6, maxLife: 1.6, radius: 260, color: '#8fd8ff' });
+    /* v45 — 되감기는 화면: 어두운 물결이 화면 가장자리에서 안쪽으로 + 시계 인장 */
+    this.addEffect({ type: 'darkWave', x: GAME_W / 2, y: VIEW_BOTTOM * 0.62, r: 520, color: '#5aa0b0', body: 'rgba(6,14,20,0.62)', seed: 8, life: 1.3, maxLife: 1.3, squash: 1 });
+    if (p) this.addEffect({ type: 'sigil', x: p.x, y: p.y - 4, r: 96, owner: 'boss', color: '#8fd8ff', life: 1.2, maxLife: 1.2, linger: true, dir: -1 });
     if (typeof Sound !== 'undefined') Sound.play('chronowarn');
     if (typeof UI !== 'undefined') UI.toast('시간이 되감겨요 — 인연의 화음이 박을 되돌려요', '#8fd8ff');
     if (typeof Story !== 'undefined') Story.progress('raid1');
@@ -201,6 +216,12 @@ const Game = {
     this.chapterFlash = 1.0;
     this.shake(4);
     if (typeof Sound !== 'undefined') Sound.play('story');
+    /* v45 — 합주로 넘어가는 순간: 조율사 발밑의 인장이 밝아지며 넓게 퍼진다 */
+    if (boss) {
+      this.addEffect({ type: 'rayBurst', x: boss.x, y: boss.y - boss.h * 0.5, len: 120, rays: 16, color: '#ffe6a0', core: '#ffffff', life: 0.7, maxLife: 0.7 });
+      this.addEffect({ type: 'sigil', x: boss.x, y: boss.y - 4, r: 120, owner: 'player', color: '#ffe6a0', life: 1.1, maxLife: 1.1, fadeIn: true });
+      this.addEffect({ type: 'darkWave', x: boss.x, y: boss.y - 8, r: 180, color: '#c05a6a', body: 'rgba(24,6,18,0.55)', seed: 6, life: 0.9, maxLife: 0.9 });
+    }
     if (typeof UI !== 'undefined') UI.toast(`합주 게이지 ${r.capacity}/50 — E로 마지막 소절을 연주하세요`, '#ffe6a0');
     if (typeof Story !== 'undefined') Story.progress('raid2');
     return true;
@@ -224,6 +245,10 @@ const Game = {
       });
     }
     this.addEffect({ type: 'melody', x: p.x, y: p.y - 36, life: 0.8, maxLife: 0.8, radius: 200, color: '#ffe06a' });
+    /* v45 — 한 마디가 얹힐 때마다 발밑 룬과 화면 끝의 음표 섬광 */
+    this.addEffect({ type: 'runeRing', x: p.x, y: p.y - 6, r: 54, color: '#ffe6a0', life: 0.7, maxLife: 0.7, fadeIn: true });
+    const boss = this.monsters.find(m => m.finalRaid);
+    if (boss) this.addEffect({ type: 'rayBurst', x: boss.x, y: boss.y - boss.h * 0.5, len: 46, rays: 10, color: '#ffe6a0', core: '#ffffff', life: 0.4, maxLife: 0.4 });
     this.addFloat(p.x, p.y - 100, `합주 ${r.noteIdx}/${r.notes}`, '#ffe6a0', 14);
     if (r.noteIdx >= r.notes) {
       if (typeof UI !== 'undefined') UI.toast('마지막 박이에요 — 한 번 더 E로 끝음을!', '#ffe06a');
@@ -464,6 +489,12 @@ const Game = {
       return;
     }
 
+    /* v45 — F3: 스킬 이펙트 강도 순환 (낮음 → 보통 → 높음) */
+    if (Input.pressed('fxlevel')) {
+      Input.justDown.delete('fxlevel'); Input.down.delete('fxlevel');
+      this.cycleFxLevel();
+    }
+
     if (this.paused || this.player.dead) {
       // 창이 열려 있으면 월드 정지 (이펙트만)
       this.saveTimer += dt;
@@ -620,6 +651,12 @@ const Game = {
                 life: rand(0.3, 0.55), maxLife: 0.55, color: i % 3 ? '#c8a8ff' : '#bff2ff', len: 9
               });
             }
+            /* v45 — 착지 섬광 + 사방으로 튀는 밝은 파편 */
+            this.addEffect({ type: 'rayBurst', x: hz.x, y: hz.y - 30, len: hz.r * 1.15, rays: 12, color: hz.color, core: '#ffffff', life: 0.34, maxLife: 0.34 });
+            this.fxShards(hz.x, hz.y - 26, 7, hz.color, 240);
+          } else {
+            /* v45 — 보스 장판 폭발은 먹색 덩어리와 갈라진 땅으로 (플레이어 폭발과 즉시 구분) */
+            this.fxBossBurst(hz);
           }
           Sound.play(hz.owner === 'player' ? 'magic' : 'quake');
           this.shake(hz.owner === 'player' ? 5 : 7);
@@ -1476,6 +1513,8 @@ const Game = {
     p.castFx = 0.45;
     p.attackTimer = 0;
     p.hitDone = true;
+    /* v45 — 모든 스킬 시전에 공통으로 깔리는 발밑 룬·손끝 빛 */
+    this.fxCastFlash(p, sk.color || '#bff2ff');
 
     if (sk.id === 'charge') {
       p.dashT = 0.26;
@@ -1633,8 +1672,17 @@ const Game = {
         life: rand(0.22, 0.36), maxLife: 0.36, color: i % 3 ? '#ffcf6a' : '#fff6d8', len: 9
       });
     }
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < this.fxN(5); i++) {
       this.addEffect({ type: 'dust', x: p.x + rand(-10, 10), y: y - 2, life: 0.42, maxLife: 0.42, vx: -d * rand(30, 90), vy: rand(-50, -10) });
+    }
+    /* v45 — 출발 섬광 · 전방 빛살 · 앞으로 뻗는 속도선 */
+    this.addEffect({ type: 'auraOrb', x: p.x - d * 8, y: y - 40, r: 30, color: '#d8f6ff', life: 0.3, maxLife: 0.3 });
+    this.addEffect({ type: 'rayBurst', x: p.x + d * 34, y: y - 36, len: 62, rays: 12, color: '#bff2ff', core: '#ffffff', life: 0.28, maxLife: 0.28, spinRate: 1.3 });
+    for (let i = 0; i < this.fxN(6); i++) {
+      this.addEffect({
+        type: 'shard', x: p.x - d * rand(8, 56), y: y - rand(22, 58), vx: -d * rand(190, 330), vy: rand(-30, 30),
+        color: '#d8f6ff', len: rand(8, 15), wide: 2, rot: 0.08, life: rand(0.16, 0.28), maxLife: 0.28
+      });
     }
   },
   fxWhirl(p) {
@@ -1657,6 +1705,10 @@ const Game = {
     }
     this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 6, life: 0.5, maxLife: 0.5, r: 62, color: '#ffcf6a' });
     this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 6, life: 0.54, maxLife: 0.54, r: 98, color: '#ff9a5a', delay: 0.07 });
+    /* v45 — 비대칭 회전 검날 + 중심 섬광 + 하늘빛 파편 (아크만 있던 실루엣을 넓힌다) */
+    this.addEffect({ type: 'bladeFan', x: p.x, y: cy, r: 92, color: '#ffd06a', life: 0.5, maxLife: 0.5, spin: rand(0, 2) });
+    this.addEffect({ type: 'rayBurst', x: p.x, y: cy, len: 52, rays: 14, color: '#d8f6ff', core: '#ffffff', life: 0.3, maxLife: 0.3, spinRate: 1.6 });
+    this.fxShards(p.x, cy, 8, '#ffd06a', 260);
     this.addImpact(p.x, p.y, 'physical', true);
   },
   fxRapid(p) {
@@ -1677,6 +1729,14 @@ const Game = {
         life: rand(0.18, 0.3), maxLife: 0.3, color: i % 2 ? '#ffffff' : '#a8ffd2', len: 8
       });
     }
+    /* v45 — 발사구 섬광 · 다발 궤적을 잇는 바람 빗금 */
+    this.addEffect({ type: 'rayBurst', x: mx + p.facing * 12, y: my, len: 34, rays: 8, color: '#bfffe0', core: '#ffffff', life: 0.22, maxLife: 0.22, spinRate: 1.8 });
+    for (let i = 0; i < this.fxN(4); i++) {
+      this.addEffect({
+        type: 'shard', x: mx + p.facing * rand(0, 40), y: my + rand(-8, 8), vx: p.facing * rand(260, 420), vy: rand(-40, 40),
+        color: '#d8ffe8', len: rand(8, 13), wide: 1.8, rot: 0.02, life: rand(0.16, 0.26), maxLife: 0.26
+      });
+    }
   },
   fxPierce(p) {
     const mx = p.x + p.facing * 24, my = p.y - 40;
@@ -1692,6 +1752,16 @@ const Game = {
         type: 'spark', x: mx, y: my + rand(-8, 8),
         vx: p.facing * rand(180, 340), vy: rand(-90, 90),
         life: rand(0.2, 0.34), maxLife: 0.34, color: i % 2 ? '#fffbe6' : '#ffe06a', len: 10
+      });
+    }
+    /* v45 — 빔 안쪽 백색 심 + 사거리 끝 섬광 + 궤도 파편 */
+    this.addEffect({ type: 'beam', x: mx, y: my, len: 470, facing: p.facing, life: 0.3, maxLife: 0.3, color: '#ffffff', thin: true });
+    this.addEffect({ type: 'rayBurst', x: mx + p.facing * 12, y: my, len: 40, rays: 10, color: '#ffe06a', core: '#ffffff', life: 0.24, maxLife: 0.24 });
+    this.addEffect({ type: 'rayBurst', x: clamp(mx + p.facing * 420, 10, 4000), y: my, len: 30, rays: 8, color: '#fff6d8', core: '#ffffff', life: 0.3, maxLife: 0.3, delay: 0.04 });
+    for (let i = 0; i < this.fxN(7); i++) {
+      this.addEffect({
+        type: 'shard', x: mx + p.facing * rand(40, 300), y: my + rand(-10, 10), vx: p.facing * rand(120, 260), vy: rand(-110, 110),
+        color: '#fff6d8', len: rand(6, 11), wide: 2, rot: rand(-4, 4), life: rand(0.2, 0.36), maxLife: 0.36
       });
     }
   },
@@ -1714,6 +1784,12 @@ const Game = {
         life: rand(0.3, 0.5), maxLife: 0.5, color: i % 2 ? '#e8ffff' : '#c8a8ff', len: 7
       });
     }
+    /* v45 — 출발/도착의 룬 링과 하늘빛 파편 (균열과 함께 공간이 '닫히는' 느낌) */
+    this.addEffect({ type: 'runeRing', x: fromX, y: fromY - 6, r: 46, color: '#8fe8ff', life: 0.44, maxLife: 0.44, dir: -1, fadeIn: true });
+    this.addEffect({ type: 'runeRing', x: p.x, y: p.y - 6, r: 52, color: '#bff2ff', life: 0.5, maxLife: 0.5, delay: 0.05 });
+    this.addEffect({ type: 'auraOrb', x: p.x, y: p.y - 40, r: 30, color: '#bff2ff', life: 0.34, maxLife: 0.34 });
+    this.fxShards(fromX, fromY - 38, 5, '#bff2ff', 200);
+    this.fxShards(p.x, p.y - 38, 7, '#d8f6ff', 240);
   },
   fxElemental(p, tx) {
     /* 시전 위치 + 타격 위치 회전 마법진 */
@@ -1729,6 +1805,11 @@ const Game = {
         color: i % 3 ? '#c8a8ff' : '#bff2ff', len: 8, delay: t2 * 0.18
       });
     }
+    /* v45 — 시전/착지 룬 링 + 착지 섬광 + 유리빛 파편 */
+    this.addEffect({ type: 'runeRing', x: p.x, y: p.y - 6, r: 44, color: '#d8e8ff', life: 0.44, maxLife: 0.44, fadeIn: true });
+    this.addEffect({ type: 'runeRing', x: tx, y: p.y - 6, r: 74, color: '#a8e4ff', life: 0.8, maxLife: 0.8, delay: 0.18, dir: -1 });
+    this.addEffect({ type: 'rayBurst', x: tx, y: p.y - 30, len: 60, rays: 12, color: '#a8e4ff', core: '#ffffff', life: 0.3, maxLife: 0.3, delay: 0.42 });
+    this.fxShards(tx, p.y - 26, 8, '#c8e4ff', 240);
   },
   /* ============================================================
      3-1단계 — 2차 전직 스킬 이펙트
@@ -1756,6 +1837,15 @@ const Game = {
     }
     this.addSparkle(tx, cy, '#fff6d8', 20);
     this.addImpact(tx, p.y, 'holy', true);
+    /* v45 — 내리치는 순간의 십자 섬광 + 성광 룬 + 떨어지는 빛파편 */
+    this.addEffect({ type: 'rayBurst', x: tx, y: cy, len: 78, rays: 16, color: '#fff2c0', core: '#ffffff', life: 0.4, maxLife: 0.4, spinRate: 0.4 });
+    this.addEffect({ type: 'runeRing', x: tx, y: p.y - 6, r: 88, color: '#ffe6a0', life: 0.9, maxLife: 0.9, dir: -1, fadeIn: true });
+    for (let i = 0; i < this.fxN(8); i++) {
+      this.addEffect({
+        type: 'shard', x: tx + rand(-16, 16), y: p.y - rand(120, 20), vx: rand(-40, 40), vy: rand(180, 320),
+        color: i % 2 ? '#fff6d8' : '#d8f6ff', len: rand(8, 13), wide: 2.4, rot: 1.57, life: rand(0.3, 0.5), maxLife: 0.5
+      });
+    }
   },
   fxArrowRain(p) {
     const mx = p.x + p.facing * 30, my = p.y - 44;
@@ -1775,6 +1865,10 @@ const Game = {
         life: rand(0.2, 0.4), maxLife: 0.4, color: i % 2 ? '#ffffff' : '#bfffe0', len: 8
       });
     }
+    /* v45 — 바람 고리 + 하늘로 뻗는 조준 빛기둥 */
+    this.addEffect({ type: 'runeRing', x: mx, y: my, r: 30, color: '#bfffe0', life: 0.4, maxLife: 0.4, dir: -1, fadeIn: true });
+    this.addEffect({ type: 'pillar', x: mx, y: p.y, life: 0.4, maxLife: 0.4, color: '#bfffe0', thin: true });
+    this.fxShards(mx, my, 5, '#d8ffe8', 200);
   },
   fxMeteor(p, tx) {
     /* 시전 — 발밑 별자리 문양 */
@@ -1787,6 +1881,15 @@ const Game = {
         type: 'spark', x: tx + rand(-30, 30), y: p.y - 220 - rand(0, 90),
         vx: rand(-40, 40), vy: rand(180, 320), delay: rand(0, 0.22),
         life: rand(0.3, 0.55), maxLife: 0.55, color: i % 2 ? '#d8c4ff' : '#ffffff', len: 12
+      });
+    }
+    /* v45 — 시전 룬 + 낙하 궤도의 별가루 + 착지 예고 섬광 */
+    this.addEffect({ type: 'runeRing', x: p.x, y: p.y - 6, r: 58, color: '#d8e8ff', life: 0.6, maxLife: 0.6, fadeIn: true });
+    this.addEffect({ type: 'runeRing', x: tx, y: p.y - 6, r: 96, color: '#c8d8ff', life: 0.95, maxLife: 0.95, delay: 0.2, dir: -1 });
+    for (let i = 0; i < this.fxN(7); i++) {
+      this.addEffect({
+        type: 'shard', x: tx + rand(-26, 26), y: p.y - rand(150, 260), vx: rand(-30, 30), vy: rand(200, 360),
+        color: i % 2 ? '#e8e8ff' : '#ffffff', len: rand(8, 14), wide: 2.2, rot: 1.4, life: rand(0.3, 0.5), maxLife: 0.5, delay: rand(0, 0.2)
       });
     }
   },
@@ -1816,6 +1919,17 @@ const Game = {
       });
     }
     let hits = 0;
+    /* v45 — 심판의 룬 + 중심 섬광 + 성광 파편 + 위로 피어오르는 십자 */
+    this.addEffect({ type: 'runeRing', x: p.x, y: p.y - 6, r: 104, color: '#fff2c0', life: 1.1, maxLife: 1.1, dir: -1, fadeIn: true });
+    this.addEffect({ type: 'rayBurst', x: p.x, y: cy, len: 96, rays: 16, color: '#fff2c0', core: '#ffffff', life: 0.5, maxLife: 0.5, spinRate: 0.3 });
+    this.addEffect({ type: 'holyCross', x: p.x, y: cy - 46, life: 1.1, maxLife: 1.1, color: '#fffbe6', big: true, delay: 0.18 });
+    for (let i = 0; i < this.fxN(10); i++) {
+      this.addEffect({
+        type: 'shard', x: p.x + rand(-70, 70), y: p.y - rand(6, 40), vx: rand(-50, 50), vy: rand(-240, -110),
+        color: i % 2 ? '#fff2c0' : '#d8f6ff', len: rand(7, 12), wide: 2.4, rot: 1.5,
+        life: rand(0.5, 0.85), maxLife: 0.85, delay: rand(0, 0.2)
+      });
+    }
     for (const m of this.monsters) {
       if (m.state === 'dead') continue;
       if (Math.hypot(m.x - p.x, (m.y - m.h / 2) - cy) <= radius + m.w * 0.3) {
@@ -1854,6 +1968,16 @@ const Game = {
       });
     }
     this.shake(6);
+    /* v45 — 두 번째 바람 소용돌이 + 폭풍 궤적 + 발사구 섬광 (18발의 밀도를 눈으로 보이게) */
+    this.addEffect({ type: 'windSpiral', x: p.x + p.facing * 30, y: p.y - 34, life: 0.7, maxLife: 0.7, facing: p.facing, delay: 0.12 });
+    this.addEffect({ type: 'rayBurst', x: p.x + p.facing * 34, y: p.y - 42, len: 60, rays: 12, color: '#d8ffe8', core: '#ffffff', life: 0.3, maxLife: 0.3 });
+    this.addEffect({ type: 'runeRing', x: p.x, y: p.y - 6, r: 46, color: '#bfffe0', life: 0.5, maxLife: 0.5, fadeIn: true });
+    for (let i = 0; i < this.fxN(9); i++) {
+      this.addEffect({
+        type: 'arrowStreak', x: p.x + p.facing * (26 + i * 10), y: p.y - 44 + rand(-16, 16), facing: p.facing,
+        life: 0.4, maxLife: 0.4, delay: i * 0.05, color: '#d8ffe8'
+      });
+    }
   },
 
   castStarlight(p, map, inflict) {
@@ -1870,8 +1994,15 @@ const Game = {
         life: 0.5, maxLife: 0.5, targetY: p.y - 20, color: '#f0e4ff', delay
       });
       this.addEffect({ type: 'magicCircle', x: tx, y: p.y - 6, life: 0.9, maxLife: 0.9, r: 84, color: '#e0d0ff', delay, spin: 0.7 });
+      this.addEffect({ type: 'runeRing', x: tx, y: p.y - 6, r: 92, color: '#e0e8ff', life: 0.9, maxLife: 0.9, delay, dir: -1 });
       this.spawnZone({ x: tx, y: p.y, r: 92, dmg: p.atk * 2.9, delay, magic: true, owner: 'player', inflict });
     }
+    /* v45 — 다섯 별을 잇는 성좌 문양 (화면 좌표 기준으로 캐스터 위 하늘에 그린다) */
+    this.addEffect({
+      type: 'constellation', x: p.x, y: p.y - 150, points: [[-190, 40], [-70, -10], [20, 26], [130, -22], [230, 18]],
+      color: '#e0e8ff', big: true, life: 1.5, maxLife: 1.5, delay: 0.1
+    });
+    this.addEffect({ type: 'rayBurst', x: p.x, y: p.y - 46, len: 74, rays: 14, color: '#e0d0ff', core: '#ffffff', life: 0.45, maxLife: 0.45 });
     this.shake(11);
   },
 
@@ -1883,6 +2014,17 @@ const Game = {
       hit: false, color: o.color || '#bff2ff', style: o.kind || 'star'
     };
     this.hazards.push(hz);
+    /* v45 — 보스의 탄은 발사 순간 어두운 총구와 검은 잔해 꼬리를 남긴다 (일반 몬스터 탄은 그대로) */
+    if (o.dark === true) {
+      this.addEffect({ type: 'auraOrb', x: o.x, y: o.y, r: (o.r || 9) * 2.6, dark: true, color: hz.color, life: 0.24, maxLife: 0.24 });
+      for (let i = 0; i < this.fxN(3); i++) {
+        this.addEffect({
+          type: 'shard', x: o.x, y: o.y, vx: rand(-90, 90) - hz.vx * 0.12, vy: rand(-70, 50) - hz.vy * 0.12,
+          dark: true, color: '#2a0c1e', rim: hz.color, len: rand(4, 8), wide: 2, rot: rand(-4, 4),
+          life: rand(0.18, 0.3), maxLife: 0.3
+        });
+      }
+    }
     if (typeof Net !== 'undefined') Net.shareHazard(hz, this);
   }
 ,
@@ -1895,7 +2037,24 @@ const Game = {
       hit: false, owner: o.owner || 'boss', color: o.color || (o.magic ? '#c8a8ff' : '#bff2ff'),
       inflict: o.inflict || null
     };
+    if (hz.owner !== 'player') hz.pal = o.pal || null;
     this.hazards.push(hz);
+    /* v45 — 장판이 떨어지기 전 바닥에 전조 문양을 깔아 둔다 (플레이어=밝은 룬 / 보스=어두운 인장) */
+    if (hz.owner === 'player') {
+      this.addEffect({ type: 'runeRing', x: hz.x, y: hz.y - 4, r: hz.r * 0.92, color: hz.color, life: delay + 0.12, maxLife: delay + 0.12, fadeIn: true });
+    } else {
+      const rim = (hz.pal && hz.pal.rim) || hz.color || '#b0496e';
+      this.addEffect({ type: 'sigil', x: hz.x, y: hz.y - 4, r: hz.r, owner: 'boss', color: rim, life: delay, maxLife: delay, linger: true, dir: -1 });
+      const n = this.fxN(5);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        this.addEffect({
+          type: 'shard', x: hz.x + Math.cos(a) * hz.r * 0.8, y: hz.y - 6 + Math.sin(a) * hz.r * 0.24,
+          vx: -Math.cos(a) * 40, vy: -Math.sin(a) * 14 - 30, dark: true, color: rim, rim,
+          len: rand(5, 8), wide: 2.2, rot: rand(-3, 3), life: Math.min(0.8, delay), maxLife: Math.min(0.8, delay), delay: rand(0, delay * 0.4)
+        });
+      }
+    }
     if (typeof Net !== 'undefined') Net.shareHazard(hz, this);
   },
 
@@ -2921,7 +3080,66 @@ const Game = {
   },
 
   /* ---------------- 이펙트 ---------------- */
-  addEffect(e) { this.effects.push(e); },
+  addEffect(e) {
+    if (!e) return;
+    this.effects.push(e);
+    const cap = this.fxCap();
+    if (this.effects.length > cap) this.trimEffects(cap);
+  },
+  /** v45 — 이펙트 강도(낮음·보통·높음). 파티클 수와 상한을 함께 조절한다 */
+  fxLevel() {
+    const i = clamp(this.fxLevelIdx | 0, 0, FX_LEVELS.length - 1);
+    return FX_LEVELS[i];
+  },
+  fxScale() { return this.fxLevel().scale; },
+  fxCap() { return this.fxLevel().cap; },
+  /** 기준 개수를 강도에 맞게 줄인다 (최소 1) */
+  fxN(n) { return Math.max(1, Math.round(n * this.fxScale())); },
+  /** 저사양·모바일 자동 하향 — 첫 실행에서만 적용된다 */
+  autoFxLevel() {
+    const coarse = typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+    return coarse ? 0 : 1;
+  },
+  loadFxLevel() {
+    try {
+      const raw = localStorage.getItem(FX_STORE_KEY);
+      if (raw !== null) {
+        const i = FX_LEVELS.findIndex(l => l.id === raw);
+        if (i >= 0) return i;
+        const n = parseInt(raw, 10);
+        if (isFinite(n)) return clamp(n, 0, FX_LEVELS.length - 1);
+      }
+    } catch (e) { /* 저장소를 못 읽어도 기본값으로 */ }
+    return this.autoFxLevel();
+  },
+  setFxLevel(i, silent) {
+    this.fxLevelIdx = clamp(i | 0, 0, FX_LEVELS.length - 1);
+    try { localStorage.setItem(FX_STORE_KEY, FX_LEVELS[this.fxLevelIdx].id); } catch (e) { /* 무시 */ }
+    if (!silent) {
+      const lv = FX_LEVELS[this.fxLevelIdx];
+      UI.toast(`스킬 이펙트 강도 — ${lv.name}`, '#bff2ff');
+      Sound.play('select');
+    }
+    /* 상한이 줄었으면 바로 정리 */
+    if (this.effects.length > this.fxCap()) this.trimEffects(this.fxCap());
+    return this.fxLevelIdx;
+  },
+  cycleFxLevel() {
+    return this.setFxLevel((this.fxLevelIdx + 1) % FX_LEVELS.length);
+  },
+  /** 상한을 넘으면 값싼 파티클부터 버린다 — 피해 숫자·문구는 남긴다 */
+  trimEffects(cap) {
+    const cheap = { spark: 1, dust: 1, sparkle: 1, shard: 1, cloud: 1, dashTrail: 1 };
+    let guard = this.effects.length + 4;
+    while (this.effects.length > cap && guard-- > 0) {
+      let idx = -1;
+      for (let i = 0; i < this.effects.length; i++) {
+        if (cheap[this.effects[i].type]) { idx = i; break; }
+      }
+      if (idx < 0) idx = 0;
+      this.effects.splice(idx, 1);
+    }
+  },
   addDamage(x, y, dmg, crit, color) {
     this.addEffect({ type: 'damage', x, y, text: String(dmg), crit, color, life: 0.85, maxLife: 0.85, vx: rand(-12, 12) });
   },
@@ -2931,15 +3149,17 @@ const Game = {
   addHitSpark(x, y, big, attr) {
     const kind = attr || 'physical';
     this.addEffect({ type: 'hit', x, y, life: 0.28, maxLife: 0.28, big, attr: kind });
-    /* 짧게 겹치는 백색/속성 충격 링 */
-    const ringCol = kind === 'magic' ? '#e4ccff' : kind === 'arrow' ? '#c8ffe8' : kind === 'melody' ? '#fff2c0' : kind === 'holy' ? '#fff6d8' : '#ffe7b0';
+    /* 짧게 겹치는 백색/속성 충격 링 — 플레이어 타격은 하늘·청록으로 통일 */
+    const ringCol = kind === 'magic' ? '#d8e8ff' : kind === 'arrow' ? '#c8ffe8' : kind === 'melody' ? '#d8f4ff' : kind === 'holy' ? '#fff6d8' : '#d8f6ff';
     this.addEffect({ type: 'shockRing', x, y, life: 0.24, maxLife: 0.24, r: big ? 24 : 15, color: ringCol, thin: true });
+    /* v45 — 타격 지점 섬광 (플레이어 스킬타·3타에만) */
+    if (big) this.fxHitFlare(x, y, kind, true);
   },
   /* 강한 착지·스킬 적중 — 속성 스파크 + 발밑 먼지 */
   addImpact(x, y, attr, big) {
     const kind = attr || 'physical';
-    const cols = kind === 'magic' ? ['#d8b4ff', '#ffffff', '#b77aff'] : kind === 'arrow' ? ['#a8ffd2', '#ffffff', '#8ef2c0'] : kind === 'holy' ? ['#ffffff', '#fff2c0', '#ffdf8a'] : ['#ffe9a8', '#fff6d8', '#ffd98a'];
-    const n = big ? 8 : 5;
+    const cols = kind === 'magic' ? ['#d8e8ff', '#ffffff', '#a8c8ff'] : kind === 'arrow' ? ['#a8ffd2', '#ffffff', '#8ef2c0'] : kind === 'holy' ? ['#ffffff', '#fff2c0', '#ffdf8a'] : ['#d8f6ff', '#ffffff', '#bff2ff'];
+    const n = this.fxN(big ? 8 : 5);
     for (let i = 0; i < n; i++) {
       this.addEffect({
         type: 'spark', x: x + rand(-8, 8), y: y - rand(2, 16),
@@ -2947,7 +3167,7 @@ const Game = {
         life: rand(0.22, 0.4), maxLife: 0.4, color: cols[i % cols.length], len: 8, big
       });
     }
-    for (let i = 0; i < (big ? 5 : 3); i++) {
+    for (let i = 0; i < this.fxN(big ? 5 : 3); i++) {
       this.addEffect({
         type: 'dust', x: x + rand(-12, 12), y: y - 3,
         life: rand(0.32, 0.5), maxLife: 0.5,
@@ -2991,12 +3211,170 @@ const Game = {
 
   /** 3순위 — 히트스톱 + 화면 흔들림 + 크리티컬 강조를 한 번에 */
   hitStopFx(ms, shakeAmt, crit) {
-    const d = clamp(ms || 40, 0, 60) / 1000;
+    /* 이펙트 강도 '낮음'은 화면 흔들림·정지도 함께 줄인다 (멀미·저사양 대응) */
+    const lv = this.fxLevel();
+    const stopK = lv.id === 'low' ? 0.45 : 1;
+    const shakeK = lv.id === 'low' ? 0.4 : 1;
+    const d = clamp((ms || 40) * stopK, 0, 60) / 1000;
     this.hitStop = Math.max(this.hitStop, d);
-    if (shakeAmt) this.shake(shakeAmt);
+    if (shakeAmt) this.shake(shakeAmt * shakeK);
     if (crit) {
-      this.critFlash = 0.15;
-      this.punchT = 0.14;
+      this.critFlash = 0.15 * shakeK;
+      this.punchT = 0.14 * shakeK;
+    }
+  },
+
+  /* ============================================================
+     v45 — 플레이어 스킬 공통 연출 (밝고 시원한 쪽)
+       촬영한 팔레트: 백색 → 청록 → 하늘. 스킬 속성에 맞춰 보조색만 바꾼다.
+     ============================================================ */
+  fxAttrColors(attr) {
+    switch (attr) {
+      case 'magic': return ['#ffffff', '#d8e8ff', '#a8c8ff', '#c8a8ff'];
+      case 'arrow': return ['#ffffff', '#d8ffe8', '#8ff2d8', '#bfffe0'];
+      case 'holy': return ['#ffffff', '#fff6d8', '#c8f0ff', '#ffe6a0'];
+      case 'melody': return ['#ffffff', '#d8f4ff', '#ffe9a6', '#c8a8ff'];
+      default: return ['#ffffff', '#d8f6ff', '#8fe8ff', '#bff2ff'];
+    }
+  },
+  /** 시전 순간 — 발밑 기운 + 손끝 빛 + 룬의 옅은 잔상 */
+  fxCastFlash(p, color) {
+    if (!p) return;
+    const c = color || '#bff2ff';
+    this.addEffect({ type: 'auraOrb', x: p.x, y: p.y - 38, r: 34, color: c, life: 0.32, maxLife: 0.32 });
+    this.addEffect({ type: 'rayBurst', x: p.x + p.facing * 12, y: p.y - 42, r: 40, len: 34, rays: 10, color: c, core: '#ffffff', life: 0.26, maxLife: 0.26 });
+    this.addEffect({ type: 'runeRing', x: p.x, y: p.y - 6, r: 34, color: c, life: 0.42, maxLife: 0.42, fadeIn: true });
+  },
+  /** 타격 지점 섬광 — 별 모양 빛살 + 짧은 파편 (플레이어 공격용) */
+  fxHitFlare(x, y, attr, big) {
+    const cols = this.fxAttrColors(attr);
+    const r = big ? 30 : 20;
+    this.addEffect({ type: 'rayBurst', x, y, len: r * (big ? 2.2 : 1.7), rays: big ? 12 : 8, color: cols[2], core: '#ffffff', life: big ? 0.3 : 0.22, maxLife: big ? 0.3 : 0.22, spinRate: 0.9 });
+    this.addEffect({ type: 'shockRing', x, y, r: r * 1.2, color: cols[1], thin: true, life: 0.24, maxLife: 0.24 });
+    if (big) {
+      const n = this.fxN(6);
+      for (let i = 0; i < n; i++) {
+        const a = rand(-Math.PI, Math.PI);
+        const sp = rand(120, 260);
+        this.addEffect({
+          type: 'shard', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, rot: rand(-6, 6),
+          color: cols[i % cols.length], len: rand(6, 10), wide: rand(2, 3.4),
+          life: rand(0.26, 0.42), maxLife: 0.42
+        });
+      }
+    }
+  },
+  /** 밝은 파편 흩뿌리기 */
+  fxShards(x, y, n, color, spread) {
+    const cols = color ? [color] : this.fxAttrColors('physical');
+    const cnt = this.fxN(n);
+    const sp0 = spread || 220;
+    for (let i = 0; i < cnt; i++) {
+      const a = rand(-Math.PI, Math.PI);
+      this.addEffect({
+        type: 'shard', x, y, vx: Math.cos(a) * rand(sp0 * 0.45, sp0), vy: Math.sin(a) * rand(sp0 * 0.35, sp0 * 0.8) - 70,
+        rot: rand(-8, 8), color: cols[i % cols.length], len: rand(6, 11), wide: rand(2, 3.6),
+        life: rand(0.28, 0.5), maxLife: 0.5
+      });
+    }
+  },
+
+  /* ============================================================
+     v45 — 보스 연출 (무겁고 어두운 쪽)
+       예열은 '바닥 전조 + 어두운 기운'으로 명확하게, 타격 뒤에 큰 잔향을 얹는다.
+     ============================================================ */
+  bossPalette(b) {
+    const t = b && b.type;
+    if (t === 'boss') return { ink: 'rgba(18,22,10,0.9)', rim: '#c05a6a', body: 'rgba(16,20,8,0.82)', spark: '#a84a5a' };
+    if (t === 'boss2' || t === 'boss_whale') return { ink: 'rgba(20,10,30,0.9)', rim: '#a06ad0', body: 'rgba(16,8,26,0.84)', spark: '#8a4ab0' };
+    if (t === 'boss3' || t === 'boss_mail') return { ink: 'rgba(8,20,24,0.9)', rim: '#5aa0b0', body: 'rgba(6,16,22,0.84)', spark: '#4a8a9a' };
+    if (t === 'boss_water') return { ink: 'rgba(10,22,18,0.9)', rim: '#7a9a4a', body: 'rgba(8,18,14,0.84)', spark: '#6a8a3a' };
+    return { ink: 'rgba(24,6,18,0.92)', rim: '#c05a6a', body: 'rgba(20,4,14,0.86)', spark: '#d06a7a' };
+  },
+  /** 예열 전조 — 바닥 문양 + 모으는 어두운 기운. 이펙트가 아니라 '읽히는' 표식이다 */
+  fxBossTell(b, kind, o) {
+    o = o || {};
+    const pal = this.bossPalette(b);
+    const x = o.x != null ? o.x : b.x;
+    const y = o.y != null ? o.y : b.y;
+    const r = o.r || 62;
+    const life = o.life || 0.8;
+    this.addEffect({ type: 'sigil', x, y: y - 4, r, owner: 'boss', color: pal.rim, life, maxLife: life, linger: true, dir: -1 });
+    this.addEffect({ type: 'auraOrb', x: o.ay != null ? o.ay : x, y: (o.ay != null ? o.ay : y) - (o.lift != null ? o.lift : 54), r: 30, dark: true, color: pal.rim, life, maxLife: life });
+    if (kind === 'slam' || kind === 'jump' || kind === 'anchor' || kind === 'pendulum') {
+      /* 땅으로 모이는 검은 기운 */
+      const n = this.fxN(8);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        this.addEffect({
+          type: 'shard', x: x + Math.cos(a) * r * 0.85, y: y - 4 + Math.sin(a) * r * 0.3,
+          vx: -Math.cos(a) * 46, vy: -Math.sin(a) * 18 - rand(10, 40), dark: true, color: pal.spark, rim: pal.rim,
+          len: rand(5, 9), wide: 2.4, rot: rand(-3, 3), life: life * 0.9, maxLife: life * 0.9, delay: rand(0, life * 0.5)
+        });
+      }
+    }
+  },
+  /** 보스 강타 착지 — 어두운 파동 + 갈라진 땅 + 잔해. 큰 잔향을 남긴다 */
+  fxBossSlam(b, big) {
+    const pal = this.bossPalette(b);
+    const x = b.x, y = b.y;
+    this.addEffect({ type: 'darkWave', x, y: y - 6, r: big ? 150 : 112, color: pal.rim, body: pal.body, seed: rand(0, 6), life: big ? 0.62 : 0.48, maxLife: big ? 0.62 : 0.48 });
+    this.addEffect({ type: 'darkWave', x, y: y - 6, r: big ? 205 : 150, color: pal.rim, body: pal.body, seed: rand(0, 6), life: big ? 0.8 : 0.64, maxLife: big ? 0.8 : 0.64, delay: 0.07 });
+    this.addEffect({ type: 'crack', x, y: y - 4, r: big ? 118 : 84, color: pal.spark, branches: big ? 6 : 4, seed: rand(1, 9), life: 1.05, maxLife: 1.05 });
+    const n = this.fxN(big ? 11 : 7);
+    for (let i = 0; i < n; i++) {
+      this.addEffect({
+        type: 'shard', x: x + rand(-24, 24), y: y - rand(0, 24), vx: rand(-240, 240), vy: rand(-330, -120),
+        dark: true, color: pal.spark, rim: pal.rim, len: rand(7, 13), wide: rand(2, 4), rot: rand(-7, 7),
+        life: rand(0.35, 0.6), maxLife: 0.6
+      });
+    }
+    for (let i = 0; i < this.fxN(big ? 7 : 4); i++) {
+      this.addEffect({
+        type: 'dust', x: x + rand(-40, 40), y: y - 2, life: rand(0.4, 0.7), maxLife: 0.7,
+        vx: rand(-120, 120), vy: rand(-70, -10)
+      });
+    }
+    this.hitStopFx(big ? 55 : 38, 0, false);
+  },
+  /** 보스 장판 폭발 — 먹색bloom + 자주 파편 */
+  fxBossBurst(hz) {
+    const pal = hz && hz.pal ? hz.pal : { rim: '#c05a6a', body: 'rgba(20,4,14,0.86)', spark: '#d06a7a' };
+    const x = hz.x, y = hz.y - 24, r = hz.r || 60;
+    this.addEffect({ type: 'darkWave', x, y: hz.y, r: r * 1.5, color: pal.rim, body: pal.body, seed: rand(0, 6), life: 0.5, maxLife: 0.5 });
+    this.addEffect({ type: 'crack', x, y: hz.y - 2, r: r * 0.9, color: pal.spark, branches: 4, seed: rand(1, 9), life: 0.8, maxLife: 0.8 });
+    for (let i = 0; i < this.fxN(8); i++) {
+      this.addEffect({
+        type: 'shard', x: x + rand(-r * 0.35, r * 0.35), y: y - rand(0, 30), vx: rand(-190, 190), vy: rand(-280, -90),
+        dark: true, color: pal.spark, rim: pal.rim, len: rand(6, 11), wide: rand(2, 3.4), rot: rand(-6, 6),
+        life: rand(0.32, 0.55), maxLife: 0.55
+      });
+    }
+  },
+  /** 보스 탄 발사 — 총구 어두운 섬광 + 검은 파편 꼬리 */
+  fxBossBolt(b, x, y, color) {
+    const pal = this.bossPalette(b);
+    this.addEffect({ type: 'auraOrb', x, y, r: 24, dark: true, color: color || pal.rim, life: 0.26, maxLife: 0.26 });
+    this.addEffect({ type: 'shockRing', x, y, r: 16, color: pal.rim, thin: true, life: 0.22, maxLife: 0.22 });
+    for (let i = 0; i < this.fxN(4); i++) {
+      const a = rand(-0.6, 0.6);
+      this.addEffect({
+        type: 'shard', x, y, vx: rand(-70, 70), vy: rand(-70, 40), dark: true, color: pal.spark, rim: pal.rim,
+        len: rand(4, 7), wide: 2, rot: rand(-4, 4), life: rand(0.18, 0.32), maxLife: 0.32
+      });
+    }
+  },
+  /** 보스 소환 — 발밑에서 열리는 어두운 문 */
+  fxBossSummon(b, x, y, color) {
+    const pal = this.bossPalette(b);
+    this.addEffect({ type: 'sigil', x, y: y - 4, r: 52, owner: 'boss', color: color || pal.rim, life: 0.7, maxLife: 0.7, linger: true });
+    this.addEffect({ type: 'auraOrb', x, y: y - 50, r: 32, dark: true, color: color || pal.rim, life: 0.7, maxLife: 0.7 });
+    for (let i = 0; i < this.fxN(6); i++) {
+      this.addEffect({
+        type: 'shard', x: x + rand(-22, 22), y: y - rand(4, 40), vx: rand(-30, 30), vy: rand(-90, -30),
+        dark: true, color: pal.spark, rim: pal.rim, len: rand(4, 8), wide: 2.2, rot: rand(-3, 3),
+        life: rand(0.4, 0.7), maxLife: 0.7, delay: rand(0, 0.3)
+      });
     }
   },
   toast(msg, color) { UI.toast(msg, color); },
@@ -3017,6 +3395,9 @@ const Game = {
         if (e.y > (e.targetY || 9999)) { e.life = 0; }
       }
       if (e.type === 'confetti') { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 190 * dt; }
+      /* v45 — 파편과 떠도는 기운 */
+      if (e.type === 'shard') { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 430 * dt; e.vx *= 0.985; }
+      if (e.type === 'wisp') { e.x += e.vx * dt; e.y += e.vy * dt; e.vy -= 16 * dt; e.vx *= 0.99; }
       if (e.life <= 0) this.effects.splice(i, 1);
     }
     for (const t of UI.toasts) t.life -= dt;
@@ -3389,6 +3770,8 @@ const Game = {
     for (const e of this.effects) {
       Art.drawEffect(ctx, e, e.x - cam.x, this.time);
     }
+    /* v45 — 스킬 이펙트가 깔린 뒤에도 적 탄·장판의 윤곽은 맨 위에서 한 번 더 (판독성) */
+    for (const hz of this.hazards) Art.hazardOverlay(ctx, hz, hz.x - cam.x, this.time);
     }
 
     ctx.restore();
@@ -3493,7 +3876,8 @@ const Game = {
         '← → 이동   Alt/Space/C 점프   공중에서 한 번 더 = 2단 점프   ↓+점프 하향',
         'Z/Ctrl/X 3연타 콤보   A/Shift 파워 슬래시   R·T 직업 스킬   E 기타 선율   Q 은동이 멍!',
         'D 또는 ←←/→→ 회피 대시 (0.3초 무적 + 잔상, 1.4초 쿨)   연속으로 때리면 COMBO 보너스',
-        '↑ 대화·모닥불·게시판 (Space는 점프)   F 낚시·채집·경첩   K 제작   I 장비/강화   N 인연'
+        '↑ 대화·모닥불·게시판 (Space는 점프)   F 낚시·채집·경첩   K 제작   I 장비/강화   N 인연',
+        'F3 스킬 이펙트 강도 (낮음·보통·높음)   — 화면이 무거우면 F3으로 낮추세요'
       ];
       const ty0 = HUD_Y - 106;
       lines.forEach((ln, i) => {

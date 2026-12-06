@@ -3459,6 +3459,7 @@ class Monster {
     this.raidCd = 2.4;
     this.emptyCd = 2.0;
     this.emptyBeat = null;
+    this.tellOn = false;
   }
 
   update(dt, game) {
@@ -3768,6 +3769,9 @@ class Monster {
       Sound.play('boss2warn');
       game.addFloat(this.x, this.y - this.h - 26, '별빛이 격해져요!', '#c8a8ff', 16);
       game.shake(6);
+      /* v45 — 격노 전환: 발밑 인장이 크게 번지고 어두운 기운이 모인다 */
+      if (game.fxBossTell) game.fxBossTell(this, 'rage', { r: 120, life: 1.1 });
+      game.addEffect({ type: 'darkWave', x: this.x, y: this.y - this.h * 0.4, r: 150, color: '#a06ad0', body: 'rgba(16,8,26,0.8)', seed: 3, life: 0.8, maxLife: 0.8 });
     }
 
     if (this.b2phase === 'idle') {
@@ -3808,16 +3812,19 @@ class Monster {
       this.b2Timer = this.rage ? 0.42 : 0.6;
       Sound.play('boss2warn');
       game.addFloat(this.x, this.y - this.h - 26, '별빛 탄막!', '#bff2ff', 15);
+      if (game.fxBossTell) game.fxBossTell(this, 'volley', { x: this.x, y: this.y, r: 56, life: this.b2Timer, ay: this.x + this.facing * this.w * 0.3, lift: this.h * 0.62 });
     } else if (pattern === 'zone') {
       this.b2phase = 'zone_wind';
       this.b2Timer = this.rage ? 0.6 : 0.8;
       Sound.play('boss2warn');
       game.addFloat(this.x, this.y - this.h - 26, '별이 떨어져요!', '#c8a8ff', 15);
+      if (game.fxBossTell) game.fxBossTell(this, 'zone', { x: this.x, y: this.y, r: 62, life: this.b2Timer });
     } else {
       this.b2phase = 'summon_wind';
       this.b2Timer = 0.6;
       Sound.play('boss2cast');
       game.addFloat(this.x, this.y - this.h - 26, this.type === 'boss_whale' ? '안개 정령 소환!' : '정령 소환!', '#c8ffb0', 14);
+      if (game.fxBossTell) game.fxBossTell(this, 'summon', { x: this.x, y: this.y, r: 50, life: 0.6 });
     }
   }
 
@@ -3834,7 +3841,7 @@ class Monster {
       game.spawnBolt({
         x: this.x + Math.cos(ang) * this.w * 0.3, y: baseY,
         vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
-        dmg: this.dmg - 6, r: 10, color: '#cfe4ff', kind: 'star'
+        dmg: this.dmg - 6, r: 10, color: '#cfe4ff', kind: 'star', dark: true
       });
     }
     Sound.play('boss2cast');
@@ -3852,7 +3859,8 @@ class Monster {
       const x = clamp(p.x + off, 60, map.width - 60);
       game.spawnZone({
         x, y: off === 0 ? p.y : map.groundY,
-        r: 60, dmg: this.dmg + 4, delay: this.rage ? 0.72 : 0.9
+        r: 60, dmg: this.dmg + 4, delay: this.rage ? 0.72 : 0.9,
+        color: '#a06ad0', pal: game.bossPalette ? game.bossPalette(this) : null
       });
     }
     game.addEffect({ type: 'ring', x: this.x, y: this.y - this.h * 0.5, life: 0.5, maxLife: 0.5 });
@@ -3871,6 +3879,7 @@ class Monster {
       m.minion = true;
       game.monsters.push(m);
       game.addSparkle(x, 452 - 30, '#cff0ff', 14);
+      if (game.fxBossSummon) game.fxBossSummon(this, x, 452, '#a06ad0');
     }
     Sound.play('bosscast');
     this.b2phase = 'idle';
@@ -3894,6 +3903,8 @@ class Monster {
       Sound.play('boss3warn');
       game.addFloat(this.x, this.y - this.h - 28, '안개가 격해져요!', '#b7d8df', 16);
       game.shake(7);
+      if (game.fxBossTell) game.fxBossTell(this, 'rage', { r: 118, life: 1.1 });
+      game.addEffect({ type: 'darkWave', x: this.x, y: this.y - this.h * 0.4, r: 150, color: '#5aa0b0', body: 'rgba(6,16,22,0.8)', seed: 5, life: 0.8, maxLife: 0.8 });
     }
 
     if (this.b3phase === 'idle') {
@@ -3931,15 +3942,19 @@ class Monster {
     if (pattern === 'anchor') {
       this.b3phase = 'anchor_wind'; this.b3Timer = 0.72 * haste;
       Sound.play('boss3warn'); game.addFloat(this.x, this.y - this.h - 24, '닻 내리치기!', '#d0c6b1', 15);
+      if (game.fxBossTell) game.fxBossTell(this, 'anchor', { x: this.x, y: this.y, r: 86, life: this.b3Timer });
     } else if (pattern === 'shanty') {
       this.b3phase = 'shanty_wind'; this.b3Timer = 0.62 * haste;
       Sound.play('boss3warn'); game.addFloat(this.x, this.y - this.h - 24, '뱃노래 탄막!', '#a9caff', 15);
+      if (game.fxBossTell) game.fxBossTell(this, 'volley', { x: this.x, y: this.y, r: 54, life: this.b3Timer, ay: this.x + this.facing * this.w * 0.3, lift: this.h * 0.62 });
     } else if (pattern === 'fog') {
       this.b3phase = 'fog_wind'; this.b3Timer = 0.65 * haste;
       Sound.play('magic'); game.addFloat(this.x, this.y - this.h - 24, '안개 장판!', '#b8d7d6', 15);
+      if (game.fxBossTell) game.fxBossTell(this, 'zone', { x: this.x, y: this.y, r: 58, life: this.b3Timer });
     } else {
       this.b3phase = 'summon_wind'; this.b3Timer = 0.72 * haste;
       Sound.play('bosscast'); game.addFloat(this.x, this.y - this.h - 24, this.type === 'boss_mail' ? '봉투 정령 소환!' : '망령 선원 소환!', '#c8dcff', 14);
+      if (game.fxBossTell) game.fxBossTell(this, 'summon', { x: this.x, y: this.y, r: 50, life: this.b3Timer });
     }
   }
 
@@ -3947,6 +3962,11 @@ class Monster {
     this.pose = 'slam'; this.slamFlash = 0.35;
     game.emitShockwave(this.x, this.y, this.dmg, true);
     game.addEffect({ type: 'slam', x: this.x, y: this.y, life: 0.68, maxLife: 0.68, big: true, color: '#9a856a' });
+    /* v45 — 닻이 박히는 무게: 어두운 파동 + 갈라진 땅 + 검은 물보라 */
+    if (game.fxBossSlam) game.fxBossSlam(this, true);
+    for (let i = 0; i < 8; i++) {
+      game.addEffect({ type: 'wisp', x: this.x + rand(-40, 40), y: this.y - rand(6, 30), life: rand(0.5, 0.9), maxLife: 0.9, vx: rand(-60, 60), vy: rand(-70, -20), color: '#4a8a9a', dark: true, r: rand(2, 4) });
+    }
     Sound.play('quake'); game.shake(this.rage ? 15 : 12);
     this.b3phase = 'idle'; this.b3Cd = this.rage ? rand(1.0, 1.5) : rand(1.8, 2.5);
   }
@@ -3962,7 +3982,7 @@ class Monster {
       game.spawnBolt({
         x: this.x + Math.cos(angle) * this.w * 0.3, y: sy,
         vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-        dmg: this.dmg - 7, r: 9, color: '#b8d6ff', kind: 'ghost'
+        dmg: this.dmg - 7, r: 9, color: '#b8d6ff', kind: 'ghost', dark: true
       });
     }
     Sound.play('boss3cast'); game.shake(4);
@@ -3975,7 +3995,9 @@ class Monster {
     const spread = this.rage ? 105 : 78;
     for (const side of [-1, 1]) {
       const x = clamp(p.x + side * spread + rand(-18, 18), 60, map.width - 60);
-      game.spawnZone({ x, y: map.groundY, r: this.rage ? 76 : 66, dmg: this.dmg - 5, delay: this.rage ? 0.56 : 0.78 });
+      game.spawnZone({ x, y: map.groundY, r: this.rage ? 76 : 66, dmg: this.dmg - 5, delay: this.rage ? 0.56 : 0.78, color: '#5aa0b0', pal: game.bossPalette ? game.bossPalette(this) : null });
+      /* v45 — 안개가 낮게 깔리는 예고 */
+      game.addEffect({ type: 'wisp', x: x + rand(-30, 30), y: map.groundY - 20, life: 0.9, maxLife: 0.9, vx: rand(-30, 30), vy: rand(-26, -8), color: '#4a8a9a', dark: true, r: rand(3, 5), delay: rand(0, 0.2) });
     }
     game.addEffect({ type: 'ring', x: p.x, y: map.groundY - 25, life: 0.55, maxLife: 0.55, color: '#b8d7d6' });
     Sound.play('magic');
@@ -3992,6 +4014,7 @@ class Monster {
       const m = new Monster(unit, x, map.groundY, { rollElite: false });
       m.minion = true; game.monsters.push(m);
       game.addSparkle(x, map.groundY - 38, '#b8d6ff', 15);
+      if (game.fxBossSummon) game.fxBossSummon(this, x, map.groundY, '#5aa0b0');
     }
     Sound.play('bosscast');
     this.b3phase = 'idle'; this.b3Cd = this.rage ? rand(2.0, 2.6) : rand(2.8, 3.5);
@@ -4023,6 +4046,7 @@ class Monster {
     this.raidCd = 2.4;
     this.emptyCd = 2.0;
     this.emptyBeat = null;
+    this.tellOn = false;
     this.pose = 'stand';
     return this;
   }
@@ -4057,7 +4081,12 @@ class Monster {
         if (this.emptyBeat.t <= 0) this.emptyBeat = null;
       }
       this.raidCd -= dt;
-      if (this.raidCd <= 0 && !p.dead && !game.transition) this.raidAttack(game);
+      /* v45 — 공격이 나가기 전 마지막 0.5초에 어두운 기운이 모인다 (피해 타이밍은 그대로) */
+      if (!this.tellOn && this.raidCd > 0 && this.raidCd < 0.5) {
+        this.tellOn = true;
+        if (game.fxBossTell) game.fxBossTell(this, 'raid', { r: 66, life: this.raidCd });
+      }
+      if (this.raidCd <= 0 && !p.dead && !game.transition) { this.tellOn = false; this.raidAttack(game); }
     } else if (raid.phase === 2) {
       this.pose = 'cast';
       this.vx = approach(this.vx, 0, 900 * dt);
@@ -4092,6 +4121,8 @@ class Monster {
         this.slamFlash = 0.4;
         game.emitShockwave(this.x, this.y, this.dmg, true);
         game.addEffect({ type: 'slam', x: this.x, y: this.y, life: 0.8, maxLife: 0.8, big: true, color: '#ffe6a0' });
+        /* v45 — 조율사의 초침 강타는 금빛이 아닌 먹빛으로 내리꽂힌다 */
+        if (game.fxBossSlam) game.fxBossSlam(this, true);
         game.shake(14);
         Sound.play('quake');
       }
@@ -4100,13 +4131,14 @@ class Monster {
       const base = Math.atan2((p.y - 40) - sy, p.x - this.x);
       for (let i = 0; i < 5; i++) {
         const ang = base + (i - 2) * 0.15;
-        game.spawnBolt({ x: this.x + Math.cos(ang) * this.w * 0.3, y: sy, vx: Math.cos(ang) * 330, vy: Math.sin(ang) * 330, dmg: this.dmg - 9, r: 10, color: '#ffd06a', kind: 'gear' });
+        game.spawnBolt({ x: this.x + Math.cos(ang) * this.w * 0.3, y: sy, vx: Math.cos(ang) * 330, vy: Math.sin(ang) * 330, dmg: this.dmg - 9, r: 10, color: '#ffd06a', kind: 'gear', dark: true });
       }
       game.addEffect({ type: 'ring', x: this.x, y: sy, life: 0.4, maxLife: 0.4 });
+      game.addEffect({ type: 'auraOrb', x: this.x + this.facing * this.w * 0.3, y: sy, r: 30, dark: true, color: '#c05a6a', life: 0.3, maxLife: 0.3 });
       Sound.play('chronoscast');
     } else {
       for (const off of [0, -150, 150]) {
-        game.spawnZone({ x: clamp(p.x + off, 60, map.width - 60), y: map.groundY, r: 62, dmg: this.dmg - 5, delay: 0.82, color: '#c8a8ff' });
+        game.spawnZone({ x: clamp(p.x + off, 60, map.width - 60), y: map.groundY, r: 62, dmg: this.dmg - 5, delay: 0.82, color: '#a06ad0', pal: game.bossPalette ? game.bossPalette(this) : null });
       }
       Sound.play('magic');
     }
@@ -4131,6 +4163,8 @@ class Monster {
       Sound.play('chronowarn');
       game.addFloat(this.x, this.y - this.h - 30, '시간이 빨라져요!', '#ffe6a0', 17);
       game.shake(7);
+      if (game.fxBossTell) game.fxBossTell(this, 'rage', { r: 122, life: 1.0 });
+      game.addEffect({ type: 'darkWave', x: this.x, y: this.y - 24, r: 160, color: '#c05a6a', body: 'rgba(24,6,18,0.82)', seed: 2, life: 0.75, maxLife: 0.75 });
     }
     if (this.b4Tier < 3 && ratio <= 0.28) {
       this.b4Tier = 3;
@@ -4140,6 +4174,8 @@ class Monster {
       game.addFloat(this.x, this.y - this.h - 30, '초침이 미쳐 가요!', '#ffd06a', 18);
       game.shake(9);
       game.addEffect({ type: 'pillar', x: this.x, y: this.y, life: 1.2, maxLife: 1.2, color: '#ffe6a0' });
+      if (game.fxBossTell) game.fxBossTell(this, 'rage', { r: 140, life: 1.2 });
+      game.addEffect({ type: 'darkWave', x: this.x, y: this.y - 24, r: 190, color: '#c05a6a', body: 'rgba(24,6,18,0.86)', seed: 4, life: 0.9, maxLife: 0.9 });
     }
     /* HP 70% / 42% — 시간 정지 + 선율 공명 창 */
     if (!this.resDone.a && ratio <= 0.7) {
@@ -4196,18 +4232,23 @@ class Monster {
     if (pattern === 'pendulum') {
       this.b4phase = 'pendulum_wind'; this.b4Timer = 0.85 * haste;
       Sound.play('chronowarn'); game.addFloat(this.x, this.y - this.h - 26, '시계 진자 강타!', '#ffe6a0', 15);
+      if (game.fxBossTell) game.fxBossTell(this, 'pendulum', { x: this.x, y: this.y, r: 92, life: this.b4Timer });
     } else if (pattern === 'gear') {
       this.b4phase = 'gear_wind'; this.b4Timer = 0.6 * haste;
       Sound.play('chronoscast'); game.addFloat(this.x, this.y - this.h - 26, '톱니 탄막!', '#ffd06a', 15);
+      if (game.fxBossTell) game.fxBossTell(this, 'volley', { x: this.x, y: this.y, r: 58, life: this.b4Timer, ay: this.x + this.facing * this.w * 0.3, lift: this.h * 0.62 });
     } else if (pattern === 'zone') {
       this.b4phase = 'zone_wind'; this.b4Timer = 0.72 * haste;
       Sound.play('magic'); game.addFloat(this.x, this.y - this.h - 26, '멈춘 순간!', '#c8a8ff', 15);
+      if (game.fxBossTell) game.fxBossTell(this, 'zone', { x: this.x, y: this.y, r: 62, life: this.b4Timer });
     } else if (pattern === 'rewind') {
       this.b4phase = 'rewind_wind'; this.b4Timer = 0.66 * haste;
       Sound.play('chronoscast'); game.addFloat(this.x, this.y - this.h - 26, '시간 역행!', '#8fd8ff', 15);
+      if (game.fxBossTell) game.fxBossTell(this, 'rewind', { x: this.x, y: this.y, r: 70, life: this.b4Timer });
     } else {
       this.b4phase = 'summon_wind'; this.b4Timer = 0.78 * haste;
       Sound.play('bosscast'); game.addFloat(this.x, this.y - this.h - 26, '태엽 인형 소환!', '#e2b45a', 14);
+      if (game.fxBossTell) game.fxBossTell(this, 'summon', { x: this.x, y: this.y, r: 52, life: this.b4Timer });
     }
   }
 
@@ -4220,6 +4261,8 @@ class Monster {
     game.addEffect({ type: 'slam', x: this.x, y: this.y, life: 0.8, maxLife: 0.8, big: true, color: '#ffe6a0' });
     game.addEffect({ type: 'shockRing', x: this.x, y: this.y - 10, life: 0.55, maxLife: 0.55, r: 120, color: '#ffe6a0' });
     game.addSparkle(this.x, this.y - 20, '#ffe6a0', 20);
+    /* v45 — 진자가 박히는 무게: 남색 파동 + 갈라진 바닥 */
+    if (game.fxBossSlam) game.fxBossSlam(this, true);
     Sound.play('quake');
     game.shake(15);
   }
@@ -4236,7 +4279,7 @@ class Monster {
       game.spawnBolt({
         x: this.x + Math.cos(ang) * this.w * 0.3, y: sy,
         vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
-        dmg: this.dmg - 8, r: 10, color: '#ffd06a', kind: 'gear'
+        dmg: this.dmg - 8, r: 10, color: '#ffd06a', kind: 'gear', dark: true
       });
     }
     game.addEffect({ type: 'ring', x: this.x, y: sy, life: 0.45, maxLife: 0.45 });
@@ -4252,7 +4295,7 @@ class Monster {
     const spots = this.b4Tier >= 3 ? [0, -170, 170, -340, 340] : this.b4Tier === 2 ? [0, -160, 160] : [0, -140, 140];
     for (const off of spots) {
       const x = clamp(p.x + off, 60, map.width - 60);
-      game.spawnZone({ x, y: map.groundY, r: 62, dmg: this.dmg - 4, delay: this.b4Tier >= 3 ? 0.62 : 0.82, color: '#c8a8ff' });
+      game.spawnZone({ x, y: map.groundY, r: 62, dmg: this.dmg - 4, delay: this.b4Tier >= 3 ? 0.62 : 0.82, color: '#a06ad0', pal: game.bossPalette ? game.bossPalette(this) : null });
     }
     game.addEffect({ type: 'magicCircle', x: p.x, y: map.groundY - 6, life: 0.8, maxLife: 0.8, r: 70, color: '#c8a8ff' });
     Sound.play('magic');
@@ -4269,6 +4312,7 @@ class Monster {
       m.minion = true;
       game.monsters.push(m);
       game.addSparkle(x, map.groundY - 34, '#ffd06a', 14);
+      if (game.fxBossSummon) game.fxBossSummon(this, x, map.groundY, '#c05a6a');
     }
     Sound.play('bosscast');
     this.b4phase = 'idle';
@@ -4281,14 +4325,20 @@ class Monster {
     const fromX = this.x;
     game.addEffect({ type: 'shockRing', x: fromX, y: this.y - 40, life: 0.4, maxLife: 0.4, r: 60, color: '#8fd8ff' });
     game.addSparkle(fromX, this.y - 40, '#8fd8ff', 14);
+    /* v45 — 시간이 접히는 자국: 출발/도착에 어두운 잔상과 톱니빛 파편 */
+    game.addEffect({ type: 'sigil', x: fromX, y: this.y - 4, r: 58, owner: 'boss', color: '#5aa0b0', life: 0.5, maxLife: 0.5, linger: true });
     this.x = clamp(p.x + (p.x > map.width / 2 ? -170 : 170), 80, map.width - 80);
     this.y = map.groundY;
     this.vy = 0;
     this.onGround = true;
     this.facing = p.x > this.x ? 1 : -1;
     game.addEffect({ type: 'shockRing', x: this.x, y: this.y - 40, life: 0.4, maxLife: 0.4, r: 60, color: '#8fd8ff' });
+    game.addEffect({ type: 'sigil', x: this.x, y: this.y - 4, r: 58, owner: 'boss', color: '#5aa0b0', life: 0.5, maxLife: 0.5, linger: true });
+    for (let i = 0; i < 6; i++) {
+      game.addEffect({ type: 'shard', x: this.x + rand(-20, 20), y: this.y - rand(10, 60), vx: rand(-40, 40), vy: rand(-90, -20), dark: true, color: '#2a0c1e', rim: '#8fd8ff', len: rand(5, 9), wide: 2, rot: rand(-3, 3), life: rand(0.3, 0.5), maxLife: 0.5 });
+    }
     for (const off of [-90, 90]) {
-      game.spawnZone({ x: clamp(this.x + off, 60, map.width - 60), y: map.groundY, r: 54, dmg: this.dmg - 10, delay: 0.55, color: '#8fd8ff' });
+      game.spawnZone({ x: clamp(this.x + off, 60, map.width - 60), y: map.groundY, r: 54, dmg: this.dmg - 10, delay: 0.55, color: '#5aa0b0', pal: game.bossPalette ? game.bossPalette(this) : null });
     }
     Sound.play('teleport');
     this.b4phase = 'idle';
@@ -4366,18 +4416,21 @@ class Monster {
       this.pose = 'crouch';
       Sound.play('bosswarn');
       game.addFloat(this.x, this.y - this.h - 26, '지면 강타!', '#ffb04a', 15);
+      game.fxBossTell(this, 'slam', { x: this.x, y: this.y, r: 84, life: 0.82 });
     } else if (pattern === 'jump') {
       this.phase = 'jump_wind';
       this.phaseTimer = 0.5;
       this.pose = 'crouch';
       Sound.play('bosswarn');
       game.addFloat(this.x, this.y - this.h - 26, '쿵 찍기!', '#ffb04a', 15);
+      game.fxBossTell(this, 'jump', { x: game.player.x, y: game.player.y, r: 74, life: 0.5, ay: this.x, lift: this.h * 0.6 });
     } else {
       this.phase = 'summon_wind';
       this.phaseTimer = 0.7;
       this.pose = 'cast';
       Sound.play('bosscast');
       game.addFloat(this.x, this.y - this.h - 26, '소환!', '#c8ffb0', 15);
+      game.fxBossTell(this, 'summon', { x: this.x, y: this.y, r: 54, life: 0.7 });
     }
   }
 
@@ -4392,6 +4445,8 @@ class Monster {
     game.addDust(this.x, this.y, fromJump ? 18 : 10);
     game.addBurst(this.x, this.y - 10);
     game.addEffect({ type: 'slam', x: this.x, y: this.y, life: 0.62, maxLife: 0.62, big: !!fromJump });
+    /* v45 — 무거운 잔향: 어두운 파동·갈라진 땅·잔해 */
+    if (game.fxBossSlam) game.fxBossSlam(this, !!fromJump);
     game.emitShockwave(this.x, this.y, this.dmg, fromJump);
   }
 
@@ -4408,6 +4463,7 @@ class Monster {
       m.minion = true;
       game.monsters.push(m);
       game.addSparkle(x, 452 - 30, '#b6ffc0', 14);
+      if (game.fxBossSummon) game.fxBossSummon(this, x, 452, '#8aa64a');
     }
     game.addFloat(this.x, this.y - this.h - 20, '미니언 소환!', '#c8ffb0', 14);
     Sound.play('bosscast');
@@ -4592,6 +4648,10 @@ class Monster {
     game.addHitSpark(this.x, this.y - this.h / 2, kind === 'skill' || step === 3, attr);
     if ((kind === 'skill' || step === 3) && typeof game.addImpact === 'function') {
       game.addImpact(this.x, this.y, attr, kind === 'skill' || step === 3);
+    }
+    /* v45 — 스킬·3타 적중의 짧은 히트스톱 (잡몹은 조금 더, 보스는 가벼게) */
+    if ((kind === 'skill' || step === 3) && typeof game.hitStopFx === 'function') {
+      game.hitStopFx(this.isBoss ? 22 : 30, 0, false);
     }
     if (crit) {
       game.addEffect({ type: 'critburst', x: this.x, y: this.y - this.h / 2, life: 0.46, maxLife: 0.46, big: true });
