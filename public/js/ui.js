@@ -195,7 +195,7 @@ const UI = {
           <div class="mat-strip" id="mat-strip"></div>
           <div class="inv-title enh-title">장비 강화 <i>+1 ~ +7 · 실패해도 안전</i></div>
           <div class="enh-list" id="enh-list"></div>
-          <p class="tip">포션은 1 / 2 키 · 요리는 3 키 또는 클릭으로 섭취합니다. 장비를 클릭하면 장착/해제됩니다.</p>
+          <p class="tip">포션은 1 · 2 키, 요리는 3 키나 클릭으로 먹어요. 장비를 클릭하면 장착하거나 해제하고요.</p>
         </div>
       </div>`;
     this.statsEl.querySelector('[data-close]').addEventListener('click', () => this.closePanel());
@@ -291,7 +291,7 @@ const UI = {
     const ids = Object.keys(p.inv).filter(id => ITEMS[id] && p.inv[id] > 0)
       .sort((a, b) => (ITEMS[b].rare - ITEMS[a].rare) || a.localeCompare(b));
     if (!ids.length) {
-      box.innerHTML = `<div class="enh-boost-note">강화 보조 주문서 ${p.enhBoost}장 · +8%p</div><div class="enh-empty">강화할 장비가 없습니다 — 몬스터를 처치해 장비를 모아 보세요</div>`;
+      box.innerHTML = `<div class="enh-boost-note">강화 보조 주문서 ${p.enhBoost}장 · +8%p</div><div class="enh-empty">강화할 장비가 없어요 — 몬스터를 잡아 장비를 모아 보세요</div>`;
       return;
     }
     let html = `<div class="enh-boost-note">강화 보조 주문서 ${p.enhBoost}장 · +8%p</div>`;
@@ -319,7 +319,7 @@ const UI = {
             <span class="enh-stat">${this.equipStatText(p, id)}${lv ? ` <em>(+${eb.atk || 0} 공격 · +${eb.hp || 0} HP)</em>` : ''}</span>
             ${cost
               ? `<span class="enh-cost">다음 +${lv + 1} · ${fmt(cost.meso)} 메소 · 성공 ${Math.round(rate * 100)}%${p.enhBoost > 0 ? ' (보조 +8%p)' : ''} · ${matsHtml}</span>`
-              : '<span class="enh-cost max">최고 강화 (+7) — 은은한 광채가 흐릅니다</span>'}
+              : '<span class="enh-cost max">최고 강화 (+7) — 은은한 광채가 흘러요</span>'}
           </div>
           ${cost
             ? `<button data-enh="${id}"${canGo ? '' : ' disabled'}>강화</button>`
@@ -393,8 +393,8 @@ const UI = {
     const res = p.toggleEquip(id);
     if (!res) {
       if (it.job && it.job !== p.job) {
-        this.toast(`${it.name}은(는) ${JOBS[it.job].name} 전용입니다 (현재 ${p.jobName})`, '#ffb3b3');
-      } else this.toast('장착할 수 없습니다', '#ffb3b3');
+        this.toast(`${it.name}은(는) ${JOBS[it.job].name} 전용이에요 (현재 ${p.jobName})`, '#ffb3b3');
+      } else this.toast('장착할 수 없어요', '#ffb3b3');
       Sound.play('deny');
       return;
     }
@@ -616,7 +616,7 @@ const UI = {
   },
 
   homeFurnHtml(p) {
-    let html = '<p class="home-lead">가구를 사서 슬롯에 배치합니다. 같은 슬롯에는 하나만 놓을 수 있고, 다른 가구로 교체할 수 있습니다.</p>';
+    let html = '<p class="home-lead">가구를 사서 슬롯에 배치해요. 같은 슬롯에는 하나만 놓을 수 있고, 다른 가구로 바꿀 수도 있어요.</p>';
     for (const slot of HOME_SLOTS) {
       const cur = p.home.furn[slot.id] || null;
       const items = FURNITURE_IDS.filter(id => FURNITURE[id].slot === slot.id);
@@ -643,12 +643,12 @@ const UI = {
 
   homeGardenHtml(p) {
     const now = Date.now();
-    let html = '<p class="home-lead">텃밭 6칸 — 씨앗을 심고 물을 주면 빨리 자랍니다. 실제 시간이 흐르고, 몬스터를 처치해도 조금씩 자랍니다.</p>';
+    let html = '<p class="home-lead">텃밭 6칸 — 씨앗을 심고 물을 주면 빨리 자라요. 실제 시간이 흐르고, 몬스터를 잡아도 조금씩 자라고요.</p>';
     /* 씨앗 보유 */
     const ownedSeeds = SEED_IDS.filter(id => p.seeds && p.seeds[id] > 0);
     html += '<div class="mat-bank">' + (ownedSeeds.length
       ? ownedSeeds.map(id => `<span class="mat-chip"><i>${ICON_SVG[SEEDS[id].icon] || ''}</i>${SEEDS[id].name.replace(' 씨앗', '')}<b>${p.seeds[id]}</b></span>`).join('')
-      : '<span class="mat-chip dim">씨앗이 없습니다 — 덕팔 상점의 "텃밭 씨앗"에서 사세요</span>') + '</div>';
+      : '<span class="mat-chip dim">씨앗이 없어요 — 덕팔 상점의 "텃밭 씨앗"에서 사세요</span>') + '</div>';
 
     /* 선택한 칸 */
     const sel = this.homePlot >= 0 ? Math.min(HOME_PLOTS - 1, this.homePlot) : -1;
@@ -676,16 +676,16 @@ const UI = {
       html += ownedSeeds.length
         ? `<span>심을 씨앗을 고르세요</span><div class="home-seed-row">` + ownedSeeds.map(id =>
           `<button data-plot-plant="${i}" data-seed="${id}"><i>${ICON_SVG[SEEDS[id].icon] || ''}</i>${SEEDS[id].name}<em>${SEEDS[id].desc}</em></button>`).join('') + '</div>'
-        : '<span>씨앗이 없습니다. 덕팔 상점 → 구매 → 텃밭 씨앗에서 사요.</span>';
+        : '<span>씨앗이 없어요. 덕팔 상점 → 구매 → 텃밭 씨앗에서 사요.</span>';
     } else {
       const def = SEEDS[plot.seed];
       const pr = Home.progress(plot, now);
       const ready = pr >= 1;
       const left = Math.max(0, def.grow - Home.elapsed(plot, now));
       html += `<div class="home-plot-row"><i>${ICON_SVG[def.icon] || ''}</i><b>${MATERIALS[def.crop].name}</b></div>`;
-      if (ready) html += `<span class="home-ready-text">다 익었습니다 — 수확하세요!</span><button class="big-btn" data-plot-harvest="${i}">수확하기 (${MATERIALS[def.crop].name})</button>`;
+      if (ready) html += `<span class="home-ready-text">다 익었어요 — 수확하세요!</span><button class="big-btn" data-plot-harvest="${i}">수확하기 (${MATERIALS[def.crop].name})</button>`;
       else {
-        html += `<span>${plot.watered ? '물을 준 밭 — 성장 1.6배' : '물을 주면 성장이 빨라집니다'} · 남은 시간 약 ${this.homeTimeText(left)}</span>`;
+        html += `<span>${plot.watered ? '물을 준 밭 — 성장 1.6배' : '물을 주면 성장이 빨라져요'} · 남은 시간 약 ${this.homeTimeText(left)}</span>`;
         html += plot.watered
           ? '<button class="big-btn" disabled>물 주기 완료</button>'
           : `<button class="big-btn" data-plot-water="${i}">물 주기</button>`;
@@ -703,14 +703,14 @@ const UI = {
     if (bonus.atk) parts.push(`공격력 +${bonus.atk}`);
     if (bonus.crit) parts.push(`크리티컬 +${Math.round(bonus.crit * 100)}%p`);
     if (bonus.exp) parts.push(`경험치 +${Math.round(bonus.exp * 100)}%`);
-    let html = `<p class="home-lead">보스를 처치하면 트로피가 해금되고 집 선반에 전시됩니다. 전시 중인 트로피의 보너스는 항상 적용됩니다.</p>
+    let html = `<p class="home-lead">보스를 잡으면 트로피가 열리고 집 선반에 전시돼요. 전시한 트로피 보너스는 항상 붙어 있고요.</p>
       <div class="home-trophy-sum">전시 ${list.length} / ${TROPHIES.length} · 보너스 ${parts.length ? parts.join(' · ') : '없음'}</div><div class="home-trophy-grid">`;
     for (const t of TROPHIES) {
       const on = list.some(x => x.id === t.id);
       html += `<article class="home-trophy-card${on ? ' on' : ''}" style="--tcol:${t.color}">
         <div class="home-trophy-icon">${on ? '★' : '☆'}</div>
         <b>${on ? t.name : '? ? ?'}</b>
-        <span>${on ? t.bonusText : '해당 보스를 처치하면 해금됩니다'}</span>
+        <span>${on ? t.bonusText : '해당 보스를 처치하면 해금돼요'}</span>
         <em>${on ? t.line : ''}</em>
       </article>`;
     }
@@ -722,7 +722,7 @@ const UI = {
     const p = this.game.player;
     const item = FURNITURE[id];
     if (!Home.buy(p, id)) {
-      this.toast(item && p.meso < item.price ? '메소가 부족합니다' : '이미 보유한 가구입니다', '#ffb3b3');
+      this.toast(item && p.meso < item.price ? '메소가 부족해요' : '이미 가진 가구예요', '#ffb3b3');
       Sound.play('deny');
       return false;
     }
@@ -736,9 +736,9 @@ const UI = {
   placeFurniture(id) {
     const p = this.game.player;
     const item = FURNITURE[id];
-    if (!Home.place(p, id)) { this.toast('배치할 수 없습니다', '#ffb3b3'); Sound.play('deny'); return false; }
+    if (!Home.place(p, id)) { this.toast('배치할 수 없어요', '#ffb3b3'); Sound.play('deny'); return false; }
     Sound.play('select');
-    this.toast(`${item.name}을(를) ${HOME_SLOTS.find(s => s.id === item.slot).name}에 배치했습니다`, '#ffe6a3');
+    this.toast(`${item.name}을(를) ${HOME_SLOTS.find(s => s.id === item.slot).name}에 배치했어요`, '#ffe6a3');
     this.game.saveGame();
     this.renderHome();
     return true;
@@ -748,7 +748,7 @@ const UI = {
     const p = this.game.player;
     if (!Home.remove(p, slot)) return false;
     Sound.play('select');
-    this.toast('가구를 빼 두었습니다 (소유는 유지)', '#dcefff');
+    this.toast('가구를 빼 뒀어요 (소유는 그대로예요)', '#dcefff');
     this.game.saveGame();
     this.renderHome();
     return true;
@@ -760,7 +760,7 @@ const UI = {
     const count = Math.max(1, Math.floor(Number(n) || 1));
     if (!seed) return false;
     const total = seed.price * count;
-    if (p.meso < total) { this.toast('메소가 부족합니다', '#ffb3b3'); Sound.play('deny'); return false; }
+    if (p.meso < total) { this.toast('메소가 부족해요', '#ffb3b3'); Sound.play('deny'); return false; }
     p.meso -= total;
     p.seeds = p.seeds || {};
     p.seeds[id] = (p.seeds[id] || 0) + count;
@@ -776,12 +776,12 @@ const UI = {
   plantSeed(plot, seedId) {
     const p = this.game.player;
     if (!Home.plant(p, plot, seedId)) {
-      this.toast('심을 수 없습니다 (씨앗 부족 또는 이미 심음)', '#ffb3b3');
+      this.toast('심을 수 없어요 (씨앗이 없거나 이미 심었어요)', '#ffb3b3');
       Sound.play('deny');
       return false;
     }
     Sound.play('gather');
-    this.toast(`${SEEDS[seedId].name}을(를) ${plot + 1}번 칸에 심었습니다`, '#b6ffc8');
+    this.toast(`${SEEDS[seedId].name}을(를) ${plot + 1}번 칸에 심었어요`, '#b6ffc8');
     this.game.addSparkle(this.game.player.x, this.game.player.y - 20, '#b6ffc8', 10);
     this.game.saveGame();
     this.renderHome();
@@ -790,9 +790,9 @@ const UI = {
 
   waterPlot(plot) {
     const p = this.game.player;
-    if (!Home.water(p, plot)) { this.toast('지금은 물을 줄 수 없습니다', '#ffb3b3'); Sound.play('deny'); return false; }
+    if (!Home.water(p, plot)) { this.toast('지금은 물을 줄 수 없어요', '#ffb3b3'); Sound.play('deny'); return false; }
     Sound.play('splash');
-    this.toast('물을 주었습니다 — 성장이 1.6배 빨라집니다', '#8fd8ff');
+    this.toast('물을 줬어요 — 성장이 1.6배 빨라져요', '#8fd8ff');
     this.game.saveGame();
     this.renderHome();
     return true;
@@ -801,7 +801,7 @@ const UI = {
   harvestPlot(plot) {
     const p = this.game.player;
     const got = Home.harvest(p, plot);
-    if (!got) { this.toast('아직 다 익지 않았습니다', '#ffb3b3'); Sound.play('deny'); return false; }
+    if (!got) { this.toast('아직 다 익지 않았어요', '#ffb3b3'); Sound.play('deny'); return false; }
     const mat = MATERIALS[got.crop];
     Sound.play('catch');
     this.toast(`${mat.name} ${got.n}개 수확! (보유 ${p.matCount(got.crop)})`, mat.color);
@@ -823,7 +823,7 @@ const UI = {
       <div class="win-body craft-body">
         <div class="mat-bank" id="mat-bank"></div>
         <div class="craft-list" id="craft-list"></div>
-        <p class="tip">재료는 <b>낚시(F)</b> · <b>채집(F)</b> · <b>몬스터 전리품</b>으로 모읍니다. 완성한 요리는 <b>3</b> 키 또는 인벤토리에서 섭취합니다.</p>
+        <p class="tip">재료는 <b>낚시(F)</b> · <b>채집(F)</b> · <b>몬스터 전리품</b>으로 모아요. 완성한 요리는 <b>3</b> 키나 인벤토리에서 먹고요.</p>
       </div>`;
     const btn = this.craftEl.querySelector('[data-close]');
     if (btn && btn.addEventListener) btn.addEventListener('click', () => this.closePanel());
@@ -867,7 +867,7 @@ const UI = {
             <div class="r-icon">${ICON_SVG[r.icon] || ''}</div>
             <div class="r-info">
               <b>${r.name}${haveLabel ? `<i class="r-own">${haveLabel}</i>` : ''}</b>
-              <span class="r-desc">${locked ? '2장에서 낚시를 배우면 만들 수 있습니다.' : r.desc}</span>
+              <span class="r-desc">${locked ? '2장에서 낚시를 배우면 만들 수 있어요.' : r.desc}</span>
               <span class="r-mats">${mats}</span>
             </div>
             <button data-craft="${r.id}"${can ? '' : ' disabled'}>${locked ? '잠김' : '제작'}</button>
@@ -884,7 +884,7 @@ const UI = {
       const own = Object.keys(MATERIALS).filter(id => p.matCount(id) > 0);
       bank.innerHTML = own.length
         ? own.map(id => `<span class="mat-chip" data-tip="mat:${id}"><i>${ICON_SVG[MATERIALS[id].icon] || ''}</i>${MATERIALS[id].short}<b>${p.matCount(id)}</b></span>`).join('')
-        : '<span class="mat-chip dim">아직 모은 재료가 없습니다 — 낚시와 채집으로 모아 보세요</span>';
+        : '<span class="mat-chip dim">아직 모은 재료가 없어요 — 낚시와 채집으로 모아 보세요</span>';
     }
   },
 
@@ -1029,12 +1029,12 @@ const UI = {
       <div class="job-top">
         <span class="job-lv">LV ${p.level}</span>
         <span class="job-cur">현재: <b style="color:${p.jobColor}">${p.jobName}</b></span>
-        <span class="job-req">${canJob ? '직업을 고르면 외형·무기·스탯에 반영됩니다' : `Lv.${JOB_LEVEL}부터 전직할 수 있습니다`}</span>
+        <span class="job-req">${canJob ? '직업을 고르면 외형·무기·스탯에 반영돼요' : `Lv.${JOB_LEVEL}부터 전직할 수 있어요`}</span>
       </div>
       <div class="job-cards">${cards}</div>
       ${secondHtml}
       ${thirdHtml}
-      <p class="tip">직업 스킬은 <b>R</b>·<b>T</b>, 2차 전직 스킬은 <b>Y</b>, 3차 궁극기는 <b>U</b> 키로 사용합니다. HUD 슬롯에 쿨타임이 표시되고, 언제든 다시 전직할 수 있습니다.</p>`;
+      <p class="tip">직업 스킬은 <b>R</b>·<b>T</b>, 2차 전직 스킬은 <b>Y</b>, 3차 궁극기는 <b>U</b> 키로 써요. HUD 슬롯에 쿨타임이 표시되고, 언제든 다시 전직할 수 있어요.</p>`;
     body.querySelectorAll('[data-job]').forEach(b => {
       if (!b.addEventListener) return;
       b.addEventListener('click', () => this.game.chooseJob(b.dataset.job));
@@ -1111,7 +1111,7 @@ const UI = {
               <b>${e.name}</b><span>×${own}</span><em>${e.desc}</em>
             </div>`
           : `<div class="dex-cell locked" title="아직 기록되지 않음">
-              <b>? ? ?</b><span>-</span><em>${cat === 'bosses' ? '보스를 처치하면 기록됩니다' : cat === 'fish' ? '낚시로 잡으면 기록됩니다' : cat === 'monsters' ? '몬스터를 처치하면 기록됩니다' : '전리품을 얻으면 기록됩니다'}</em>
+              <b>? ? ?</b><span>-</span><em>${cat === 'bosses' ? '보스를 처치하면 기록돼요' : cat === 'fish' ? '낚시로 잡으면 기록돼요' : cat === 'monsters' ? '몬스터를 처치하면 기록돼요' : '전리품을 얻으면 기록돼요'}</em>
             </div>`;
       }
       html += '</div></div>';
@@ -1125,7 +1125,7 @@ const UI = {
         <em>${Math.min(p.dexCount(r.cat), r.need)}/${r.need}</em>
       </div>`;
     }
-    html += '</div><p class="tip">몬스터 처치 · 낚시 · 전리품 획득 · 보스 처치가 자동으로 기록됩니다. B 키로 언제든 다시 열 수 있습니다.</p>';
+    html += '</div><p class="tip">몬스터 처치 · 낚시 · 전리품 획득 · 보스 처치가 자동으로 기록돼요. B 키로 언제든 다시 열 수 있고요.</p>';
     body.innerHTML = html;
   },
 
@@ -1181,7 +1181,7 @@ const UI = {
         <div class="quest-reward"><b>보상</b> ${rewards.join(' · ')}</div>${button}
       </article>`;
     }).join('');
-    body.innerHTML = `<div class="quest-summary">진행 중 <b>${state.active.length}/3</b> · 의뢰를 완료하면 보상을 직접 받을 수 있습니다.</div>${cards}`;
+    body.innerHTML = `<div class="quest-summary">진행 중 <b>${state.active.length}/3</b> · 의뢰를 완료하면 보상을 직접 받을 수 있어요.</div>${cards}`;
     body.querySelectorAll('[data-accept]').forEach(b => b.addEventListener('click', () => QuestSystem.accept(b.dataset.accept)));
     body.querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', () => QuestSystem.claim(b.dataset.claim)));
   },
@@ -1216,7 +1216,7 @@ const UI = {
     Sound.play('campfire');
     if (typeof Story !== 'undefined') {
       const s = this.game.player.story;
-      if (s.ch === 1 && !s.fireRead) this.toast('모닥불에 작은 불씨가 살아났습니다', '#ffe9a6');
+      if (s.ch === 1 && !s.fireRead) this.toast('모닥불에 작은 불씨가 살아났어요', '#ffe9a6');
       Story.markCampfireRead();
     }
   },
@@ -1281,7 +1281,7 @@ const UI = {
       </div>
       ${townHtml}
       ${replayHtml}
-      <p class="tip">모닥불 가까이에서 <b>↑</b> 또는 클릭으로 언제든 불을 지필 수 있습니다. 휴식하면 HP·MP가 모두 회복됩니다.</p>`;
+      <p class="tip">모닥불 가까이에서 <b>↑</b>나 클릭으로 언제든 불을 지필 수 있어요. 쉬면 HP·MP가 모두 회복되고요.</p>`;
 
     body.querySelectorAll('[data-fire]').forEach(btn => {
       if (!btn.addEventListener) return;
@@ -1306,8 +1306,8 @@ const UI = {
     if (s.freePlay) {
       return [
         { kind: 'say', text: `"${Story.campfireLine()}"` },
-        { kind: 'say', text: '새 계절 · 자유 플레이 — 마을은 이제 천천히 다음 소절을 기다립니다.' },
-        { kind: 'say', text: '언제든 모닥불에 앉아 쉬고, 세 거점과 사람들을 다시 만나러 갈 수 있습니다.' }
+        { kind: 'say', text: '새 계절 · 자유 플레이 — 마을은 이제 천천히 다음 소절을 기다려요.' },
+        { kind: 'say', text: '언제든 모닥불에 앉아 쉬고, 세 거점과 사람들을 다시 만나러 갈 수 있어요.' }
       ];
     }
     if (s.ch >= 5) {
@@ -1321,8 +1321,8 @@ const UI = {
         { kind: 'say', text: `"${Story.campfireLine()}"` },
         { kind: 'say', text: `제${ch.n}장 · ${ch.title} — ${doneAll ? '이 장 완료 · 다음 장 준비 중' : ch.where}` },
         { kind: 'say', text: doneAll
-          ? '이번 이야기의 목표를 모두 마쳤습니다. 불꽃이 조용히 다음 장을 기다립니다.'
-          : (left5 ? `아직 남은 목표가 ${left5}개 있습니다. 불 앞에서 숨을 고르고 다시 나서 볼까요.` : '이번 장의 목표를 모두 마쳤습니다. 불꽃이 조용히 흔들립니다.') }
+          ? '이번 이야기의 목표를 다 마쳤어요. 불꽃이 조용히 다음 장을 기다리고요.'
+          : (left5 ? `아직 남은 목표가 ${left5}개 있어요. 불 앞에서 숨을 고르고 다시 나서 볼까요.` : '이번 장의 목표를 다 마쳤어요. 불꽃이 조용히 흔들리고요.') }
       ];
     }
     const gs = Story.goals(ch, s);
@@ -1331,8 +1331,8 @@ const UI = {
       { kind: 'say', text: `"${Story.campfireLine()}"` },
       { kind: 'say', text: `제${ch.n}장 · ${ch.title} — ${s.ch === 5 && s.ending ? '5장 진행 중' : s.ending ? '합주 완료 · 자유 플레이' : ch.where}` },
       { kind: 'say', text: left
-        ? `아직 남은 목표가 ${left}개 있습니다. 불 앞에서 숨을 고르고 다시 나서 볼까요.`
-        : '이번 장의 목표를 모두 마쳤습니다. 불꽃이 조용히 흔들립니다.' }
+        ? `아직 남은 목표가 ${left}개 있어요. 불 앞에서 숨을 고르고 다시 나서 볼까요.`
+        : '이번 장의 목표를 다 마쳤어요. 불꽃이 조용히 흔들리고요.' }
     ];
   },
 
@@ -1351,7 +1351,7 @@ const UI = {
       const benefit = restBuffs.length
         ? ` · ${restBuffs.map(b => b.kind === 'atk' ? `공격력 +${b.value}` : `최대HP +${b.value}`).join(' · ')} (${restBuffs[0].time}초)`
         : '';
-      this.toast(`모닥불 앞에서 쉬었습니다 (HP +${Math.round(p.hp - beforeHp)} · MP +${Math.round(p.mp - beforeMp)}${benefit})`, '#ffe9a6');
+      this.toast(`모닥불 앞에서 쉬었어요 (HP +${Math.round(p.hp - beforeHp)} · MP +${Math.round(p.mp - beforeMp)}${benefit})`, '#ffe9a6');
       this.game.saveGame();
       this.renderCampfire();
       return;
@@ -1359,11 +1359,11 @@ const UI = {
     if (kind === 'upgrade') {
       const next = Town.next(p);
       if (!next) {
-        this.toast('마을이 최고 단계입니다', '#ffe9a6');
+        this.toast('마을이 최고 단계예요', '#ffe9a6');
         return false;
       }
       if (!Town.upgrade(p)) {
-        this.toast(`메소가 부족합니다 (${fmt(next.cost)} 필요)`, '#ffb3b3');
+        this.toast(`메소가 부족해요 (${fmt(next.cost)} 필요)`, '#ffb3b3');
         Sound.play('deny');
         return false;
       }
@@ -1378,7 +1378,7 @@ const UI = {
     }
     if (kind === 'play') {
       if (typeof Story === 'undefined' || !Story.pieceCount()) {
-        this.toast('아직 모은 멜로디 조각이 없습니다', '#ffb3b3');
+        this.toast('아직 모은 멜로디 조각이 없어요', '#ffb3b3');
         Sound.play('deny');
         return;
       }
@@ -1413,7 +1413,7 @@ const UI = {
         this.dialogIdx = 0;
         s.ch5AfterwordSeen = true;
       }
-      this.toast('멜로디 조각을 연주했습니다', '#ffe9a6');
+      this.toast('멜로디 조각을 연주했어요', '#ffe9a6');
       this.game.saveGame();
       this.renderCampfire();
     }
@@ -1424,7 +1424,7 @@ const UI = {
     if (typeof Cutscene === 'undefined') return false;
     const s = this.game.player.story;
     if (!Cutscene.unlocked(id, s)) {
-      this.toast('아직 열리지 않은 이야기입니다', '#ffd9a0');
+      this.toast('아직 열리지 않은 이야기예요', '#ffd9a0');
       Sound.play('deny');
       return false;
     }
@@ -1460,7 +1460,7 @@ const UI = {
     Sound.play('story');
     this.game.addSparkle(p.x, p.y - 46, '#ffe9a6', 18);
     this.game.addFloat(p.x, p.y - 86, `${FOODS[id].name} 전달`, '#ffe9a6', 15);
-    this.toast((p.story && p.story.ch === 4) ? '온천수로 데운 한 그릇을 나눴습니다' : '따뜻한 한 접시를 건넸습니다', '#ffe9a6');
+    this.toast((p.story && p.story.ch === 4) ? '온천수로 데운 한 그릇을 나눴어요' : '따뜻한 한 접시를 건넸어요', '#ffe9a6');
     Story.bump('deliver', 1);
     this.refresh();
     this.game.saveGame();
@@ -1618,19 +1618,19 @@ const UI = {
         const lv = p.enhLevel(id);
         lines.push(`${lv ? `+${lv} ` : ''}${ITEMS[id].name} — 공격력 ${ITEMS[id].atk + b.atk} · HP ${ITEMS[id].hp + b.hp}`);
       }
-      if (!lines.length) lines.push('장착한 장비가 없습니다.');
+      if (!lines.length) lines.push('장착한 장비가 없어요.');
       lines.push('무기 강화는 단계당 공격력 +3 · HP +3');
     } else if (key === 'dex') {
       for (const r of (typeof DEX_REWARDS !== 'undefined' ? DEX_REWARDS : [])) {
         if (p.dexCount(r.cat) < r.need) continue;
         lines.push(`${r.name} — ${r.desc}`);
       }
-      if (!lines.length) lines.push('도감을 채우면 공격력·HP 보너스가 열립니다.');
+      if (!lines.length) lines.push('도감을 채우면 공격력·HP 보너스가 열려요.');
       lines.push(`수집 ${p.dexTotal()}종`);
     } else if (key === 'trophy') {
       const list = (typeof Trophy !== 'undefined') ? Trophy.list(p) : [];
       for (const t of list) if (t.unlocked) lines.push(`${t.name} — ${t.bonusText}`);
-      if (!lines.length) lines.push('보스를 잡아 트로피를 집에 전시하면 영구 보너스가 붙습니다.');
+      if (!lines.length) lines.push('보스를 잡아 트로피를 집에 전시하면 영구 보너스가 붙어요.');
     } else if (key === 'town') {
       const up = TOWN_UPGRADES[p.townLv] || TOWN_UPGRADES[1];
       const next = (typeof Town !== 'undefined') ? Town.next(p) : null;
@@ -1640,18 +1640,18 @@ const UI = {
       for (const b of (p.buffs || [])) {
         lines.push(`${b.name || '버프'} — ${b.kind === 'maxhp' ? `최대HP +${b.value}` : `공격력 +${b.value}`} · ${Math.round(b.time)}초 남음`);
       }
-      if (!lines.length) lines.push('요리를 먹거나 모닥불에서 쉬면 잠시 강해집니다.');
+      if (!lines.length) lines.push('요리를 먹거나 모닥불에서 쉬면 잠시 강해져요.');
     } else if (key === 'job') {
       const j = p.jobData;
       if (j) lines.push(`${j.name} — ${j.bonusText}`);
       const j2 = p.job2Data, j3 = p.job3Data;
       if (j2) lines.push(`${j2.name} — ${j2.passiveText}`);
       if (j3) lines.push(`${j3.name} — ${j3.passiveText}`);
-      if (!lines.length) lines.push(`Lv.${JOB_LEVEL}부터 전직할 수 있습니다.`);
+      if (!lines.length) lines.push(`Lv.${JOB_LEVEL}부터 전직할 수 있어요.`);
     } else if (key === 'legacy') {
       lines.push(p.legacy && p.legacy.points
-        ? `예전 세이브의 스탯 투자 ${p.legacy.points}점을 환산했습니다.`
-        : '이전 세이브의 스탯 투자 기록이 없습니다.');
+        ? `예전 세이브의 스탯 투자 ${p.legacy.points}점을 환산했어요.`
+        : '이전 세이브의 스탯 투자 기록이 없어요.');
     } else {
       lines.push(`레벨 ${p.level} 기본 성장 — Lv.1당 공격력 +0.55 · HP +14`);
     }
@@ -1709,7 +1709,7 @@ const UI = {
     if (p && p.inv && p.inv[id] > 0) {
       parts.push(`<div class="tip-foot">${p.equip && p.equip[it.slot] === id ? '클릭: 장착 해제' : '클릭: 장착'}</div>`);
     } else if (it.price) {
-      parts.push(`<div class="tip-foot">상점에서 구매할 수 있습니다</div>`);
+      parts.push(`<div class="tip-foot">상점에서 살 수 있어요</div>`);
     }
     return parts.join('');
   },
@@ -1783,7 +1783,7 @@ const UI = {
       `<div class="tip-stats">${this.tipRow('성장 시간', `${mins}분${secs ? ` ${secs}초` : ''}`)}` +
       `${this.tipRow('수확량', `${MATERIALS[s.crop].name} ${s.range[0]}~${s.range[1]}개`)}</div>` +
       `<div class="tip-price">구매 ${fmt(s.price)} 메소</div>` +
-      `<div class="tip-desc">유준의 오두막 텃밭에 심습니다. 물을 주면 성장이 1.6배 빨라집니다.</div>`;
+      `<div class="tip-desc">유준의 오두막 텃밭에 심어요. 물을 주면 성장이 1.6배 빨라져요.</div>`;
   },
 
   petCosTipHtml(id) {
@@ -2065,9 +2065,9 @@ const UI = {
       <button data-bulk-sell="equip"${equipTotal ? '' : ' disabled'}>중복 장비 일괄 <em>+${fmt(equipTotal)} 메소</em></button>
       <button data-bulk-sell="loot"${lootTotal ? '' : ' disabled'}>전리품 일괄 <em>+${fmt(lootTotal)} 메소</em></button>
     </div><div class="shop-scroll">
-      <section class="shop-sale-group"><h4>여분 장비</h4>${equipRows || '<p class="shop-empty">판매할 장비가 없습니다.</p>'}</section>
-      <section class="shop-sale-group"><h4>전리품·재료</h4>${matRows || '<p class="shop-empty">판매할 재료가 없습니다.</p>'}</section>
-      <section class="shop-sale-group"><h4>요리</h4>${foodRows || '<p class="shop-empty">판매할 요리가 없습니다.</p>'}</section>
+      <section class="shop-sale-group"><h4>여분 장비</h4>${equipRows || '<p class="shop-empty">판매할 장비가 없어요.</p>'}</section>
+      <section class="shop-sale-group"><h4>전리품·재료</h4>${matRows || '<p class="shop-empty">판매할 재료가 없어요.</p>'}</section>
+      <section class="shop-sale-group"><h4>요리</h4>${foodRows || '<p class="shop-empty">판매할 요리가 없어요.</p>'}</section>
     </div>`;
   },
 
@@ -2117,7 +2117,7 @@ const UI = {
         </div>
         ${shopContent}
         <div class="my-meso"><span class="coin"></span> 내 메소 <b class="my-meso-v">${fmt(this.game.player.meso)}</b></div>`
-      : `<p class="small">HP와 MP를 가득 회복합니다. (무료)</p>
+      : `<p class="small">HP와 MP를 가득 채워 줘요. (무료)</p>
           <button class="big-btn" data-heal="1">회복 받기</button>
           ${deliverBtn}`;
 
@@ -2184,7 +2184,7 @@ const UI = {
         Sound.play('heal');
         this.game.addSparkle(p.x, p.y - 40, '#9effc0', 26);
         this.game.addFloat(p.x, p.y - 80, 'FULL HEAL', '#9effc0', 18);
-        this.toast('힐러 마리가 회복시켜 주었습니다', '#b6ffd2');
+        this.toast('힐러 마리가 회복시켜 줬어요', '#b6ffd2');
         this.closePanel();
       });
     }
@@ -2201,7 +2201,7 @@ const UI = {
     const price = Math.max(1, Math.round(prices[kind] * (1 - (p.bondShop || 0))));
     const total = price * n;
     if (p.meso < total) {
-      this.toast('메소가 부족합니다', '#ffb3b3');
+      this.toast('메소가 부족해요', '#ffb3b3');
       Sound.play('deny');
       return false;
     }
@@ -2229,7 +2229,7 @@ const UI = {
       /* 직업 무기는 기존과 동일하게 취급 */
     } else if (!['ring', 'cape'].includes(it.slot)) return false;
     if (p.meso < it.price) {
-      this.toast('메소가 부족합니다', '#ffb3b3');
+      this.toast('메소가 부족해요', '#ffb3b3');
       Sound.play('deny');
       return false;
     }
@@ -2250,7 +2250,7 @@ const UI = {
       : kind === 'mat' ? Market.sellMat(this.game.player, id, count)
         : kind === 'food' ? Market.sellFood(this.game.player, id, count) : 0;
     if (!earned) {
-      this.toast('판매할 수량이 없습니다 (착용 중이거나 의뢰 재료입니다)', '#ffb3b3');
+      this.toast('판매할 수량이 없어요 (착용 중이거나 의뢰 재료예요)', '#ffb3b3');
       Sound.play('deny');
       return false;
     }
@@ -2265,7 +2265,7 @@ const UI = {
     const earned = kind === 'equip' ? Market.bulkEquip(this.game.player)
       : kind === 'loot' ? Market.bulkLoot(this.game.player) : 0;
     if (!earned) {
-      this.toast('판매할 물건이 없습니다', '#ffb3b3');
+      this.toast('판매할 물건이 없어요', '#ffb3b3');
       Sound.play('deny');
       return false;
     }
@@ -2280,7 +2280,7 @@ const UI = {
     const p = this.game.player;
     const item = PET_COSMETICS[id];
     if (!item || !PetCos.buy(p, id)) {
-      this.toast(p && p.meso < (item ? item.price : Infinity) ? '메소가 부족합니다' : '이미 보유했거나 구매할 수 없습니다', '#ffb3b3');
+      this.toast(p && p.meso < (item ? item.price : Infinity) ? '메소가 부족해요' : '이미 갖고 있거나 살 수 없어요', '#ffb3b3');
       Sound.play('deny');
       return false;
     }
@@ -2295,7 +2295,7 @@ const UI = {
     const item = PET_COSMETICS[id];
     const result = PetCos.equip(this.game.player, id);
     if (!result) {
-      this.toast('보유한 꾸미기만 착용할 수 있습니다', '#ffb3b3');
+      this.toast('가진 꾸미기만 착용할 수 있어요', '#ffb3b3');
       Sound.play('deny');
       return false;
     }
@@ -2338,7 +2338,7 @@ const UI = {
           <button class="big-btn" id="save-import-btn">세이브 불러오기</button>
         </div>
         <p class="save-msg" id="save-msg"></p>
-        <p class="save-warn">불러오면 지금 진행 상황은 사라집니다. 불러오기 전에 확인 창이 한 번 더 뜨고, 확인해야 적용됩니다.</p>
+        <p class="save-warn">불러오면 지금 진행 상황은 사라져요. 불러오기 전에 확인 창이 한 번 더 뜨고, 확인해야 적용돼요.</p>
         <div class="save-divider"></div>
         <div class="save-row"><button id="save-reset" class="danger">저장 초기화</button></div>
       </div>`;
@@ -2390,8 +2390,8 @@ const UI = {
   doSaveExport(copy) {
     const code = this.game.exportCode();
     if (!code) {
-      this.setSaveMsg('세이브 코드를 만들지 못했습니다', false);
-      this.toast('세이브 코드를 만들지 못했습니다', '#ffb3b3');
+      this.setSaveMsg('세이브 코드를 만들지 못했어요', false);
+      this.toast('세이브 코드를 만들지 못했어요', '#ffb3b3');
       Sound.play('deny');
       return '';
     }
@@ -2402,8 +2402,8 @@ const UI = {
       if (ta.select) ta.select();
     }
     Sound.play('save');
-    this.setSaveMsg(`세이브 코드를 만들었습니다 (${fmt(code.length)}자) — 다른 기기에 붙여넣으세요`, true);
-    this.toast('세이브 코드를 만들었습니다 — 복사해서 옮겨 주세요', '#ffe9a6');
+    this.setSaveMsg(`세이브 코드를 만들었어요 (${fmt(code.length)}자) — 다른 기기에 붙여넣으세요`, true);
+    this.toast('세이브 코드를 만들었어요 — 복사해서 옮겨 주세요', '#ffe9a6');
     if (copy) this.copySaveCode(code);
     return code;
   },
@@ -2420,14 +2420,14 @@ const UI = {
       if (ta && ta.select) { try { ta.focus(); ta.select(); } catch (e) { /* ignore */ } }
       let done = false;
       try { if (document.execCommand) done = document.execCommand('copy'); } catch (e) { done = false; }
-      this.setSaveMsg(done ? '세이브 코드를 복사했습니다' : '코드가 선택되었습니다 — 길게 눌러 복사해 주세요', true);
-      this.toast(done ? '세이브 코드를 복사했습니다' : '코드가 선택되었습니다 — 길게 눌러 복사해 주세요', '#ffe9a6');
+      this.setSaveMsg(done ? '세이브 코드를 복사했어요' : '코드를 골랐어요 — 길게 눌러 복사해 주세요', true);
+      this.toast(done ? '세이브 코드를 복사했어요' : '코드를 골랐어요 — 길게 눌러 복사해 주세요', '#ffe9a6');
     };
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          this.setSaveMsg('세이브 코드를 복사했습니다', true);
-          this.toast('세이브 코드를 복사했습니다', '#ffe9a6');
+          this.setSaveMsg('세이브 코드를 복사했어요', true);
+          this.toast('세이브 코드를 복사했어요', '#ffe9a6');
         }).catch(fallback);
         return true;
       }
@@ -2442,7 +2442,7 @@ const UI = {
     const code = (ta && ta.value) || '';
     const res = this.game.decodeCode(code);
     if (!res || !res.ok) {
-      const msg = (res && res.error) || '세이브 코드를 읽을 수 없습니다';
+      const msg = (res && res.error) || '세이브 코드를 읽을 수 없어요';
       this.setSaveMsg(msg, false);
       this.toast(msg, '#ffb3b3');
       Sound.play('deny');
@@ -2450,7 +2450,7 @@ const UI = {
     }
     this.pendingImport = res.data;
     const desc = document.getElementById('import-desc');
-    if (desc) desc.textContent = '아래 세이브로 이어서 할까요? 지금 진행 상황을 덮어씁니다.';
+    if (desc) desc.textContent = '아래 세이브로 이어서 할까요? 지금 진행 상황을 덮어써요.';
     const sum = document.getElementById('import-summary');
     if (sum) sum.innerHTML = `<b>LV ${res.summary.level} · ${res.summary.job}</b><span>${res.summary.map} · ${fmt(res.summary.meso)} 메소</span>`;
     const w = document.getElementById('importwin');
@@ -2474,7 +2474,7 @@ const UI = {
     this.pendingImport = null;
     const w = document.getElementById('importwin');
     if (w) w.classList.remove('show');
-    this.setSaveMsg('불러오기를 취소했습니다', false);
+    this.setSaveMsg('불러오기를 취소했어요', false);
   },
 
   closePanel() {
@@ -2905,7 +2905,7 @@ const UI = {
       const code = net.code || '';
       ctx.font = `bold 11px ${NUM_FONT}`;
       ctx.fillStyle = live ? '#eafff2' : '#ffe0a6';
-      const state = live ? `${net.members.size}/${net.max}명` : (net.status === 'retrying' ? '재연결 중' : '연결 중');
+      const state = live ? `${net.members.size}/${net.max}명` : (net.status === 'retrying' ? '다시 연결 중' : '연결 중');
       ctx.fillText(`방 ${code}  ·  ${state}`, x + 30, y + h / 2 + 1);
       ctx.textAlign = 'right';
       ctx.font = `bold 10px ${FONT}`;
@@ -2971,15 +2971,15 @@ const UI = {
       msgEl.className = 'multi-msg' + (net.message ? (net.messageGood ? ' good' : ' bad') : '');
     }
     if (!net) {
-      main.innerHTML = '<p class="multi-lead">멀티플레이를 불러오지 못했습니다.</p>';
+      main.innerHTML = '<p class="multi-lead">멀티플레이를 불러오지 못했어요.</p>';
       return;
     }
     const p = this.game && this.game.player;
 
     if (!net.active) {
       main.innerHTML = `
-        <p class="multi-lead">같은 방 코드로 들어온 친구와 <b>같은 맵</b>에서 함께 사냥하고 보스를 잡습니다.<br>
-        최대 ${net.max}명 · 방 코드는 영문·숫자 5자리입니다.</p>
+        <p class="multi-lead">같은 방 코드로 들어온 친구와 <b>같은 맵</b>에서 같이 사냥하고 보스를 잡아요.<br>
+        최대 ${net.max}명이고, 방 코드는 영문·숫자 5자리예요.</p>
         <div class="multi-name-row">
           <label class="multi-name-label">닉네임</label>
           <input id="multi-name" class="multi-input name" maxlength="12" value="${escapeHtml(net.name)}" autocomplete="off" spellcheck="false">
@@ -2990,8 +2990,8 @@ const UI = {
           <input id="multi-code" class="multi-input" maxlength="8" placeholder="방 코드 (예: A7K2M)" autocomplete="off" spellcheck="false">
           <button class="multi-btn" data-act="join">참가</button>
         </div>
-        <p class="multi-hint">초대 링크(?room=코드)를 그대로 열면 바로 들어갑니다.<br>
-        방에 들어가도 세이브·스토리 진행은 각자 것입니다.</p>`;
+        <p class="multi-hint">초대 링크(?room=코드)를 그대로 열면 바로 들어가요.<br>
+        방에 들어가도 세이브와 스토리 진행은 각자 것이고요.</p>`;
       const inp = document.getElementById('multi-code');
       if (inp && inp.addEventListener) {
         inp.addEventListener('keydown', (e) => {
@@ -3016,7 +3016,7 @@ const UI = {
       const here = rp && p && rp.mapId === p.mapId;
       rows.push(`<div class="multi-mem"><b>${escapeHtml(mem.name)}</b><span>LV ${rp ? rp.level : mem.lv} ${escapeHtml(jobName)} · ${mapName}${here ? ' · 같은 맵' : ''}</span></div>`);
     }
-    if (!rows.length) rows.push('<div class="multi-mem empty">친구를 기다리는 중...</div>');
+    if (!rows.length) rows.push('<div class="multi-mem empty">친구를 기다리는 중…</div>');
 
     const emojis = NET_EMOJIS.map(e => `<button class="multi-emoji" data-act="emoji" data-emoji="${e}">${e}</button>`).join('');
     main.innerHTML = `
@@ -3025,7 +3025,7 @@ const UI = {
         <div class="multi-code-big">${escapeHtml(net.code)}</div>
         <div class="multi-room-sub">${net.status === 'online'
           ? `${net.members.size} / ${net.max}명 · ${isHost ? '내가 방장' : '친구가 방장'}`
-          : (net.status === 'retrying' ? '다시 연결하는 중...' : '연결하는 중...')}</div>
+          : (net.status === 'retrying' ? '다시 연결하는 중…' : '연결하는 중…')}</div>
       </div>
       <div class="multi-row">
         <button class="multi-btn" data-act="copy">초대 링크 복사</button>
@@ -3033,8 +3033,8 @@ const UI = {
       </div>
       <div class="multi-members">${rows.join('')}</div>
       <div class="multi-emoji-row">${emojis}</div>
-      <p class="multi-hint">Enter = 채팅 · 친구와 <b>같은 맵</b>에 있으면 서로 보이고 함께 사냥합니다.<br>
-      보스의 HP·패턴은 그 맵을 맡은 사람 기준으로 모두에게 동기화됩니다.</p>
+      <p class="multi-hint">Enter = 채팅 · 친구와 <b>같은 맵</b>에 있으면 서로 보이고 같이 사냥해요.<br>
+      보스 HP와 패턴은 그 맵을 맡은 사람 기준으로 모두에게 똑같이 적용되고요.</p>
       <button class="multi-leave" data-act="leave">방 나가기</button>`;
   },
 
@@ -3059,7 +3059,7 @@ const UI = {
     if (act === 'copy') { net.copyInvite(); this.renderMulti(); return true; }
     if (act === 'codecopy') {
       const ok = net.copyText(net.code);
-      net.setMessage(ok ? '방 코드를 복사했습니다' : '방 코드: ' + net.code, ok);
+      net.setMessage(ok ? '방 코드를 복사했어요' : '방 코드: ' + net.code, ok);
       return true;
     }
     if (act === 'leave') {

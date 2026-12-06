@@ -17,7 +17,7 @@ const QUESTS = [
   },
   {
     id: 'herb_basket', giver: '덕팔', title: '약초 꾸러미',
-    desc: '마을 곳곳의 약초를 모아 오면 장부에 적어 두겠네.',
+    desc: '마을 곳곳의 약초를 모아 오면 장부에 적어 둘게.',
     steps: [{ kind: 'gather', target: 'herb', need: 3, text: '약초 3개 채집하기' }],
     rewards: { meso: 100, exp: 50, mats: { maple_berry: 1 } }, repeatable: true,
     requires: { story: 1 }
@@ -31,7 +31,7 @@ const QUESTS = [
   },
   {
     id: 'warm_meal', giver: '마리', title: '따뜻한 한 끼',
-    desc: '버섯 스튜 한 솥이면 마을의 저녁이 든든해집니다.',
+    desc: '버섯 스튜 한 솥이면 마을 저녁이 든든해져요.',
     steps: [{ kind: 'craft', target: 'mushroom_stew', need: 1, text: '버섯 스튜 1개 제작하기' }],
     rewards: { meso: 150, exp: 80, mats: { mush_cap: 2 } }, repeatable: true,
     requires: { story: 1 }
@@ -49,7 +49,7 @@ const QUESTS = [
   },
   {
     id: 'drift_recovery', giver: '덕팔', title: '표류물 회수',
-    desc: '파도가 밀어 올린 악보와 바다 유리를 찾아 오래된 노래를 맞춰 봅시다.',
+    desc: '파도가 밀어 올린 악보와 바다 유리를 찾아서 오래된 노래를 맞춰 봐요.',
     steps: [
       { kind: 'gather', target: 'drift_score', need: 1, text: '표류 악보 1장 찾기' },
       { kind: 'gather', target: 'sea_glass', need: 2, text: '바다 유리 2개 모으기' }
@@ -66,7 +66,7 @@ const QUESTS = [
   },
   {
     id: 'coast_patrol', giver: '마리', title: '안개 속 순찰',
-    desc: '해안 생물들이 길을 막지 않도록 주변을 살펴 주세요.',
+    desc: '해안 생물이 길을 막지 않게 주변을 살펴 주세요.',
     steps: [
       { kind: 'kill', target: 'mist_crab', need: 4, text: '안개 소라게 4마리 처치하기' },
       { kind: 'kill', target: 'wraith_sailor', need: 2, text: '망령 선원 2명 처치하기' }
@@ -83,7 +83,7 @@ const QUESTS = [
   },
   {
     id: 'coast_fishing', giver: '마을 주민', title: '파도 끝 낚시',
-    desc: '안개가 걷히기 전에도 물고기들은 부두 아래를 지납니다.',
+    desc: '안개가 걷히기 전에도 물고기는 부두 아래를 지나다녀요.',
     steps: [{ kind: 'fish', target: 'any', need: 3, text: '해안에서 물고기 3마리 낚기' }],
     rewards: { meso: 190, exp: 100, mats: { sea_glass: 2 } }, repeatable: true,
     requires: { story: 5 }
@@ -216,7 +216,7 @@ const QUESTS = [
   },
   {
     id: 'clock_gears', giver: '태엽장이 도담', title: '멈춘 초침의 톱니',
-    desc: '탑을 걷는 인형과 수호병에게서 떨어진 톱니를 모아 초침을 다시 맞춰 봅시다.',
+    desc: '탑을 걷는 인형과 수호병에게서 떨어진 톱니를 모아 초침을 다시 맞춰 봐요.',
     steps: [
       { kind: 'gather', target: 'gear_cog', need: 5, text: '태엽 톱니 5개 모으기' },
       { kind: 'kill', target: 'clock_guard', need: 3, text: '시계탑 수호병 3기 물리치기' }
@@ -283,7 +283,7 @@ const QuestSystem = {
     const st = this.state();
     if (st.active.some(a => a.id === id) || st.active.length >= 3 || !this.requirementsMet(q, st) || (!q.repeatable && st.completed[id])) return false;
     st.active.push({ id, index: 0, progress: 0 });
-    this.changed('의뢰를 받았습니다');
+    this.changed('의뢰를 받았어요');
     return true;
   },
   event(kind, target, amount) {
@@ -322,7 +322,7 @@ const QuestSystem = {
     if (reward.exp) p.gainExp(reward.exp, Game);
     for (const key of Object.keys(reward.mats || {})) p.addMat(key, reward.mats[key]);
     for (const key of Object.keys(reward.items || {})) p.addItem(key, reward.items[key]);
-    this.changed(`${q.title} 완료 · 보상을 받았습니다`);
+    this.changed(`${q.title} 완료 · 보상을 받았어요`);
     return true;
   },
   trackerSummary() {

@@ -117,75 +117,75 @@ const MONSTER_TYPES = {
 const ITEMS = {
   wood_sword: {
     name: '수련자의 목검', slot: 'weapon', atk: 7, hp: 0, rare: 0, kind: 'sword', icon: 'sword_wood',
-    desc: '초보 수련생이 쓰는 나무 검. 가볍고 다루기 쉽다.'
+    desc: '처음 배우는 사람이 드는 나무 검. 가볍고 다루기 쉬워요.'
   },
   maple_hat: {
     name: '단풍 나뭇잎 모자', slot: 'hat', atk: 1, hp: 25, rare: 0, icon: 'hat_maple',
-    desc: '단풍잎을 엮어 만든 모자. 왠지 기분이 좋아진다.'
+    desc: '단풍잎을 엮어 만든 모자. 쓰고 있으면 왠지 기분이 좋아져요.'
   },
   steel_sword: {
     name: '강철 롱소드', slot: 'weapon', atk: 16, hp: 0, rare: 1, kind: 'sword', icon: 'sword_steel',
-    desc: '길고 묵직한 강철 검. 사거리가 한 뼘 더 길다.'
+    desc: '길고 묵직한 강철 검. 사거리가 한 뼘 더 길어요.'
   },
   mush_hat: {
     name: '버섯 모자', slot: 'hat', atk: 2, hp: 45, rare: 1, icon: 'hat_mushroom',
-    desc: '버섯 갓으로 만든 푹신한 모자. 머리가 편하다.'
+    desc: '버섯 갓으로 만든 푹신한 모자. 머리가 편해요.'
   },
   flame_sword: {
     name: '작열의 대검', slot: 'weapon', atk: 30, hp: 10, rare: 2, kind: 'sword', icon: 'sword_flame',
-    desc: '불꽃이 타오르는 거대한 검. 보스의 심장에서 나왔다.'
+    desc: '불꽃이 타오르는 거대한 검. 보스 심장에서 나왔어요.'
   },
   king_crown: {
     name: '킹슬라임의 왕관', slot: 'hat', atk: 8, hp: 50, rare: 2, icon: 'hat_crown',
-    desc: '킹슬라임이 쓰고 있던 왕관. 착용자를 왕으로 만든다.'
+    desc: '킹슬라임이 쓰고 있던 왕관. 쓰고 있으면 왠지 왕이 된 기분이에요.'
   },
   pearl_sword: {
     name: '진주 단풍검', slot: 'weapon', atk: 22, hp: 10, rare: 2, kind: 'sword', icon: 'sword_pearl', craftOnly: true,
-    desc: '빛나는 진주를 박아 만든 검. 강철 롱소드보다 단단하고 날카롭다.'
+    desc: '빛나는 진주를 박아 만든 검. 강철 롱소드보다 단단하고 날카로워요.'
   },
   guardian_hat: {
     name: '단풍 수호자 모자', slot: 'hat', atk: 4, hp: 55, rare: 2, icon: 'hat_guardian', craftOnly: true,
-    desc: '단풍잎과 진주로 엮은 수호자의 모자. 지키는 자에게 힘을 준다.'
+    desc: '단풍잎과 진주로 엮은 수호자 모자. 지키는 사람에게 힘을 줘요.'
   },
   starlight_sword: {
     name: '별빛 대검', slot: 'weapon', atk: 40, hp: 15, rare: 2, kind: 'sword', icon: 'sword_star',
-    desc: '별빛 수호자의 심장에서 벼려진 대검. 밤하늘의 빛이 날을 따라 흐른다.'
+    desc: '별빛 수호자 심장에서 벼려 낸 대검. 밤하늘 빛이 날을 따라 흘러요.'
   },
   star_crown: {
     name: '별빛 수호자의 관', slot: 'hat', atk: 10, hp: 70, rare: 2, icon: 'hat_star',
-    desc: '별이 잠든 제단의 수호자가 쓰던 관. 쓴 사람을 별빛으로 감싼다.'
+    desc: '별이 잠든 제단 수호자가 쓰던 관. 쓰면 별빛이 감싸 줘요.'
   },
   tide_sword: {
     name: '조류의 커틀러스', slot: 'weapon', atk: 34, hp: 10, rare: 2, kind: 'sword', icon: 'sword_tide',
-    desc: '밀물과 썰물의 빛을 품은 검. 안개 속에서도 길을 가리킨다.'
+    desc: '밀물과 썰물의 빛을 품은 검. 안개 속에서도 길을 가리켜요.'
   },
   captain_hat: {
     name: '유령 선장의 모자', slot: 'hat', atk: 9, hp: 80, rare: 2, icon: 'hat_captain',
-    desc: '오래된 항해의 기억이 남은 모자. 선장은 이제 노래를 지킨다.'
+    desc: '오래된 항해 기억이 남은 모자. 이제 선장은 노래를 지켜요.'
   },
   archer_hunter_bow: {
     name: '사냥꾼의 단궁', slot: 'weapon', atk: 9, hp: 0, rare: 0, job: 'archer', kind: 'bow',
-    icon: 'bow_hunter', price: 900, desc: '초보 궁수가 쓰는 짧은 활. 가볍고 시위가 부드럽다.'
+    icon: 'bow_hunter', price: 900, desc: '처음 활을 잡은 궁수가 쓰는 짧은 활. 가볍고 시위가 부드러워요.'
   },
   archer_wind_bow: {
     name: '바람의 장궁', slot: 'weapon', atk: 18, hp: 0, rare: 1, job: 'archer', kind: 'bow',
-    icon: 'bow_wind', price: 2600, desc: '바람을 타고 화살이 더 멀리 날아간다.'
+    icon: 'bow_wind', price: 2600, desc: '바람을 타서 화살이 더 멀리 날아가요.'
   },
   archer_star_bow: {
     name: '별빛 활', slot: 'weapon', atk: 28, hp: 0, rare: 2, job: 'archer', kind: 'bow',
-    icon: 'bow_star', price: 6500, desc: '별빛을 시위에 걸어 쏘는 활. 밤하늘의 빛이 화살을 감싼다.'
+    icon: 'bow_star', price: 6500, desc: '별빛을 시위에 걸어 쏘는 활. 밤하늘 빛이 화살을 감싸요.'
   },
   mage_apprentice_staff: {
     name: '수련자의 지팡이', slot: 'weapon', atk: 8, hp: 0, rare: 0, job: 'mage', kind: 'staff',
-    icon: 'staff_train', price: 800, desc: '수련 마법사가 처음 쥐는 나무 지팡이.'
+    icon: 'staff_train', price: 800, desc: '수련 마법사가 처음 쥐는 나무 지팡이예요.'
   },
   mage_maple_wand: {
     name: '단풍 마법봉', slot: 'weapon', atk: 17, hp: 0, rare: 1, job: 'mage', kind: 'staff',
-    icon: 'staff_maple', price: 2400, desc: '단풍잎 문양이 새겨진 마법봉. 불꽃 같은 빛이 맺힌다.'
+    icon: 'staff_maple', price: 2400, desc: '단풍잎 무늬가 새겨진 마법봉. 불꽃 같은 빛이 맺혀요.'
   },
   mage_starlight_staff: {
     name: '별빛 대스태프', slot: 'weapon', atk: 30, hp: 0, rare: 2, job: 'mage', kind: 'staff',
-    icon: 'staff_star', price: 6500, desc: '별빛 수정이 박힌 대스태프. 원소가 길게 흐른다.'
+    icon: 'staff_star', price: 6500, desc: '별빛 수정이 박힌 대스태프. 원소가 길게 흘러요.'
   },
   /* ---------- 3-1단계: 장신구 (반지 · 망토) ----------
      opt = 특수 옵션. 실제 전투·이동·쿨타임에 반영된다.
@@ -194,66 +194,66 @@ const ITEMS = {
   ring_maple: {
     name: '단풍 반지', slot: 'ring', atk: 2, hp: 0, rare: 1, icon: 'ring_maple', price: 1800,
     opt: { crit: 0.04, critDmg: 0.10 },
-    desc: '단풍잎을 얇게 벼려 상감한 반지. 손끝이 조금 더 날카로워진다.'
+    desc: '단풍잎을 얇게 벼려 새겨 넣은 반지. 손끝이 조금 더 날카로워져요.'
   },
   ring_pearl: {
     name: '진주 반지', slot: 'ring', atk: 3, hp: 20, rare: 2, icon: 'ring_pearl', craftOnly: true,
     opt: { crit: 0.06, critDmg: 0.20, killMp: 6 },
-    desc: '진주를 물려 만든 반지. 숨을 고를 때 마력이 따라온다.'
+    desc: '진주를 물려 만든 반지. 숨을 고르면 마력이 따라와요.'
   },
   ring_star: {
     name: '별빛 반지', slot: 'ring', atk: 5, hp: 25, rare: 2, icon: 'ring_star',
     opt: { crit: 0.09, critDmg: 0.25 },
-    desc: '별이 잠든 제단의 빛을 담은 반지. 치명타가 별처럼 터진다.'
+    desc: '별이 잠든 제단의 빛을 담은 반지. 치명타가 별처럼 터져요.'
   },
   cape_traveler: {
     name: '여행자의 망토', slot: 'cape', atk: 0, hp: 15, rare: 1, icon: 'cape_traveler', price: 1400,
     opt: { move: 0.08 },
-    desc: '바람을 등지는 가벼운 망토. 걸음이 한결 가볍다.'
+    desc: '바람을 등지는 가벼운 망토. 걸음이 한결 가벼워요.'
   },
   cape_guardian: {
     name: '수호자의 망토', slot: 'cape', atk: 1, hp: 60, rare: 2, icon: 'cape_guardian',
     opt: { def: 0.06, killHp: 15 },
-    desc: '킹슬라임의 숲을 지키던 수호자의 망토. 쓰러뜨린 적의 기운으로 상처가 아문다.'
+    desc: '킹슬라임의 숲을 지키던 수호자 망토. 쓰러뜨린 적의 기운으로 상처가 아물어요.'
   },
   cape_tide: {
     name: '조류의 망토', slot: 'cape', atk: 2, hp: 30, rare: 2, icon: 'cape_tide', craftOnly: true,
     opt: { cdr: 0.10, killMp: 8 },
-    desc: '밀물과 썰물의 결을 수놓은 망토. 쏟아내는 기술이 조금 더 빨리 돌아온다.'
+    desc: '밀물과 썰물의 결을 수놓은 망토. 쏟아내는 기술이 조금 더 빨리 돌아와요.'
   },
   /* ---------- 2단계: 인연 선물 장신구 (거점 수호자 첫 정화) ---------- */
   tag_return: {
     name: '귀항 등패', slot: 'cape', atk: 2, hp: 30, rare: 2, icon: 'cape_tide',
     opt: { def: 0.04, move: 0.02 },
-    desc: '노을이 건넨 등패. 안개 속에서도 돌아올 쪽을 잃지 않는다.'
+    desc: '노을이 건넨 등패. 안개 속에서도 돌아올 쪽을 잃지 않아요.'
   },
   ring_return: {
     name: '반송끈 반지', slot: 'ring', atk: 3, hp: 10, rare: 2, icon: 'ring_star',
     opt: { killMp: 8 },
-    desc: '이솔이 엮어 준 반송끈 반지. 편지가 돌아오듯 마력이 천천히 돌아온다.'
+    desc: '이솔이 엮어 준 반송끈 반지. 편지가 돌아오듯 마력이 천천히 돌아와요.'
   },
   /* ---------- 3차: 협동 레이드 세트 「시간의 수호자」 ---------- */
   chrono_sword: {
     name: '시간의 수호자 대검', slot: 'weapon', atk: 54, hp: 30, rare: 3, kind: 'sword', icon: 'sword_chrono',
     set: 'chrono', raidOnly: true,
-    desc: '크로노스의 모래시계 심장에서 벼려낸 대검. 한 번의 베기가 잠깐의 시간을 멈춘다.'
+    desc: '크로노스의 모래시계 심장에서 벼려 낸 대검. 한 번 베면 잠깐 시간이 멈춰요.'
   },
   chrono_hat: {
     name: '시간의 수호자 관', slot: 'hat', atk: 14, hp: 95, rare: 3, icon: 'hat_chrono',
     set: 'chrono', raidOnly: true,
-    desc: '시계 태엽을 엮어 만든 관. 쓰면 초침 소리가 아주 느리게 들린다.'
+    desc: '시계 태엽을 엮어 만든 관. 쓰면 초침 소리가 아주 느리게 들려요.'
   },
   chrono_ring: {
     name: '시간의 반지', slot: 'ring', atk: 7, hp: 35, rare: 3, icon: 'ring_chrono',
     set: 'chrono', raidOnly: true,
     opt: { crit: 0.08, cdr: 0.06 },
-    desc: '안쪽에 작은 시계판이 새겨진 반지. 쏟아내는 기술이 조금 빨리 돌아온다.'
+    desc: '안쪽에 작은 시계판이 새겨진 반지. 쏟아내는 기술이 조금 빨리 돌아와요.'
   },
   chrono_cape: {
     name: '시간의 망토', slot: 'cape', atk: 3, hp: 80, rare: 3, icon: 'cape_chrono',
     set: 'chrono', raidOnly: true,
     opt: { def: 0.06, move: 0.06 },
-    desc: '별빛 모래가 흐르는 망토. 걸음을 내딛는 순간이 한 박자 길어진다.'
+    desc: '별빛 모래가 흐르는 망토. 한 걸음 내딛는 순간이 한 박자 길어져요.'
   }
 };
 
@@ -322,25 +322,25 @@ const MATERIALS = {
   rainbow_trout: { name: '무지개 송어', short: '무지개 송어', color: '#8fd8ff', icon: 'mat_trout', desc: '비늘에 무지개빛이 도는 송어' },
   golden_carp: { name: '황금 잉어', short: '황금 잉어', color: '#ffd84a', icon: 'mat_goldfish', desc: '연못의 전설. 황금빛으로 빛난다' },
   pearl: { name: '빛나는 진주', short: '진주', color: '#e8fbff', icon: 'mat_pearl', desc: '물속에서 빛나는 진주' },
-  star_shard: { name: '별빛 조각', short: '별빛 조각', color: '#b6c8ff', icon: 'mat_star', desc: '별빛 단풍 고원에 떨어진 별의 파편. 장비 강화에 쓰인다' },
-  fog_shell: { name: '안개 조가비', short: '안개 조가비', color: '#c4e8e5', icon: 'mat_shell', desc: '해안의 안개가 맺힌 조가비. 안쪽에서 낮은 노래가 들린다' },
+  star_shard: { name: '별빛 조각', short: '별빛 조각', color: '#b6c8ff', icon: 'mat_star', desc: '별빛 단풍 고원에 떨어진 별의 파편. 장비 강화에 써요' },
+  fog_shell: { name: '안개 조가비', short: '안개 조가비', color: '#c4e8e5', icon: 'mat_shell', desc: '해안의 안개가 맺힌 조가비. 안쪽에서 낮은 노래가 들려요' },
   /* 2단계 — 거점 재료 (잔뿌리골 · 물때포구 · 구름 정거장) */
-  reed_fiber: { name: '갈대 섬유', short: '갈대 섬유', color: '#c8d88a', icon: 'mat_herb', desc: '잔뿌리골 갈대를 벗겨 낸 단단한 섬유. 배수로를 엮는 데 쓴다' },
-  tide_glass: { name: '물때 유리', short: '물때 유리', color: '#93d8cf', icon: 'mat_shell', desc: '썰물이 남긴 유리 조각. 물때 자국이 파도처럼 겹쳐 있다' },
-  envelope_paper: { name: '봉투 종이', short: '봉투 종이', color: '#f0e2c8', icon: 'mat_star', desc: '구름 정거장에 날아온 봉투의 종이. 아직 주소가 남아 있다' },
-  ghost_coin: { name: '유령 동전', short: '유령 동전', color: '#c4d8ff', icon: 'mat_ghost_coin', desc: '난파선의 오래된 동전. 표면에 선원의 이름이 새겨져 있다' },
-  sea_glass: { name: '바다 유리', short: '바다 유리', color: '#83d9d0', icon: 'mat_sea_glass', desc: '파도에 닳아 둥글어진 유리 조각. 푸른빛이 은은하다' },
-  drift_score: { name: '표류 악보', short: '표류 악보', color: '#ffe2a1', icon: 'mat_score', desc: '바다에서 건져 올린 악보. 조류의 뱃노래가 적혀 있다' },
-  cloud_veil: { name: '구름 베일', short: '구름 베일', color: '#d8f2ff', icon: 'mat_veil', desc: '구름 정령이 흘리는 부드러운 천 조각. 손에 잡히지 않을 듯 가볍다' },
+  reed_fiber: { name: '갈대 섬유', short: '갈대 섬유', color: '#c8d88a', icon: 'mat_herb', desc: '잔뿌리골 갈대를 벗겨 낸 단단한 섬유. 배수로를 엮는 데 써요' },
+  tide_glass: { name: '물때 유리', short: '물때 유리', color: '#93d8cf', icon: 'mat_shell', desc: '썰물이 남긴 유리 조각. 물때 자국이 파도처럼 겹쳐 있어요' },
+  envelope_paper: { name: '봉투 종이', short: '봉투 종이', color: '#f0e2c8', icon: 'mat_star', desc: '바람우편정거장에 날아온 봉투의 종이. 아직 주소가 남아 있어요' },
+  ghost_coin: { name: '유령 동전', short: '유령 동전', color: '#c4d8ff', icon: 'mat_ghost_coin', desc: '난파선의 오래된 동전. 표면에 선원의 이름이 새겨져 있어요' },
+  sea_glass: { name: '바다 유리', short: '바다 유리', color: '#83d9d0', icon: 'mat_sea_glass', desc: '파도에 닳아 둥글어진 유리 조각. 푸른빛이 은은해요' },
+  drift_score: { name: '표류 악보', short: '표류 악보', color: '#ffe2a1', icon: 'mat_score', desc: '바다에서 건져 올린 악보. 조류의 뱃노래가 적혀 있어요' },
+  cloud_veil: { name: '구름 베일', short: '구름 베일', color: '#d8f2ff', icon: 'mat_veil', desc: '구름 정령이 흘리는 부드러운 천 조각. 손에 잡히지 않을 만큼 가벼워요' },
   gear_cog: { name: '태엽 톱니', short: '태엽 톱니', color: '#e2b45a', icon: 'mat_cog', desc: '시계탑의 인형과 수호병에게서 떨어진 작은 톱니바퀴' },
-  time_shard: { name: '시간의 파편', short: '시간의 파편', color: '#ffe6a0', icon: 'mat_time', desc: '멈춘 순간이 굳어 생긴 파편. 들여다보면 초침이 아주 느리게 움직인다' },
+  time_shard: { name: '시간의 파편', short: '시간의 파편', color: '#ffe6a0', icon: 'mat_time', desc: '멈춘 순간이 굳어 생긴 파편. 들여다보면 초침이 아주 느리게 움직여요' },
   /* 3번 — 텃밭 작물 (씨앗을 심어 수확) */
-  maple_strawberry: { name: '단풍 딸기', short: '단풍 딸기', color: '#ff6a7a', icon: 'crop_strawberry', desc: '단풍잎 모양으로 붉게 익은 딸기. 향이 달다' },
-  golden_mushroom: { name: '황금 버섯', short: '황금 버섯', color: '#ffc23a', icon: 'crop_goldmush', desc: '텃밭에서 노랗게 피어난 버섯. 갓에 금빛이 돈다' },
-  starlight_herb: { name: '별빛 허브', short: '별빛 허브', color: '#b6c8ff', icon: 'crop_starherb', desc: '밤에 은은히 빛나는 허브. 차로 우려내면 마음이 가라앉는다' },
-  rainbow_turnip: { name: '무지개 순무', short: '무지개 순무', color: '#c58cff', icon: 'crop_turnip', desc: '결이 무지갯빛으로 도는 순무. 아삭하고 달다' },
+  maple_strawberry: { name: '단풍 딸기', short: '단풍 딸기', color: '#ff6a7a', icon: 'crop_strawberry', desc: '단풍잎 모양으로 붉게 익은 딸기. 향이 달아요' },
+  golden_mushroom: { name: '황금 버섯', short: '황금 버섯', color: '#ffc23a', icon: 'crop_goldmush', desc: '텃밭에서 노랗게 피어난 버섯. 갓에 금빛이 돌아요' },
+  starlight_herb: { name: '별빛 허브', short: '별빛 허브', color: '#b6c8ff', icon: 'crop_starherb', desc: '밤에 은은히 빛나는 허브. 차로 우려내면 마음이 가라앉아요' },
+  rainbow_turnip: { name: '무지개 순무', short: '무지개 순무', color: '#c58cff', icon: 'crop_turnip', desc: '결이 무지갯빛으로 도는 순무. 아삭하고 달아요' },
   /* 3번 — 시간대별 희귀 어종 */
-  ember_koi: { name: '노을 잉어', short: '노을 잉어', color: '#ff8a4a', icon: 'mat_emberkoi', desc: '해 질 무렵에만 연못에 오르는 잉어. 비늘이 노을빛이다' },
+  ember_koi: { name: '노을 잉어', short: '노을 잉어', color: '#ff8a4a', icon: 'mat_emberkoi', desc: '해 질 무렵에만 연못에 오르는 잉어. 비늘이 노을빛이에요' },
   mist_ray: { name: '안개 가오리', short: '안개 가오리', color: '#a8d8e8', icon: 'mat_mistray', desc: '안개 해안의 물안개 속을 미끄러지는 가오리' },
   moon_eel: { name: '달빛 장어', short: '달빛 장어', color: '#9fb8ff', icon: 'mat_mooneel', desc: '달이 뜬 밤에만 해안에 나타나는 은빛 장어' }
 };
@@ -544,7 +544,7 @@ const HOME_SLOTS = [
 ];
 const FURNITURE = {
   fireplace: { id: 'fireplace', name: '벽난로', slot: 'wall_left', price: 1500, icon: '🔥', color: '#e08a4a',
-    desc: '장작 타는 소리 · 집에 들어오면 HP가 조금씩 회복된다' },
+    desc: '장작 타는 소리 · 집에 들어오면 HP가 조금씩 회복돼요' },
   bookshelf: { id: 'bookshelf', name: '책장', slot: 'wall_left', price: 1100, icon: '📚', color: '#b98a54',
     desc: '모험 기록이 차곡차곡 쌓인 책장' },
   starlight_lamp: { id: 'starlight_lamp', name: '별빛 스탠드', slot: 'wall_right', price: 900, icon: '🏮', color: '#ffe6a0',
@@ -918,45 +918,45 @@ const JOBS = {
   warrior: {
     id: 'warrior', name: '전사', tag: '근접 · 강타', color: '#ff8a5a',
     icon: 'job_warrior',
-    desc: '두 손에 검을 쥐고 정면에서 맞서는 전사. 단단한 몸과 묵직한 한 방이 무기입니다.',
+    desc: '두 손에 검을 쥐고 정면에서 맞서는 전사예요. 단단한 몸과 묵직한 한 방이 무기죠.',
     bonus: { hp: 60, atk: 5 },
     bonusText: '최대HP +60 · 공격력 +5',
     skills: [
       { id: 'charge', name: '돌진', key: 'R', mp: 12, cd: 5.5, color: '#ff9a5a',
         inflict: { kind: 'stun', dur: 1.2 },
-        desc: '전방으로 돌진하며 지나치는 적을 베어 넘깁니다 (관통). 지나친 적은 1.2초 기절합니다.' },
+        desc: '앞으로 돌진하면서 지나치는 적을 베어 넘겨요 (관통). 스친 적은 1.2초 기절해요.' },
       { id: 'whirl', name: '회전베기', key: 'T', mp: 20, cd: 8.5, color: '#ffcf6a',
         inflict: { kind: 'stun', dur: 1.2 },
-        desc: '360도 회전 강타로 주변의 적을 모두 쓸어버립니다. 맞은 적은 1.2초 기절합니다.' }
+        desc: '360도로 돌며 강하게 내리쳐 주변 적을 전부 쓸어버려요. 맞은 적은 1.2초 기절해요.' }
     ]
   },
   archer: {
     id: 'archer', name: '궁수', tag: '원거리 · 연사', color: '#7fe0a0',
     icon: 'job_archer',
-    desc: '멀리서 화살을 꽂는 궁수. 발빠른 연사와 궤도를 뚫는 한 발로 싸웁니다.',
+    desc: '멀리서 화살을 꽂는 궁수예요. 빠른 연사와 궤도를 뚫는 한 발로 싸우죠.',
     bonus: { atk: 4, crit: 0.06 },
     bonusText: '공격력 +4 · 크리티컬 +6%p',
     skills: [
       { id: 'rapid', name: '속사', key: 'R', mp: 14, cd: 4.5, color: '#9ef0b8',
         inflict: { kind: 'slow', dur: 2.5 },
-        desc: '전방으로 화살 5발을 연달아 쏘아 봅니다. 맞은 적은 2.5초 둔해집니다.' },
+        desc: '앞으로 화살 5발을 연달아 쏴요. 맞은 적은 2.5초 느려져요.' },
       { id: 'pierce', name: '관통 화살', key: 'T', mp: 20, cd: 7.5, color: '#ffe06a',
         inflict: { kind: 'bleed', dur: 3.0 },
-        desc: '긴 화살 한 발로 전방의 적들을 꿰뚫습니다. 꿰뚫린 적은 출혈로 계속 피를 흘립니다.' }
+        desc: '긴 화살 한 발로 앞쪽 적들을 꿰뚫어요. 꿰뚫린 적은 출혈로 계속 피를 흘려요.' }
     ]
   },
   mage: {
     id: 'mage', name: '마법사', tag: '공간 · 원소', color: '#c8a8ff',
     icon: 'job_mage',
-    desc: '공간을 접고 원소를 부리는 마법사. 순식간에 자리를 비우고 별빛을 떨어뜨립니다.',
+    desc: '공간을 접고 원소를 부리는 마법사예요. 순식간에 자리를 비우고 별빛을 떨어뜨리죠.',
     bonus: { mp: 45, atk: 3 },
     bonusText: '최대MP +45 · 공격력 +3',
     skills: [
       { id: 'teleport', name: '텔레포트', key: 'R', mp: 10, cd: 3.6, color: '#bff2ff',
-        desc: '바라보는 방향으로 순간이동해 위기를 벗어납니다.' },
+        desc: '바라보는 방향으로 순간이동해서 위기를 벗어나요.' },
       { id: 'elemental', name: '원소 마법', key: 'T', mp: 24, cd: 6.5, color: '#c8a8ff',
         inflict: { kind: 'burn', dur: 3.0 },
-        desc: '전방에 원소 폭발을 일으켜 범위 피해를 줍니다. 휩쓸린 적은 화상으로 타오릅니다.' }
+        desc: '앞쪽에 원소 폭발을 일으켜 범위 피해를 줘요. 휩쓸린 적은 화상으로 타올라요.' }
     ]
   }
 };
@@ -973,37 +973,37 @@ const JOBS2 = {
   knight: {
     id: 'knight', base: 'warrior', name: '나이트', tag: '성기사 · 수호', color: '#ffd06a',
     icon: 'job2_knight',
-    desc: '검에 성스러운 빛을 두르는 기사. 맞으면서 버티고, 내리치는 한 방으로 전장을 정리합니다.',
+    desc: '검에 성스러운 빛을 두르는 기사예요. 맞으면서 버티고, 내리치는 한 방으로 전장을 정리하죠.',
     passive: { hp: 120, atk: 8, def: 0.12 },
     passiveText: '최대HP +120 · 공격력 +8 · 받는 피해 -12%',
     skill: {
       id: 'judgment', name: '심판의 일격', key: 'Y', mp: 30, cd: 11, color: '#ffe6a0',
       inflict: { kind: 'stun', dur: 1.2 },
-      desc: '성스러운 빛의 검을 내리쳐 전방을 정화합니다. 적중하면 HP를 회복하고, 맞은 적은 1.2초 기절합니다.'
+      desc: '성스러운 빛의 검을 내리쳐 앞쪽을 정화해요. 적중하면 HP를 회복하고, 맞은 적은 1.2초 기절해요.'
     }
   },
   ranger: {
     id: 'ranger', base: 'archer', name: '레인저', tag: '사냥 · 폭풍', color: '#8cf0b8',
     icon: 'job2_ranger',
-    desc: '바람을 읽고 화살을 쏟아 내는 사냥꾼. 발이 빠르고, 치명타가 연달아 터집니다.',
+    desc: '바람을 읽고 화살을 쏟아 내는 사냥꾼이에요. 발이 빠르고 치명타가 연달아 터지죠.',
     passive: { atk: 6, crit: 0.12, move: 0.12 },
     passiveText: '공격력 +6 · 치명타 +12%p · 이동속도 +12%',
     skill: {
       id: 'arrow_rain', name: '애로우 레인', key: 'Y', mp: 28, cd: 10, color: '#bfffe0',
       inflict: { kind: 'bleed', dur: 2.5 },
-      desc: '전방 하늘에서 화살비를 쏟아 내 넓은 범위를 덮칩니다. 맞은 적은 출혈로 피를 흘립니다.'
+      desc: '앞쪽 하늘에서 화살비를 쏟아 넓은 범위를 덮어요. 맞은 적은 출혈로 피를 흘려요.'
     }
   },
   wizard: {
     id: 'wizard', base: 'mage', name: '위자드', tag: '별빛 · 유성', color: '#c8a8ff',
     icon: 'job2_wizard',
-    desc: '별자리를 손끝에 끌어내리는 마법사. 마력이 빨리 돌아오고 유성이 하늘에서 떨어집니다.',
+    desc: '별자리를 손끝에 끌어내리는 마법사예요. 마력이 빨리 돌아오고 유성이 하늘에서 떨어지죠.',
     passive: { atk: 10, mpRegen: 1.3, cdr: 0.2 },
     passiveText: '공격력 +10 · MP 회복 +1.3/초 · 스킬 쿨타임 -20%',
     skill: {
       id: 'meteor', name: '별빛 유성', key: 'Y', mp: 34, cd: 12, color: '#d8c4ff',
       inflict: { kind: 'burn', dur: 3.5 },
-      desc: '별빛 유성을 떨어뜨려 착지점에 거대한 폭발을 일으킵니다. 휩쓸린 적은 화상으로 탑니다.'
+      desc: '별빛 유성을 떨어뜨려 착지점에 큰 폭발을 일으켜요. 휩쓸린 적은 화상으로 타요.'
     }
   }
 };
@@ -1025,37 +1025,37 @@ const JOBS3 = {
   paladin: {
     id: 'paladin', base: 'knight', root: 'warrior', name: '팔라딘', tag: '성역 · 심판', color: '#ffe6a0',
     icon: 'job3_paladin',
-    desc: '빛으로 땅을 봉헌하는 성기사. 쓰러질수록 더 단단해지고, 하늘의 심판을 내려 전장을 정리합니다.',
+    desc: '빛으로 땅을 봉헌하는 성기사예요. 쓰러질수록 더 단단해지고, 하늘의 심판을 내려 전장을 정리하죠.',
     passive: { hp: 200, atk: 12, def: 0.10 },
     passiveText: '최대HP +200 · 공격력 +12 · 받는 피해 -10%',
     ultimate: {
       id: 'sanctuary', name: '천상의 심판', key: 'U', mp: 55, cd: 26, color: '#fff2c0',
       inflict: { kind: 'defdown', dur: 6.0 },
-      desc: '하늘에서 빛의 기둥을 내려 주변을 정화하고, 큰 피해와 함께 HP를 회복합니다. 잠깐 무적이며, 맞은 적은 방어가 무너집니다.'
+      desc: '하늘에서 빛의 기둥을 내려 주변을 정화해요. 큰 피해를 주면서 HP도 회복하고, 잠깐 무적이 돼요. 맞은 적은 방어가 무너지고요.'
     }
   },
   bowmaster: {
     id: 'bowmaster', base: 'ranger', root: 'archer', name: '보우마스터', tag: '폭풍 · 연사', color: '#bfffe0',
     icon: 'job3_bowmaster',
-    desc: '바람의 궤적을 그대로 쏘는 활의 대가. 한 번의 호흡으로 폭풍 같은 화살을 쏟아 냅니다.',
+    desc: '바람의 궤적을 그대로 쏘는 활의 대가예요. 한 번 숨을 들이쉬면 폭풍 같은 화살이 쏟아지죠.',
     passive: { atk: 10, crit: 0.12, move: 0.08 },
     passiveText: '공격력 +10 · 치명타 +12%p · 이동속도 +8%',
     ultimate: {
       id: 'tempest', name: '폭풍의 화살', key: 'U', mp: 52, cd: 24, color: '#d8ffe8',
       inflict: { kind: 'slow', dur: 2.5 },
-      desc: '전방으로 18발의 화살을 폭풍처럼 쏟아 냅니다. 화살마다 바람이 엇갈려 궤적이 퍼지고, 맞은 적은 둔해집니다.'
+      desc: '앞으로 화살 18발을 폭풍처럼 쏟아 내요. 화살마다 바람이 엇갈려 궤적이 퍼지고, 맞은 적은 느려져요.'
     }
   },
   archmage: {
     id: 'archmage', base: 'wizard', root: 'mage', name: '아크메이지', tag: '성좌 · 창세', color: '#dcc8ff',
     icon: 'job3_archmage',
-    desc: '별자리를 통째로 끌어내리는 대마법사. 마력이 끊이지 않고, 하늘에서 성좌가 떨어집니다.',
+    desc: '별자리를 통째로 끌어내리는 대마법사예요. 마력이 끊이지 않고, 하늘에서 성좌가 떨어지죠.',
     passive: { atk: 14, mpRegen: 1.2, cdr: 0.12 },
     passiveText: '공격력 +14 · MP 회복 +1.2/초 · 스킬 쿨타임 -12%',
     ultimate: {
       id: 'starlight', name: '성좌 강림', key: 'U', mp: 60, cd: 28, color: '#e0d0ff',
       inflict: { kind: 'freeze', dur: 2.2 },
-      desc: '전방에 다섯 개의 별을 떨어뜨려 넓은 범위를 연속으로 폭발시킵니다. 휩쓸린 적은 얼어붙습니다.'
+      desc: '앞쪽에 별 다섯 개를 떨어뜨려 넓은 범위를 연달아 터뜨려요. 휩쓸린 적은 얼어붙어요.'
     }
   }
 };
@@ -1106,26 +1106,26 @@ const DEX = {
   monsters: {
     label: '몬스터', color: '#8ef27a',
     entries: {
-      slime: { name: '초록 슬라임', desc: '초록버섯의 언덕에서 폴짝거리는 슬라임. 겁이 많다.' },
-      mushroom: { name: '주황버섯', desc: '갓을 흔들며 걷는 버섯. 한 번 놀라면 멀리 뛴다.' },
-      pig: { name: '리본돼지', desc: '빨간 리본을 단 돼지. 달리기만큼은 누구에게도 안 진다.' },
-      star_sprite: { name: '별빛 정령', desc: '별빛 단풍 고원을 떠도는 작은 정령. 손끝에서 별을 쏜다.' },
-      crystal_golem: { name: '수정 골렘', desc: '고원 깊은 곳의 수정이 굳어 깨어난 골렘. 느리지만 단단하다.' },
-      mist_crab: { name: '안개 소라게', desc: '젖은 조가비를 등에 지고 해안을 걷는다. 발자국에 작은 물결이 남는다.' },
-      wraith_sailor: { name: '망령 선원', desc: '난파선의 기억을 되풀이하는 선원. 유령 불꽃과 돌진을 쓴다.' },
-      cloud_spirit: { name: '구름 정령', desc: '구름 위의 단풍 길을 떠도는 솜사탕 같은 정령. 작은 별을 굴려 쏜다.' },
-      sky_knight: { name: '하늘 기사', desc: '구름 길을 지키는 작은 기사. 창을 세우고 곧게 돌진한다.' },
-      clock_doll: { name: '태엽 인형', desc: '잊혀진 시계탑을 걷는 태엽 인형. 등에 단 열쇠가 아직 돌아간다.' },
-      clock_guard: { name: '시계탑 수호병', desc: '황동과 강철로 빚은 자동 기사. 느리지만 한 번 휘두르면 무겁다.' }
+      slime: { name: '초록 슬라임', desc: '초록버섯의 언덕에서 폴짝거리는 슬라임. 겁이 많아요.' },
+      mushroom: { name: '주황버섯', desc: '갓을 흔들며 걷는 버섯. 한 번 놀라면 멀리 뛰어요.' },
+      pig: { name: '리본돼지', desc: '빨간 리본을 단 돼지. 달리기만큼은 누구에게도 안 져요.' },
+      star_sprite: { name: '별빛 정령', desc: '별빛 단풍 고원을 떠도는 작은 정령. 손끝에서 별을 쏴요.' },
+      crystal_golem: { name: '수정 골렘', desc: '고원 깊은 곳의 수정이 굳어 깨어난 골렘. 느리지만 단단해요.' },
+      mist_crab: { name: '안개 소라게', desc: '젖은 조가비를 등에 지고 해안을 걸어요. 발자국에 작은 물결이 남고요.' },
+      wraith_sailor: { name: '망령 선원', desc: '난파선의 기억을 되풀이하는 선원. 유령 불꽃과 돌진을 써요.' },
+      cloud_spirit: { name: '구름 정령', desc: '구름 위 단풍 길을 떠도는 솜사탕 같은 정령. 작은 별을 굴려 쏴요.' },
+      sky_knight: { name: '하늘 기사', desc: '구름 길을 지키는 작은 기사. 창을 세우고 곧게 돌진해요.' },
+      clock_doll: { name: '태엽 인형', desc: '잊혀진 시계탑을 걷는 태엽 인형. 등에 단 열쇠가 아직 돌아가요.' },
+      clock_guard: { name: '시계탑 수호병', desc: '황동과 강철로 빚은 자동 기사. 느리지만 한 번 휘두르면 무거워요.' }
     }
   },
   fish: {
     label: '낚시', color: '#8fd8ff',
     entries: {
       carp: { name: '붕어', desc: '단풍 연못에서 가장 흔한 물고기.' },
-      rainbow_trout: { name: '무지개 송어', desc: '비늘에 무지개빛이 도는 송어. 손맛이 좋다.' },
-      golden_carp: { name: '황금 잉어', desc: '연못의 전설. PERFECT 판정에서 자주 오른다.' },
-      pearl: { name: '빛나는 진주', desc: '물속에서 빛나는 진주. 강화 재료로 귀하다.' },
+      rainbow_trout: { name: '무지개 송어', desc: '비늘에 무지개빛이 도는 송어. 손맛이 좋아요.' },
+      golden_carp: { name: '황금 잉어', desc: '연못의 전설이에요. PERFECT 판정에서 자주 올라요.' },
+      pearl: { name: '빛나는 진주', desc: '물속에서 빛나는 진주. 강화 재료로 귀해요.' },
       ember_koi: { name: '노을 잉어', desc: '해 질 무렵(18:00~06:00) 단풍 연못에서만 오르는 잉어.' },
       mist_ray: { name: '안개 가오리', desc: '안개 단풍 해안의 물안개 속을 미끄러지는 가오리.' },
       moon_eel: { name: '달빛 장어', desc: '밤(20:00~04:00)에만 안개 해안에서 잡히는 은빛 장어.' }
@@ -1134,12 +1134,12 @@ const DEX = {
   loot: {
     label: '전리품', color: '#ffb45a',
     entries: {
-      herb: { name: '약초', desc: '들판에서 캐는 향긋한 약초.' },
-      maple_berry: { name: '단풍 열매', desc: '단풍나무에 맺힌 새콤한 열매.' },
-      slime_gel: { name: '슬라임 방울', desc: '초록 슬라임이 떨어뜨린 말랑한 방울.' },
-      mush_cap: { name: '주황버섯 갓', desc: '주황버섯의 쫄깃한 갓. 요리에 쓰인다.' },
+      herb: { name: '약초', desc: '들판에서 캐는 향긋한 약초예요.' },
+      maple_berry: { name: '단풍 열매', desc: '단풍나무에 맺힌 새콤한 열매예요.' },
+      slime_gel: { name: '슬라임 방울', desc: '초록 슬라임이 떨어뜨린 말랑한 방울이에요.' },
+      mush_cap: { name: '주황버섯 갓', desc: '주황버섯의 쫄깃한 갓. 요리에 써요.' },
       ribbon: { name: '리본 조각', desc: '리본돼지의 빨간 리본 조각.' },
-      star_shard: { name: '별빛 조각', desc: '별빛 고원에 떨어진 별의 파편. 높은 강화에 쓰인다.' },
+      star_shard: { name: '별빛 조각', desc: '별빛 고원에 떨어진 별의 파편. 높은 강화에 써요.' },
       fog_shell: { name: '안개 조가비', desc: '바닷가 안개가 내려앉은 조가비.' },
       ghost_coin: { name: '유령 동전', desc: '난파선의 선원이 남긴 낡은 동전.' },
       sea_glass: { name: '바다 유리', desc: '파도가 오래 다듬은 푸른 유리.' },
@@ -1147,22 +1147,22 @@ const DEX = {
       cloud_veil: { name: '구름 베일', desc: '구름 정령이 흘리는 가벼운 천 조각.' },
       gear_cog: { name: '태엽 톱니', desc: '시계탑의 인형과 수호병에게서 떨어진 톱니바퀴.' },
       time_shard: { name: '시간의 파편', desc: '멈춘 순간이 굳어 생긴 파편. 초침이 느리게 움직인다.' },
-      maple_strawberry: { name: '단풍 딸기', desc: '텃밭에서 붉게 익은 딸기. 파이로 구우면 달다.' },
-      golden_mushroom: { name: '황금 버섯', desc: '텃밭에서 노랗게 피어난 버섯. 크림 수프에 잘 어울린다.' },
-      starlight_herb: { name: '별빛 허브', desc: '밤에 은은히 빛나는 허브. 차로 우려낸다.' },
-      rainbow_turnip: { name: '무지개 순무', desc: '결이 무지갯빛으로 도는 순무. 샐러드로 먹는다.' }
+      maple_strawberry: { name: '단풍 딸기', desc: '텃밭에서 붉게 익은 딸기. 파이로 구우면 달아요.' },
+      golden_mushroom: { name: '황금 버섯', desc: '텃밭에서 노랗게 피어난 버섯. 크림 수프에 잘 어울려요.' },
+      starlight_herb: { name: '별빛 허브', desc: '밤에 은은히 빛나는 허브. 차로 우려내요.' },
+      rainbow_turnip: { name: '무지개 순무', desc: '결이 무지갯빛으로 도는 순무. 샐러드로 먹어요.' }
     }
   },
   bosses: {
     label: '보스', color: '#ff8a6a',
     entries: {
-      boss: { name: '킹슬라임', desc: '버섯 숲 깊은 곳의 지배자. 지진 파동과 쿵 찍기를 쓴다.' },
-      boss2: { name: '별빛 수호자 아르카', desc: '별이 잠든 제단을 지키는 수호자. 별빛 탄막과 장판으로 길을 막는다.' },
-      boss3: { name: '유령 선장 루카', desc: '난파된 해적선의 선장. 닻과 뱃노래로 오래된 안개를 지킨다.' },
-      boss4: { name: '시간의 수호자 크로노스', desc: '성소 제단을 지키는 시간의 수호자. 진자와 톱니, 멈춘 순간으로 길을 막는다.' },
-      boss_water: { name: '수문지기 골잠이', desc: '잔뿌리골 본수로를 지키는 거대한 두꺼비. 수문을 눌러 물을 독차지한다.' },
-      boss_whale: { name: '안개고래 등불등', desc: '안개 해안을 도는 고래. 등을 밝혀 배를 집으로 데려간다고 믿는다.' },
-      boss_mail: { name: '봉투지기 호롱', desc: '구름 정거장의 봉투 수호자. 밀린 우편을 발신인에게 돌려보내려 한다.' }
+      boss: { name: '킹슬라임', desc: '버섯 숲 깊은 곳의 지배자. 지진 파동과 쿵 찍기를 써요.' },
+      boss2: { name: '별빛 수호자 아르카', desc: '별이 잠든 제단을 지키는 수호자. 별빛 탄막과 장판으로 길을 막아요.' },
+      boss3: { name: '유령 선장 루카', desc: '난파된 해적선의 선장. 닻과 뱃노래로 오래된 안개를 지켜요.' },
+      boss4: { name: '시간의 수호자 크로노스', desc: '성소 제단을 지키는 시간의 수호자. 진자와 톱니, 멈춘 순간으로 길을 막아요.' },
+      boss_water: { name: '수문지기 골잠이', desc: '잔뿌리골 본수로를 지키는 거대한 두꺼비. 수문을 눌러 물을 독차지해요.' },
+      boss_whale: { name: '안개고래 등불등', desc: '안개 해안을 도는 고래. 등을 밝혀 배를 집으로 데려간다고 믿어요.' },
+      boss_mail: { name: '봉투지기 호롱', desc: '바람우편정거장의 봉투 수호자. 밀린 우편을 발신인에게 돌려보내려 해요.' }
     }
   }
 };
@@ -1537,7 +1537,7 @@ const MAPS = {
       { type: 'lamp', x: 1700, y: 452 }
     ],
     start: { x: 160, y: 452 },
-    hint: '별빛 정령은 별을 쏘고, 골렘은 단단합니다 · 별지기 소하는 입구 근처, ↑로 대화'
+    hint: '별빛 정령은 별을 쏘고, 골렘은 단단해요 · 별지기 소하는 입구 근처, ↑로 대화'
   },
   star_boss: {
     id: 'star_boss',
@@ -2919,7 +2919,7 @@ class Player {
     const f = FOODS[id];
     if (!f) return false;
     if (!this.foods[id]) {
-      game.toast('요리가 없습니다', '#ffb3b3');
+      game.toast('요리가 없어요', '#ffb3b3');
       Sound.play('deny');
       return false;
     }
@@ -3164,7 +3164,7 @@ class Player {
     if (this.attackCd > 0 || this.dead) return;
     if (kind === 'skill') {
       if (this.mp < 15) {
-        game.toast('MP가 부족합니다', '#8fc4ff');
+        game.toast('MP가 부족해요', '#8fc4ff');
         Sound.play('deny');
         return;
       }
@@ -3331,16 +3331,16 @@ class Player {
   usePotion(kind, game) {
     if (!['hp', 'mp', 'hp_big'].includes(kind)) return false;
     if ((Number(this.potions[kind]) || 0) <= 0) {
-      game.toast(kind === 'mp' ? 'MP 포션이 없습니다' : kind === 'hp_big' ? '고급 회복약이 없습니다' : 'HP 포션이 없습니다', '#ffb3b3');
+      game.toast(kind === 'mp' ? 'MP 포션이 없어요' : kind === 'hp_big' ? '고급 회복약이 없어요' : 'HP 포션이 없어요', '#ffb3b3');
       Sound.play('deny');
       return false;
     }
     if ((kind === 'hp' || kind === 'hp_big') && this.hp >= this.maxHp) {
-      game.toast('이미 HP가 가득합니다', '#ffd0d0');
+      game.toast('이미 HP가 가득해요', '#ffd0d0');
       return false;
     }
     if (kind === 'mp' && this.mp >= this.maxMp) {
-      game.toast('이미 MP가 가득합니다', '#cfe2ff');
+      game.toast('이미 MP가 가득해요', '#cfe2ff');
       return false;
     }
     this.potions[kind]--;
@@ -4050,7 +4050,7 @@ class Monster {
         this.emptyCd = rand(4.0, 5.2);
         this.emptyBeat = { x: clamp(p.x + rand(-140, 140), 180, map.width - 180), t: 2.8, life: 2.8 };
         game.addEffect({ type: 'magicCircle', x: this.emptyBeat.x, y: map.groundY - 4, life: 2.8, maxLife: 2.8, r: 58, color: '#ffe6a0' });
-        if (typeof UI !== 'undefined') UI.toast('빈 박이 바닥에 드러납니다 — 그 위에서 초침을 흘려보내세요', '#ffe6a0');
+        if (typeof UI !== 'undefined') UI.toast('빈 박이 바닥에 드러나요 — 그 위에서 초침을 흘려보내세요', '#ffe6a0');
       }
       if (this.emptyBeat) {
         this.emptyBeat.t -= dt;
@@ -4307,7 +4307,7 @@ class Monster {
     if (game) {
       game.hazards = [];
       if (typeof Sound !== 'undefined') Sound.play('chronowarn');
-      if (typeof UI !== 'undefined') UI.toast('크로노스가 시간을 멈췄습니다 — E 기타 선율로 공명하세요', '#ffe6a0');
+      if (typeof UI !== 'undefined') UI.toast('크로노스가 시간을 멈췄어요 — E 기타 선율로 공명하세요', '#ffe6a0');
       if (typeof game.addFloat === 'function') game.addFloat(this.x, this.y - this.h - 34, '♪ E · 공명', '#ffe6a0', 19);
       game.addEffect({ type: 'melody', x: this.x, y: this.y - this.h / 2, life: 1.2, maxLife: 1.2, radius: 130, color: '#ffe6a0' });
     }
@@ -4322,7 +4322,7 @@ class Monster {
       const heal = Math.round(this.maxHp * 0.03);
       this.hp = Math.min(this.maxHp, this.hp + heal);
       if (typeof game.addFloat === 'function') game.addFloat(this.x, this.y - this.h - 30, '시간이 되감깁니다', '#c8a8ff', 14);
-      if (typeof UI !== 'undefined') UI.toast('공명하지 못했습니다 — 크로노스가 초침을 되감았습니다', '#c8a8ff');
+      if (typeof UI !== 'undefined') UI.toast('공명하지 못했어요 — 크로노스가 초침을 되감았어요', '#c8a8ff');
     }
     this.b4phase = 'idle';
     this.b4Cd = rand(1.0, 1.8);

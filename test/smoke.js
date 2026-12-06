@@ -1633,7 +1633,7 @@ G.playMelody();
 G.player.x = b2k.x - 240;
 step(70);
 ok(b2k.state === 'dead', '아르카 계승 — 무기를 거두고 길을 연다');
-ok(sandbox.UI.toasts.some(t => String(t.msg).includes('무기를 거두')), '계승 토스트 표시');
+ok(sandbox.UI.toasts.some(t => String(t.msg).includes('무기를 거뒀')), '계승 토스트 표시');
 ok(G.drops.some(d => d.kind === 'equip' && d.itemId === 'star_crown'), '신규 보상 장비 «별빛 수호자의 관» 확정 드롭');
 ok(G.drops.some(d => d.kind === 'mat' && d.itemId === 'star_shard'), '별빛 조각 드롭');
 ok((G.player.codex.bosses.boss2 || 0) >= 1, '보스 도감 등록');
@@ -1838,7 +1838,7 @@ const lineBase = StoryT2.campfireLine({ hour: 14, highland: false });
 const lineMorn = StoryT2.campfireLine({ hour: 8 });
 const lineNight = StoryT2.campfireLine({ hour: 23 });
 const lineHigh = StoryT2.campfireLine({ hour: 14, highland: true });
-ok(StoryT2.state().freePlay && lineBase.includes('불씨가 잔잔합니다') && lineMorn.includes('아침 불씨') && lineNight.includes('장작이 타는') && lineHigh.includes('별빛이 불꽃'), '자유 플레이 — 새 계절 모닥불 내레이션 4종 분기');
+ok(StoryT2.state().freePlay && lineBase.includes('불씨가 잔잔해요') && lineMorn.includes('아침 불씨') && lineNight.includes('장작이 타는') && lineHigh.includes('별빛이 불꽃'), '자유 플레이 — 새 계절 모닥불 내레이션 4종 분기');
 ok([lineBase, lineMorn, lineNight, lineHigh].every(l => l.length >= 55 && l.length <= 68), '자유 플레이 내레이션 55~65자대', [lineBase.length, lineMorn.length, lineNight.length, lineHigh.length]);
 G.player.story.highland = true;
 ok(StoryT2.campfireLine({ hour: 14 }) === lineHigh, '고원 다녀온 뒤 = 별빛 내레이션');
@@ -2769,7 +2769,7 @@ ok(equippedArcher.canEquip('archer_hunter_bow') && equippedArcher.toggleEquip('a
   '궁수는 궁수 무기를 장착할 수 있다');
 G.player = restrictedWarrior; sandbox.UI.game = G; sandbox.UI.toasts = [];
 sandbox.UI.toggleItem('archer_hunter_bow');
-ok(sandbox.UI.toasts.some(t => t.msg.includes('사냥꾼의 단궁은(는) 궁수 전용입니다 (현재 전사')),
+ok(sandbox.UI.toasts.some(t => t.msg.includes('사냥꾼의 단궁은(는) 궁수 전용이에요 (현재 전사')),
   '직업 불일치 장착 시 전용 직업과 현재 직업 안내');
 G.player = equippedArcher;
 sandbox.UI.renderEquip();
@@ -2798,14 +2798,14 @@ ok(G.player.meso === 400 && G.player.itemCount('archer_wind_bow') === 1,
   '전용 무기 구매 시 가격 차감과 인벤토리 추가');
 ok(sandbox.UI.npcEl.innerHTML.includes('data-buy-item="archer_wind_bow" disabled'), '무기 구매 뒤 상점 창과 메소 부족 버튼 상태 갱신');
 ok(!sandbox.UI.buyJobWeapon('mage_apprentice_staff') && G.player.meso === 400 && G.player.itemCount('mage_apprentice_staff') === 0 &&
-  sandbox.UI.toasts.some(t => t.msg === '메소가 부족합니다'), '메소 부족 무기 구매를 거절하고 안내');
+  sandbox.UI.toasts.some(t => t.msg === '메소가 부족해요'), '메소 부족 무기 구매를 거절하고 안내');
 ok(sandbox.UI.shopBuyHtml().includes('data-buy-item="mage_apprentice_staff" disabled'), '메소가 부족한 상점 무기 구매 버튼 비활성화');
 
 const jobChangePlayer = new Player({ level: 5 });
 G.player = jobChangePlayer; sandbox.UI.panel = null; sandbox.UI.activeNpc = null;
 G.chooseJob('archer');
 const autoArcherWeapon = jobChangePlayer.equip.weapon === 'archer_hunter_bow' && jobChangePlayer.itemCount('archer_hunter_bow') === 1;
-const receivedArcherStarterToast = sandbox.UI.toasts.some(t => t.msg === '사냥꾼의 단궁을(를) 받았습니다');
+const receivedArcherStarterToast = sandbox.UI.toasts.some(t => t.msg === '사냥꾼의 단궁을(를) 받았어요');
 G.chooseJob('mage');
 const autoMageWeapon = jobChangePlayer.equip.weapon === 'mage_apprentice_staff' && jobChangePlayer.itemCount('mage_apprentice_staff') === 1;
 G.chooseJob('warrior');
@@ -3024,7 +3024,7 @@ ok(!s6.ch8Complete && s6.flashbackSeen, '플래시백을 건너뛰어도 8장은
 ok(Story.progress('ch8Buyer'), '매수인 돌려보내기');
 ok(s6.ch8Complete && s6.revealed.ch8 && s6.title === '한 박 너머' && s6.cleared.includes(8), '제8장 클리어 — 반전 공개 · 칭호 「한 박 너머」');
 ok(Story.dday() === 0, '8장 완료 후 D-day 종료');
-ok(Story.campfireLine().includes('팔지 않았습니다'), '8장 완료 후 모닥불 문구가 바뀐다');
+ok(Story.campfireLine().includes('팔지 않았어요'), '8장 완료 후 모닥불 문구가 바뀐다');
 const pTitle = new sandbox.Player(JSON.parse(JSON.stringify(G.player.toSave())));
 ok(pTitle.story.ch8Complete && pTitle.story.guitar === 3 && pTitle.story.title === '한 박 너머', 'v16 세이브에 8장 완료·칭호 저장');
 

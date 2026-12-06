@@ -343,7 +343,7 @@ const Net = {
     if (this.active) return false;
     const c = this.normalizeCode(code);
     if (c.length < 4) {
-      this.setMessage('방 코드는 영문·숫자 4~8자입니다', false);
+      this.setMessage('방 코드는 영문·숫자 4~8자예요', false);
       if (typeof UI !== 'undefined') UI.toast('방 코드를 확인해 주세요', '#ffb3b3');
       return false;
     }
@@ -352,12 +352,12 @@ const Net = {
 
   connect(code, isRetry) {
     if (typeof WebSocket === 'undefined') {
-      this.setMessage('이 브라우저에서는 멀티플레이를 사용할 수 없습니다', false);
+      this.setMessage('이 브라우저에서는 멀티플레이를 쓸 수 없어요', false);
       return false;
     }
     const url = this.wsUrl(code);
     if (!url) {
-      this.setMessage('멀티플레이 서버 주소를 찾지 못했습니다', false);
+      this.setMessage('멀티플레이 서버 주소를 찾지 못했어요', false);
       return false;
     }
     this.closeSocket();
@@ -374,7 +374,7 @@ const Net = {
     this.setMessage('방 ' + code + ' 에 연결하는 중...', true);
 
     let ws = null;
-    try { ws = new WebSocket(url); } catch (e) { this.fail('멀티플레이 서버에 연결하지 못했습니다'); return false; }
+    try { ws = new WebSocket(url); } catch (e) { this.fail('멀티플레이 서버에 연결하지 못했어요'); return false; }
     this.ws = ws;
     ws.onopen = () => { this.sendJoin(); };
     ws.onmessage = (ev) => {
@@ -398,9 +398,9 @@ const Net = {
   leave(silent) {
     this.closeSocket();
     this.clearRoom();
-    this.setMessage('방에서 나왔습니다', true);
+    this.setMessage('방에서 나왔어요', true);
     if (!silent && typeof UI !== 'undefined') {
-      UI.toast('협동 방에서 나왔습니다', '#ffe9a6');
+      UI.toast('협동 방에서 나왔어요', '#ffe9a6');
       if (UI.panel === 'multi') UI.renderMulti();
     }
   },
@@ -562,9 +562,9 @@ const Net = {
       this.setMessage('방 ' + this.code + ' · ' + this.members.size + '/' + this.max + '명', true);
       if (this.game) this.refreshGhosts(this.game);
       if (typeof UI !== 'undefined') {
-        UI.toast('협동 방 ' + this.code + ' 에 들어왔습니다 (' + this.members.size + '/' + this.max + ')', '#ffe9a6');
+        UI.toast('협동 방 ' + this.code + ' 에 들어왔어요 (' + this.members.size + '/' + this.max + ')', '#ffe9a6');
         const others = this.members.size - 1;
-        if (others > 0) UI.toast('같은 맵에 있으면 서로 보입니다 · Enter 채팅', '#dcefff');
+        if (others > 0) UI.toast('같은 맵에 있으면 서로 보여요 · Enter 채팅', '#dcefff');
         if (UI.panel === 'multi') UI.renderMulti();
       }
       return;
@@ -573,7 +573,7 @@ const Net = {
     if (m.t === 'joined') {
       this.addMember(m.m);
       if (typeof UI !== 'undefined') {
-        UI.toast((m.m && m.m.name ? m.m.name : '친구') + ' 님이 들어왔습니다', '#cfe8ff');
+        UI.toast((m.m && m.m.name ? m.m.name : '친구') + ' 님이 들어왔어요', '#cfe8ff');
         if (UI.panel === 'multi') UI.renderMulti();
       }
       return;
@@ -585,7 +585,7 @@ const Net = {
       this.remotes.delete(m.id);
       this.members.delete(m.id);
       if (typeof UI !== 'undefined') {
-        UI.toast(name + ' 님이 나갔습니다', '#ffd9a0');
+        UI.toast(name + ' 님이 나갔어요', '#ffd9a0');
         if (UI.panel === 'multi') UI.renderMulti();
       }
       return;
@@ -680,7 +680,7 @@ const Net = {
     }
 
     if (m.t === 'full') {
-      this.fail('방이 가득 찼습니다 (최대 ' + (m.max || NET_MAX_PLAYERS) + '명)');
+      this.fail('방이 가득 찼어요 (최대 ' + (m.max || NET_MAX_PLAYERS) + '명)');
       return;
     }
 
@@ -709,16 +709,16 @@ const Net = {
     if (this.retryCount > NET_RETRY_MAX) {
       this.clearRoom();
       this.status = 'error';
-      this.setMessage('연결이 끊겼습니다 — 다시 방을 만들어 주세요', false);
+      this.setMessage('연결이 끊겼어요 — 다시 방을 만들어 주세요', false);
       if (typeof UI !== 'undefined') {
-        UI.toast('멀티플레이 연결이 끊겼습니다', '#ffb3b3');
+        UI.toast('멀티플레이 연결이 끊겼어요', '#ffb3b3');
         if (UI.panel === 'multi') UI.renderMulti();
       }
       return;
     }
     this.status = 'retrying';
     this.retryT = 1.0 + this.retryCount * 1.2;
-    if (typeof UI !== 'undefined') UI.toast('연결이 끊겨 다시 연결합니다... (' + this.retryCount + '/' + NET_RETRY_MAX + ')', '#ffd9a0');
+    if (typeof UI !== 'undefined') UI.toast('연결이 끊겨 다시 연결할게요… (' + this.retryCount + '/' + NET_RETRY_MAX + ')', '#ffd9a0');
   },
 
   tryReconnect() {
@@ -741,7 +741,7 @@ const Net = {
            (백그라운드 탭은 화면 갱신만 멈출 뿐 연결은 살아 있다) */
         this.remotes.delete(id);
         if (typeof UI !== 'undefined') {
-          UI.toast(rp.name + ' 님의 화면이 잠시 멈췄습니다', '#ffd9a0');
+          UI.toast(rp.name + ' 님의 화면이 잠시 멈췄어요', '#ffd9a0');
           if (UI.panel === 'multi') UI.renderMulti();
         }
       }
@@ -1055,7 +1055,7 @@ const Net = {
   copyInvite() {
     const url = this.inviteUrl();
     const ok = this.copyText(url);
-    const msg = ok ? '초대 링크를 복사했습니다 — 친구에게 붙여넣으세요' : '초대 링크: ' + url;
+    const msg = ok ? '초대 링크를 복사했어요 — 친구에게 붙여넣으세요' : '초대 링크: ' + url;
     this.setMessage(msg, ok);
     if (typeof UI !== 'undefined') UI.toast(msg, '#ffe9a6');
     return ok;
