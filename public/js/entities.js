@@ -1595,7 +1595,7 @@ const MAPS = {
     portals: [
       { x: 34, y: 388, w: 72, h: 64, to: 'highland', tx: 2310, ty: 452, label: '별빛 단풍 고원' },
       { x: 2490, y: 388, w: 72, h: 64, to: 'shipwreck', tx: 120, ty: 452, label: '난파된 해적선', danger: true },
-      { x: 230, y: 292, w: 72, h: 64, to: 'tide_port', tx: 160, ty: 452, label: '물때포구' }
+      { x: 380, y: 292, w: 72, h: 64, to: 'tide_port', tx: 160, ty: 452, label: '물때포구' }
     ],
     npcs: [
       { id: 'noeul', name: '등대지기 노을', x: 1630, y: 452, type: 'lighthouse' }
