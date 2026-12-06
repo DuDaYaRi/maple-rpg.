@@ -3454,7 +3454,7 @@ const UI = {
       ctx.fillStyle = '#ffb3b3';
       ctx.fillText('E 봉인', x + w - 10, y + 19);
     } else if (r.phase === 2) {
-      const w = 430, h = 62, x = cx - w / 2, y = VIEW_BOTTOM - h - 10;
+      const w = 430, h = 62, x = cx - w / 2, y = 92;
       ctx.fillStyle = 'rgba(8,12,24,0.88)';
       ctx.fillRect(x, y, w, h);
       ctx.strokeStyle = 'rgba(143,216,255,0.7)';
@@ -3476,7 +3476,7 @@ const UI = {
       const last = r.lastLine;
       ctx.fillText(last ? `${last.who} — ${last.text}` : '인연의 화음이 들려옵니다…', x + 10, y + 48);
     } else if (r.phase === 3 || r.phase === 4) {
-      const w = 460, h = 66, x = cx - w / 2, y = VIEW_BOTTOM - h - 10;
+      const w = 460, h = 66, x = cx - w / 2, y = 92;
       ctx.fillStyle = 'rgba(14,10,6,0.9)';
       ctx.fillRect(x, y, w, h);
       ctx.strokeStyle = 'rgba(255,214,140,0.75)';

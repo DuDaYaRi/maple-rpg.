@@ -6448,7 +6448,7 @@ const Art = {
     ctx.restore();
   },
 
-  /* 거꾸로 매달린 집 — 잔향의 마을 천장 소품 */
+  /* 거꾸로 매달린 집 — 잔향의 마을 천장 소품 (지붕이 아래를 향한다) */
   hangHouse(ctx, d, cam, t) {
     const x = d.x - cam.x;
     const y = d.y || 110;
@@ -6458,26 +6458,36 @@ const Art = {
     ctx.save();
     ctx.translate(x + sway, y);
     ctx.scale(s, s);
-    pxRect(ctx, -2, -70, 4, 44, '#3a4a5a');
+    /* 천장에 매다는 밧줄 — 집 위쪽에서 시작 */
+    pxRect(ctx, -2, -90, 4, 92, '#3a4a5a');
+    /* 집 몸체 (천장에 붙어 있다) */
+    pxRect(ctx, -42, 0, 84, 50, '#6a7a96');
+    pxRect(ctx, -42, 0, 84, 5, '#8294b0');
+    pxRect(ctx, -42, 46, 84, 4, '#4a5a7a');
+    /* 창문 — 안쪽의 따뜻한 빛이 아래로 샌다 */
+    pxRect(ctx, -28, 12, 20, 18, '#2a3448');
+    pxRect(ctx, 8, 12, 20, 18, '#2a3448');
+    ctx.globalAlpha = 0.55 + 0.2 * Math.sin(t * 2 + d.x * 0.03);
+    pxRect(ctx, -26, 14, 16, 14, '#8fe8ff');
+    pxRect(ctx, 10, 14, 16, 14, '#8fe8ff');
+    ctx.globalAlpha = 1;
+    /* 문도 거꾸로 — 경첩이 위에 달린 문 */
+    pxRect(ctx, -9, 20, 18, 30, '#3a4458');
+    pxRect(ctx, -7, 22, 14, 26, '#2a3448');
+    /* 거꾸로 된 지붕 — 밑변은 몸체에, 꼭대기는 아래로 */
     ctx.fillStyle = '#4a5a7a';
     ctx.beginPath();
-    ctx.moveTo(-52, 34); ctx.lineTo(0, 4); ctx.lineTo(52, 34);
-    ctx.lineTo(44, 40); ctx.lineTo(0, 14); ctx.lineTo(-44, 40);
+    ctx.moveTo(-54, 50); ctx.lineTo(54, 50); ctx.lineTo(0, 96);
     ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#5f7298';
     ctx.beginPath();
-    ctx.moveTo(-52, 34); ctx.lineTo(0, 4); ctx.lineTo(52, 34); ctx.lineTo(44, 34); ctx.lineTo(0, 8); ctx.lineTo(-44, 34);
+    ctx.moveTo(-54, 50); ctx.lineTo(54, 50); ctx.lineTo(44, 58); ctx.lineTo(0, 94); ctx.lineTo(-44, 58);
     ctx.closePath(); ctx.fill();
-    pxRect(ctx, -40, 38, 80, 46, '#6a7a96');
-    pxRect(ctx, -40, 38, 80, 4, '#8294b0');
-    pxRect(ctx, -26, 48, 18, 16, '#2a3448');
-    pxRect(ctx, 8, 48, 18, 16, '#2a3448');
-    ctx.globalAlpha = 0.55 + 0.2 * Math.sin(t * 2 + d.x * 0.03);
-    pxRect(ctx, -24, 50, 14, 12, '#8fe8ff');
-    pxRect(ctx, 10, 50, 14, 12, '#8fe8ff');
+    /* 처마에 매달린 작은 등 */
+    pxRect(ctx, 40, 56, 2, 12, '#3a4458');
+    ctx.globalAlpha = 0.75;
+    pxRect(ctx, 37, 66, 8, 8, '#a8f0ff');
     ctx.globalAlpha = 1;
-    pxRect(ctx, -8, 56, 16, 24, '#3a4458');
-    pxRect(ctx, -6, 58, 12, 20, '#2a3448');
     ctx.restore();
   },
 
