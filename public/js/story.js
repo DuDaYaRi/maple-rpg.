@@ -112,165 +112,165 @@ const BOND_NPCS = [
 const BOND_EVENTS = [
   {
     id: 'mari1', npc: 'mari', tier: 1, ch: 1, title: '인연 · 마리',
-    line1: '마리가 유준의 손등을 받치고 가시를 빼 줘요. "그건 두고 가요. 손부터요."',
-    line2: '경첩보다 먼저 손을 맡겼어요 — 받는 치유 +10%.',
+    line1: '마리가 유준의 손등을 받치고 가시를 빼 줍니다. "그건 두고 가요. 손부터요."',
+    line2: '경첩보다 먼저 손을 맡겼습니다 — 받는 치유 +10%.',
     when: (s) => (s.hinge || 0) > 0
   },
   {
     id: 'deokpal1', npc: 'deokpal', tier: 1, ch: 1, title: '인연 · 덕팔',
-    line1: '덕팔이 나사 두 개를 앞치마에 넣고, 장부 첫 칸에 유준의 이름을 적어요.',
-    line2: '첫 외상을 튼 사이가 됐어요 — 상점 할인 5%.',
+    line1: '덕팔이 나사 두 개를 앞치마에 넣고, 장부 첫 칸에 유준의 이름을 적습니다.',
+    line2: '첫 외상을 튼 사이가 됐습니다 — 상점 할인 5%.',
     when: (s) => (s.salePhoto || 0) > 0
   },
   {
     id: 'eundongi1', npc: 'eundongi', tier: 1, ch: 1, title: '인연 · 은동이',
-    line1: '은동이가 재를 킁킁대다 이름표 고리를 물고 와요. 유준이 새 고리로 갈아 줬어요.',
-    line2: '이름표를 새로 단 사이가 됐어요 — 처치 시 HP +8.',
+    line1: '은동이가 재를 킁킁대다 이름표 고리를 물고 옵니다. 유준이 새 고리로 갈아 주었습니다.',
+    line2: '이름표를 새로 단 사이가 됐습니다 — 처치 시 HP +8.',
     when: (s) => (s.firstChord || 0) > 0
   },
   {
     id: 'mari2', npc: 'mari', tier: 2, ch: 3, title: '인연 · 마리',
-    line1: '킹슬라임이 잠든 뒤, 마리가 유준의 숨과 자기 숨을 나란히 놓고 들어요.',
-    line2: '같은 숨을 듣는 사이가 됐어요 — 받는 치유 +25%.',
+    line1: '킹슬라임이 잠든 뒤, 마리가 유준의 숨과 자기 숨을 나란히 놓고 듣습니다.',
+    line2: '같은 숨을 듣는 사이가 됐습니다 — 받는 치유 +25%.',
     when: (s) => (s.boss || 0) > 0
   },
   {
     id: 'deokpal2', npc: 'deokpal', tier: 2, ch: 4, title: '인연 · 덕팔',
-    line1: '덕팔이 버릴 나무 더미에서 보면대 다리 하나를 골라내요. "이건 아직 쓸 만해."',
-    line2: '수리 재료를 나눈 사이가 됐어요 — 상점 할인 15%.',
+    line1: '덕팔이 버릴 나무 더미에서 보면대 다리 하나를 골라냅니다. "이건 아직 쓸 만해."',
+    line2: '수리 재료를 나눈 사이가 됐습니다 — 상점 할인 15%.',
     when: (s) => (s.practice || 0) > 0
   },
   {
     id: 'soha1', npc: 'soha', tier: 1, ch: 4, title: '인연 · 소하',
-    line1: '소하가 은동이의 한 박을 별병에 담아 들려줘요. "방금, 딱 들어왔어요."',
-    line2: '첫 합주를 마친 사이가 됐어요 — 치명타 확률 +5%p.',
+    line1: '소하가 은동이의 한 박을 별병에 담아 들려줍니다. "방금, 딱 들어왔어요."',
+    line2: '첫 합주를 마친 사이가 됐습니다 — 치명타 확률 +5%p.',
     when: (s) => (s.chorus || 0) > 0
   },
   /* ---------------- 2단계 — 5~8장 인연 사건 ---------------- */
   {
     id: 'soha2', npc: 'soha', tier: 2, ch: 5, title: '인연 · 소하',
-    line1: '소하가 자기 별병을 유준의 손에 쥐여 줘요. "하나는 비어 있어야 하니까요."',
-    line2: '별병을 건넨 사이가 됐어요 — 치명타 피해 +30%p.',
+    line1: '소하가 자기 별병을 유준의 손에 쥐여 줍니다. "하나는 비어 있어야 하니까요."',
+    line2: '별병을 건넨 사이가 됐습니다 — 치명타 피해 +30%p.',
     when: (s) => (s.arka || 0) > 0
   },
   {
     id: 'danbi1', npc: 'danbi', tier: 1, ch: 5, title: '인연 · 단비',
-    line1: '단비가 젖은 밭에 디딜돌을 하나씩 놓아 줘요. "여기부터 오세요."',
-    line2: '물길을 함께 걷는 사이가 됐어요 — 최대 HP +5%.',
+    line1: '단비가 젖은 밭에 디딜돌을 하나씩 놓아 줍니다. "여기부터 오세요."',
+    line2: '물길을 함께 걷는 사이가 됐습니다 — 최대 HP +5%.',
     when: (s) => (s.rootVisit || 0) > 0
   },
   {
     id: 'danbi2', npc: 'danbi', tier: 2, ch: 5, title: '인연 · 단비',
-    line1: '골잠이가 수문을 받쳐 주고, 단비가 갈라진 물길에 흙을 덮어요.',
-    line2: '물길을 나눈 사이가 됐어요 — 최대 HP +15%.',
+    line1: '골잠이가 수문을 받쳐 주고, 단비가 갈라진 물길에 흙을 덮습니다.',
+    line2: '물길을 나눈 사이가 됐습니다 — 최대 HP +15%.',
     when: (s) => (s.rootBoss || 0) > 0
   },
   {
     id: 'noeul1', npc: 'noeul', tier: 1, ch: 6, title: '인연 · 노을',
-    line1: '노을이 안개 속 디딜돌을 짚어 줘요. "여기, 딛고 가세요."',
-    line2: '길을 함께 밝힌 사이가 됐어요 — 안개 속 시야 +2m.',
+    line1: '노을이 안개 속 디딜돌을 짚어 줍니다. "여기, 딛고 가세요."',
+    line2: '길을 함께 밝힌 사이가 됐습니다 — 안개 속 시야 +2m.',
     when: (s) => (s.lanterns || 0) >= 3
   },
   {
     id: 'noeul2', npc: 'noeul', tier: 2, ch: 6, title: '인연 · 노을',
-    line1: '귀항등 아래에서 노을과 나란히 바람을 막아요. 등불이 흔들리지 않았어요.',
-    line2: '바람을 함께 막은 사이가 됐어요 — 받는 피해 8% 감소.',
+    line1: '귀항등 아래에서 노을과 나란히 바람을 막습니다. 등불이 흔들리지 않았습니다.',
+    line2: '바람을 함께 막은 사이가 됐습니다 — 받는 피해 8% 감소.',
     when: (s) => (s.whale || 0) > 0
   },
   {
     id: 'haram1', npc: 'haram', tier: 1, ch: 7, title: '인연 · 하람',
-    line1: '하람이 급한 우편을 품에 넣고 능선을 넘어 봉투를 받아 내요.',
-    line2: '능선을 함께 넘은 사이가 됐어요 — 이동속도 +8%.',
+    line1: '하람이 급한 우편을 품에 넣고 능선을 넘어 봉투를 받아 냅니다.',
+    line2: '능선을 함께 넘은 사이가 됐습니다 — 이동속도 +8%.',
     when: (s) => (s.envelopes || 0) >= 3
   },
   {
     id: 'isol1', npc: 'isol', tier: 1, ch: 7, title: '인연 · 이솔',
-    line1: '이솔이 반송함 뚜껑을 함께 열고, 젖은 봉투부터 골라 내요.',
-    line2: '반송함을 함께 연 사이가 됐어요 — 최대 MP +20.',
+    line1: '이솔이 반송함 뚜껑을 함께 열고, 젖은 봉투부터 골라 냅니다.',
+    line2: '반송함을 함께 연 사이가 됐습니다 — 최대 MP +20.',
     when: (s) => (s.mailBoss || 0) > 0
   },
   {
     id: 'isol2', npc: 'isol', tier: 2, ch: 7, title: '인연 · 이솔',
-    line1: '이솔과 젖은 편지를 한 장씩 펴서 말려요. 주소가 다시 읽혔어요.',
-    line2: '편지를 함께 편 사이가 됐어요 — MP 회복 +0.3/초.',
+    line1: '이솔과 젖은 편지를 한 장씩 펴서 말립니다. 주소가 다시 읽혔습니다.',
+    line2: '편지를 함께 편 사이가 됐습니다 — MP 회복 +0.3/초.',
     when: (s) => (s.envelopes || 0) >= 3 && (s.mailBoss || 0) > 0
   },
   {
     id: 'dodam1', npc: 'dodam', tier: 1, ch: 7, title: '인연 · 도담',
-    line1: '도담이 작은 태엽을 유준 손에 쥐여 주고, 초침을 함께 지켜봐요.',
-    line2: '태엽을 함께 감은 사이가 됐어요 — 스킬 쿨타임 -5%p.',
+    line1: '도담이 작은 태엽을 유준 손에 쥐여 주고, 초침을 함께 지켜봅니다.',
+    line2: '태엽을 함께 감은 사이가 됐습니다 — 스킬 쿨타임 -5%p.',
     when: (s) => (s.bellHeard || 0) > 0
   },
   /* ---------------- 3단계 — 9~12장 인연의 시그니처 ---------------- */
   {
     id: 'mari3', npc: 'mari', tier: 3, ch: 9, title: '인연 · 마리',
-    line1: '마리가 그날 밤 이야기를 끝내고, 유준의 손등에 자기 손을 포개요.',
+    line1: '마리가 그날 밤 이야기를 끝내고, 유준의 손등에 자기 손을 포갑니다.',
     line2: '쓰러진 이를 깨우는 손 — 도전당 1회 HP 25%로 부활해요.',
     when: (s) => !!s.ch8Complete
   },
   {
     id: 'deokpal3', npc: 'deokpal', tier: 3, ch: 9, title: '인연 · 덕팔',
-    line1: '덕팔이 장부 마지막 장을 넘기고, 재료를 한 번 더 뒤져 내요.',
+    line1: '덕팔이 장부 마지막 장을 넘기고, 재료를 한 번 더 뒤져 냅니다.',
     line2: '장부의 마지막 장 — 일반 몬스터 재료를 15% 더 뽑아요.',
     when: (s) => !!s.ch8Complete
   },
   {
     id: 'soha3', npc: 'soha', tier: 3, ch: 9, title: '인연 · 소하',
-    line1: '소하가 별지도를 펴고, 유준의 네 번째 박에 손끝을 맞춰요.',
+    line1: '소하가 별지도를 펴고, 유준의 네 번째 박에 손끝을 맞춥니다.',
     line2: '별지도 — 치명타가 아닌 공격이 4번 이어지면 다음 타격은 확정 치명타예요.',
     when: (s) => !!s.lastSection
   },
   {
     id: 'eundongi2', npc: 'eundongi', tier: 2, ch: 9, title: '인연 · 은동이',
-    line1: '은동이가 젖은 티셔츠를 말리고, 문턱에 앉아 유준을 기다려요.',
+    line1: '은동이가 젖은 티셔츠를 말리고, 문턱에 앉아 유준을 기다립니다.',
     line2: '문턱에서 기다리는 사이가 됐어요 — 최대 HP +120.',
     when: (s) => !!s.lastSection
   },
   {
     id: 'eundongi3', npc: 'eundongi', tier: 3, ch: 9, title: '인연 · 은동이',
-    line1: '은동이가 연습판 앞에서 마지막 쉼까지 발로 짚고, 꼬리를 쳐요.',
+    line1: '은동이가 연습판 앞에서 마지막 쉼까지 발로 짚고, 꼬리를 칩니다.',
     line2: '마지막 쉼 — 도전당 1회 HP 40%로 부활해요. 마리 부활이 먼저예요.',
     when: (s) => !!s.emptyChair
   },
   {
     id: 'noeul3', npc: 'noeul', tier: 3, ch: 9, title: '인연 · 노을',
-    line1: '노을이 등대 불을 크게 한 번 밝혀, 안개 속 첫 배를 들여보내요.',
+    line1: '노을이 등대 불을 크게 한 번 밝혀, 안개 속 첫 배를 들여보냅니다.',
     line2: '불빛을 놓쳐도 — 안개 속 첫 피격을 50% 줄여요 (30초).',
     when: (s) => (s.farewell || 0) >= 2
   },
   {
     id: 'haram2', npc: 'haram', tier: 2, ch: 9, title: '인연 · 하람',
-    line1: '하람이 새 주소가 적힌 봉투를 품에 넣고 지름길로 먼저 달려요.',
-    line2: '지름길을 아는 사이가 됐어요 — 경험치 +15%.',
+    line1: '하람이 새 주소가 적힌 봉투를 품에 넣고 지름길로 먼저 달립니다.',
+    line2: '지름길을 아는 사이가 됐습니다 — 경험치 +15%.',
     when: (s) => (s.farewell || 0) >= 3
   },
   {
     id: 'dodam2', npc: 'dodam', tier: 2, ch: 9, title: '인연 · 도담',
-    line1: '도담이 시계에서 손을 떼고, 초침의 오차를 함께 지켜봐요.',
-    line2: '손을 떼고 지켜보는 사이가 됐어요 — 스킬 쿨타임 -10%p.',
+    line1: '도담이 시계에서 손을 떼고, 초침의 오차를 함께 지켜봅니다.',
+    line2: '손을 떼고 지켜보는 사이가 됐습니다 — 스킬 쿨타임 -10%p.',
     when: (s) => !!s.lastSection
   },
   {
     id: 'danbi3', npc: 'danbi', tier: 3, ch: 9, title: '인연 · 단비',
-    line1: '단비가 첫 묘목을 오두막 텃밭으로 옮기고, 뿌리에 흙을 덮어요.',
+    line1: '단비가 첫 묘목을 오두막 텃밭으로 옮기고, 뿌리에 흙을 덮습니다.',
     line2: '첫 묘목 — 최대 HP +30%, HP가 30% 아래로 떨어지면 12% 보호막이 생겨요.',
     when: (s) => (s.farewell || 0) >= 1
   },
   {
     id: 'dodam3', npc: 'dodam', tier: 3, ch: 11, title: '인연 · 도담',
-    line1: '되감긴 박이 풀리는 순간, 도담의 톱니가 가장 오래 남은 쿨타임을 감아 줘요.',
+    line1: '되감긴 박이 풀리는 순간, 도담의 톱니가 가장 오래 남은 쿨타임을 감아 줍니다.',
     line2: '저절로 풀리는 박 — 보스와 공명하면 쿨타임이 3초 줄어요.',
     when: (s) => !!s.raid2
   },
   {
     id: 'haram3', npc: 'haram', tier: 3, ch: 12, title: '인연 · 하람',
-    line1: '하람이 유준과 함께 수취인 칸에 이름을 적고, 마을 밖으로 먼저 나서요.',
+    line1: '하람이 유준과 함께 수취인 칸에 이름을 적고, 마을 밖으로 먼저 나섭니다.',
     line2: '함께 적은 이름 — 마을을 나선 뒤 12초 동안 이동 +20.',
     when: (s) => !!s.firstLetter
   },
   {
     id: 'isol3', npc: 'isol', tier: 3, ch: 12, title: '인연 · 이솔',
-    line1: '이솔이 첫 편지 봉투를 접고, 반송함을 처음으로 비워요.',
+    line1: '이솔이 첫 편지 봉투를 접고, 반송함을 처음으로 비웁니다.',
     line2: '편지가 갈 곳 — 마을을 나선 뒤 8초 동안 스킬 쿨타임 -15%.',
     when: (s) => !!s.firstLetter
   }
@@ -278,28 +278,28 @@ const BOND_EVENTS = [
 
 /* 모닥불 내레이션 — 에필로그(엔딩 후) 변형 4종 · 55~65자 */
 const CAMPFIRE_ENDING_LINES = {
-  base: '모닥불이 환하게 타올라요. 은동이가 발치에 누워 꼬리를 천천히 흔들어요. 오늘도 단풍마을은 노래하고 있어요.',
-  morning: '아침이 와서 불씨가 잦아들어요. 은동이가 재 냄새를 맡고 작게 짖어요. 오늘도 천천히 시작하면 돼요.',
-  night: '밤이 깊어도 모닥불 옆엔 온기가 남아 있어요. 은동이가 먼저 자리를 잡았어요. 오늘은 서두르지 않아도 돼요.',
-  highland: '별빛이 모닥불 불꽃에 섞여 들어요. 은동이 발끝이 아직 별가루로 반짝여요. 오늘은 조금 먼 곳까지 다녀왔어요.'
+  base: '모닥불이 환하게 타오릅니다. 은동이가 발치에 누워 꼬리를 천천히 흔듭니다. 오늘도 단풍마을은 노래하고 있습니다.',
+  morning: '아침이 와서 불씨가 잦아듭니다. 은동이가 재 냄새를 맡고 작게 짖습니다. 오늘도 천천히 시작하면 됩니다.',
+  night: '밤이 깊어도 모닥불 옆엔 온기가 남아 있습니다. 은동이가 먼저 자리를 잡았습니다. 오늘은 서두르지 않아도 됩니다.',
+  highland: '별빛이 모닥불 불꽃에 섞여 듭니다. 은동이 발끝이 아직 별가루로 반짝입니다. 오늘은 조금 먼 곳까지 다녀왔습니다.'
 };
 
 /* 자유 플레이 — 새 계절 모닥불 내레이션 (제12장 이후) */
 const CAMPFIRE_FREE_LINES = {
-  base: '불씨가 잔잔해요. 은동이가 재 옆에 코를 대고 아주 작게 짖어요. 오늘은 이 자리에 오래 앉아 있어도 좋겠어요.',
-  morning: '아침 불씨가 잔잔해요. 은동이가 재 옆에 코를 대고 아주 작게 짖어요. 새 계절의 첫 아침이 이렇게 시작됐어요.',
-  night: '장작이 타는 소리만 남았어요. 은동이가 발치에서 잠들었어요. 오늘은 이 자리에 오래 앉아 있어도 좋겠어요.',
-  highland: '별빛이 불꽃에 섞여 들어요. 은동이가 고개를 들어 하늘을 봐요. 새 계절의 별은 조금 더 가까이 있는 것 같아요.'
+  base: '불씨가 잔잔합니다. 은동이가 재 옆에 코를 대고 아주 작게 짖습니다. 오늘은 이 자리에 오래 앉아 있어도 좋겠습니다.',
+  morning: '아침 불씨가 잔잔합니다. 은동이가 재 옆에 코를 대고 아주 작게 짖습니다. 새 계절의 첫 아침이 이렇게 시작됐습니다.',
+  night: '장작이 타는 소리만 남았습니다. 은동이가 발치에서 잠들었습니다. 오늘은 이 자리에 오래 앉아 있어도 좋겠습니다.',
+  highland: '별빛이 불꽃에 섞여 듭니다. 은동이가 고개를 들어 하늘을 봅니다. 새 계절의 별은 조금 더 가까이 있는 듯합니다.'
 };
 
 /* NPC 반응 — 에필로그(엔딩 후) 분기 · 40~60자 */
 const ENDING_NAMES = ['작은 엔딩', '두 번째 의자', '세 길의 첫날', '완전 엔딩 · 한 박 너머'];
 const ENDING_CUTSCENES = ['ending_small', 'ending_chair', 'ending_paths', 'ending_full'];
 const ENDING_SUMMARY = [
-  '첫불을 피우고 오두막 문을 열어요. 기타와 기본 합주가 울려요.',
-  '깊어진 인연 둘의 뒷이야기가 이어지고, 오두막에 첫 손님이 와요.',
-  '세 거점에 새 계절이 열려요. 정화한 수호자들도 각자 일상으로 돌아가요.',
-  '인연의 소리가 편곡으로 돌아오고, 주민들이 다음 합주의 첫 마디를 시작해요.'
+  '첫불을 피우고 오두막 문을 엽니다. 기타와 기본 합주가 울립니다.',
+  '깊어진 인연 둘의 뒷이야기가 이어지고, 오두막에 첫 손님이 옵니다.',
+  '세 거점에 새 계절이 열립니다. 정화한 수호자들도 각자 일상으로 돌아갑니다.',
+  '인연의 소리가 편곡으로 돌아오고, 주민들이 다음 합주의 첫 마디를 시작합니다.'
 ];
 const NPC_ENDING_LINES = {
   healer: {
@@ -337,11 +337,11 @@ const STORY_CHAPTERS = [
     ribbon: '팔 집',
     where: '버스 종점 · 유준의 오두막 · 단풍마을',
     /* 1-1 · 첫 방문 68자 */
-    campfire: '낡은 기타랑 빈 상자를 문 앞에 내려놨어요. 일주일 뒤면 매수인이 와요. 마을 모닥불은 삼 년째 꺼져 있고, 재는 아직 차가워요.',
+    campfire: '낡은 기타와 빈 상자를 문 앞에 내려놓았습니다. 일주일 뒤면 매수인이 옵니다. 마을 모닥불은 삼 년째 꺼져 있고, 재는 아직 차갑습니다.',
     /* 1-1 · 반복 64자 */
-    campfireRepeat: '경첩은 아직 헐겁고, 접힌 악보는 할아버지 이름만 보인 채로 굳어 있어요. 오늘은 우리 뭐부터 손댈까, 은동아.',
+    campfireRepeat: '경첩은 아직 헐겁고, 접힌 악보는 할아버지 이름만 보인 채로 굳어 있습니다. 오늘은 은동이와 무엇부터 손댈지 정해 봅니다.',
     /* 1-1 · 첫 화음 뒤 66자 */
-    campfireLit: '재 밑에서 붉은 빛이 한 번 숨을 쉬었어요. 장작은 아직 어두운데, 손끝에 남은 화음이 마을 끝까지 번진 것 같아요.',
+    campfireLit: '재 밑에서 붉은 빛이 한 번 숨을 쉬었습니다. 장작은 아직 어두운데, 손끝에 남은 화음이 마을 끝까지 번진 듯합니다.',
     hint: '마을 왼쪽 끝 길로 오두막에 가서, 문 앞에서 F를 눌러요.',
     goals: [
       { id: 'hinge', text: '오두막 경첩 살펴보기', need: 1, get: (s) => s.hinge || 0 },
@@ -355,8 +355,8 @@ const STORY_CHAPTERS = [
     },
     piece: 'ember',
     clearTitle: '제1장 클리어',
-    clearLine1: '문짝이 닫히고, 재 밑에서 붉은 빛이 숨을 쉬어요.',
-    clearLine2: '첫 화음이 닿았어요 — 멜로디 「불씨」를 얻었어요!'
+    clearLine1: '문짝이 닫히고, 재 밑에서 붉은 빛이 숨을 쉽니다.',
+    clearLine2: '첫 화음이 닿았습니다 — 「불씨」를 얻었습니다!'
   },
   {
     n: 2,
@@ -364,7 +364,7 @@ const STORY_CHAPTERS = [
     ribbon: '아래 밭부터',
     where: '단풍마을 낚시터 · 초록버섯의 언덕',
     /* 2-1 · 66자 */
-    campfire: '물 위에 악보 한 장이 떠내려왔다고 해요. 부두에서 낚싯대로 건져 올려 보세요. 은동이도 꼬리를 세차게 흔들고요.',
+    campfire: '물 위에 악보 한 장이 떠내려왔다고 합니다. 부두에서 낚싯대로 건져 올려 보세요. 은동이도 꼬리를 세차게 흔듭니다.',
     hint: '낚시터에서 건진 다음, 모닥불에서 연주하고 언덕 수문으로 가요.',
     goals: [
       { id: 'fish', text: '낚시터에서 잃어버린 악보 건지기', need: 1, get: (s) => s.fish || 0 },
@@ -377,8 +377,8 @@ const STORY_CHAPTERS = [
     },
     piece: 'water',
     clearTitle: '제2장 클리어',
-    clearLine1: '찌가 잠기고, 물빛이 줄을 타고 올라와요.',
-    clearLine2: '수문이 열려 잠긴 밭이 숨을 고르죠 — 「물빛」!'
+    clearLine1: '찌가 잠기고, 물빛이 줄을 타고 올라옵니다.',
+    clearLine2: '수문이 열려 잠긴 밭이 숨을 고릅니다 — 「물빛」!'
   },
   {
     n: 3,
@@ -386,7 +386,7 @@ const STORY_CHAPTERS = [
     ribbon: '눈을 감는 박자',
     where: '버섯 숲 깊은 곳',
     /* 3-1 · 66자 */
-    campfire: '버섯 숲 깊은 곳에서 킹슬라임이 잠을 못 자고 있어요. 숲이 잠을 못 자면 나무도 아파요. 자장가가 필요해요.',
+    campfire: '버섯 숲 깊은 곳에서 킹슬라임이 잠을 못 자고 있습니다. 숲이 잠을 못 자면 나무도 아파합니다. 자장가가 필요합니다.',
     hint: '뛰어오르는 걸 피하면서, 숨이 고르는 틈에 E로 들려주세요.',
     goals: [
       { id: 'boss', text: '킹슬라임을 진정시키기', need: 1, get: (s) => s.boss || 0 }
@@ -397,8 +397,8 @@ const STORY_CHAPTERS = [
     },
     piece: 'lullaby',
     clearTitle: '제3장 클리어',
-    clearLine1: '킹슬라임이 조용히 잠들고, 보라빛 음표가 떠올라요.',
-    clearLine2: '단풍나무가 피어나요 — 「자장가」를 얻었어요!'
+    clearLine1: '킹슬라임이 조용히 잠들고, 보라빛 음표가 떠오릅니다.',
+    clearLine2: '단풍나무가 피어납니다 — 「자장가」를 얻었습니다!'
   },
   {
     n: 4,
@@ -406,7 +406,7 @@ const STORY_CHAPTERS = [
     ribbon: '한 박 먼저',
     where: '단풍마을 요리솥 · 오두막 연습판 · 모닥불',
     /* 4-1 · 70자 */
-    campfire: '세 조각이 모였어요. 모닥불 앞에 마리, 덕팔, 소하를 부르면 오래 잊고 있던 합주가 시작돼요. 은동이도 귀를 세우고요.',
+    campfire: '세 조각이 모였습니다. 모닥불 앞에 마리, 덕팔, 소하를 부르면 오래 잊고 있던 합주가 시작됩니다. 은동이도 귀를 세웁니다.',
     hint: '요리 나누기, 연습판, 모닥불 합주 순서로 가요.',
     goals: [
       { id: 'deliver', text: '온천 요리를 마을 사람에게 나누기', need: 1, get: (s) => s.deliver || 0 },
@@ -419,17 +419,17 @@ const STORY_CHAPTERS = [
     },
     piece: 'chorus',
     clearTitle: '제4장 클리어',
-    clearLine1: '은동이가 한 박을 먼저 짚고, 숟가락이 따라와요.',
-    clearLine2: '사람들 소리가 밤하늘로 퍼져요 — 「합주」를 얻었어요!'
+    clearLine1: '은동이가 한 박을 먼저 짚고, 숟가락이 따라옵니다.',
+    clearLine2: '사람들 소리가 밤하늘로 퍼집니다 — 「합주」!'
   },
   {
     n: 5,
     title: '잠든 별의 무게',
     ribbon: '잠든 별의 무게',
     where: '별빛 단풍 고원 · 별이 잠든 제단',
-    campfire: '합주가 끝난 밤, 고원의 별이 하나 비어 있어요. 소하가 그 자리에 손을 얹고, 유준은 별빛을 모으러 가요.',
-    campfireRepeat: '고원의 별은 아직 잠들어 있어요. 별빛 조각과 별빛 정령을 살펴보면 제단도 아주 천천히 밝아질 거예요.',
-    afterword: '모닥불 옆에 별병을 내려놓자 물이 잔잔해져요. 은동이가 병 가장자리에 코를 대고, 마리와 덕팔이 조용히 자리를 잡고요.',
+    campfire: '합주가 끝난 밤, 고원의 별이 하나 비어 있습니다. 소하가 그 자리에 손을 얹고, 유준은 별빛을 모으러 갑니다.',
+    campfireRepeat: '고원의 별은 아직 잠들어 있습니다. 별빛 조각과 정령을 살피면 제단도 아주 천천히 밝아질 것입니다.',
+    afterword: '모닥불 옆에 별병을 내려놓자 물이 잔잔해집니다. 은동이가 병 가장자리에 코를 대고, 마리와 덕팔이 조용히 자리를 잡습니다.',
     hint: '고원에서 별빛 조각과 정령을 살핀 다음, 제단으로 가요.',
     goals: [
       { id: 'starShard', text: '별빛 조각 3개 모으기', need: 3, get: (s) => s.starShards || 0 },
@@ -442,17 +442,17 @@ const STORY_CHAPTERS = [
     },
     piece: 'star',
     clearTitle: '제5장 클리어',
-    clearLine1: '잠든 별이 유준의 화음에만 눈을 떠요.',
-    clearLine2: '제단의 별을 빌렸어요 — 「잠든 별」을 얻었어요!'
+    clearLine1: '잠든 별이 유준의 화음에만 눈을 뜹니다.',
+    clearLine2: '제단의 별을 빌렸습니다 — 「잠든 별」을 얻었습니다!'
   },
   {
     n: 6,
     title: '배가 돌아오는 쪽',
     ribbon: '배가 돌아오는 쪽',
     where: '안개 단풍 해안 · 물때포구 · 난파된 해적선',
-    campfire: '별병을 품고 돌아온 밤, 바다 쪽에서 낮은 뱃노래가 들려요. 안개 너머로 배 한 척이 길을 잃었어요.',
-    campfireRepeat: '물때포구 등불은 아직 안개에 잠겨 있어요. 유도등 세 개만 밝히면 고래도 방향을 알아볼 거예요.',
-    afterword: '모닥불 옆에서 젖은 악보를 말리는데, 마리와 덕팔이 그날 이후 삼 년을 조심스럽게 꺼내요.',
+    campfire: '별병을 품고 돌아온 밤, 바다 쪽에서 낮은 뱃노래가 들려옵니다. 안개 너머로 배 한 척이 길을 잃었습니다.',
+    campfireRepeat: '물때포구 등불은 아직 안개에 잠겨 있습니다. 유도등 세 개만 밝히면 고래도 방향을 알아볼 것입니다.',
+    afterword: '모닥불 옆에서 젖은 악보를 말리는데, 마리와 덕팔이 그날 이후 삼 년을 조심스럽게 꺼냅니다.',
     hint: '해안에서 포구로 가 현복을 만나고, 유도등 셋을 밝히세요.',
     goals: [
       { id: 'tideVisit', text: '물때포구에 도착하기', need: 1, get: (s) => s.tideVisit || 0 },
@@ -467,17 +467,17 @@ const STORY_CHAPTERS = [
     },
     piece: 'tide',
     clearTitle: '제6장 클리어',
-    clearLine1: '유도등 세 개가 안개를 밀어내고, 배가 돌아와요.',
-    clearLine2: '루카가 닻을 거뒀어요 — 「뱃노래」를 얻었어요!'
+    clearLine1: '유도등 세 개가 안개를 밀어내고, 배가 돌아옵니다.',
+    clearLine2: '루카가 닻을 거뒀습니다 — 「뱃노래」를 얻었습니다!'
   },
   {
     n: 7,
     title: '돌아온 종이',
     ribbon: '돌아온 종이',
     where: '구름 위의 단풍 길 · 바람우편정거장 · 잊혀진 시계탑',
-    campfire: '젖은 악보가 마른 밤, 구름 길 위에서 우편함이 열렸어요. 봉투가 지금 전부 바람에 날리고 있어요.',
-    campfireRepeat: '정거장 반송함은 아직 젖어 있어요. 봉투를 하나씩 주워 말리면 종의 여섯 번째 박이 들려와요.',
-    afterword: '말린 악보를 펴자 두 장의 종이가 서로를 불러요. 아직 붙이지는 못했어요.',
+    campfire: '젖은 악보가 마른 밤, 구름 길 위에서 우편함이 열렸습니다. 봉투가 지금 전부 바람에 날리고 있습니다.',
+    campfireRepeat: '정거장 반송함은 아직 젖어 있습니다. 봉투를 하나씩 주워 말리면 종의 여섯 번째 박이 들려옵니다.',
+    afterword: '말린 악보를 펴자 두 장의 종이가 서로를 부릅니다. 아직 붙이지는 못했습니다.',
     hint: '바람우편정거장에서 봉투를 받고, 시계탑에서 종을 들으세요.',
     goals: [
       { id: 'mailVisit', text: '바람우편정거장에 도착하기', need: 1, get: (s) => s.mailVisit || 0 },
@@ -491,17 +491,17 @@ const STORY_CHAPTERS = [
     },
     piece: 'finale',
     clearTitle: '제7장 클리어',
-    clearLine1: '종이 여섯 번 울리고, 일곱 번째는 비었어요.',
-    clearLine2: '두 장의 종이가 손 안에서 맞물려요.'
+    clearLine1: '종이 여섯 번 울리고, 일곱 번째는 비었습니다.',
+    clearLine2: '두 장의 종이가 손 안에서 맞물립니다.'
   },
   {
     n: 8,
     title: '내가 치지 않은 음',
     ribbon: '내가 치지 않은 음',
     where: '잊혀진 시계탑 · 별이 잠든 제단 · 유준의 오두막',
-    campfire: '시계탑에서 돌아온 밤, 재가 아직 붉어요. 매수인은 오늘 와요. 오두막 상자는 아직 마당에 놓여 있어요.',
-    campfireRepeat: '매수인의 차가 곧 마당에 와요. 오두막 마당으로 가서, 남길 것과 보낼 것을 천천히 정해야 해요.',
-    afterword: '집은 팔지 않았어요. 덕팔이 장부의 마지막 장을 펴고, 마리가 그 옆에 이름을 적어요.',
+    campfire: '시계탑에서 돌아온 밤, 재가 아직 붉습니다. 매수인은 오늘 옵니다. 오두막 상자는 아직 마당에 놓여 있습니다.',
+    campfireRepeat: '매수인의 차가 곧 마당에 옵니다. 오두막 마당으로 가서, 남길 것과 보낼 것을 천천히 정해야 합니다.',
+    afterword: '집은 팔지 않았습니다. 덕팔이 장부의 마지막 장을 펴고, 마리가 그 옆에 이름을 적습니다.',
     hint: '시계탑에서 악보를 맞추고, 오두막에서 매수인을 돌려보내세요.',
     goals: [
       { id: 'ch8Score', text: '종루에서 두 장의 악보 맞추기', need: 1, get: (s) => s.ch8Score || 0 },
@@ -514,17 +514,17 @@ const STORY_CHAPTERS = [
     },
     piece: 'memory',
     clearTitle: '제8장 클리어',
-    clearLine1: '빈 의자 옆에 상자가 다시 쌓였어요.',
-    clearLine2: '집은 팔지 않았어요 — 「돌아온 기억」을 얻었어요!'
+    clearLine1: '빈 의자 옆에 상자가 다시 쌓였습니다.',
+    clearLine2: '집은 팔지 않았습니다 — 「돌아온 기억」!'
   },
   {
     n: 9,
     title: '빈 소절',
     ribbon: '빈 소절',
     where: '오두막 연습판 · 세 거점 · 수호 단풍나무',
-    campfire: '집은 팔지 않았어요. 그런데 곡은 아직 안 끝났어요. 마지막 소절을 들은 건 은동이뿐이라, 오늘 그 박을 받아 적어 봐요.',
-    campfireRepeat: '연습판 건반 네 개가 아직 따뜻해요. 은동이가 그 앞에 앉아 있고, 세 거점 인사도 아직 남았어요.',
-    afterword: '빈 의자가 나무 아래 놓였어요. 바람이 의자 등받이를 한 번 울리고 지나가요.',
+    campfire: '집은 팔지 않았습니다. 그런데 곡은 아직 끝나지 않았습니다. 마지막 소절을 들은 이는 은동이뿐이라, 오늘 그 박을 받아 적어 봅니다.',
+    campfireRepeat: '연습판 건반 네 개가 아직 따뜻합니다. 은동이가 그 앞에 앉아 있고, 세 거점 인사도 아직 남았습니다.',
+    afterword: '빈 의자가 나무 아래 놓였습니다. 바람이 의자 등받이를 한 번 울리고 지나갑니다.',
     hint: '오두막 연습판에서 시작해서, 세 거점 인사와 빈 의자까지 가요.',
     goals: [
       { id: 'lastSection', text: '오두막 연습판에서 마지막 소절 받아 적기', need: 1, get: (s) => s.lastSection || 0 },
@@ -537,17 +537,17 @@ const STORY_CHAPTERS = [
     },
     piece: 'last',
     clearTitle: '제9장 클리어',
-    clearLine1: '은동이가 밟은 네 건반이 악보 위에 남았어요.',
-    clearLine2: '빈 의자가 소리를 기다려요 — 「마지막 소절」!'
+    clearLine1: '은동이가 밟은 네 건반이 악보 위에 남았습니다.',
+    clearLine2: '빈 의자가 소리를 기다립니다 — 「마지막 소절」!'
   },
   {
     n: 10,
     title: '같은 마디를 도는 마을',
     ribbon: '같은 마디를 도는 마을',
     where: '성소 제단 아래 · 잔향의 마을',
-    campfire: '성소 제단 아래에 거꾸로 된 마을이 있다고 해요. 백 년 동안 자기 곡의 끝을 기다린 악기장이 거기 있어요.',
-    campfireRepeat: '잔향의 마을에서는 같은 말이 같은 자리에서 반복돼요. 공방의 조율사를 찾아가야 해요. 유준의 기타를 만든 손이거든요.',
-    afterword: '조율사의 소절이 기타 몸통에서 낮게 울려요. 두 사람의 마디가 아직 공명하고 있어요.',
+    campfire: '성소 제단 아래에 거꾸로 된 마을이 있다고 합니다. 백 년 동안 자기 곡의 끝을 기다린 악기장이 거기 있습니다.',
+    campfireRepeat: '잔향의 마을에서는 같은 말이 같은 자리에서 반복됩니다. 공방의 조율사를 찾아가야 합니다. 유준의 기타를 만든 손이기 때문입니다.',
+    afterword: '조율사의 소절이 기타 몸통에서 낮게 울립니다. 두 사람의 마디가 아직 공명하고 있습니다.',
     hint: '성소 제단 오른쪽 아래 길로 내려가 잔향의 마을과 공방을 찾으세요.',
     goals: [
       { id: 'echoVisit', text: '성소 아래 잔향의 마을 찾기', need: 1, get: (s) => s.echoVisit || 0 },
@@ -561,17 +561,17 @@ const STORY_CHAPTERS = [
     },
     piece: 'tuner',
     clearTitle: '제10장 클리어',
-    clearLine1: '두 사람의 마디가 공명판 세 개를 밝혔어요.',
-    clearLine2: '조율사의 소절을 받았어요 — 「이중주」를 얻었어요!'
+    clearLine1: '두 사람의 마디가 공명판 세 개를 밝혔습니다.',
+    clearLine2: '조율사의 소절을 받았습니다 — 「이중주」!'
   },
   {
     n: 11,
     title: '울리지 않은 끝음',
     ribbon: '울리지 않은 끝음',
     where: '성소 제단',
-    campfire: '마지막 소절과 조율사의 소절이 한 손에 모였어요. 이제 성소 제단으로 올라가 끝음을 올려보내야 해요. 초침이 아직 기다리고요.',
-    campfireRepeat: '성소 제단 초침이 아직 같은 자리에 멈춰 있어요. 끝음이 울려야 계절이 닫혀요. 기타 선율은 세 번째 페이즈에 열리고요.',
-    afterword: '끝음이 지상으로 올라와 빈 의자에 닿았어요. 나무가 마지막 잎을 떨어뜨려요.',
+    campfire: '마지막 소절과 조율사의 소절이 한 손에 모였습니다. 이제 성소 제단으로 올라가 끝음을 올려보내야 합니다. 초침이 아직 기다립니다.',
+    campfireRepeat: '성소 제단 초침이 아직 같은 자리에 멈춰 있습니다. 끝음이 울려야 계절이 닫힙니다. 기타 선율은 세 번째 페이즈에 열립니다.',
+    afterword: '끝음이 지상으로 올라와 빈 의자에 닿았습니다. 나무가 마지막 잎을 떨어뜨립니다.',
     hint: '성소 제단에서 크로노스의 세 페이즈를 지나 끝음을 울리세요.',
     goals: [
       { id: 'raid1', text: '크로노스가 붙잡은 초침 풀어 주기', need: 1, get: (s) => s.raid1 || 0 },
@@ -584,18 +584,18 @@ const STORY_CHAPTERS = [
     },
     piece: null,
     clearTitle: '제11장 클리어',
-    clearLine1: '끝음이 공명관을 타고 지상으로 올라가요.',
-    clearLine2: '초침이 눈금을 넘었어요 — 「시간의 수호자」!'
+    clearLine1: '끝음이 공명관을 타고 지상으로 올라갑니다.',
+    clearLine2: '초침이 눈금을 넘었습니다 — 「시간의 수호자」!'
   },
   {
     n: 12,
     title: '첫불',
     ribbon: '첫불',
     where: '단풍마을 광장 · 유준의 오두막',
-    campfire: '첫겨울 아침이에요. 광장 모닥불 앞에 장작이 묶인 채 놓여 있어요. 주머니에는 그 빈 성냥갑이 있어요.',
-    campfireRepeat: '장작은 아직 묶여 있어요. 성냥갑에는 성냥 한 개비가 남았고요. 이제 피우면 돼요. 광장이 기다려요.',
-    campfireLit: '첫불이 타올라요. 은동이가 불빛에 코를 대고, 주민들이 하나둘 광장으로 모여요. 삼 년 만에 손이 따뜻해져요.',
-    afterword: '첫불이 광장 끝까지 번졌어요. 주민들이 각자 불씨를 가져가요.',
+    campfire: '첫겨울 아침입니다. 광장 모닥불 앞에 장작이 묶인 채 놓여 있습니다. 주머니에는 그 빈 성냥갑이 있습니다.',
+    campfireRepeat: '장작은 아직 묶여 있습니다. 성냥갑에는 성냥 한 개비가 남아 있습니다. 이제 피우면 됩니다. 광장이 기다립니다.',
+    campfireLit: '첫불이 타오릅니다. 은동이가 불빛에 코를 대고, 주민들이 하나둘 광장으로 모여듭니다. 삼 년 만에 손이 따뜻해집니다.',
+    afterword: '첫불이 광장 끝까지 번졌습니다. 주민들이 각자 불씨를 가져갑니다.',
     hint: '광장 모닥불에 장작을 얹고, 오두막 상자와 우편함을 확인하세요.',
     goals: [
       { id: 'firstFire', text: '광장 모닥불에 첫 장작 얹고 불 피우기', need: 1, get: (s) => s.firstFire || 0 },
@@ -608,8 +608,8 @@ const STORY_CHAPTERS = [
     },
     piece: null,
     clearTitle: '제12장 클리어',
-    clearLine1: '첫불이 광장 끝까지 번지고, 마을이 따뜻해져요.',
-    clearLine2: '「첫불을 피운 사람」 — 이제 마음대로 다녀도 돼요!'
+    clearLine1: '첫불이 광장 끝까지 번지고, 마을이 따뜻해집니다.',
+    clearLine2: '「첫불을 피운 사람」 — 이제 마음대로 다녀도 됩니다!'
   }
 ];
 
@@ -617,7 +617,7 @@ const STORY_CHAPTERS = [
 const CH6_MEMORIES = {
   healer: '할아버지는 마지막 가을에도 이 의자에 앉아 같은 소절만 고치셨어요. 손이 아프다면서도, 웃으면서요.',
   shop: '단풍나무 아래에 뭔가 묻고는 허허 웃더군. "이건 우리 손자가 찾을 거야"라고 했네. 그게 벌써 몇 해 전일세.',
-  campfire: '불꽃이 흔들리면서 오래된 화음을 하나 흘려요. 할아버지가 마지막으로 치던 소절과 닮았어요.'
+  campfire: '불꽃이 흔들리면서 오래된 화음을 하나 흘립니다. 할아버지가 마지막으로 치던 소절과 닮았습니다.'
 };
 
 /* 보스 진정/계승 분기 문구 — 연주(E)로 마무리할 때 */
@@ -1041,7 +1041,7 @@ const Story = {
     if (id === 'lantern') {
       if (s.ch !== 6 || s.ch6Complete || s.lanterns >= 3) return false;
       s.lanterns = Math.min(3, (s.lanterns || 0) + 1);
-      say(`육지 유도등 ${s.lanterns}/3 — 안개가 조금 걷혀요`, '#ffe6a0');
+      say(`육지 유도등 ${s.lanterns}/3 — 안개가 조금 걷힙니다`, '#ffe6a0');
       if (typeof Game !== 'undefined' && Game.player) {
         Game.addSparkle(Game.player.x, Game.player.y - 60, '#ffe6a0', 20);
         Game.addEffect({ type: 'pillar', x: Game.player.x, y: Game.player.y, life: 1.0, maxLife: 1.0, color: '#ffe6a0' });
@@ -1049,12 +1049,12 @@ const Story = {
     } else if (id === 'envelope') {
       if (s.ch !== 7 || s.ch7Complete || s.envelopes >= 3) return false;
       s.envelopes = Math.min(3, (s.envelopes || 0) + 1);
-      say(`젖은 봉투 ${s.envelopes}/3 — 주소가 조금씩 읽혀요`, '#f0d8ff');
+      say(`젖은 봉투 ${s.envelopes}/3 — 주소가 조금씩 읽힙니다`, '#f0d8ff');
       if (typeof Game !== 'undefined' && Game.player) Game.addSparkle(Game.player.x, Game.player.y - 60, '#f0d8ff', 16);
     } else if (id === 'bell') {
       if (s.ch !== 7 || s.ch7Complete || s.bellHeard) return false;
       s.bellHeard = 1;
-      say('종이 여섯 번 울리고, 일곱 번째는 허공에서 멈춰요', '#ffe6a0');
+      say('종이 여섯 번 울리고, 일곱 번째는 허공에서 멈춥니다', '#ffe6a0');
       if (typeof Game !== 'undefined' && Game.player) {
         Game.shake(3);
         Game.addEffect({ type: 'shockRing', x: Game.player.x, y: Game.player.y - 40, life: 0.8, maxLife: 0.8, r: 60, color: '#ffe6a0' });
@@ -1076,7 +1076,7 @@ const Story = {
     } else if (id === 'lastSection') {
       if (s.ch !== 9 || s.lastSection) return false;
       s.lastSection = 1;
-      say('은동이가 밟은 네 건반을 악보에 옮겼어요', '#ffd6a0');
+      say('은동이가 밟은 네 건반을 악보에 옮겼습니다', '#ffd6a0');
       if (typeof Game !== 'undefined' && Game.player) {
         Game.addFloat(Game.player.x, Game.player.y - 92, '마지막 소절', '#ffd6a0', 16);
         Game.addSparkle(Game.player.x, Game.player.y - 46, '#ffd6a0', 24);
@@ -1085,7 +1085,7 @@ const Story = {
       if (s.ch !== 9 || s.ch9Complete) return false;
       if ((s.farewell || 0) >= 3) return false;
       s.farewell = Math.min(3, (s.farewell || 0) + 1);
-      say(`새 계절 인사 ${s.farewell}/3 — 마음이 조금씩 가벼워져요`, '#a8e0a0');
+      say(`새 계절 인사 ${s.farewell}/3 — 마음이 조금씩 가벼워집니다`, '#a8e0a0');
       if (typeof Game !== 'undefined' && Game.player) {
         Game.addSparkle(Game.player.x, Game.player.y - 46, '#a8e0a0', 18);
       }
@@ -1097,7 +1097,7 @@ const Story = {
     } else if (id === 'emptyChair') {
       if (s.ch !== 9 || s.emptyChair) return false;
       if (!s.lastSection || (s.farewell || 0) < 3) {
-        say('아직 준비가 덜 됐어요 — 연습판과 세 거점 인사를 먼저 해요', '#ffe9b8');
+        say('아직 준비가 덜 됐습니다 — 연습판과 세 거점 인사를 먼저 하세요', '#ffe9b8');
         return false;
       }
       s.emptyChair = 1;
@@ -1108,12 +1108,12 @@ const Story = {
     } else if (id === 'tuner') {
       if (s.ch !== 10 || s.tunerTalk) return false;
       s.tunerTalk = 1;
-      say('조율사가 기타 안쪽의 칼자국을 짚어 줘요', '#c8b8ff');
+      say('조율사가 기타 안쪽의 칼자국을 짚어 줍니다', '#c8b8ff');
     } else if (id === 'tunerNote') {
       if (s.ch !== 10 || s.tunerNote) return false;
-      if (!s.tunerTalk) { say('먼저 공방의 조율사와 이야기해야 해요', '#c8b8ff'); return false; }
+      if (!s.tunerTalk) { say('먼저 공방의 조율사와 이야기해야 합니다', '#c8b8ff'); return false; }
       s.tunerNote = 1;
-      say('현을 막아도 몸통에서 낮은 한 음이 남아요', '#c8b8ff');
+      say('현을 막아도 몸통에서 낮은 한 음이 남습니다', '#c8b8ff');
       if (typeof Game !== 'undefined' && Game.player) {
         Game.addFloat(Game.player.x, Game.player.y - 92, '현이 멎은 자리의 음', '#c8b8ff', 16);
         Game.addSparkle(Game.player.x, Game.player.y - 46, '#c8b8ff', 24);
@@ -1125,26 +1125,26 @@ const Story = {
     } else if (id === 'raid1') {
       if (s.ch !== 11 || s.raid1) return false;
       s.raid1 = 1;
-      say('되감기가 시작돼요 — 인연의 화음이 박을 되돌려요', '#ffe6a0');
+      say('되감기가 시작됩니다 — 인연의 화음이 박을 되돌립니다', '#ffe6a0');
     } else if (id === 'raid2') {
       if (s.ch !== 11 || s.raid2) return false;
       s.raid2 = 1;
-      say('합주 게이지가 열렸어요 — E로 마지막 소절을 연주하세요', '#ffe6a0');
+      say('합주 게이지가 열렸습니다 — E로 마지막 소절을 연주하세요', '#ffe6a0');
     } else if (id === 'raid3') {
       if (s.ch !== 11 || s.raid3) return false;
       s.raid3 = 1;
     } else if (id === 'firstFire') {
       if (s.ch !== 12 || s.firstFire) return false;
       s.firstFire = 1;
-      say('장작에 불이 붙었어요 — 광장이 따뜻해져요', '#ffb45a');
+      say('장작에 불이 붙었습니다 — 광장이 따뜻해집니다', '#ffb45a');
     } else if (id === 'boxClear') {
       if (s.ch !== 12 || s.boxClear) return false;
       s.boxClear = 1;
-      say('매각 상자에서 컵 두 개를 꺼내 식탁에 놓았어요', '#ffe9b8');
+      say('매각 상자에서 컵 두 개를 꺼내 식탁에 놓았습니다', '#ffe9b8');
     } else if (id === 'firstLetter') {
       if (s.ch !== 12 || s.firstLetter) return false;
       s.firstLetter = 1;
-      say('마른 단풍잎이 든 첫 편지를 받았어요', '#ffd6a0');
+      say('마른 단풍잎이 든 첫 편지를 받았습니다', '#ffd6a0');
     } else {
       return false;
     }
@@ -1245,7 +1245,7 @@ const Story = {
     /* 제2장 — 줄을 타고 물빛이 먼저 올라온다 (수문을 열기 전에 필요) */
     s.pieces.water = true;
     if (typeof UI !== 'undefined') {
-      UI.toast('물빛 음표를 건졌어요 — 모닥불에서 연주해 보세요', '#8fd8ff');
+      UI.toast('물빛 음표를 건졌습니다 — 모닥불에서 연주해 보세요', '#8fd8ff');
     }
     this.checkBondEvents();
     this.check();
@@ -1262,7 +1262,7 @@ const Story = {
         Game.addFloat(Game.player.x, Game.player.y - 100, '물길이 나뉘어요', '#8fd8ff', 17);
         Game.addSparkle(Game.player.x, Game.player.y - 52, '#8fd8ff', 26);
       }
-      if (typeof UI !== 'undefined') UI.toast('골잠이가 수문을 제 앞발로 받쳐 줘요', '#8fd8ff');
+      if (typeof UI !== 'undefined') UI.toast('골잠이가 수문을 제 앞발로 받쳐 줍니다', '#8fd8ff');
       this.checkBondEvents(); this.check(); this.save();
       return true;
     }
@@ -1273,7 +1273,7 @@ const Story = {
           Game.addFloat(Game.player.x, Game.player.y - 100, '고래가 길을 비춰요', '#b8e8ff', 17);
           Game.addSparkle(Game.player.x, Game.player.y - 52, '#b8e8ff', 26);
         }
-        if (typeof UI !== 'undefined') UI.toast('등불등이 암초의 위치를 비춰요', '#b8e8ff');
+        if (typeof UI !== 'undefined') UI.toast('등불등이 암초의 위치를 비춥니다', '#b8e8ff');
         this.check();
       }
       this.checkBondEvents(); this.save();
@@ -1285,7 +1285,7 @@ const Story = {
         Game.addFloat(Game.player.x, Game.player.y - 100, '반송이 시작돼요', '#f0d8ff', 17);
         Game.addSparkle(Game.player.x, Game.player.y - 52, '#f0d8ff', 26);
       }
-      if (typeof UI !== 'undefined') UI.toast('호롱이 제 발밑의 봉투부터 주워 돌려줘요', '#f0d8ff');
+      if (typeof UI !== 'undefined') UI.toast('호롱이 제 발밑의 봉투부터 주워 돌려줍니다', '#f0d8ff');
       this.checkBondEvents(); this.check(); this.save();
       return true;
     }
@@ -1310,7 +1310,7 @@ const Story = {
           Game.addSparkle(Game.player.x, Game.player.y - 52, '#ffe6a0', 26);
           Game.addFloat(Game.player.x, Game.player.y - 100, '시간이 다시 흘러요', '#ffe6a0', 17);
         }
-        if (typeof UI !== 'undefined') UI.toast('제7장 목표 — 크로노스와 공명했어요', '#ffe6a0');
+        if (typeof UI !== 'undefined') UI.toast('제7장 목표 — 크로노스와 공명했습니다', '#ffe6a0');
       }
       this.check();
       return true;
@@ -1328,7 +1328,7 @@ const Story = {
         const scene = {
           t: 5.2, max: 5.2, style: 'scene', title: '루카의 뱃노래',
           lines: [
-            '마지막 음이 닿자 루카가 천천히 닻을 내렸어요. 바람이 잦아들고, 돛 아래 푸른 등불이 다시 켜졌어요.',
+            '마지막 음이 닿자 루카가 천천히 닻을 내렸습니다. 바람이 잦아들고, 돛 아래 푸른 등불이 다시 켜졌습니다.',
             '루카: 그 노래를 기억하고 있었군요. 이제 안개가 길을 막지 않을 겁니다.'
           ]
         };
@@ -1354,7 +1354,7 @@ const Story = {
       if (first && typeof Game !== 'undefined') {
         const banner = {
           t: 5.0, max: 5.0, style: 'start', title: '잔뿌리골',
-          lines: ['언덕 아래 수로와 갈대밭 사이에 묘목 농가가 있어요. 단비가 삽을 든 채 고개를 들어요.']
+          lines: ['언덕 아래 수로와 갈대밭 사이에 묘목 농가가 있습니다. 단비가 삽을 든 채 고개를 듭니다.']
         };
         if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
       }
@@ -1367,7 +1367,7 @@ const Story = {
       if (first && typeof Game !== 'undefined') {
         const banner = {
           t: 5.0, max: 5.0, style: 'start', title: '물때포구',
-          lines: ['부표 줄이 끊겨 암초 쪽으로 떠내려갔어요. 순덕이 손을 흔들고, 현복이 기름천을 들어요.']
+          lines: ['부표 줄이 끊겨 암초 쪽으로 떠내려갔습니다. 순덕이 손을 흔들고, 현복이 기름천을 듭니다.']
         };
         if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
       }
@@ -1380,7 +1380,7 @@ const Story = {
       if (first && typeof Game !== 'undefined') {
         const banner = {
           t: 5.0, max: 5.0, style: 'start', title: '바람우편정거장',
-          lines: ['반송함 뚜껑이 뜯겨 있고, 봉투가 구름 아래로 흩날려요. 이솔이 젖은 편지를 폈어요.']
+          lines: ['반송함 뚜껑이 뜯겨 있고, 봉투가 구름 아래로 흩날립니다. 이솔이 젖은 편지를 폈습니다.']
         };
         if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
       }
@@ -1394,10 +1394,10 @@ const Story = {
       if (first && typeof Game !== 'undefined') {
         const banner = {
           t: 5.2, max: 5.2, style: 'start', title: '잔향의 마을',
-          lines: ['지붕이 발밑에 있고, 우물물이 위로 떨어져요. 지나가는 주민은 유준을 보지 않아요.']
+          lines: ['지붕이 발밑에 있고, 우물물이 위로 떨어집니다. 지나가는 주민은 유준을 보지 않습니다.']
         };
         if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
-        if (typeof UI !== 'undefined') UI.toast('같은 말이 같은 자리에서 반복돼요', '#c8b8ff');
+        if (typeof UI !== 'undefined') UI.toast('같은 말이 같은 자리에서 반복됩니다', '#c8b8ff');
       }
       this.check(); this.save();
       return first;
@@ -1422,7 +1422,7 @@ const Story = {
     s.ch5IntroSeen = true;
     const banner = {
       t: 5.2, max: 5.2, style: 'start', title: '제5장 · 안개 너머의 뱃노래',
-      lines: ['바다에서 돌아온 악보가 모닥불 옆에 조용히 놓였어요. 이번 노래는 안개 너머의 누군가를 기다려요.']
+      lines: ['바다에서 돌아온 악보가 모닥불 옆에 조용히 놓였습니다. 이번 노래는 안개 너머의 누군가를 기다립니다.']
     };
     if (typeof Game !== 'undefined') {
       if (Game.storyBanner) Game.storyBannerNext = banner;
@@ -1455,7 +1455,7 @@ const Story = {
     if (typeof Game !== 'undefined' && Game.player) {
       Game.chapterFlash = 1.4;
       Game.addSparkle(MAPS.town.guardian.x, MAPS.town.guardian.y - 140, '#ffd06a', 30);
-      if (typeof UI !== 'undefined') UI.toast('수호 단풍나무가 황금빛으로 피어나요', '#ffe06a');
+      if (typeof UI !== 'undefined') UI.toast('수호 단풍나무가 황금빛으로 피어납니다', '#ffe06a');
     }
     return true;
   },
@@ -1624,7 +1624,7 @@ const Story = {
     s.ch = 8;
     const banner = {
       t: 5.4, max: 5.4, style: 'start', title: '제8장 · 내가 치지 않은 음',
-      lines: ['종이 여섯 번 울리고 일곱 번째 자리가 비었어요. 오늘, 매수인이 오두막에 와요.']
+      lines: ['종이 여섯 번 울리고 일곱 번째 자리가 비었습니다. 오늘, 매수인이 오두막에 옵니다.']
     };
     if (typeof Game !== 'undefined') {
       if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
@@ -1646,7 +1646,7 @@ const Story = {
     if (first && typeof Game !== 'undefined') {
       const banner = {
         t: 5.4, max: 5.4, style: 'start', title: '제9장 · 빈 소절',
-        lines: ['마지막 소절을 들은 건 은동이뿐이에요. 연습판 건반 네 개가 아직 따뜻해요.']
+        lines: ['마지막 소절을 들은 이는 은동이뿐입니다. 연습판 건반 네 개가 아직 따뜻합니다.']
       };
       if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
       Game.saveGame();
@@ -1665,7 +1665,7 @@ const Story = {
     if (first && typeof Game !== 'undefined') {
       const banner = {
         t: 5.4, max: 5.4, style: 'start', title: '제10장 · 같은 마디를 도는 마을',
-        lines: ['성소 제단 아래, 지붕이 발밑에 있는 마을이 있어요. 같은 말이 같은 자리에서 반복돼요.']
+        lines: ['성소 제단 아래, 지붕이 발밑에 있는 마을이 있습니다. 같은 말이 같은 자리에서 반복됩니다.']
       };
       if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
       Game.saveGame();
@@ -1685,7 +1685,7 @@ const Story = {
     if (first && typeof Game !== 'undefined') {
       const banner = {
         t: 5.4, max: 5.4, style: 'start', title: '제11장 · 울리지 않은 끝음',
-        lines: ['성소 초침이 아직 같은 자리에 멈춰 있어요. 크로노스가 빈 박 위로 내려와요.']
+        lines: ['성소 초침이 아직 같은 자리에 멈춰 있습니다. 크로노스가 빈 박 위로 내려옵니다.']
       };
       if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
       if (typeof Game.buildMonsters === 'function') Game.buildMonsters();
@@ -1705,7 +1705,7 @@ const Story = {
     if (first && typeof Game !== 'undefined') {
       const banner = {
         t: 5.4, max: 5.4, style: 'start', title: '제12장 · 첫불',
-        lines: ['첫겨울 아침이에요. 광장 모닥불 앞에 장작이 묶인 채 놓여 있어요.']
+        lines: ['첫겨울 아침입니다. 광장 모닥불 앞에 장작이 묶인 채 놓여 있습니다.']
       };
       if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
       /* 11-05 — 끝음이 지상으로 올라온 뒤, 유준은 수호 단풍나무 앞에 서 있다 */
@@ -1779,7 +1779,7 @@ const Story = {
       if (!ITEMS[id]) continue;
       if ((p.inv[id] || 0) < 1) p.inv[id] = 1;
     }
-    if (typeof UI !== 'undefined') UI.toast('「시간의 수호자」 세트를 얻었어요 — I 키로 장착하세요', '#ffe6a0');
+    if (typeof UI !== 'undefined') UI.toast('「시간의 수호자」 세트를 얻었습니다 — I 키로 장착하세요', '#ffe6a0');
     return true;
   },
 
@@ -2079,15 +2079,15 @@ const REGION_NPC_STORY = {
     color: '#9bd8df',
     portrait: 'portrait-noeul',
     pages: [
-      '이 안개는 바다가 숨 쉬는 소리예요. 아침엔 얇고 밤엔 두껍죠. 그래서 이 등대는 아직 꺼지지 않았어요.',
-      '저기 보이는 배가 루카 선장의 배예요. 오래전 안개 속에서 길을 잃고, 그대로 이 해안에 남았죠.',
-      '루카는 배를 버리지 못했어요. 선원들은 모두 내려보내고, 자기 혼자 마지막까지 뱃노래를 불렀어요.',
-      '그 노래가 아직 안개에 남아 있어요. 파도 소리 사이로 들릴 때면, 저는 등불을 조금 더 밝혀 두곤 해요.',
-      '혹시 그 노래에 답할 수 있다면, 루카도 언젠가 닻을 거둘 거예요. 그게 이 해안의 마지막 등불이겠죠.'
+      '이 안개는 바다가 숨 쉬는 소리입니다. 아침엔 얇고 밤엔 두껍습니다. 그래서 이 등대는 아직 꺼지지 않았습니다.',
+      '저기 보이는 배가 루카 선장의 배입니다. 오래전 안개 속에서 길을 잃고, 그대로 이 해안에 남았습니다.',
+      '루카는 배를 버리지 못했습니다. 선원들은 모두 내려보내고, 혼자 마지막까지 뱃노래를 불렀습니다.',
+      '그 노래가 아직 안개에 남아 있습니다. 파도 소리 사이로 들릴 때면, 저는 등불을 조금 더 밝혀 둡니다.',
+      '혹시 그 노래에 답할 수 있다면, 루카도 언젠가 닻을 거둘 것입니다. 그게 이 해안의 마지막 등불이겠지요.'
     ],
     repeat: [
-      '등불은 꺼지지 않아요. 오늘 밤에도 안개가 얇아지길 기다릴 뿐이죠.',
-      '바다 유리와 조가비는 파도가 오래 다듬은 것들이에요. 하나씩 주워 보세요.'
+      '등불은 꺼지지 않습니다. 오늘 밤에도 안개가 얇아지길 기다릴 뿐입니다.',
+      '바다 유리와 조가비는 파도가 오래 다듬은 것들입니다. 하나씩 주워 보세요.'
     ],
     hint: '등불을 밝힐 바다 유리와 안개 조가비를 모아 주세요.'
   },
@@ -2152,15 +2152,15 @@ const REGION_NPC_STORY = {
     color: '#f0d8ff',
     portrait: 'portrait-isol',
     pages: [
-      '반송함에 들어온 편지는 발신인에게 돌려보내요. 답장이 올 수 없는 편지도 여기에는 많아요.',
-      '어머니에게 쓴 편지들은 제가 첫 반송함에 따로 두었어요. 돌려보내면 다시 쓸 수 없으니까요.',
-      '오늘 폭풍이 우편함 뚜껑을 뜯어 냈어요. 한꺼번에 띄운 봉투가 돌풍에 찢기고 있어요.',
+      '반송함에 들어온 편지는 발신인에게 돌려보냅니다. 답장이 올 수 없는 편지도 여기에는 많습니다.',
+      '어머니에게 쓴 편지들은 제가 첫 반송함에 따로 두었습니다. 돌려보내면 다시 쓸 수 없으니까요.',
+      '오늘 폭풍이 우편함 뚜껑을 뜯어 냈습니다. 한꺼번에 띄운 봉투가 돌풍에 찢기고 있습니다.',
       '젖은 종이는 잘못 펴면 결이 상해요. 아래쪽에서 받아서, 한 통씩 말려 주세요.',
-      '편지가 다시 갈 곳을 찾으면, 제일 먼저 유준 님의 새 주소로 써 볼게요.'
+      '편지가 다시 갈 곳을 찾으면, 제일 먼저 유준 님의 새 주소로 써 보겠습니다.'
     ],
     repeat: [
-      '반송함의 뚜껑을 다시 달았어요. 이번엔 바람이 못 열겠죠.',
-      '봉투 종이는 말려 두면 다시 쓸 수 있어요. 주소만 남아 있다면요.'
+      '반송함의 뚜껑을 다시 달았습니다. 이번엔 바람이 못 열겠지요.',
+      '봉투 종이는 말려 두면 다시 쓸 수 있습니다. 주소만 남아 있다면요.'
     ],
     hint: '날아간 봉투를 받아 말려 주세요.'
   },
@@ -2188,15 +2188,15 @@ const REGION_NPC_STORY = {
     color: '#ffd06a',
     portrait: 'portrait-dodam',
     pages: [
-      '이 시계탑은 마을의 시간을 재던 곳이에요. 지금은 멈췄지만, 톱니는 아직 돌아가고 있죠.',
-      '크로노스는 이 탑의 수호자예요. 시간을 지키는 게 아니라, 시간이 흐르지 않게 붙잡고 있는 거죠.',
-      '누군가 마지막 초침을 되돌리려 했어요. 그 뒤로 탑의 시간은 같은 자리에서 맴돌고 있어요.',
-      '저는 그 톱니를 하나씩 맞춰 보고 있어요. 언젠가 초침이 다시 걸어가면, 크로노스도 놓아줄 거예요.',
-      '멈춘 시간 앞에서는 검을 휘두르지 마세요. 대신 선율을 들려주세요. 그게 이 탑의 언어니까요.'
+      '이 시계탑은 마을의 시간을 재던 곳이네. 지금은 멈췄지만, 톱니는 아직 돌아가고 있지.',
+      '크로노스는 이 탑의 수호자네. 시간을 지키는 게 아니라, 시간이 흐르지 않게 붙잡고 있는 거지.',
+      '누군가 마지막 초침을 되돌리려 했네. 그 뒤로 탑의 시간은 같은 자리에서 맴돌고 있지.',
+      '나는 그 톱니를 하나씩 맞춰 보고 있네. 언젠가 초침이 다시 걸어가면, 크로노스도 놓아줄 걸세.',
+      '멈춘 시간 앞에서는 검을 휘두르지 말게. 대신 선율을 들려주게. 그게 이 탑의 언어니까.'
     ],
     repeat: [
-      '톱니는 아직 돌아가요. 서두르지 않아도, 시간은 결국 다시 걸어요.',
-      '태엽 톱니는 수호병에게서 떨어져요. 무겁게 휘두르니 가까이 서지 마세요.'
+      '톱니는 아직 돌아가네. 서두르지 않아도, 시간은 결국 다시 걸어.',
+      '태엽 톱니는 수호병에게서 떨어지네. 무겁게 휘두르니 가까이 서지 말게.'
     ],
     hint: '태엽 톱니를 모아 멈춘 초침을 맞춰 봐 주세요.'
   },
@@ -2253,11 +2253,11 @@ const REGION_NPC_STORY = {
 /* 자유 플레이 — 거점 주민 후일담 (한 번씩) */
 const REGION_EPILOGUE = {
   starwatcher: '별이 하나 늘었어요. 아, 저건 새로 생긴 게 아니라, 돌아온 거예요.',
-  lighthouse: '등대는 오늘도 켜 둘게요. 돌아올 배가 있으니까요.',
+  lighthouse: '등대는 오늘도 켜 두겠습니다. 돌아올 배가 있으니까요.',
   postman: '편지가 늘었어요. 다들 새 주소로 보내더라고요.',
   clockwright: '초침이 조금 빨라. …나쁘지 않아.',
   danbi: '묘목이 뿌리 내렸어요. 물이 와도 안 무너져요.',
-  isol: '반송함이 비었어요. 처음이에요.',
+  isol: '반송함이 비었습니다. 처음입니다.',
   sundeok: '배가 돌아왔어. 이름값 하더라.',
   hyeonbok: '고칠 게 있으면 가져와요. 이번엔 안 잃어버리게요.',
   tuner: '제 곡의 끝을, 이 아이가 냈습니다. 이제는 제가 들을 차례군요.'

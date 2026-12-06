@@ -143,7 +143,7 @@ const QUESTS = [
   },
   {
     id: 'coast_lantern', giver: '등대지기 노을', title: '꺼지지 않는 등불',
-    desc: '안개가 짙은 밤에도 등대가 길을 밝히도록, 파도가 다듬은 유리와 조가비를 모아 주세요.',
+    desc: '안개가 짙은 밤에도 등대가 길을 밝히도록, 파도가 다듬은 유리와 조가비를 모아 주십시오.',
     steps: [
       { kind: 'gather', target: 'sea_glass', need: 3, text: '바다 유리 3개 모으기' },
       { kind: 'gather', target: 'fog_shell', need: 3, text: '안개 조가비 3개 모으기' },
@@ -199,7 +199,7 @@ const QUESTS = [
   },
   {
     id: 'mail_letters', giver: '반송 담당 이솔', title: '폭풍에 날린 봉투',
-    desc: '우편함 뚜껑이 뜯겨 봉투가 전부 날아갔어요. 아래쪽에서 받아 젖은 종이를 펴 주세요.',
+    desc: '우편함 뚜껑이 뜯겨 봉투가 전부 날아갔습니다. 아래쪽에서 받아 젖은 종이를 펴 주십시오.',
     steps: [
       { kind: 'visit', target: 'mail_stop', need: 1, text: '바람우편정거장에 도착하기' },
       { kind: 'gather', target: 'envelope_paper', need: 3, text: '봉투 종이 3장 모으기' }
@@ -209,14 +209,14 @@ const QUESTS = [
   },
   {
     id: 'mail_post', giver: '반송 담당 이솔', title: '한 통씩 돌려보내기',
-    desc: '호롱이 밀린 우편을 한꺼번에 띄우려 해요. 출발 박과 돌아오는 박을 이어 반송함에 한 통씩 넣어 주세요.',
+    desc: '호롱이 밀린 우편을 한꺼번에 띄우려 합니다. 출발 박과 돌아오는 박을 이어 반송함에 한 통씩 넣어 주십시오.',
     steps: [{ kind: 'boss', target: 'boss_mail', need: 1, text: '봉투지기 호롱 진정시키기' }],
     rewards: { meso: 1200, exp: 860, mats: { envelope_paper: 3 }, items: { ring_return: 1 } }, repeatable: false,
     requires: { story: 7, quests: ['mail_letters'] }
   },
   {
     id: 'clock_gears', giver: '태엽장이 도담', title: '멈춘 초침의 톱니',
-    desc: '탑을 걷는 인형과 수호병에게서 떨어진 톱니를 모아 초침을 다시 맞춰 봐요.',
+    desc: '탑을 걷는 인형과 수호병에게서 떨어진 톱니를 모아 초침을 다시 맞춰 보게.',
     steps: [
       { kind: 'gather', target: 'gear_cog', need: 5, text: '태엽 톱니 5개 모으기' },
       { kind: 'kill', target: 'clock_guard', need: 3, text: '시계탑 수호병 3기 물리치기' }

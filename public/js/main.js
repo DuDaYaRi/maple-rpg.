@@ -749,17 +749,17 @@ const Game = {
       if (ch === 1 && !st.hinge) {
         Story.flag('hinge');
         this.addFloat(sp.x, sp.y - 96, '경첩을 조였어요', '#ffe9a6', 15);
-        say('문짝이 똑바로 닫혀요 — 이제 매각 사진을 찍을 수 있어요', '#ffe9b8');
+        say('문짝이 똑바로 닫혔습니다 — 이제 매각 사진을 찍을 수 있어요', '#ffe9b8');
         Sound.play('enhance');
       } else if (ch === 1 && !st.salePhoto) {
         Story.flag('salePhoto');
         this.addFloat(sp.x, sp.y - 96, '찰칵', '#cfe8ff', 15);
-        say('매각 사진을 찍었어요 — 문이 처지지 않네요', '#cfe8ff');
+        say('매각 사진을 찍었습니다 — 문이 처지지 않습니다', '#cfe8ff');
         Sound.play('select');
       } else if (!st.hinge) {
-        say('헐거운 경첩이에요. 제1장에서 다시 살펴보세요', '#ffe9b8');
+        say('헐거운 경첩입니다. 제1장에서 다시 살펴보세요', '#ffe9b8');
       } else {
-        say('문짝이 똑바로 닫혀 있어요', '#ffe9b8');
+        say('문짝이 똑바로 닫혀 있습니다', '#ffe9b8');
       }
       return true;
     }
@@ -767,22 +767,22 @@ const Game = {
       if (ch === 12 && !st.boxClear && st.firstFire) {
         Story.progress('boxClear');
         this.addFloat(sp.x, sp.y - 92, '컵 두 개', '#ffe9b8', 15);
-        say('상자에서 컵 두 개를 꺼내 식탁에 놓았어요 — 하나는 맞은편', '#ffe9b8');
+        say('상자에서 컵 두 개를 꺼내 식탁에 놓았습니다 — 하나는 맞은편', '#ffe9b8');
         Sound.play('select');
         return true;
       }
-      if (st.boxClear) say('빈 매각 상자예요. 이제는 의자로 써요', '#ffe9b8');
-      else say(st.salePhoto ? '매각 상자에 컵 하나가 남아 있어요… 아직 비우지 않았어요' : '아직 비우지 않은 매각 상자예요. 끈이 묶여 있어요', '#ffe9b8');
+      if (st.boxClear) say('빈 매각 상자입니다. 이제는 의자로 씁니다', '#ffe9b8');
+      else say(st.salePhoto ? '매각 상자에 컵 하나가 남아 있습니다… 아직 비우지 않았습니다' : '아직 비우지 않은 매각 상자입니다. 끈이 묶여 있습니다', '#ffe9b8');
       return true;
     }
     if (sp.id === 'shoeRack') {
       if (!st.scoreCover) {
         Story.flag('scoreCover');
         this.addFloat(sp.x, sp.y - 90, '접힌 악보 표지', '#ffe9a6', 15);
-        say('가죽끈에 묶인 악보 표지 — 할아버지 이름만 보여요', '#ffe9a6');
+        say('가죽끈에 묶인 악보 표지입니다 — 할아버지 이름만 보입니다', '#ffe9a6');
         Sound.play('gather');
       } else {
-        say('악보 표지의 접힌 윗부분은 아직 굳어 있어요', '#ffe9b8');
+        say('악보 표지의 접힌 윗부분은 아직 굳어 있습니다', '#ffe9b8');
       }
       return true;
     }
@@ -796,12 +796,12 @@ const Game = {
       if (ch === 4 && !st.practice) {
         Story.flag('practice');
         this.addFloat(sp.x, sp.y - 90, '운지 숫자 4 · 세로획 두 번', '#ffe9a6', 15);
-        say('연습판에서 운지를 짚어 봐요 — 4를 쓸 때 세로획이 두 번 남아요', '#ffe9a6');
+        say('연습판에서 운지를 짚어 봅니다 — 4를 쓸 때 세로획이 두 번 남습니다', '#ffe9a6');
         Sound.play('gather');
       } else if (ch === 4) {
-        say('연습판의 건반이 조용히 눌려 있어요', '#ffe9b8');
+        say('연습판의 건반이 조용히 눌려 있습니다', '#ffe9b8');
       } else {
-        say('할아버지의 연습판이에요. 건반 하나가 아직 따뜻해요', '#ffe9b8');
+        say('할아버지의 연습판입니다. 건반 하나가 아직 따뜻합니다', '#ffe9b8');
       }
       return true;
     }
@@ -811,15 +811,15 @@ const Game = {
         Story.progress('farewellRoot');
         this.addFloat(sp.x, sp.y - 96, '첫 묘목', '#a8e0a0', 15);
         this.addSparkle(sp.x, sp.y - 40, '#a8e0a0', 20);
-        say('단비와 첫 묘목을 함께 심었어요 — 물이 와도 안 잠기게', '#a8e0a0');
+        say('단비와 첫 묘목을 함께 심었습니다 — 물이 와도 잠기지 않게', '#a8e0a0');
         return true;
       }
-      say(st.rootBoss ? '골잠이가 물을 나눠 준 뒤, 어린 묘목이 다시 초록을 올렸어요' : '단비가 지키는 어린 묘목이에요. 물이 모자라서 잎이 조금 처져 있어요', '#a8e0a0');
+      say(st.rootBoss ? '골잠이가 물을 나눠 준 뒤, 어린 묘목이 다시 초록을 올렸습니다' : '단비가 지키는 어린 묘목입니다. 물이 모자라서 잎이 조금 처져 있습니다', '#a8e0a0');
       return true;
     }
     if (sp.id === 'rootSluice') {
-      if (st.rootBoss) say('열린 수문으로 물이 밭과 수로로 나뉘어 흘러요', '#8fd8ff');
-      else say('골잠이가 수문을 제 앞발로 누르고 있어요. 물빛의 낮은 박을 들려주세요', '#8fd8ff');
+      if (st.rootBoss) say('열린 수문으로 물이 밭과 수로로 나뉘어 흐릅니다', '#8fd8ff');
+      else say('골잠이가 수문을 제 앞발로 누르고 있습니다. 물빛의 낮은 박을 들려주세요', '#8fd8ff');
       return true;
     }
     if (sp.id === 'tideLantern1' || sp.id === 'tideLantern2' || sp.id === 'tideLantern3') {
@@ -830,9 +830,9 @@ const Game = {
           Sound.play('enhance');
         }
       } else if ((st.lanterns || 0) >= 3) {
-        say('유도등 세 개가 안개 너머로 길을 비춰요', '#ffe6a0');
+        say('유도등 세 개가 안개 너머로 길을 비춥니다', '#ffe6a0');
       } else {
-        say('아직 꺼진 유도등이에요. 제6장에서 뱃노래로 밝힐 수 있어요', '#c8d8e8');
+        say('아직 꺼진 유도등입니다. 제6장에서 뱃노래로 밝힐 수 있습니다', '#c8d8e8');
       }
       return true;
     }
@@ -843,9 +843,9 @@ const Game = {
           Sound.play('gather');
         }
       } else if ((st.envelopes || 0) >= 3) {
-        say('받아 낸 봉투는 이솔의 반송함에 가지런히 놓였어요', '#f0d8ff');
+        say('받아 낸 봉투는 이솔의 반송함에 가지런히 놓였습니다', '#f0d8ff');
       } else {
-        say('바람에 날린 봉투예요. 제7장에서 받아 낼 수 있어요', '#c8d8e8');
+        say('바람에 날린 봉투입니다. 제7장에서 받아 낼 수 있습니다', '#c8d8e8');
       }
       return true;
     }
@@ -854,10 +854,10 @@ const Game = {
         Story.progress('farewellMail');
         this.addFloat(sp.x, sp.y - 96, '새 주소', '#f0d8ff', 15);
         this.addSparkle(sp.x, sp.y - 40, '#f0d8ff', 20);
-        say('이솔이 새 봉투에 「오두막, 단풍마을」이라고 적어 봐요', '#f0d8ff');
+        say('이솔이 새 봉투에 「오두막, 단풍마을」이라고 적어 봅니다', '#f0d8ff');
         return true;
       }
-      say(st.mailBoss ? '반송함이 닫혀 있어요. 이솔이 한 통씩 주소를 확인해요' : '뚜껑이 뜯긴 반송함이에요. 봉투가 아직 숨을 죽이고 있어요', '#f0d8ff');
+      say(st.mailBoss ? '반송함이 닫혀 있습니다. 이솔이 한 통씩 주소를 확인합니다' : '뚜껑이 뜯긴 반송함입니다. 봉투가 아직 숨을 죽이고 있습니다', '#f0d8ff');
       return true;
     }
     if (sp.id === 'bell') {
@@ -868,9 +868,9 @@ const Game = {
           Sound.play('story');
         }
       } else if (st.bellHeard) {
-        say('일곱 번째 자리는 비어 있어요. 추가 허공에서 조용히 멈춰 있고요', '#ffe6a0');
+        say('일곱 번째 자리는 비어 있습니다. 종이도 허공에서 조용히 멈춰 있습니다', '#ffe6a0');
       } else {
-        say('삐뚤어진 계절종이에요. 아직 종을 들을 때가 아니에요', '#c8d8e8');
+        say('삐뚤어진 계절종입니다. 아직 종을 들을 때가 아닙니다', '#c8d8e8');
       }
       return true;
     }
@@ -880,7 +880,7 @@ const Game = {
           Cutscene.play('ch8reveal', { after: () => {
             Story.progress('ch8Score');
             Story.progress('ch8Vial');
-            if (typeof UI !== 'undefined') UI.toast('맞춘 악보와 돌아온 기억을 얻었어요', '#ffd6a0');
+            if (typeof UI !== 'undefined') UI.toast('맞춘 악보와 돌아온 기억을 얻었습니다', '#ffd6a0');
           } });
         } else {
           Story.progress('ch8Score'); Story.progress('ch8Vial');
@@ -888,9 +888,9 @@ const Game = {
         return true;
       }
       if (st.ch8Score) {
-        say(st.revealed && st.revealed.ch8 ? '「외할아버지께 — 유준」. 헌정란이 손끝에 닿아요' : '두 장의 악보가 맞물려 있어요', '#ffd6a0');
+        say(st.revealed && st.revealed.ch8 ? '「외할아버지께 — 유준」. 헌정란이 손끝에 닿습니다' : '두 장의 악보가 맞물려 있습니다', '#ffd6a0');
       } else {
-        say('종루의 악보대예요. 아직 두 장의 종이를 맞출 때가 아니에요', '#c8d8e8');
+        say('종루의 악보대입니다. 아직 두 장의 종이를 맞출 때가 아닙니다', '#c8d8e8');
       }
       return true;
     }
@@ -901,8 +901,8 @@ const Game = {
         } else Story.progress('ch8Buyer');
         return true;
       }
-      if (st.ch8Buyer) say('매수인의 차는 이미 마을을 떠났어요', '#ffe9b8');
-      else say('아직 매수인의 차가 오지 않았어요', '#c8d8e8');
+      if (st.ch8Buyer) say('매수인의 차는 이미 마을을 떠났습니다', '#ffe9b8');
+      else say('아직 매수인의 차가 오지 않았습니다', '#c8d8e8');
       return true;
     }
     /* ---------------- 3단계 — 9~12장 이야기 지점 ---------------- */
@@ -915,8 +915,8 @@ const Game = {
         }
         return true;
       }
-      if (st.emptyChair) say('빈 의자에 바람이 앉았다 가요. 나무가 조용히 기다리고요', '#ffe6a0');
-      else say('나무 아래 의자 하나를 놓을 수 있을 것 같아요', '#ffe9b8');
+      if (st.emptyChair) say('빈 의자에 바람이 앉았다 갑니다. 나무가 조용히 기다립니다', '#ffe6a0');
+      else say('나무 아래 의자 하나를 놓을 수 있을 것 같습니다', '#ffe9b8');
       return true;
     }
     if (sp.id === 'workbench') {
@@ -928,7 +928,7 @@ const Game = {
         }
         return true;
       }
-      say(st.tunerNote ? '작업대의 기타 몸통이 아직 낮게 울려요' : '조율사의 작업대예요. 기타 한 대가 걸려 있어요', '#c8b8ff');
+      say(st.tunerNote ? '작업대의 기타 몸통이 아직 낮게 울립니다' : '조율사의 작업대입니다. 기타 한 대가 걸려 있습니다', '#c8b8ff');
       return true;
     }
     if (sp.id === 'returnShip') {
@@ -936,38 +936,38 @@ const Game = {
         Story.progress('farewellTide');
         this.addFloat(sp.x, sp.y - 100, '돌아오는 배', '#9bd8df', 15);
         this.addSparkle(sp.x, sp.y - 40, '#9bd8df', 22);
-        say('순덕이 새 배 뱃머리에 손을 얹어요 — 첫 출항이에요', '#9bd8df');
+        say('순덕이 새 배 뱃머리에 손을 얹습니다 — 첫 출항입니다', '#9bd8df');
         return true;
       }
-      say(st.farewellTide ? '「돌아오는 배」가 안개 너머로 나갔어요' : '부두에 배 한 척이 정박해 있어요', '#9bd8df');
+      say(st.farewellTide ? '「돌아오는 배」가 안개 너머로 나갔습니다' : '부두에 배 한 척이 정박해 있습니다', '#9bd8df');
       return true;
     }
     if (sp.id === 'homeMailbox') {
       if (ch === 12 && !st.firstLetter) {
-        if (!st.firstFire) { say('아직 첫불을 피우지 않았어요 — 광장 모닥불부터', '#ffe9b8'); return true; }
+        if (!st.firstFire) { say('아직 첫불을 피우지 않았습니다 — 광장 모닥불부터', '#ffe9b8'); return true; }
         if (typeof Cutscene !== 'undefined') {
           Cutscene.play('ch12letter', { after: () => { Story.progress('firstLetter'); } });
         } else Story.progress('firstLetter');
         return true;
       }
-      say(st.firstLetter ? '우편함이 비었어요. 마른 단풍잎 한 장이 손안에 있어요' : '오두막 우편함이에요. 아직 새 편지가 없어요', '#ffd6a0');
+      say(st.firstLetter ? '우편함이 비었습니다. 마른 단풍잎 한 장이 손안에 있습니다' : '오두막 우편함입니다. 아직 새 편지가 없습니다', '#ffd6a0');
       return true;
     }
     if (sp.id === 'sluice') {
       if (ch === 2 && !st.sluice) {
         if (!(st.pieces && st.pieces.water)) {
-          say('수문이 잠겨 있어요 — 물빛의 멜로디가 먼저 필요해요', '#8fd8ff');
+          say('수문이 잠겨 있습니다 — 물빛의 멜로디가 먼저 필요합니다', '#8fd8ff');
           return true;
         }
         Story.flag('sluice');
         this.addFloat(sp.x, sp.y - 96, '수문이 열려요', '#8fd8ff', 15);
-        say('낮은 박을 들려주자 수문이 하나씩 열려요 — 잠긴 밭이 숨을 고르고요', '#8fd8ff');
+        say('낮은 박을 들려주자 수문이 하나씩 열립니다 — 잠긴 밭이 숨을 고릅니다', '#8fd8ff');
         Sound.play('enhance');
         this.addSparkle(sp.x, sp.y - 40, '#8fd8ff', 26);
       } else if (st.sluice) {
-        say('열린 수문으로 물이 천천히 빠져나가요', '#8fd8ff');
+        say('열린 수문으로 물이 천천히 빠져나갑니다', '#8fd8ff');
       } else {
-        say('아래 밭으로 물이 넘치는 수문이에요', '#8fd8ff');
+        say('아래 밭으로 물이 넘치는 수문입니다', '#8fd8ff');
       }
       return true;
     }

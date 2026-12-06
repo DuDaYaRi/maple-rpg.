@@ -80,7 +80,7 @@ for (const f of ['util.js', 'bgm.js', 'story.js', 'quests.js', 'art.js', 'entiti
 
 /* 최상위 const는 전역 객체 프로퍼티가 아니므로 명시적으로 꺼내온다 */
 Object.assign(sandbox, vm.runInContext(
-  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, PLAYER_SHEET_AURA, HIT_ATTR, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, ClimbSheet, CLIMB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos, JOBS2, JOB2_IDS, JOB2_LEVEL, job2For, EQUIP_SLOTS, EQUIP_SLOT_LABEL, OPT_KIND, optText, SHOP_ACCESSORIES, Cutscene, CUTSCENE_SCENES, CUTSCENE_ORDER, CUTSCENE_LABELS, CH6_MEMORIES, BUFF_KIND, Home, SEEDS, SEED_IDS, FURNITURE, FURNITURE_IDS, HOME_SLOTS, HOME_PLOTS, TROPHIES, Trophy, normalizeHome, fishTableFor, FISH_LISTS, REGION_NPC_STORY, RegionStory, normalizeRegion, REGION_NPC_TYPES, NPC_GLOW, NPC_TAG_COLOR, REGION_NPC_PALETTE, sd_npc, TileArt, TILE_SET_IDS, TILE_PROP_NAMES, TILE_PLAT, TILE_LADDER, MONSTER_ELITE, STATUS_KINDS, DODGE_TIME, DODGE_SPEED, DODGE_INVULN, DODGE_CD, COMBO_HOLD, COMBO_TIERS, JOBS3, JOB3_IDS, JOB3_LEVEL, job3For, BOND_NPCS, BOND_EVENTS, BOND_TIERS, GAME_TITLE, GAME_SUBTITLE, GAME_TITLE_FULL, GAME_TITLE_LOCKED })',
+  '({ Game, Input, MAPS, ITEMS, Player, Monster, Pet, Drop, COMBO_MULT, rollEquip, EQUIP_DROPS, Save, UI, Art, PlayerSheet, PLAYER_SHEET_CONFIG, PLAYER_SHEET_AURA, HIT_ATTR, ICON_SVG, NpcSheet, NPC_SHEET_CONFIG, PetSheet, PET_SHEET_CONFIG, MobSheet, MOB_SHEET_CONFIG, ClimbSheet, CLIMB_SHEET_CONFIG, SD_NPC_CACHE, Sound, BGM, BGM_TRACKS, MATERIALS, FOODS, RECIPES, RECIPE_GROUPS, FISH_TABLE, MONSTER_LOOT, rollFish, rollLoot, Story, MELODY_PIECES, STORY_CHAPTERS, defaultStory, normalizeStory, JOBS, JOB_IDS, JOB_LEVEL, ENHANCE, ENH_MAX, DEX, DEX_CATS, DEX_REWARDS, defaultDex, normalizeDex, MONSTER_TYPES, QUESTS, QuestSystem, normalizeQuestState, KEYMAP, TOWN_BUILDINGS, TownSheet, TOWN_UPGRADES, normalizeTown, Town, EQUIP_SELL, MAT_SELL, FOOD_SELL, Market, PET_COSMETICS, PET_SLOTS, normalizePetCos, PetCos, JOBS2, JOB2_IDS, JOB2_LEVEL, job2For, EQUIP_SLOTS, EQUIP_SLOT_LABEL, OPT_KIND, optText, SHOP_ACCESSORIES, Cutscene, CUTSCENE_SCENES, CUTSCENE_ORDER, CUTSCENE_LABELS, CH6_MEMORIES, CAMPFIRE_ENDING_LINES, CAMPFIRE_FREE_LINES, BUFF_KIND, Home, SEEDS, SEED_IDS, FURNITURE, FURNITURE_IDS, HOME_SLOTS, HOME_PLOTS, TROPHIES, Trophy, normalizeHome, fishTableFor, FISH_LISTS, REGION_NPC_STORY, RegionStory, normalizeRegion, REGION_NPC_TYPES, NPC_GLOW, NPC_TAG_COLOR, REGION_NPC_PALETTE, sd_npc, TileArt, TILE_SET_IDS, TILE_PROP_NAMES, TILE_PLAT, TILE_LADDER, MONSTER_ELITE, STATUS_KINDS, DODGE_TIME, DODGE_SPEED, DODGE_INVULN, DODGE_CD, COMBO_HOLD, COMBO_TIERS, JOBS3, JOB3_IDS, JOB3_LEVEL, job3For, BOND_NPCS, BOND_EVENTS, BOND_TIERS, GAME_TITLE, GAME_SUBTITLE, GAME_TITLE_FULL, GAME_TITLE_LOCKED })',
   sandbox));
 
 /* ---------- 테스트 유틸 ---------- */
@@ -1838,7 +1838,7 @@ const lineBase = StoryT2.campfireLine({ hour: 14, highland: false });
 const lineMorn = StoryT2.campfireLine({ hour: 8 });
 const lineNight = StoryT2.campfireLine({ hour: 23 });
 const lineHigh = StoryT2.campfireLine({ hour: 14, highland: true });
-ok(StoryT2.state().freePlay && lineBase.includes('불씨가 잔잔해요') && lineMorn.includes('아침 불씨') && lineNight.includes('장작이 타는') && lineHigh.includes('별빛이 불꽃'), '자유 플레이 — 새 계절 모닥불 내레이션 4종 분기');
+ok(StoryT2.state().freePlay && lineBase.includes('불씨가 잔잔합니다') && lineMorn.includes('아침 불씨') && lineNight.includes('장작이 타는') && lineHigh.includes('별빛이 불꽃'), '자유 플레이 — 새 계절 모닥불 내레이션 4종 분기');
 ok([lineBase, lineMorn, lineNight, lineHigh].every(l => l.length >= 55 && l.length <= 68), '자유 플레이 내레이션 55~65자대', [lineBase.length, lineMorn.length, lineNight.length, lineHigh.length]);
 G.player.story.highland = true;
 ok(StoryT2.campfireLine({ hour: 14 }) === lineHigh, '고원 다녀온 뒤 = 별빛 내레이션');
@@ -3024,7 +3024,7 @@ ok(!s6.ch8Complete && s6.flashbackSeen, '플래시백을 건너뛰어도 8장은
 ok(Story.progress('ch8Buyer'), '매수인 돌려보내기');
 ok(s6.ch8Complete && s6.revealed.ch8 && s6.title === '한 박 너머' && s6.cleared.includes(8), '제8장 클리어 — 반전 공개 · 칭호 「한 박 너머」');
 ok(Story.dday() === 0, '8장 완료 후 D-day 종료');
-ok(Story.campfireLine().includes('팔지 않았어요'), '8장 완료 후 모닥불 문구가 바뀐다');
+ok(Story.campfireLine().includes('팔지 않았습니다'), '8장 완료 후 모닥불 문구가 바뀐다');
 const pTitle = new sandbox.Player(JSON.parse(JSON.stringify(G.player.toSave())));
 ok(pTitle.story.ch8Complete && pTitle.story.guitar === 3 && pTitle.story.title === '한 박 너머', 'v16 세이브에 8장 완료·칭호 저장');
 
@@ -5698,6 +5698,55 @@ ok(!sceneErr && !Cutscene.isActive(), '3단계 컷신 12종 재생·건너뛰기
 let s3HudErr = null;
 try { sandbox.UI.drawRaidHud(ctx, G); } catch (e) { s3HudErr = e.message; }
 ok(!s3HudErr, '합주 게이지 HUD 렌더 예외 없음', s3HudErr);
+
+/* ---------- v46 — 나레이션 서술체 · 인물별 어투 ---------- */
+console.log('\n[v46] 나레이션 서술체 · 인물별 어투');
+{
+  const narLine = (id) => CUTSCENE_SCENES[id].lines.filter(l => l.who === '나레이션');
+  const allNar = CUTSCENE_ORDER.reduce((a, id) => a.concat(narLine(id)), []);
+  const isNar = (t) => /니다/.test(String(t)) && !/(해요|어요|예요|에요)[.!?』」’”"]*$/.test(String(t).trim());
+  const spoken = allNar.filter(l => !/세요[.!?]?$/.test(String(l.text).trim()));
+  ok(spoken.every(l => isNar(l.text)),
+    '컷신 나레이션은 모두 서술체(~ㅂ니다)로 끝난다', spoken.filter(l => !isNar(l.text)).map(l => l.text));
+  ok(allNar.every(l => !/(해요|어요|예요|에요)[.!?”"]?$/.test(String(l.text).trim())),
+    '컷신 나레이션에 구어체 종결이 남아 있지 않다', allNar.filter(l => /(해요|어요|예요|에요)[.!?”"]?$/.test(String(l.text).trim())).map(l => l.text));
+  ok(narLine('ch1')[0].text.includes('꺼져 있습니다') && narLine('ch8reveal').length >= 12,
+    '1장 시작 나레이션 · 8장 반전 지문이 서술체로 유지된다');
+  const chText = (k) => STORY_CHAPTERS.map(c => c[k]).filter(Boolean);
+  const isNar2 = (t) => /니다/.test(String(t)) && !/(해요|어요|예요|에요)[.!?』」’”"]*$/.test(String(t).trim());
+  ok(chText('campfire').every(isNar2) && chText('campfireRepeat').every(isNar2) && chText('clearLine1').every(isNar2)
+    && chText('clearLine2').every(isNar2),
+    '모닥불 내레이션·클리어 지문도 서술체',
+    chText('campfire').concat(chText('campfireRepeat'), chText('clearLine1'), chText('clearLine2')).filter(t => !isNar2(t)));
+  ok(['base', 'morning', 'night', 'highland'].every(k => isNar2(sandbox.CAMPFIRE_ENDING_LINES[k]))
+    && ['base', 'morning', 'night', 'highland'].every(k => isNar2(sandbox.CAMPFIRE_FREE_LINES[k])),
+    '엔딩 후·자유 플레이 모닥불 내레이션도 서술체');
+  ok(CH[0].npc.healer.includes('볼게요') && CH[0].npc.healer.includes('받아서요') && CH[0].npc.shop.includes('되야'),
+    '마리·덕팔 대사는 인물 말투 유지 (부드러운 존댓말 · 사투리)');
+  const findLine = (id, who) => (CUTSCENE_SCENES[id].lines.find(l => l.who === who) || {}).text || '';
+  ok(findLine('ch11', '크로노스').endsWith('조율자여.') && findLine('ch11end', '크로노스') === '…울렸구나.',
+    '크로노스는 위엄 있는 반말·고어체');
+  ok(CUTSCENE_SCENES.ch8reveal.lines.some(l => l.who === '할아버지(기억)' && l.text.includes('할란다')),
+    '할아버지는 다정한 반말(~란다)');
+  ok(findLine('ch11end', '조율사').includes('냈습니다')
+    && CUTSCENE_SCENES.ch10end.lines.some(l => l.who === '조율사' && l.text.includes('듣는군요')),
+    '조율사는 격식 있는 ~습니다/~군요 체');
+  ok(CUTSCENE_SCENES.ch8refuse.lines.some(l => l.who === '유준' && l.text.includes('안 팔겠습니다')),
+    '유준은 매수인에게 ~습니다 체');
+  const yujunTown = ['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'ch7', 'ch8', 'ch9']
+    .reduce((a, id) => a.concat(CUTSCENE_SCENES[id].lines.filter(l => l.who === '유준')), []);
+  ok(yujunTown.length >= 15 && yujunTown.every(l => !/습니다[.!?]?$/.test(String(l.text).trim())),
+    '유준은 마을 사람에게 ~해요/~다 체로 말한다 (격식체는 매수인에게만)',
+    yujunTown.filter(l => /습니다[.!?]?$/.test(String(l.text).trim())).map(l => l.text));
+  const narOnly = (arr) => arr.filter(t => !/세요[.!?]?$/.test(t.trim()));
+  ok(narOnly(RegionStory.npc('lighthouse').pages).every(t => /니다|이겠지요[.!?]?$/.test(t.trim())) &&
+    narOnly(RegionStory.npc('isol').pages).every(t => /(니다|니까요)[.!?]?$/.test(t.trim())),
+    '노을·이솔 지역 대사도 각자의 어투(격식체)로 통일',
+    narOnly(RegionStory.npc('lighthouse').pages).concat(narOnly(RegionStory.npc('isol').pages)));
+  ok(RegionStory.npc('clockwright').pages.every(t => /(네|지|세|게|까|군)[.?!]?$/.test(t.trim())),
+    '도담은 장인 반말(~네/~지/~게)',
+    RegionStory.npc('clockwright').pages.filter(t => !/(네|지|세|게|까|군)[.?!]?$/.test(t.trim())));
+}
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

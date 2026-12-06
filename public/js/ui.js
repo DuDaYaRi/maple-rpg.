@@ -1216,7 +1216,7 @@ const UI = {
     Sound.play('campfire');
     if (typeof Story !== 'undefined') {
       const s = this.game.player.story;
-      if (s.ch === 1 && !s.fireRead) this.toast('모닥불에 작은 불씨가 살아났어요', '#ffe9a6');
+      if (s.ch === 1 && !s.fireRead) this.toast('모닥불에 작은 불씨가 살아났습니다', '#ffe9a6');
       Story.markCampfireRead();
     }
   },
@@ -1306,8 +1306,8 @@ const UI = {
     if (s.freePlay) {
       return [
         { kind: 'say', text: `"${Story.campfireLine()}"` },
-        { kind: 'say', text: '새 계절 · 자유 플레이 — 마을은 이제 천천히 다음 소절을 기다려요.' },
-        { kind: 'say', text: '언제든 모닥불에 앉아 쉬고, 세 거점과 사람들을 다시 만나러 갈 수 있어요.' }
+        { kind: 'say', text: '새 계절 · 자유 플레이 — 마을은 이제 천천히 다음 소절을 기다립니다.' },
+        { kind: 'say', text: '언제든 모닥불에 앉아 쉬고, 세 거점과 사람들을 다시 만나러 갈 수 있습니다.' }
       ];
     }
     if (s.ch >= 5) {
@@ -1321,8 +1321,8 @@ const UI = {
         { kind: 'say', text: `"${Story.campfireLine()}"` },
         { kind: 'say', text: `제${ch.n}장 · ${ch.title} — ${doneAll ? '이 장 완료 · 다음 장 준비 중' : ch.where}` },
         { kind: 'say', text: doneAll
-          ? '이번 이야기의 목표를 다 마쳤어요. 불꽃이 조용히 다음 장을 기다리고요.'
-          : (left5 ? `아직 남은 목표가 ${left5}개 있어요. 불 앞에서 숨을 고르고 다시 나서 볼까요.` : '이번 장의 목표를 다 마쳤어요. 불꽃이 조용히 흔들리고요.') }
+          ? '이번 이야기의 목표를 다 마쳤습니다. 불꽃이 조용히 다음 장을 기다리고 있습니다.'
+          : (left5 ? `아직 남은 목표가 ${left5}개 있습니다. 불 앞에서 숨을 고르고 다시 나서 볼까요.` : '이번 장의 목표를 다 마쳤습니다. 불꽃이 조용히 흔들리고 있습니다.') }
       ];
     }
     const gs = Story.goals(ch, s);
@@ -1331,8 +1331,8 @@ const UI = {
       { kind: 'say', text: `"${Story.campfireLine()}"` },
       { kind: 'say', text: `제${ch.n}장 · ${ch.title} — ${s.ch === 5 && s.ending ? '5장 진행 중' : s.ending ? '합주 완료 · 자유 플레이' : ch.where}` },
       { kind: 'say', text: left
-        ? `아직 남은 목표가 ${left}개 있어요. 불 앞에서 숨을 고르고 다시 나서 볼까요.`
-        : '이번 장의 목표를 다 마쳤어요. 불꽃이 조용히 흔들리고요.' }
+        ? `아직 남은 목표가 ${left}개 있습니다. 불 앞에서 숨을 고르고 다시 나서 볼까요.`
+        : '이번 장의 목표를 다 마쳤습니다. 불꽃이 조용히 흔들리고 있습니다.' }
     ];
   },
 
@@ -1413,7 +1413,7 @@ const UI = {
         this.dialogIdx = 0;
         s.ch5AfterwordSeen = true;
       }
-      this.toast('멜로디 조각을 연주했어요', '#ffe9a6');
+      this.toast('멜로디 조각을 연주했습니다', '#ffe9a6');
       this.game.saveGame();
       this.renderCampfire();
     }
@@ -1460,7 +1460,7 @@ const UI = {
     Sound.play('story');
     this.game.addSparkle(p.x, p.y - 46, '#ffe9a6', 18);
     this.game.addFloat(p.x, p.y - 86, `${FOODS[id].name} 전달`, '#ffe9a6', 15);
-    this.toast((p.story && p.story.ch === 4) ? '온천수로 데운 한 그릇을 나눴어요' : '따뜻한 한 접시를 건넸어요', '#ffe9a6');
+    this.toast((p.story && p.story.ch === 4) ? '온천수로 데운 한 그릇을 나눴습니다' : '따뜻한 한 접시를 건넸습니다', '#ffe9a6');
     Story.bump('deliver', 1);
     this.refresh();
     this.game.saveGame();
