@@ -4234,20 +4234,29 @@ const Art = {
       pxRect(ctx, x + 42, y - 20, 6, 5, '#ffe6a0');
     /* ---------------- 3단계 — 9~12장 이야기 지점 ---------------- */
     } else if (d.type === 'emptyChair') {
-      /* 수호 단풍나무 아래 빈 의자 — 등받이에 천이 걸려 있다 */
+      /* 수호 단풍나무 아래 빈 의자 — 등받이에 천이 걸려 있고, 소리가 기다리는 듯 음표가 떠오른다 */
+      pxRect(ctx, x - 20, y - 36, 40, 8, '#3a2412');
       pxRect(ctx, x - 18, y - 34, 36, 5, '#8a5f36');
       pxRect(ctx, x - 18, y - 50, 5, 18, '#8a5f36');
       pxRect(ctx, x + 13, y - 50, 5, 18, '#8a5f36');
       pxRect(ctx, x - 14, y - 46, 28, 3, '#a47344');
       pxRect(ctx, x - 16, y - 30, 4, 30, '#6b4a2d');
       pxRect(ctx, x + 12, y - 30, 4, 30, '#6b4a2d');
-      ctx.globalAlpha = 0.55;
+      ctx.globalAlpha = 0.62;
       pxRect(ctx, x - 22, y - 54, 10, 26, '#e8ddc4');
       ctx.globalAlpha = 1;
       const pulse = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.4));
-      ctx.globalAlpha = pulse * 0.22;
+      ctx.globalAlpha = pulse * 0.32;
       ctx.fillStyle = '#ffe6a0';
-      ctx.beginPath(); ctx.ellipse(x, y - 38, 24, 26, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y - 38, 26, 28, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      /* 소리를 기다리는 음표 두 개 */
+      for (let i = 0; i < 2; i++) {
+        const k = (t * 0.42 + i * 0.5) % 1;
+        ctx.globalAlpha = (1 - k) * 0.85;
+        pxRect(ctx, x + (i ? 8 : -4), y - 60 - k * 30, 3, 3, '#ffe6a0');
+        if (i === 0) pxRect(ctx, x - 1, y - 72 - k * 30, 2, 12, '#ffe6a0');
+      }
       ctx.globalAlpha = 1;
     } else if (d.type === 'workbench') {
       /* 조율사의 작업대 — 걸린 기타와 톱니, 몸통의 금이 빛난다 */
