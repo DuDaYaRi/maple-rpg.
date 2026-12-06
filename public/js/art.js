@@ -4110,6 +4110,9 @@ const Art = {
     const x = d.x - cam.x, y = d.y;
     if (x < -120 || x > GAME_W + 120) return;
     ctx.save();
+    /* 이전 소품·장식이 남긴 합성·투명도에 영향받지 않게 초기화 */
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
     if (d.type === 'saleBox') {
       /* 마당에 쌓아 둔 매각 상자 — 끈으로 묶인 채 */
       ctx.globalAlpha = 0.16;
