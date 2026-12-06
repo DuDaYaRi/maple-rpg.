@@ -7935,8 +7935,13 @@ const Art = {
     const r = (e.r || 24) * (0.35 + k * 1.5);
     const a = Math.max(0, 1 - k);
     ctx.save();
+    /* v45 — 밝은 바탕에서도 링이 읽히게 어두운 테를 먼저 */
+    ctx.globalAlpha = a * 0.4;
+    ctx.strokeStyle = 'rgba(12,44,64,0.95)';
+    ctx.lineWidth = (e.thin ? 3 : 6) * a + 1.2;
+    ctx.beginPath(); ctx.ellipse(sx, e.y, r, r * 0.66, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = a * (e.thin ? 0.7 : 0.9);
+    ctx.globalAlpha = a * (e.thin ? 0.8 : 0.95);
     ctx.strokeStyle = e.color || '#fff2c0';
     ctx.lineWidth = (e.thin ? 2 : 4.5) * a + 0.8;
     ctx.beginPath(); ctx.ellipse(sx, e.y, r, r * 0.66, 0, 0, Math.PI * 2); ctx.stroke();
@@ -8288,6 +8293,11 @@ const Art = {
         ctx.save();
         const col = e.color || '#cfe4ff';
         const r = (e.r || 60) * (0.4 + k * 0.9);
+        /* v45 — 밝은 바탕에서도 읽히게 색을 먼저 불투명하게 엊는다 */
+        ctx.globalAlpha = Math.max(0, 1 - k) * 0.5;
+        ctx.fillStyle = rgbaOf(col, 0.55);
+        ctx.beginPath(); ctx.arc(sx, e.y, r * 0.92, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = Math.max(0, 1 - k) * 0.8;
         const g = ctx.createRadialGradient(sx, e.y, 3, sx, e.y, r);
         g.addColorStop(0, '#ffffff');
@@ -8376,25 +8386,37 @@ const Art = {
     const spin = (e.spin || 0) + k * (e.spinRate || 0.6);
     ctx.save();
     ctx.translate(sx, e.y);
+    /* v45 — 바탕색이 밝아도 중심이 보이도록 색 원판을 먼저 */
+    ctx.globalAlpha = 0.34 * fade;
+    ctx.fillStyle = rgbaOf(col, 0.6);
+    ctx.beginPath(); ctx.arc(0, 0, len * 0.34, 0, Math.PI * 2); ctx.fill();
     ctx.globalCompositeOperation = 'lighter';
-    /* 중심 백광 */
-    const g = ctx.createRadialGradient(0, 0, 1, 0, 0, len * 0.9);
-    g.addColorStop(0, rgbaOf(core, 0.92 * fade));
-    g.addColorStop(0.3, rgbaOf(col, 0.52 * fade));
+    const g = ctx.createRadialGradient(0, 0, 1, 0, 0, len * 0.62);
+    g.addColorStop(0, rgbaOf(core, 0.72 * fade));
+    g.addColorStop(0.34, rgbaOf(col, 0.4 * fade));
     g.addColorStop(1, rgbaOf(col, 0));
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(0, 0, len * 0.9, 0, Math.PI * 2); ctx.fill();
-    /* 길고 짧은 빛살 교차 */
+    ctx.beginPath(); ctx.arc(0, 0, len * 0.62, 0, Math.PI * 2); ctx.fill();
+    /* 길고 짧은 빛살 교차 — 바깥은 청록으로 남겨 따뜻한 배경 위에서도 읽힌다 */
     for (let i = 0; i < n; i++) {
       const ang = spin + i * (Math.PI * 2 / n) + (i % 2) * 0.11;
       const l = len * (i % 2 ? 0.58 : 1);
-      const w = i % 2 ? 0.035 : 0.055;
-      ctx.globalAlpha = fade * (i % 2 ? 0.5 : 0.85);
+      const w = i % 2 ? 0.03 : 0.045;
+      ctx.globalAlpha = fade * (i % 2 ? 0.55 : 0.9);
       ctx.fillStyle = i % 2 ? col : core;
       ctx.beginPath();
       ctx.moveTo(Math.cos(ang - w) * 5, Math.sin(ang - w) * 5);
-      ctx.lineTo(Math.cos(ang) * l, Math.sin(ang) * l);
+      ctx.lineTo(Math.cos(ang) * l * 0.62, Math.sin(ang) * l * 0.62);
       ctx.lineTo(Math.cos(ang + w) * 5, Math.sin(ang + w) * 5);
+      ctx.closePath();
+      ctx.fill();
+      /* 끝동은 청록 — 백색이 해변·낙엽 위에서 사라지지 않게 */
+      ctx.globalAlpha = fade * 0.85;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang - w) * l * 0.6, Math.sin(ang - w) * l * 0.6);
+      ctx.lineTo(Math.cos(ang) * l, Math.sin(ang) * l);
+      ctx.lineTo(Math.cos(ang + w) * l * 0.6, Math.sin(ang + w) * l * 0.6);
       ctx.closePath();
       ctx.fill();
     }
@@ -8451,13 +8473,22 @@ const Art = {
 
   /** 비대칭 회전 검날 — 회전베기의 실루엣을 아크와 구분한다 */
   bladeFanFx(ctx, sx, e, k) {
-    const col = e.color || '#ffcf6a';
+    const col = e.color || '#8fe8ff';
     const fade = Math.max(0, 1 - k);
     if (fade <= 0) return;
     const R = (e.r || 78) * (0.7 + k * 0.55);
     const spin = (e.spin || 0) + k * 7.2;
     ctx.save();
     ctx.translate(sx, e.y);
+    /* 먼저 진한 청록 바탕을 불투명하게 — 밝은 마을 바탕에서도 검날의 윤곽이 남는다 */
+    ctx.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 4; i++) {
+      const ang = spin + i * (Math.PI / 2);
+      const long = R * (0.86 + (i % 2) * 0.2);
+      ctx.globalAlpha = fade * 0.5;
+      ctx.fillStyle = e.edge || 'rgba(18,72,96,0.85)';
+      this.bladeShape(ctx, ang, R, long, 0.5);
+    }
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 4; i++) {
       const ang = spin + i * (Math.PI / 2);
@@ -8465,21 +8496,27 @@ const Art = {
       ctx.globalAlpha = fade * (0.72 - i * 0.1);
       const g = ctx.createLinearGradient(Math.cos(ang) * R * 0.2, Math.sin(ang) * R * 0.2, Math.cos(ang) * long, Math.sin(ang) * long);
       g.addColorStop(0, rgbaOf(col, 0.06));
-      g.addColorStop(0.55, rgbaOf(col, 0.5));
-      g.addColorStop(1, 'rgba(255,255,255,0.95)');
+      g.addColorStop(0.5, rgbaOf(col, 0.55));
+      g.addColorStop(0.86, 'rgba(255,255,255,0.9)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(ang - 0.46) * R * 0.34, Math.sin(ang - 0.46) * R * 0.34);
-      ctx.quadraticCurveTo(Math.cos(ang - 0.1) * long * 0.8, Math.sin(ang - 0.1) * long * 0.8, Math.cos(ang) * long, Math.sin(ang) * long);
-      ctx.quadraticCurveTo(Math.cos(ang + 0.1) * long * 0.8, Math.sin(ang + 0.1) * long * 0.8, Math.cos(ang + 0.46) * R * 0.34, Math.sin(ang + 0.46) * R * 0.34);
-      ctx.closePath();
-      ctx.fill();
+      this.bladeShape(ctx, ang, R, long, 0.44);
     }
-    /* 중심의 하얀 칼자루 섬광 */
-    ctx.globalAlpha = fade * 0.9;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(0, 0, 7 * (1 - k * 0.5), 0, Math.PI * 2); ctx.fill();
+    /* 중심의 하늘빛 칼자루 섬광 */
+    ctx.globalAlpha = fade * 0.75;
+    ctx.fillStyle = '#eaffff';
+    ctx.beginPath(); ctx.arc(0, 0, 6 * (1 - k * 0.5), 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+  },
+
+  /** bladeFan 공통 — 부채꼴 검날 한 장 */
+  bladeShape(ctx, ang, R, long, wing) {
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(ang - wing) * R * 0.34, Math.sin(ang - wing) * R * 0.34);
+    ctx.quadraticCurveTo(Math.cos(ang - 0.1) * long * 0.8, Math.sin(ang - 0.1) * long * 0.8, Math.cos(ang) * long, Math.sin(ang) * long);
+    ctx.quadraticCurveTo(Math.cos(ang + 0.1) * long * 0.8, Math.sin(ang + 0.1) * long * 0.8, Math.cos(ang + wing) * R * 0.34, Math.sin(ang + wing) * R * 0.34);
+    ctx.closePath();
+    ctx.fill();
   },
 
   /** 부서지는 파편 — 밝은 유리 조각(플레이어) / 검은 잔해(보스 e.dark) */
@@ -8586,7 +8623,11 @@ const Art = {
     /* 안쪽은 비우고 테두리만 밝게 — 전조 위에 얹혀도 바닥이 보인다 */
     ctx.globalAlpha = a;
     ctx.strokeStyle = col;
-    ctx.lineWidth = 5.2 * a + 1.4;
+    ctx.lineWidth = 7.2 * a + 1.8;
+    ctx.stroke();
+    ctx.globalAlpha = a * 0.55;
+    ctx.strokeStyle = 'rgba(255,214,228,0.9)';
+    ctx.lineWidth = 2.4 * a + 0.8;
     ctx.stroke();
     ctx.globalAlpha = a * 0.6;
     ctx.strokeStyle = 'rgba(255,190,210,0.55)';
@@ -8612,39 +8653,64 @@ const Art = {
     const boss = e.owner !== 'player';
     const col = e.color || (boss ? '#b0496e' : '#7fe8ff');
     const spin = (e.spin || 0) + k * (e.dir === -1 ? -1.4 : 1.4);
+    const pulse = 0.72 + 0.28 * Math.sin(k * 26);
     ctx.save();
     ctx.translate(sx, e.y);
     ctx.scale(1, 0.4);
-    /* 바닥의 어두운 원판 — 이펙트가 밝아도 전조의 경계가 남는다 */
-    ctx.globalAlpha = a * (boss ? 0.55 : 0.3);
-    ctx.fillStyle = boss ? 'rgba(18,6,14,0.78)' : 'rgba(6,26,34,0.5)';
+    /* 바닥판 — 어두운 원판으로 경계를 먼저 잡는다 (밝은 바닥·어두운 바닥 모두) */
+    ctx.globalAlpha = a * (boss ? 0.8 : 0.45);
+    ctx.fillStyle = boss ? 'rgba(14,4,12,0.85)' : 'rgba(6,26,34,0.55)';
     ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill();
-    /* 바깥 테두리 */
+    /* 안쪽을 비우는 그라데이션 — 바닥 무늬가 살짝 보이게 */
+    const hole = ctx.createRadialGradient(0, 0, R * 0.15, 0, 0, R * 0.92);
+    hole.addColorStop(0, rgbaOf(col, 0));
+    hole.addColorStop(0.75, rgbaOf(col, 0.14 * a));
+    hole.addColorStop(1, rgbaOf(col, 0.34 * a));
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = hole;
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.92, 0, Math.PI * 2); ctx.fill();
+    /* 바깥 테두리 — 굵고 밝게 */
     ctx.globalAlpha = a * 0.95;
     ctx.strokeStyle = col;
-    ctx.lineWidth = boss ? 3.4 : 2.6;
+    ctx.lineWidth = (boss ? 5.5 : 4) * pulse;
     ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = a * 0.8;
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, R - 3, 0, Math.PI * 2); ctx.stroke();
     /* 안쪽으로 오므라드는 링 — 남은 시간이 눈으로 읽힌다 */
     const inner = R * clamp(1 - k * 1.02, 0.08, 1);
-    ctx.globalAlpha = a * 0.85;
-    ctx.lineWidth = boss ? 2.6 : 2;
+    ctx.globalAlpha = a * 0.95;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = boss ? 3.4 : 2.4;
     ctx.beginPath(); ctx.arc(0, 0, inner, 0, Math.PI * 2); ctx.stroke();
-    /* 회전 눈금 */
-    ctx.lineWidth = 1.6;
-    for (let i = 0; i < 8; i++) {
-      const ang = spin + i * (Math.PI / 4);
+    /* 회전 눈금 — 큰 쪽 */
+    ctx.lineWidth = boss ? 3 : 2.2;
+    for (let i = 0; i < 12; i++) {
+      const ang = spin + i * (Math.PI / 6);
+      const r0 = R * (i % 3 === 0 ? 0.78 : 0.86);
       ctx.beginPath();
-      ctx.moveTo(Math.cos(ang) * R * 0.86, Math.sin(ang) * R * 0.86);
+      ctx.moveTo(Math.cos(ang) * r0, Math.sin(ang) * r0);
       ctx.lineTo(Math.cos(ang) * R * 0.99, Math.sin(ang) * R * 0.99);
       ctx.stroke();
     }
-    /* 중심 표식 */
-    ctx.globalAlpha = a * (boss ? 0.9 : 0.7);
+    /* 중심 표식 — 마름모 + 사방 짧은 선 */
+    ctx.globalAlpha = a;
     ctx.fillStyle = col;
-    const s2 = boss ? 5 : 4;
+    const s2 = boss ? 7 : 5;
     ctx.beginPath();
-    ctx.moveTo(0, -s2); ctx.lineTo(s2 * 1.6, 0); ctx.lineTo(0, s2); ctx.lineTo(-s2 * 1.6, 0);
+    ctx.moveTo(0, -s2 * 1.3); ctx.lineTo(s2 * 1.9, 0); ctx.lineTo(0, s2 * 1.3); ctx.lineTo(-s2 * 1.9, 0);
     ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = a * 0.7;
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 4; i++) {
+      const ang = i * Math.PI / 2 + spin * 0.4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * s2 * 2.4, Math.sin(ang) * s2 * 2.4);
+      ctx.lineTo(Math.cos(ang) * s2 * 3.6, Math.sin(ang) * s2 * 3.6);
+      ctx.stroke();
+    }
     ctx.restore();
   },
 
@@ -8847,38 +8913,44 @@ const Art = {
 
   /** 낙하하는 별빛 유성 — 꼬리를 끄는 별 + 잔불 */
   meteorFallFx(ctx, sx, e, k) {
-    const col = e.color || '#e8d8ff';
+    const col = e.color || '#c8f0ff';
     const fade = Math.max(0, 1 - k);
-    const r = 15 + (e.big ? 6 : 0);
+    const r = (e.big ? 12 : 9) + 2;
     ctx.save();
     ctx.translate(sx, e.y);
     ctx.globalCompositeOperation = 'lighter';
     /* 꼬리 — 진행 반대 방향으로 길게 */
     const ang = Math.atan2(e.vy || 1, e.vx || 0);
     ctx.rotate(ang - Math.PI / 2);
-    const tg = ctx.createLinearGradient(0, 0, 0, r * 9);
-    tg.addColorStop(0, `rgba(255,255,255,${0.85 * fade})`);
-    tg.addColorStop(0.25, rgbaOf(col, 0.55 * fade));
-    tg.addColorStop(1, rgbaOf(col, 0));
+    const tg = ctx.createLinearGradient(0, 0, 0, r * 10);
+    tg.addColorStop(0, `rgba(255,255,255,${0.8 * fade})`);
+    tg.addColorStop(0.14, rgbaOf(col, 0.6 * fade));
+    tg.addColorStop(0.55, rgbaOf('#5fc8ff', 0.26 * fade));
+    tg.addColorStop(1, rgbaOf('#5fc8ff', 0));
     ctx.fillStyle = tg;
     ctx.beginPath();
-    ctx.moveTo(-r * 0.9, 0);
-    ctx.lineTo(-r * 0.25, r * 9);
-    ctx.lineTo(r * 0.25, r * 9);
-    ctx.lineTo(r * 0.9, 0);
+    ctx.moveTo(-r * 0.8, 0);
+    ctx.lineTo(-r * 0.16, r * 10);
+    ctx.lineTo(r * 0.16, r * 10);
+    ctx.lineTo(r * 0.8, 0);
     ctx.closePath();
     ctx.fill();
     ctx.rotate(-(ang - Math.PI / 2));
-    /* 유성 본체 */
-    const mg = ctx.createRadialGradient(0, 0, 1, 0, 0, r * 2.2);
+    /* 유성 본체 — 핵은 작게, 테두리는 청록으로 */
+    const mg = ctx.createRadialGradient(0, 0, 0.5, 0, 0, r * 1.5);
     mg.addColorStop(0, '#ffffff');
-    mg.addColorStop(0.32, rgbaOf(col, 0.92 * fade));
-    mg.addColorStop(1, rgbaOf(col, 0));
+    mg.addColorStop(0.38, rgbaOf(col, 0.85 * fade));
+    mg.addColorStop(0.78, rgbaOf('#5fc8ff', 0.35 * fade));
+    mg.addColorStop(1, rgbaOf('#5fc8ff', 0));
     ctx.fillStyle = mg;
-    ctx.beginPath(); ctx.arc(0, 0, r * 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = fade * 0.9;
+    ctx.strokeStyle = '#bff2ff';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2); ctx.stroke();
     for (let i = 0; i < 5; i++) {
       const a = i * 1.3 + k * 4;
-      const d = r * (1.1 + (i % 3) * 0.5);
+      const d = r * (1.2 + (i % 3) * 0.5);
       pxRect(ctx, Math.cos(a) * d - 1.5, Math.sin(a) * d - 1.5, 3, 3, '#ffffff');
     }
     ctx.restore();
@@ -8997,9 +9069,9 @@ const Art = {
     const top = y - (thin ? 150 : 300) - k * 46;
     const g = ctx.createLinearGradient(0, top, 0, y + 8);
     g.addColorStop(0, rgbaOf(col, 0));
-    g.addColorStop(0.25, rgbaOf(col, 0.5));
-    g.addColorStop(0.7, rgbaOf(col, 0.78));
-    g.addColorStop(1, 'rgba(255,255,255,0.9)');
+    g.addColorStop(0.25, rgbaOf(col, 0.42));
+    g.addColorStop(0.7, rgbaOf(col, 0.62));
+    g.addColorStop(1, 'rgba(255,255,255,0.55)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.moveTo(x - w * 0.35, top);
@@ -9011,15 +9083,15 @@ const Art = {
     ctx.closePath();
     ctx.fill();
     /* 안쪽 흰 심 */
-    ctx.globalAlpha = fade * 0.85;
+    ctx.globalAlpha = fade * 0.55;
     ctx.fillStyle = '#fffdf0';
-    ctx.fillRect(x - 6, top + 40, 12, y - top - 34);
+    ctx.fillRect(x - 3.5, top + 40, 7, y - top - 34);
     /* 아래로 퍼지는 빛무리 */
     const baseR = thin ? 44 : 90;
     const base = ctx.createRadialGradient(x, y, 2, x, y, baseR + k * 40);
-    base.addColorStop(0, 'rgba(255,250,214,' + (0.75 * fade) + ')');
-    base.addColorStop(0.4, `rgba(255,206,80,${0.35 * fade})`);
-    base.addColorStop(1, 'rgba(255,190,50,0)');
+    base.addColorStop(0, 'rgba(255,250,214,' + (0.5 * fade) + ')');
+    base.addColorStop(0.4, rgbaOf(col, 0.26 * fade));
+    base.addColorStop(1, rgbaOf(col, 0));
     ctx.fillStyle = base;
     ctx.beginPath();
     ctx.ellipse(x, y, baseR + k * 40, (baseR + k * 40) * 0.38, 0, 0, Math.PI * 2);

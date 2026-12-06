@@ -652,8 +652,12 @@ const Game = {
               });
             }
             /* v45 — 착지 섬광 + 사방으로 튀는 밝은 파편 */
-            this.addEffect({ type: 'rayBurst', x: hz.x, y: hz.y - 30, len: hz.r * 1.15, rays: 12, color: hz.color, core: '#ffffff', life: 0.34, maxLife: 0.34 });
+            this.addEffect({ type: 'rayBurst', x: hz.x, y: hz.y - 30, len: hz.r * 1.5, rays: 14, color: '#8fe8ff', core: '#ffffff', life: 0.44, maxLife: 0.44 });
             this.fxShards(hz.x, hz.y - 26, 7, hz.color, 240);
+            /* v45 — 남는 잔향: 바닥 룬과 기둥이 천천히 사라진다 (한 프레임이 아니라 여운이 남게) */
+            this.addEffect({ type: 'runeRing', x: hz.x, y: hz.y - 4, r: hz.r * 0.9, color: hz.color, life: 1.5, maxLife: 1.5, fadeIn: true });
+            this.addEffect({ type: 'shockRing', x: hz.x, y: hz.y - 4, life: 1.0, maxLife: 1.0, r: hz.r * 1.35, color: '#bff2ff', thin: true });
+            this.addEffect({ type: 'auraOrb', x: hz.x, y: hz.y - 34, r: hz.r * 0.55, color: hz.color, life: 0.9, maxLife: 0.9 });
           } else {
             /* v45 — 보스 장판 폭발은 먹색 덩어리와 갈라진 땅으로 (플레이어 폭발과 즉시 구분) */
             this.fxBossBurst(hz);
@@ -1525,15 +1529,15 @@ const Game = {
       this.shake(3);
       this.addEffect({ type: 'wave', x: p.x, y: p.y - 40, life: 0.4, maxLife: 0.4, facing: p.facing });
       this.fxCharge(p);
-      this.addFloat(p.x, p.y - 94, '돌진!', '#ff9a5a', 17);
+      this.addFloat(p.x, p.y - 94, '돌진!', '#bff2ff', 17);
     } else if (sk.id === 'whirl') {
       const radius = 152, cy = p.y - 34;
-      this.addEffect({ type: 'whirl', x: p.x, y: cy, life: 0.55, maxLife: 0.55, color: '#ffcf6a' });
+      this.addEffect({ type: 'whirl', x: p.x, y: cy, life: 0.55, maxLife: 0.55, color: '#7fe8ff' });
       this.addEffect({ type: 'ring', x: p.x, y: p.y - 4, life: 0.5, maxLife: 0.5 });
       this.fxWhirl(p);
       Sound.play('skill');
       this.shake(8);
-      this.addFloat(p.x, p.y - 96, '회전베기!', '#ffcf6a', 18);
+      this.addFloat(p.x, p.y - 96, '회전베기!', '#bff2ff', 18);
       for (const m of this.monsters) {
         if (m.state === 'dead') continue;
         if (Math.hypot(m.x - p.x, (m.y - m.h / 2) - cy) <= radius + m.w * 0.3) {
@@ -1657,19 +1661,19 @@ const Game = {
       this.addEffect({
         type: 'dashTrail', x: p.x - d * (8 + i * 27), y,
         life: 0.34 - i * 0.03, maxLife: 0.34, facing: d, layer: i,
-        color: i === 0 ? '#fff2c8' : '#ffb46a', delay: i * 0.03
+        color: i === 0 ? '#eaffff' : '#8fe8ff', delay: i * 0.03
       });
     }
     /* 전방 충격파 */
-    this.addEffect({ type: 'shockRing', x: p.x + d * 42, y: y - 34, life: 0.32, maxLife: 0.32, r: 26, color: '#ffd9a0' });
-    this.addEffect({ type: 'shockRing', x: p.x + d * 74, y: y - 34, life: 0.38, maxLife: 0.38, r: 36, color: '#ff9a5a', delay: 0.05 });
-    this.addEffect({ type: 'beam', x: p.x + d * 20, y: y - 34, len: 108, facing: d, life: 0.22, maxLife: 0.22, color: '#ffd9a0' });
+    this.addEffect({ type: 'shockRing', x: p.x + d * 42, y: y - 34, life: 0.32, maxLife: 0.32, r: 26, color: '#bff2ff' });
+    this.addEffect({ type: 'shockRing', x: p.x + d * 74, y: y - 34, life: 0.38, maxLife: 0.38, r: 36, color: '#4fd0ff', delay: 0.05 });
+    this.addEffect({ type: 'beam', x: p.x + d * 20, y: y - 34, len: 108, facing: d, life: 0.22, maxLife: 0.22, color: '#bff2ff' });
     for (let i = 0; i < 9; i++) {
       const ang = -0.5 + i * 0.13;
       this.addEffect({
         type: 'spark', x: p.x + d * 26, y: y - 34 + rand(-8, 8),
         vx: d * rand(140, 260) * Math.cos(ang), vy: rand(-130, 50),
-        life: rand(0.22, 0.36), maxLife: 0.36, color: i % 3 ? '#ffcf6a' : '#fff6d8', len: 9
+        life: rand(0.22, 0.36), maxLife: 0.36, color: i % 3 ? '#7fe8ff' : '#ffffff', len: 9
       });
     }
     for (let i = 0; i < this.fxN(5); i++) {
@@ -1691,7 +1695,7 @@ const Game = {
     for (let i = 0; i < 3; i++) {
       this.addEffect({
         type: 'bladeArc', x: p.x, y: cy, life: 0.5, maxLife: 0.5,
-        r: 76 + i * 26, color: ['#fff8e0', '#ffcf6a', '#ff9a5a'][i], sweep: 2.4 - i * 0.2, delay: i * 0.055
+        r: 76 + i * 26, color: ['#ffffff', '#a8f0ff', '#4fd0ff'][i], sweep: 2.4 - i * 0.2, delay: i * 0.055
       });
     }
     /* 금빛/주황 스파크 16방사 */
@@ -1700,15 +1704,15 @@ const Game = {
       this.addEffect({
         type: 'spark', x: p.x + Math.cos(a) * 30, y: cy + Math.sin(a) * 18,
         vx: Math.cos(a) * rand(130, 260), vy: Math.sin(a) * rand(60, 140) - 30,
-        life: rand(0.24, 0.42), maxLife: 0.42, color: i % 3 === 0 ? '#fff2b0' : (i % 3 === 1 ? '#ffcf6a' : '#ff9a5a'), len: 10
+        life: rand(0.24, 0.42), maxLife: 0.42, color: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? '#a8f0ff' : '#4fd0ff'), len: 10
       });
     }
-    this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 6, life: 0.5, maxLife: 0.5, r: 62, color: '#ffcf6a' });
-    this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 6, life: 0.54, maxLife: 0.54, r: 98, color: '#ff9a5a', delay: 0.07 });
+    this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 6, life: 0.5, maxLife: 0.5, r: 62, color: '#8fe8ff' });
+    this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 6, life: 0.54, maxLife: 0.54, r: 98, color: '#4fd0ff', delay: 0.07 });
     /* v45 — 비대칭 회전 검날 + 중심 섬광 + 하늘빛 파편 (아크만 있던 실루엣을 넓힌다) */
-    this.addEffect({ type: 'bladeFan', x: p.x, y: cy, r: 92, color: '#ffd06a', life: 0.5, maxLife: 0.5, spin: rand(0, 2) });
+    this.addEffect({ type: 'bladeFan', x: p.x, y: cy, r: 92, color: '#8fe8ff', life: 0.5, maxLife: 0.5, spin: rand(0, 2) });
     this.addEffect({ type: 'rayBurst', x: p.x, y: cy, len: 52, rays: 14, color: '#d8f6ff', core: '#ffffff', life: 0.3, maxLife: 0.3, spinRate: 1.6 });
-    this.fxShards(p.x, cy, 8, '#ffd06a', 260);
+    this.fxShards(p.x, cy, 8, '#a8f0ff', 260);
     this.addImpact(p.x, p.y, 'physical', true);
   },
   fxRapid(p) {
@@ -1911,6 +1915,8 @@ const Game = {
       this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 6, life: 0.6, maxLife: 0.6, r: 90 + i * 40, color: i % 2 ? '#fff2c0' : '#ffe06a', delay: i * 0.09 });
     }
     this.addEffect({ type: 'healWave', x: p.x, y: p.y - 6, life: 1.2, maxLife: 1.2, color: '#fff2c0' });
+    this.addEffect({ type: 'shockRing', x: p.x, y: p.y - 6, life: 1.8, maxLife: 1.8, r: 210, color: '#fff2c0', thin: true });
+    this.addEffect({ type: 'auraOrb', x: p.x, y: cy, r: 64, color: '#ffe6a0', life: 1.4, maxLife: 1.4 });
     for (let i = 0; i < 18; i++) {
       this.addEffect({
         type: 'spark', x: p.x + rand(-40, 40), y: p.y - rand(10, 90),
@@ -1970,6 +1976,7 @@ const Game = {
     this.shake(6);
     /* v45 — 두 번째 바람 소용돌이 + 폭풍 궤적 + 발사구 섬광 (18발의 밀도를 눈으로 보이게) */
     this.addEffect({ type: 'windSpiral', x: p.x + p.facing * 30, y: p.y - 34, life: 0.7, maxLife: 0.7, facing: p.facing, delay: 0.12 });
+    this.addEffect({ type: 'windSpiral', x: p.x + p.facing * 40, y: p.y - 30, life: 1.2, maxLife: 1.2, facing: p.facing, delay: 0.3 });
     this.addEffect({ type: 'rayBurst', x: p.x + p.facing * 34, y: p.y - 42, len: 60, rays: 12, color: '#d8ffe8', core: '#ffffff', life: 0.3, maxLife: 0.3 });
     this.addEffect({ type: 'runeRing', x: p.x, y: p.y - 6, r: 46, color: '#bfffe0', life: 0.5, maxLife: 0.5, fadeIn: true });
     for (let i = 0; i < this.fxN(9); i++) {
@@ -1989,9 +1996,8 @@ const Game = {
       const off = p.facing * (90 + (i % 3) * 105 + rand(-16, 16));
       const tx = clamp(p.x + off, 40, map.width - 40);
       const delay = 0.3 + i * 0.16;
-      this.addEffect({
-        type: 'meteorFall', x: tx - p.facing * 110, y: p.y - 320, vx: p.facing * 110, vy: 640,
-        life: 0.5, maxLife: 0.5, targetY: p.y - 20, color: '#f0e4ff', delay
+      this.addEffect({ type: 'meteorFall', x: tx - p.facing * 110, y: p.y - 320, vx: p.facing * 110, vy: 640,
+        life: 0.5, maxLife: 0.5, targetY: p.y - 20, color: '#c8f0ff', delay
       });
       this.addEffect({ type: 'magicCircle', x: tx, y: p.y - 6, life: 0.9, maxLife: 0.9, r: 84, color: '#e0d0ff', delay, spin: 0.7 });
       this.addEffect({ type: 'runeRing', x: tx, y: p.y - 6, r: 92, color: '#e0e8ff', life: 0.9, maxLife: 0.9, delay, dir: -1 });
@@ -2000,9 +2006,12 @@ const Game = {
     /* v45 — 다섯 별을 잇는 성좌 문양 (화면 좌표 기준으로 캐스터 위 하늘에 그린다) */
     this.addEffect({
       type: 'constellation', x: p.x, y: p.y - 150, points: [[-190, 40], [-70, -10], [20, 26], [130, -22], [230, 18]],
-      color: '#e0e8ff', big: true, life: 1.5, maxLife: 1.5, delay: 0.1
+      color: '#bfe4ff', big: true, life: 2.4, maxLife: 2.4, delay: 0.1
     });
-    this.addEffect({ type: 'rayBurst', x: p.x, y: p.y - 46, len: 74, rays: 14, color: '#e0d0ff', core: '#ffffff', life: 0.45, maxLife: 0.45 });
+    this.addEffect({ type: 'rayBurst', x: p.x, y: p.y - 46, len: 74, rays: 14, color: '#bff2ff', core: '#ffffff', life: 0.45, maxLife: 0.45 });
+    /* v45 — 시전 뒤 한동안 남는 별빛 기둥 (궁극기의 여운) */
+    this.addEffect({ type: 'pillar', x: p.x, y: p.y, life: 1.8, maxLife: 1.8, color: '#bff2ff', thin: true });
+    this.addEffect({ type: 'auraOrb', x: p.x, y: p.y - 46, r: 52, color: '#d8e8ff', life: 1.1, maxLife: 1.1 });
     this.shake(11);
   },
 
@@ -3318,9 +3327,9 @@ const Game = {
   fxBossSlam(b, big) {
     const pal = this.bossPalette(b);
     const x = b.x, y = b.y;
-    this.addEffect({ type: 'darkWave', x, y: y - 6, r: big ? 150 : 112, color: pal.rim, body: pal.body, seed: rand(0, 6), life: big ? 0.62 : 0.48, maxLife: big ? 0.62 : 0.48 });
-    this.addEffect({ type: 'darkWave', x, y: y - 6, r: big ? 205 : 150, color: pal.rim, body: pal.body, seed: rand(0, 6), life: big ? 0.8 : 0.64, maxLife: big ? 0.8 : 0.64, delay: 0.07 });
-    this.addEffect({ type: 'crack', x, y: y - 4, r: big ? 118 : 84, color: pal.spark, branches: big ? 6 : 4, seed: rand(1, 9), life: 1.05, maxLife: 1.05 });
+    this.addEffect({ type: 'darkWave', x, y: y - 6, r: big ? 190 : 140, color: pal.rim, body: pal.body, seed: rand(0, 6), life: big ? 0.62 : 0.48, maxLife: big ? 0.62 : 0.48 });
+    this.addEffect({ type: 'darkWave', x, y: y - 6, r: big ? 260 : 190, color: pal.rim, body: pal.body, seed: rand(0, 6), life: big ? 0.8 : 0.64, maxLife: big ? 0.8 : 0.64, delay: 0.07 });
+    this.addEffect({ type: 'crack', x, y: y - 4, r: big ? 150 : 110, color: pal.spark, branches: big ? 6 : 4, seed: rand(1, 9), life: 1.05, maxLife: 1.05 });
     const n = this.fxN(big ? 11 : 7);
     for (let i = 0; i < n; i++) {
       this.addEffect({
