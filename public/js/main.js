@@ -245,6 +245,7 @@ const Game = {
       boss.calmTimer = 1.4;
       boss.state = 'calm';
       boss.calmReady = true;
+      boss.finalRaidDone = true;
     }
     if (p) {
       p.guitarTimer = 1.6;
@@ -2777,11 +2778,13 @@ const Game = {
     for (let i = 0; i < 44; i++) {
       this.drops.push(new Drop('meso', m.x + rand(-60, 60), m.y - 24 - rand(0, 48), randInt(90, 170)));
     }
-    /* 시간의 수호자 세트 — 관·반지는 확정, 검·망토는 높은 확률 */
-    this.drops.push(new Drop('equip', m.x - 34, m.y - 48, 0, 'chrono_hat'));
-    this.drops.push(new Drop('equip', m.x + 34, m.y - 48, 0, 'chrono_ring'));
-    if (Math.random() < 0.6) this.drops.push(new Drop('equip', m.x - 8, m.y - 66, 0, 'chrono_sword'));
-    if (Math.random() < 0.7) this.drops.push(new Drop('equip', m.x + 8, m.y - 66, 0, 'chrono_cape'));
+    /* 시간의 수호자 세트 — 관·반지는 확정, 검·망토는 높은 확률 (제11장 최종 결전은 완료 보상으로 지급) */
+    if (!m.finalRaidDone) {
+      this.drops.push(new Drop('equip', m.x - 34, m.y - 48, 0, 'chrono_hat'));
+      this.drops.push(new Drop('equip', m.x + 34, m.y - 48, 0, 'chrono_ring'));
+      if (Math.random() < 0.6) this.drops.push(new Drop('equip', m.x - 8, m.y - 66, 0, 'chrono_sword'));
+      if (Math.random() < 0.7) this.drops.push(new Drop('equip', m.x + 8, m.y - 66, 0, 'chrono_cape'));
+    }
     for (const l of rollLoot('boss4')) {
       this.drops.push(new Drop('mat', m.x + rand(-40, 40), m.y - 34, l.n, l.id));
     }

@@ -594,6 +594,7 @@ const STORY_CHAPTERS = [
     where: '단풍마을 광장 · 유준의 오두막',
     campfire: '첫겨울 아침입니다. 광장 모닥불 앞에 장작이 묶인 채 놓여 있습니다. 주머니에는 프롤로그의 빈 성냥갑이 있습니다.',
     campfireRepeat: '장작은 아직 묶여 있습니다. 성냥갑에는 성냥 한 개비가 남아 있습니다. 이제 피우면 됩니다. 광장이 기다립니다.',
+    campfireLit: '첫불이 타오릅니다. 은동이가 불빛에 코를 대고, 주민들이 하나둘 광장으로 모입니다. 삼 년 만에 손이 따뜻해집니다.',
     afterword: '첫불이 광장 끝까지 번졌습니다. 주민들이 각자의 불씨를 가져갑니다.',
     hint: '광장 모닥불에 장작을 얹고, 오두막 상자와 우편함을 확인하세요.',
     goals: [
@@ -1707,6 +1708,16 @@ const Story = {
         lines: ['첫겨울 아침입니다. 광장 모닥불 앞에 장작이 묶인 채 놓여 있습니다.']
       };
       if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+      /* 11-05 — 끝음이 지상으로 올라온 뒤, 유준은 수호 단풍나무 앞에 서 있다 */
+      if (Game.player && typeof MAPS !== 'undefined' && MAPS.town) {
+        Game.player.mapId = 'town';
+        Game.player.x = MAPS.town.guardian ? MAPS.town.guardian.x : MAPS.town.start.x;
+        Game.player.y = MAPS.town.groundY || 452;
+        Game.player.vx = 0; Game.player.vy = 0;
+        if (typeof Game.buildMonsters === 'function') Game.buildMonsters();
+        Game.camera.x = Math.max(0, Math.min(Game.player.x - 480, MAPS.town.width - 960));
+        if (typeof UI !== 'undefined') UI.toast('단풍마을 · 수호 단풍나무', '#ffe9a6');
+      }
       Game.saveGame();
     }
     this.save();
@@ -1766,7 +1777,7 @@ const Story = {
     if (!p.job || p.job === 'warrior') ids.push('chrono_sword');
     for (const id of ids) {
       if (!ITEMS[id]) continue;
-      p.inv[id] = (p.inv[id] || 0) + 1;
+      if ((p.inv[id] || 0) < 1) p.inv[id] = 1;
     }
     if (typeof UI !== 'undefined') UI.toast('「시간의 수호자」 세트를 얻었습니다 — I 키로 장착', '#ffe6a0');
     return true;
@@ -1871,6 +1882,7 @@ const Story = {
       if (ch.n === 9 && s.ch9Complete) return ch.afterword || ch.campfire;
       if (ch.n === 10 && s.ch10Complete) return ch.afterword || ch.campfire;
       if (ch.n === 11 && s.ch11Complete) return ch.afterword || ch.campfire;
+      if (ch.n === 12 && s.firstFire && ch.campfireLit) return ch.campfireLit;
       if (ch.campfireRepeat && s.fireRead === ch.n) return ch.campfireRepeat;
       return ch.campfire;
     }
