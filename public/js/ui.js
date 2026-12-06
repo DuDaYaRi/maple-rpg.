@@ -1271,7 +1271,7 @@ const UI = {
       ${this.dialogHintHtml()}
       <div class="fire-status">
         <b>제${ch.n}장 · ${ch.title}</b>
-        <span>${s.ch >= 5 ? (s.ch8Complete ? '다음 장 준비 중' : ch.where) : s.ending ? '합주 완료 · 자유 플레이' : ch.where}</span>
+        <span>${s.freePlay ? '새 계절 · 자유 플레이' : s.ch >= 9 ? (s.ch12Complete ? '새 계절 · 자유 플레이' : ch.where) : s.ch >= 5 ? (s.ch8Complete ? '다음 장 준비 중' : ch.where) : s.ending ? '합주 완료 · 자유 플레이' : ch.where}</span>
       </div>
       <ul class="fire-goals">${goalsHtml}</ul>
       <div class="fire-pieces">${pieceHtml}</div>
@@ -1303,11 +1303,20 @@ const UI = {
     if (typeof Story === 'undefined') return null;
     const s = this.game.player.story;
     const ch = Story.chapter();
+    if (s.freePlay) {
+      return [
+        { kind: 'say', text: `"${Story.campfireLine()}"` },
+        { kind: 'say', text: '새 계절 · 자유 플레이 — 마을은 이제 천천히 다음 소절을 기다립니다.' },
+        { kind: 'say', text: '언제든 모닥불에 앉아 쉬고, 세 거점과 사람들을 다시 만나러 갈 수 있습니다.' }
+      ];
+    }
     if (s.ch >= 5) {
       const gs5 = Story.goals(ch, s);
       const left5 = gs5.filter(g => !g.done).length;
       const doneAll = (s.ch === 5 && s.ch5Complete) || (s.ch === 6 && s.ch6Complete) ||
-        (s.ch === 7 && s.ch7Complete) || (s.ch === 8 && s.ch8Complete);
+        (s.ch === 7 && s.ch7Complete) || (s.ch === 8 && s.ch8Complete) ||
+        (s.ch === 9 && s.ch9Complete) || (s.ch === 10 && s.ch10Complete) ||
+        (s.ch === 11 && s.ch11Complete) || (s.ch === 12 && s.ch12Complete);
       return [
         { kind: 'say', text: `"${Story.campfireLine()}"` },
         { kind: 'say', text: `제${ch.n}장 · ${ch.title} — ${doneAll ? '이 장 완료 · 다음 장 준비 중' : ch.where}` },
@@ -1851,6 +1860,13 @@ const UI = {
   /* ---------------- 4단계 — 현지 NPC (지역 이야기 · 전용 의뢰) ---------------- */
   openLocalNpc(npc) {
     if (this.panel === 'local' && this.activeNpc === npc) { this.closePanel(); return; }
+    /* 3단계 — 조율사: 두 번째 대화에서 소절을 주고받는다 (이중주) */
+    if (npc.type === 'tuner' && typeof Story !== 'undefined' && Story.canDuet && Story.canDuet()) {
+      this.closePanel();
+      if (typeof Cutscene !== 'undefined') Cutscene.play('ch10duet', { after: () => Story.progress('duet') });
+      else Story.progress('duet');
+      return;
+    }
     this.closePanel();
     this.panel = 'local';
     this.activeNpc = npc;
@@ -1861,6 +1877,8 @@ const UI = {
     const lines = firstTalk ? story.pages : story.repeat;
     if (typeof QuestSystem !== 'undefined') QuestSystem.event('talk', npc.id, 1);
     RegionStory.noteTalk(npc.type);
+    /* 3단계 — 조율사 첫 대화 (제10장 목표) */
+    if (npc.type === 'tuner' && typeof Story !== 'undefined') Story.progress('tuner');
     /* 2단계 — 현지 NPC와의 대화로 열리는 인연 사건 */
     if (typeof Story !== 'undefined' && Story.checkBondEvents) Story.checkBondEvents();
     const pages = lines.map(text => ({ kind: 'story', text: `"${text}"` }));
@@ -3414,6 +3432,92 @@ const UI = {
   },
 
   /* ---------------- 보스 HP바 ---------------- */
+  /* ---------------- 3단계 — 제11장 최종 결전 HUD ---------------- */
+  drawRaidHud(ctx, g) {
+    const r = g.raid;
+    if (!r || !g.player || !g.player.story) return;
+    const s = g.player.story;
+    const cx = GAME_W / 2;
+    ctx.save();
+    if (r.phase === 1) {
+      const w = 268, x = cx - w / 2, y = 92;
+      ctx.fillStyle = 'rgba(12,10,24,0.82)';
+      ctx.fillRect(x, y, w, 30);
+      ctx.strokeStyle = 'rgba(140,160,255,0.6)';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, 29);
+      ctx.textAlign = 'left';
+      ctx.font = `bold 11px ${FONT}`;
+      ctx.fillStyle = '#cfe0ff';
+      ctx.fillText('1페이즈 · 붙잡힌 초침', x + 10, y + 19);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffb3b3';
+      ctx.fillText('E 봉인', x + w - 10, y + 19);
+    } else if (r.phase === 2) {
+      const w = 430, h = 62, x = cx - w / 2, y = VIEW_BOTTOM - h - 10;
+      ctx.fillStyle = 'rgba(8,12,24,0.88)';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = 'rgba(143,216,255,0.7)';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      ctx.textAlign = 'left';
+      ctx.font = `bold 11px ${FONT}`;
+      ctx.fillStyle = '#8fd8ff';
+      ctx.fillText(`2페이즈 · 되감기 — 침묵 ${Math.round(r.silence * 100)}%`, x + 10, y + 17);
+      const bw = w - 20;
+      ctx.fillStyle = 'rgba(60,80,120,0.5)';
+      ctx.fillRect(x + 10, y + 23, bw, 7);
+      if (r.silence > 0) {
+        ctx.fillStyle = 'rgba(120,160,255,0.65)';
+        ctx.fillRect(x + 10, y + 23, Math.round(bw * r.silence), 7);
+      }
+      ctx.fillStyle = '#ffe9b8';
+      ctx.font = `11px ${FONT}`;
+      const last = r.lastLine;
+      ctx.fillText(last ? `${last.who} — ${last.text}` : '인연의 화음이 들려옵니다…', x + 10, y + 48);
+    } else if (r.phase === 3 || r.phase === 4) {
+      const w = 460, h = 66, x = cx - w / 2, y = VIEW_BOTTOM - h - 10;
+      ctx.fillStyle = 'rgba(14,10,6,0.9)';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = 'rgba(255,214,140,0.75)';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      ctx.textAlign = 'left';
+      ctx.font = `bold 11px ${FONT}`;
+      ctx.fillStyle = '#ffe6a0';
+      ctx.fillText('3페이즈 · 마지막 소절 — 합주 게이지', x + 10, y + 17);
+      ctx.textAlign = 'right';
+      ctx.font = `bold 11px ${NUM_FONT}`;
+      ctx.fillStyle = '#ffe9b8';
+      ctx.fillText(`${r.capacity}/50`, x + w - 10, y + 17);
+      /* 인연 핍 — 9명 × 3단계 음 */
+      ctx.textAlign = 'left';
+      const b = s.bonds || {};
+      let px = x + 10;
+      for (const npc of (typeof BOND_NPCS !== 'undefined' ? BOND_NPCS : [])) {
+        const t = Math.max(0, Math.min(3, Math.floor(Number(b[npc.id]) || 0)));
+        for (let i = 0; i < 3; i++) {
+          ctx.beginPath();
+          ctx.arc(px + 3, y + 31, 3, 0, Math.PI * 2);
+          ctx.fillStyle = i < t ? npc.color : 'rgba(255,255,255,0.12)';
+          ctx.fill();
+          px += 8;
+        }
+        px += 4;
+      }
+      const bw = w - 20;
+      ctx.fillStyle = 'rgba(70,50,20,0.55)';
+      ctx.fillRect(x + 10, y + 41, bw, 8);
+      const prog = r.notes ? Math.min(1, r.noteIdx / r.notes) : 0;
+      ctx.fillStyle = '#ffcf6a';
+      ctx.fillRect(x + 10, y + 41, Math.round(bw * prog), 8);
+      ctx.fillStyle = '#ffe9b8';
+      ctx.font = `11px ${FONT}`;
+      ctx.fillText(r.noteIdx >= r.notes ? '마지막 박 — 한 번 더 E!' : `E로 연주 · ${r.noteIdx}/${r.notes}`, x + 10, y + 61);
+    }
+    ctx.restore();
+  },
+
   drawBossBar(ctx, g) {
     const boss = g.monsters.find(m => m.isBoss && m.state !== 'dead') || g.monsters.find(m => m.isBoss);
     if (!boss) return;
@@ -3574,15 +3678,25 @@ const UI = {
     ctx.lineWidth = 1.6;
     ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 
-    const title = s.ch === 8
-      ? (s.ch8Complete ? '제8장 완료 · 다음 장 준비 중' : `제8장 · ${ch.title}`)
-      : s.ch === 7
-        ? (s.ch7Complete ? '제7장 완료 · 다음 장 준비 중' : `제7장 · ${ch.title}`)
-        : s.ch === 6
-          ? (s.ch6Complete ? '제6장 완료 · 다음 장 준비 중' : `제6장 · ${ch.title}`)
-          : s.ch === 5
-            ? (s.ch5Complete ? '제5장 완료 · 다음 장 준비 중' : `제5장 · ${ch.title}`)
-            : s.ending ? '합주 완료 · 자유 플레이' : `제${ch.n}장 · ${ch.title}`;
+    const title = s.freePlay
+      ? '자유 플레이 · 새 계절'
+      : s.ch === 12
+        ? (s.ch12Complete ? '제12장 완료 · 자유 플레이' : `제12장 · ${ch.title}`)
+        : s.ch === 11
+          ? (s.ch11Complete ? '제11장 완료 · 첫불' : `제11장 · ${ch.title}`)
+          : s.ch === 10
+            ? (s.ch10Complete ? '제10장 완료 · 성소로' : `제10장 · ${ch.title}`)
+            : s.ch === 9
+              ? (s.ch9Complete ? '제9장 완료 · 잔향의 마을' : `제9장 · ${ch.title}`)
+              : s.ch === 8
+                ? (s.ch8Complete ? '제8장 완료 · 다음 장 준비 중' : `제8장 · ${ch.title}`)
+                : s.ch === 7
+                  ? (s.ch7Complete ? '제7장 완료 · 다음 장 준비 중' : `제7장 · ${ch.title}`)
+                  : s.ch === 6
+                    ? (s.ch6Complete ? '제6장 완료 · 다음 장 준비 중' : `제6장 · ${ch.title}`)
+                    : s.ch === 5
+                      ? (s.ch5Complete ? '제5장 완료 · 다음 장 준비 중' : `제5장 · ${ch.title}`)
+                      : s.ending ? '합주 완료 · 자유 플레이' : `제${ch.n}장 · ${ch.title}`;
     ctx.textAlign = 'left';
     ctx.font = `bold 11px ${FONT}`;
     ctx.fillStyle = '#ffe9b8';
@@ -3590,7 +3704,9 @@ const UI = {
     ctx.textAlign = 'right';
     ctx.font = `10px ${NUM_FONT}`;
     ctx.fillStyle = 'rgba(255,233,184,0.55)';
-    const chapterMark = s.ch >= 5 ? (s.ch8Complete ? 'STORY' : `CH ${s.ch}/8`) : s.ending ? 'STORY' : `CH ${ch.n}/8`;
+    const chapterMark = s.freePlay ? 'STORY'
+      : s.ch >= 5 ? (s.ch12Complete ? 'STORY' : `CH ${s.ch}/12`)
+        : s.ending ? 'STORY' : `CH ${ch.n}/12`;
     const dday = (typeof Story.dday === 'function') ? Story.dday() : 0;
     if (dday === -1) {
       /* v16 — 매수인 방문 당일 */

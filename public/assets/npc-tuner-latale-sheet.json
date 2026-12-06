@@ -1,0 +1,40 @@
+{
+  "image": "npc-tuner-latale-sheet.png",
+  "cols": 5,
+  "cellW": 89,
+  "cellH": 172,
+  "anchor": [
+    42.05,
+    170.0
+  ],
+  "charHeight": 575,
+  "scaleToCell": 0.296,
+  "feetFinal": [
+    170,
+    170,
+    170,
+    170,
+    170
+  ],
+  "headScales": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "headScores": [
+    1.0,
+    0.952,
+    0.931,
+    0.93,
+    0.896
+  ],
+  "extras": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

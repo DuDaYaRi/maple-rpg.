@@ -141,7 +141,158 @@ const Game = {
     this.respawns = [];
     this.buildGathers();
     this.fish = { state: 'idle', t: 0, waitT: 0, biteT: 0, biteWindow: 0.9, bobX: 0, bobY: 0, result: null, perfect: false };
+    /* 3단계 — 성소 제단의 최종 결전: 제11장 진행 중에만 3페이즈 보스 */
+    this.raid = null;
+    if (this.player.mapId === 'sanctum' && typeof Story !== 'undefined') {
+      const st = Story.state();
+      if (st.ch === 11 && !st.ch11Complete) {
+        const boss = this.monsters.find(m => m.type === 'boss4');
+        if (boss && boss.setupFinalRaid) boss.setupFinalRaid();
+        this.initRaid();
+      }
+    }
   },
+
+  /* ---------------- 3단계 — 제11장 최종 결전 (3페이즈) ---------------- */
+  initRaid() {
+    this.raid = {
+      phase: 1, t: 0, lines: [], lineIdx: 0, lineT: 0, lastLine: null, lastLineT: 0,
+      silence: 0, capacity: 0, noteIdx: 0, notes: 0, done: false, rewind: 0
+    };
+    return this.raid;
+  },
+
+  /** 1페이즈 끝 — 되감기: 인연 버프를 지우고 화음으로 침묵을 밀어낸다 */
+  enterRaidPhase2() {
+    if (!this.raid || this.raid.phase !== 1) return false;
+    const p = this.player;
+    this.raid.phase = 2;
+    this.raid.t = 0;
+    this.raid.lineT = 0;
+    this.raid.lineIdx = 0;
+    this.raid.silence = 1;
+    this.raid.rewind = 1.3;
+    this.raid.lines = (typeof Story !== 'undefined') ? Story.raidHarmonyLines() : [];
+    /* 되감기 — 화면이 뒤로 감기고 소리가 먹먹해진다. 인연 버프는 잠시 지워진다 */
+    if (p) {
+      p.buffs = [];
+      p.invuln = Math.max(p.invuln, 1.6);
+    }
+    this.flashRed = 0;
+    this.chapterFlash = 1.2;
+    this.shake(10);
+    this.addEffect({ type: 'melody', x: p ? p.x : GAME_W / 2, y: p ? p.y - 40 : 240, life: 1.6, maxLife: 1.6, radius: 260, color: '#8fd8ff' });
+    if (typeof Sound !== 'undefined') Sound.play('chronowarn');
+    if (typeof UI !== 'undefined') UI.toast('시간이 되감깁니다 — 인연의 화음이 박을 되돌립니다', '#8fd8ff');
+    if (typeof Story !== 'undefined') Story.progress('raid1');
+    return true;
+  },
+
+  enterRaidPhase3() {
+    if (!this.raid || this.raid.phase !== 2) return false;
+    const r = this.raid;
+    r.phase = 3;
+    r.t = 0;
+    r.capacity = (typeof Story !== 'undefined') ? Story.ensembleCapacity() : 0;
+    r.notes = Math.max(4, Math.min(8, 4 + Math.floor(r.capacity / 10)));
+    r.noteIdx = 0;
+    const boss = this.monsters.find(m => m.finalRaid);
+    if (boss) boss.hp = Math.ceil(boss.maxHp * 0.30);
+    this.chapterFlash = 1.0;
+    this.shake(4);
+    if (typeof Sound !== 'undefined') Sound.play('story');
+    if (typeof UI !== 'undefined') UI.toast(`합주 게이지 ${r.capacity}/50 — E로 마지막 소절을 연주하세요`, '#ffe6a0');
+    if (typeof Story !== 'undefined') Story.progress('raid2');
+    return true;
+  },
+
+  /** 3페이즈 — E 한 번에 한 마디. 게이지가 길수록 연주가 길다 */
+  ensemblePress() {
+    const r = this.raid;
+    const p = this.player;
+    if (!r || r.phase !== 3 || !p) return false;
+    if (r.noteIdx >= r.notes) return this.finishRaid();
+    r.noteIdx++;
+    p.guitarTimer = 0.7;
+    if (typeof Sound !== 'undefined') Sound.play('guitar2');
+    const cols = ['#ffe06a', '#ffb45a', '#8fd8ff', '#c8a8ff', '#a8e0a0'];
+    for (let i = 0; i < 8; i++) {
+      this.addEffect({
+        type: 'note', x: p.x + rand(-26, 26), y: p.y - 40 - rand(0, 16),
+        life: rand(0.8, 1.4), maxLife: 1.4, vx: rand(-60, 60), vy: rand(-110, -50),
+        color: cols[(r.noteIdx + i) % cols.length], note: i, double: i % 3 === 1
+      });
+    }
+    this.addEffect({ type: 'melody', x: p.x, y: p.y - 36, life: 0.8, maxLife: 0.8, radius: 200, color: '#ffe06a' });
+    this.addFloat(p.x, p.y - 100, `합주 ${r.noteIdx}/${r.notes}`, '#ffe6a0', 14);
+    if (r.noteIdx >= r.notes) {
+      if (typeof UI !== 'undefined') UI.toast('마지막 박입니다 — 한 번 더 E로 끝음을!', '#ffe06a');
+    }
+    return true;
+  },
+
+  finishRaid() {
+    const r = this.raid;
+    const p = this.player;
+    if (!r || r.done) return false;
+    r.done = true;
+    r.phase = 4;
+    const boss = this.monsters.find(m => m.finalRaid);
+    if (boss) {
+      boss.finalRaid = false;
+      boss.hp = 0;
+      boss.calmed = true;
+      boss.calmTimer = 1.4;
+      boss.state = 'calm';
+      boss.calmReady = true;
+    }
+    if (p) {
+      p.guitarTimer = 1.6;
+      this.addEffect({ type: 'pillar', x: p.x, y: p.y, life: 1.6, maxLife: 1.6, color: '#fff2c0' });
+      this.addEffect({ type: 'melody', x: p.x, y: p.y - 36, life: 2.0, maxLife: 2.0, radius: 340, color: '#ffe6a0' });
+      for (let i = 0; i < 26; i++) {
+        this.addEffect({
+          type: 'note', x: p.x + rand(-80, 80), y: p.y - rand(20, 90),
+          life: rand(1.2, 2.2), maxLife: 2.2, vx: rand(-40, 40), vy: rand(-140, -70),
+          color: ['#ffe06a', '#ffd6a0', '#c8a8ff', '#8fd8ff'][i % 4], note: i
+        });
+      }
+    }
+    this.chapterFlash = 1.6;
+    this.shake(8);
+    if (typeof Sound !== 'undefined') Sound.play('ending');
+    if (typeof Story !== 'undefined') Story.progress('raid3');
+    return true;
+  },
+
+  updateRaid(dt) {
+    const r = this.raid;
+    if (!r || r.phase !== 2) return;
+    /* 성소를 벗어나면 되감기 연출을 멈춘다 */
+    if (this.player && this.player.mapId !== 'sanctum') return;
+    r.t += dt;
+    r.lineT += dt;
+    if (r.rewind > 0) r.rewind = Math.max(0, r.rewind - dt);
+    if (r.lastLineT > 0) r.lastLineT = Math.max(0, r.lastLineT - dt);
+    const gap = 1.45;
+    if (r.lineT >= gap) {
+      r.lineT = 0;
+      const line = r.lines[r.lineIdx];
+      if (line) {
+        r.lastLine = line;
+        r.lastLineT = 1.4;
+        r.lineIdx++;
+        r.silence = Math.max(0, 1 - r.lineIdx / Math.max(1, r.lines.length));
+        const p = this.player;
+        this.addEffect({ type: 'note', x: p.x + rand(-30, 30), y: p.y - 50, life: 1.2, maxLife: 1.2, vx: rand(-20, 20), vy: -70, color: line.color, note: r.lineIdx });
+        this.addSparkle(p.x, p.y - 40, line.color, 10);
+        if (typeof Sound !== 'undefined') Sound.play('select');
+      } else {
+        this.enterRaidPhase3();
+      }
+    }
+  },
+
 
   buildGathers() {
     const map = MAPS[this.player.mapId];
@@ -187,6 +338,9 @@ const Game = {
         return;
       }
     }
+
+    /* 3단계 — 제11장 2페이즈: 인연의 화음 타임라인 */
+    if (this.raid) this.updateRaid(dt);
 
     /* 대화 모달(NPC · 모닥불)이 열려 있으면 Space·Enter는 '대사 넘기기' 전용.
        점프·공격 입력이 게임으로 새어 나가지 않도록 여기서 먼저 소비한다.
@@ -609,7 +763,15 @@ const Game = {
       return true;
     }
     if (sp.id === 'boxes') {
-      say(st.salePhoto ? '매각 상자에 컵 하나가 남아 있습니다… 아직 비우지 않았습니다' : '아직 비우지 않은 매각 상자입니다. 끈이 묶여 있습니다', '#ffe9b8');
+      if (ch === 12 && !st.boxClear && st.firstFire) {
+        Story.progress('boxClear');
+        this.addFloat(sp.x, sp.y - 92, '컵 두 개', '#ffe9b8', 15);
+        say('상자에서 컵 두 개를 꺼내 식탁에 놓았습니다 — 하나는 맞은편', '#ffe9b8');
+        Sound.play('select');
+        return true;
+      }
+      if (st.boxClear) say('빈 매각 상자입니다. 이제는 의자로 쓰입니다', '#ffe9b8');
+      else say(st.salePhoto ? '매각 상자에 컵 하나가 남아 있습니다… 아직 비우지 않았습니다' : '아직 비우지 않은 매각 상자입니다. 끈이 묶여 있습니다', '#ffe9b8');
       return true;
     }
     if (sp.id === 'shoeRack') {
@@ -624,6 +786,12 @@ const Game = {
       return true;
     }
     if (sp.id === 'board') {
+      if (ch === 9 && !st.lastSection) {
+        if (typeof Cutscene !== 'undefined') {
+          Cutscene.play('ch9', { after: () => { Story.progress('lastSection'); } });
+        } else Story.progress('lastSection');
+        return true;
+      }
       if (ch === 4 && !st.practice) {
         Story.flag('practice');
         this.addFloat(sp.x, sp.y - 90, '운지 숫자 4 · 세로획 두 번', '#ffe9a6', 15);
@@ -638,6 +806,13 @@ const Game = {
     }
     /* ---------------- 2단계 — 거점 이야기 지점 · 8장 ---------------- */
     if (sp.id === 'saplings') {
+      if (ch === 9 && !st.ch9Complete && !st.farewellRoot) {
+        Story.progress('farewellRoot');
+        this.addFloat(sp.x, sp.y - 96, '첫 묘목', '#a8e0a0', 15);
+        this.addSparkle(sp.x, sp.y - 40, '#a8e0a0', 20);
+        say('단비와 첫 묘목을 함께 심었습니다 — 물이 와도 안 잠기게', '#a8e0a0');
+        return true;
+      }
       say(st.rootBoss ? '골잠이가 물을 나눠 준 뒤, 어린 묘목이 다시 초록을 올렸습니다' : '단비가 지키는 어린 묘목입니다. 물이 모자라 잎이 조금 처져 있습니다', '#a8e0a0');
       return true;
     }
@@ -674,6 +849,13 @@ const Game = {
       return true;
     }
     if (sp.id === 'postbox') {
+      if (ch === 9 && !st.ch9Complete && !st.farewellMail) {
+        Story.progress('farewellMail');
+        this.addFloat(sp.x, sp.y - 96, '새 주소', '#f0d8ff', 15);
+        this.addSparkle(sp.x, sp.y - 40, '#f0d8ff', 20);
+        say('이솔이 새 봉투에 「오두막, 단풍마을」이라고 적어 보입니다', '#f0d8ff');
+        return true;
+      }
       say(st.mailBoss ? '반송함이 닫혀 있습니다. 이솔이 한 통씩 주소를 확인합니다' : '뚜껑이 뜯긴 반송함입니다. 봉투가 아직 숨을 죽이고 있습니다', '#f0d8ff');
       return true;
     }
@@ -722,6 +904,54 @@ const Game = {
       else say('아직 매수인의 차가 오지 않았습니다', '#c8d8e8');
       return true;
     }
+    /* ---------------- 3단계 — 9~12장 이야기 지점 ---------------- */
+    if (sp.id === 'emptyChair') {
+      if (ch === 9 && !st.emptyChair) {
+        if (Story.progress('emptyChair')) {
+          this.addFloat(sp.x, sp.y - 96, '빈 의자', '#ffe6a0', 16);
+          this.addSparkle(sp.x, sp.y - 40, '#ffe6a0', 22);
+          Sound.play('story');
+        }
+        return true;
+      }
+      if (st.emptyChair) say('빈 의자에 바람이 앉았다 갑니다. 나무가 조용히 기다립니다', '#ffe6a0');
+      else say('나무 아래 의자 하나를 놓을 수 있을 것 같습니다', '#ffe9b8');
+      return true;
+    }
+    if (sp.id === 'workbench') {
+      if (ch === 10 && !st.tunerNote) {
+        if (Story.progress('tunerNote')) {
+          this.addFloat(sp.x, sp.y - 92, '낮은 한 음', '#c8b8ff', 16);
+          this.addSparkle(sp.x, sp.y - 40, '#c8b8ff', 22);
+          Sound.play('guitar');
+        }
+        return true;
+      }
+      say(st.tunerNote ? '작업대의 기타 몸통이 아직 낮게 울립니다' : '조율사의 작업대입니다. 기타 한 대가 걸려 있습니다', '#c8b8ff');
+      return true;
+    }
+    if (sp.id === 'returnShip') {
+      if (ch === 9 && !st.ch9Complete && !st.farewellTide) {
+        Story.progress('farewellTide');
+        this.addFloat(sp.x, sp.y - 100, '돌아오는 배', '#9bd8df', 15);
+        this.addSparkle(sp.x, sp.y - 40, '#9bd8df', 22);
+        say('순덕이 새 배의 뱃머리에 손을 얹습니다 — 첫 출항입니다', '#9bd8df');
+        return true;
+      }
+      say(st.farewellTide ? '「돌아오는 배」가 안개 너머로 나갔습니다' : '부두에 배 한 척이 정박해 있습니다', '#9bd8df');
+      return true;
+    }
+    if (sp.id === 'homeMailbox') {
+      if (ch === 12 && !st.firstLetter) {
+        if (!st.firstFire) { say('아직 첫불을 피우지 않았습니다 — 광장 모닥불부터', '#ffe9b8'); return true; }
+        if (typeof Cutscene !== 'undefined') {
+          Cutscene.play('ch12letter', { after: () => { Story.progress('firstLetter'); } });
+        } else Story.progress('firstLetter');
+        return true;
+      }
+      say(st.firstLetter ? '우편함이 비었습니다. 마른 단풍잎 한 장이 손안에 있습니다' : '오두막 우편함입니다. 아직 새 편지가 없습니다', '#ffd6a0');
+      return true;
+    }
     if (sp.id === 'sluice') {
       if (ch === 2 && !st.sluice) {
         if (!(st.pieces && st.pieces.water)) {
@@ -764,6 +994,16 @@ const Game = {
   /* 모닥불 열기 — 1장/6장 도입 컷신을 먼저 보여 주고 대화창을 연다 */
   tryCampfire() {
     if (!this.nearCampfire()) return false;
+    /* 3단계 — 제12장 첫불: 장작에 실제로 불이 붙는 연출 */
+    const st = (typeof Story !== 'undefined') ? Story.state() : null;
+    if (st && st.ch === 12 && !st.firstFire) {
+      if (typeof Cutscene !== 'undefined') {
+        Cutscene.play('ch12fire', { after: () => { Story.progress('firstFire'); UI.openCampfire(); } });
+      } else {
+        Story.progress('firstFire'); UI.openCampfire();
+      }
+      return true;
+    }
     if (typeof Story !== 'undefined' && typeof Cutscene !== 'undefined' && Cutscene.autoStart) {
       const scene = Story.beginCampfireCutscene();
       if (scene) {
@@ -1097,6 +1337,12 @@ const Game = {
     p.onGround = true;
     p.platform = null;
     p.invuln = 0.8;
+    /* 3단계 — 도전당 1회 인연 효과 초기화 */
+    p.bondShieldUsed = false;
+    p.bondReviveUsed = false;
+    p.critStreak = 0;
+    p.critGuaranteed = 0;
+    this.raid = null;
     this.buildMonsters();
     if (this.bossPeace) this.bossPeace[pt.to] = false;
     if (typeof Net !== 'undefined') Net.onMapChange(this);
@@ -1889,6 +2135,14 @@ const Game = {
   playMelody() {
     const p = this.player;
     if (p.dead) return false;
+    /* 3단계 — 제11장 3페이즈: E는 마지막 소절의 한 마디가 된다 */
+    if (this.raid && this.raid.phase === 3) return this.ensemblePress();
+    /* 1·2페이즈 — 성소의 선율은 아직 봉인되어 있다 */
+    if (typeof Story !== 'undefined' && Story.melodySealed()) {
+      UI.toast('이곳에서는 선율이 멈춰 있습니다 — 빈 박 위에서 초침을 흘려보내세요', '#8fd8ff');
+      Sound.play('deny');
+      return false;
+    }
     /* 검수 반영 — HP 임계값에서 멈춘 보스는 마지막 타격이 아니라 연주로 마무리한다 */
     const calm = this.calmTarget();
     if (calm) return this.calmBoss(calm);
@@ -2212,6 +2466,14 @@ const Game = {
     // 3단계: 전리품 재료 (자동 줍기)
     for (const l of rollLoot(m.type, dropMult)) {
       this.drops.push(new Drop('mat', m.x + rand(-16, 16), m.y - 24, l.n, l.id));
+    }
+    /* 3단계 — 덕팔 3단계: 재료를 한 번 더 뒤진다 (15%) */
+    if (p.bondExtraMat > 0 && Math.random() < p.bondExtraMat) {
+      const extra = rollLoot(m.type, dropMult);
+      for (const l of extra) {
+        this.drops.push(new Drop('mat', m.x + rand(-20, 20), m.y - 28, l.n, l.id));
+      }
+      this.addFloat(m.x, m.y - m.h - 50, '장부의 마지막 장 — 재료 한 번 더!', '#ffcf8a', 12);
     }
     /* v40 — 엘리트 추가 드롭: 재료 2~3개 + 별빛 조각 */
     if (m.elite) {
@@ -2565,6 +2827,24 @@ const Game = {
   },
 
   onPlayerDeath() {
+    const p = this.player;
+    /* 3단계 — 마리(1순위) · 은동이의 부활 인연: 도전당 1회 */
+    const rate = p.bondRevive;
+    if (rate > 0 && !p.bondReviveUsed && p.mapId !== 'town') {
+      p.bondReviveUsed = true;
+      p.dead = false;
+      p.hp = Math.max(1, Math.round(p.maxHp * rate));
+      p.mp = Math.max(p.mp, Math.round(p.maxMp * 0.25));
+      p.invuln = 3.0;
+      this.addEffect({ type: 'healWave', x: p.x, y: p.y - 6, life: 1.1, maxLife: 1.1, color: '#a8ffc8' });
+      this.addEffect({ type: 'pillar', x: p.x, y: p.y, life: 1.0, maxLife: 1.0, color: '#ffe6a0' });
+      this.addFloat(p.x, p.y - 104, `부활 +${Math.round(p.maxHp * rate)} HP`, '#a8ffc8', 16);
+      this.shake(6);
+      if (typeof Sound !== 'undefined') Sound.play('heal');
+      if (typeof UI !== 'undefined') UI.toast(rate >= 0.4 ? '은동이의 이름표가 울립니다 — 다시 일어납니다' : '마리의 손신호 — 쓰러진 유준을 깨웁니다', '#a8ffc8');
+      this.saveGame();
+      return;
+    }
     this.player.dead = true;
     this.paused = true;
     UI.openDeath();
@@ -2614,6 +2894,8 @@ const Game = {
         if (m.isBoss && (m.calmReady || m.calmed || m.state === 'calm')) { calm = true; break; }
       }
     }
+    /* 3단계 — 최종 결전 2·3페이즈는 숨을 죽인 선율로 */
+    if (this.raid && this.raid.phase >= 2 && mapId === 'sanctum') calm = true;
     const st = p.story || {};
     const warm = !!(st.ending || (st.pieces && st.pieces.chorus));
     return BGM.trackFor(mapId, { calm, warm });
@@ -2975,7 +3257,7 @@ const Game = {
       Art.guardianTree(ctx, map.guardian.x, map.guardian.y, cam, this.time, bloom);
     }
     if (map.campfire) {
-      Art.campfire(ctx, map.campfire.x, map.campfire.y, cam, this.time, !!this.nearCampfire());
+      Art.campfire(ctx, map.campfire.x, map.campfire.y, cam, this.time, !!this.nearCampfire(), !!(this.player.story && this.player.story.firstFire));
     }
     if (map.questBoard) {
       Art.drawQuestBoard(ctx, map.questBoard, cam, this.time, !!this.nearQuestBoard());
@@ -2990,6 +3272,8 @@ const Game = {
 
     for (const d of map.deco) {
       if (d.type === 'lamp') Art.lamp(ctx, d.x, d.y, cam, this.time);
+      if (d.type === 'hangHouse') Art.hangHouse(ctx, d, cam, this.time);
+      if (d.type === 'hangLamp') Art.hangLamp(ctx, d, cam, this.time);
       if (d.type === 'sign') Art.signpost(ctx, d.x, d.y, cam, d.text);
       if (d.type === 'cauldron') Art.cauldron(ctx, d.x, d.y, cam, this.time);
       if (['buoy', 'anchor', 'driftwood', 'lighthouse', 'mast', 'lifeboat'].includes(d.type)) Art.coastProp(ctx, d, cam, this.time);
@@ -3001,7 +3285,8 @@ const Game = {
       const st = this.player.story || {};
       for (const sp of map.storyProps) {
         if (!['rootSluice', 'saplings', 'tideLantern1', 'tideLantern2', 'tideLantern3',
-          'envelope1', 'envelope2', 'envelope3', 'postbox', 'bell', 'scoreTable', 'buyerCar'].includes(sp.id)) continue;
+          'envelope1', 'envelope2', 'envelope3', 'postbox', 'bell', 'scoreTable', 'buyerCar',
+          'emptyChair', 'workbench', 'returnShip', 'homeMailbox'].includes(sp.id)) continue;
         if (sp.id === 'buyerCar' && !(st.ch === 8 && !st.ch8Buyer)) continue;
         if (/^tideLantern/.test(sp.id) && !(st.lanterns || 0)) { /* 꺼진 등도 그린다 */ }
         Art.storyProp(ctx, { type: sp.id, x: sp.x, y: sp.y }, cam, this.time);
@@ -3177,6 +3462,7 @@ const Game = {
       UI.drawMinimap(ctx, this);
       UI.drawStoryTracker(ctx, this);
       UI.drawBossBar(ctx, this);
+      if (typeof UI.drawRaidHud === 'function') UI.drawRaidHud(ctx, this);
       UI.drawBuffs(ctx, this);
       UI.drawHUD(ctx, this);
       UI.drawToasts(ctx);

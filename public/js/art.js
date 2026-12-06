@@ -120,7 +120,11 @@ const ART_ASSETS = {
   'portrait-hyeonbok': 'assets/portrait-hyeonbok.webp',
   'portrait-isol': 'assets/portrait-isol.webp',
   'portrait-sundeok': 'assets/portrait-sundeok.webp',
-  'portrait-eundong': 'assets/portrait-eundong.webp'
+  'portrait-eundong': 'assets/portrait-eundong.webp',
+  /* 3단계 — 잔향의 마을 · 조율사 */
+  'bg-echo_village': 'assets/bg-echo_village.webp',
+  'portrait-tuner': 'assets/portrait-tuner.webp',
+  'npc-tuner-latale-sheet': 'assets/npc-tuner-latale-sheet.png'
 };
 
 /* ============================================================
@@ -132,7 +136,9 @@ const TILE_DIR = 'assets/tiles/';
 const TILE_SET_IDS = ['town', 'hill', 'boss', 'highland', 'star_boss', 'coast', 'shipwreck',
   'cloud_road', 'clocktower', 'sanctum', 'my_home', 'home_room',
   /* 2단계 — 잔뿌리골(풀밭) · 물때포구(모래) · 구름 정거장(나무 마루) */
-  'root_village', 'root_boss', 'tide_port', 'tide_reef', 'mail_stop', 'mail_storm'];
+  'root_village', 'root_boss', 'tide_port', 'tide_reef', 'mail_stop', 'mail_storm',
+  /* 3단계 — 잔향의 마을 */
+  'echo_village'];
 /* 밧줄 사다리를 쓰는 지역 — 바닷가·난파선·구름 길 */
 const TILE_ROPE_SETS = { coast: 1, shipwreck: 1, cloud_road: 1 };
 /* 생성 일러스트 소품 (의뢰 게시판은 images 생성기로 만든 스프라이트) */
@@ -293,6 +299,11 @@ const NPC_SHEET_CONFIG = {
   sundeok: {
     path: 'assets/npc-sundeok-latale-sheet.png',
     cellW: 78, cellH: 191, anchorX: 39.20, anchorY: 169.00
+  },
+  /* 3단계 — 잔향의 마을 악기장 */
+  tuner: {
+    path: 'assets/npc-tuner-latale-sheet.png',
+    cellW: 89, cellH: 172, anchorX: 42.05, anchorY: 170.00
   }
 };
 
@@ -307,14 +318,16 @@ const NPC_GLOW = {
   danbi: { sheet: [14, 62], fallback: [0, 52], r: 14, color: '168,224,160' },
   hyeonbok: { sheet: [12, 38], fallback: [10, 30], r: 18, color: '255,214,150' },
   isol: { sheet: [10, 54], fallback: [8, 44], r: 12, color: '240,216,255' },
-  sundeok: { sheet: [16, 44], fallback: [14, 36], r: 16, color: '160,214,196' }
+  sundeok: { sheet: [16, 44], fallback: [14, 36], r: 16, color: '160,214,196' },
+  tuner: { sheet: [12, 52], fallback: [10, 42], r: 16, color: '200,184,255' }
 };
 
 /* NPC 이름표 색 — 대화 역할별로 다르게 */
 const NPC_TAG_COLOR = {
   healer: '#b6ffd4', shop: '#ffd98a',
   starwatcher: '#cfe4ff', lighthouse: '#9bd8df', postman: '#ffe0a8', clockwright: '#ffd06a',
-  danbi: '#a8e0a0', hyeonbok: '#c8d8e8', isol: '#f0d8ff', sundeok: '#8fcbb8'
+  danbi: '#a8e0a0', hyeonbok: '#c8d8e8', isol: '#f0d8ff', sundeok: '#8fcbb8',
+  tuner: '#c8b8ff', echo_danbi: '#9fb8c8', echo_isol: '#b8c8d8', echo_hyeonbok: '#a8b8c0'
 };
 
 const MOB_SHEET_CONFIG = {
@@ -2990,13 +3003,14 @@ const Art = {
       }
       ctx.globalAlpha = 1;
     } else {
-      // 포자 (아래 → 위)
+      // 포자 / 잔향 (아래 → 위)
+      const echo = !!map.echo;
       for (const l of sc.leaves) {
         const x = l.x - cam.x * 0.82 + Math.sin(t * 0.55 + l.ph) * l.sway;
         const y = 468 - ((l.y * 0.9 + t * l.sp * 0.7) % 430);
         if (x < -10 || x > GAME_W + 10) continue;
         ctx.globalAlpha = 0.22 + 0.4 * Math.abs(Math.sin(t * 1.6 + l.ph));
-        pxRect(ctx, x, y, 2.4, 2.4, l.tone > 0.5 ? '#bfffc8' : '#7fe6a8');
+        pxRect(ctx, x, y, 2.4, 2.4, echo ? (l.tone > 0.5 ? '#bff4ff' : '#8fe8ff') : (l.tone > 0.5 ? '#bfffc8' : '#7fe6a8'));
       }
       ctx.globalAlpha = 1;
     }
@@ -4215,6 +4229,81 @@ const Art = {
         ctx.beginPath(); ctx.arc(x + wx, y - 6, 3, 0, Math.PI * 2); ctx.fill();
       }
       pxRect(ctx, x + 42, y - 20, 6, 5, '#ffe6a0');
+    /* ---------------- 3단계 — 9~12장 이야기 지점 ---------------- */
+    } else if (d.type === 'emptyChair') {
+      /* 수호 단풍나무 아래 빈 의자 — 등받이에 천이 걸려 있다 */
+      pxRect(ctx, x - 18, y - 34, 36, 5, '#8a5f36');
+      pxRect(ctx, x - 18, y - 50, 5, 18, '#8a5f36');
+      pxRect(ctx, x + 13, y - 50, 5, 18, '#8a5f36');
+      pxRect(ctx, x - 14, y - 46, 28, 3, '#a47344');
+      pxRect(ctx, x - 16, y - 30, 4, 30, '#6b4a2d');
+      pxRect(ctx, x + 12, y - 30, 4, 30, '#6b4a2d');
+      ctx.globalAlpha = 0.55;
+      pxRect(ctx, x - 22, y - 54, 10, 26, '#e8ddc4');
+      ctx.globalAlpha = 1;
+      const pulse = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.4));
+      ctx.globalAlpha = pulse * 0.22;
+      ctx.fillStyle = '#ffe6a0';
+      ctx.beginPath(); ctx.ellipse(x, y - 38, 24, 26, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    } else if (d.type === 'workbench') {
+      /* 조율사의 작업대 — 걸린 기타와 톱니, 몸통의 금이 빛난다 */
+      pxRect(ctx, x - 38, y - 26, 76, 6, '#6b4a2d');
+      pxRect(ctx, x - 36, y - 20, 6, 20, '#553a22');
+      pxRect(ctx, x + 30, y - 20, 6, 20, '#553a22');
+      /* 세로로 세운 기타 */
+      ctx.save();
+      ctx.translate(x - 16, y - 24);
+      ctx.rotate(-0.12);
+      ctx.fillStyle = '#b07a42';
+      ctx.beginPath(); ctx.ellipse(0, -10, 14, 17, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#d8a05e';
+      ctx.beginPath(); ctx.ellipse(-3, -10, 9, 11, 0, 0, Math.PI * 2); ctx.fill();
+      pxRect(ctx, -3, -54, 6, 32, '#8a5a2b');
+      pxRect(ctx, -5, -58, 10, 6, '#5a3418');
+      ctx.fillStyle = '#3a2412';
+      ctx.beginPath(); ctx.arc(0, -10, 4, 0, Math.PI * 2); ctx.fill();
+      const pulse = 0.35 + 0.4 * Math.abs(Math.sin(t * 2.2));
+      ctx.globalAlpha = pulse;
+      ctx.strokeStyle = '#c8b8ff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-6, -22); ctx.lineTo(5, -2); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      /* 작업대 위 조율 도구 */
+      pxRect(ctx, x + 14, y - 30, 2, 8, '#c8a04a');
+      pxRect(ctx, x + 11, y - 32, 8, 2, '#c8a04a');
+      pxRect(ctx, x + 26, y - 29, 2, 7, '#a88a5a');
+    } else if (d.type === 'returnShip') {
+      /* 「돌아오는 배」 — 부두에 정박한 작은 배 */
+      const bob = Math.sin(t * 1.2) * 2;
+      ctx.save();
+      ctx.translate(x, y + bob);
+      ctx.fillStyle = '#7a5232';
+      ctx.beginPath();
+      ctx.moveTo(-46, -20); ctx.quadraticCurveTo(0, 4, 46, -20);
+      ctx.lineTo(38, -2); ctx.quadraticCurveTo(0, 12, -38, -2);
+      ctx.closePath(); ctx.fill();
+      pxRect(ctx, -42, -22, 84, 4, '#a47344');
+      pxRect(ctx, -2, -62, 3, 42, '#6b4a2d');
+      pxRect(ctx, 0, -58, 28, 20, '#efe0bd');
+      pxRect(ctx, 0, -58, 28, 2, '#d8c8a8');
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = '#ffe6a0';
+      ctx.beginPath(); ctx.arc(30, -34, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    } else if (d.type === 'homeMailbox') {
+      /* 오두막 우편함 — 뚜껑 위로 편지 한 장 */
+      pxRect(ctx, x - 12, y - 34, 24, 34, '#a8483c');
+      pxRect(ctx, x - 14, y - 40, 28, 7, '#7f3228');
+      pxRect(ctx, x - 7, y - 24, 14, 4, '#3a2018');
+      pxRect(ctx, x - 2, y - 60, 2, 22, '#8a8a8a');
+      ctx.save();
+      ctx.translate(x + 2, y - 62);
+      ctx.rotate(0.2);
+      pxRect(ctx, -8, -5, 16, 10, '#f4ead2');
+      ctx.restore();
     } else if (d.type === 'sluice') {
       /* 잠긴 수문 — 나무 기둥 두 개와 물이 넘치는 널빤지 */
       pxRect(ctx, x - 30, y - 62, 8, 62, '#6b4a2d');
@@ -4730,13 +4819,28 @@ const Art = {
     const sx = npc.x - cam.x;
     if (sx < -140 || sx > GAME_W + 140) return;
     if (npc._sdT !== t) npc._sdT = t;
-    const sheetConfig = NPC_SHEET_CONFIG[npc.type];
-    const sheetImage = NpcSheet.readyImage(npc.type);
+    /* 3단계 — 잔향의 주민은 원래 주민의 시트를 반투명·푸른 기운으로 그린다 */
+    const echo = !!(typeof ECHO_NPC_TYPES !== 'undefined' && ECHO_NPC_TYPES[npc.type]);
+    const drawType = echo ? ECHO_NPC_TYPES[npc.type] : npc.type;
+    const ghostBob = echo ? Math.sin(t * 1.35 + (npc.x || 0) * 0.02) * 3 : 0;
+    const sheetConfig = NPC_SHEET_CONFIG[drawType];
+    const sheetImage = NpcSheet.readyImage(drawType);
+    if (echo) {
+      ctx.save();
+      const pulse = 0.5 + 0.5 * Math.sin(t * 1.8 + (npc.x || 0) * 0.03);
+      const glow = ctx.createRadialGradient(sx, npc.y - 42 + ghostBob, 4, sx, npc.y - 42 + ghostBob, 46);
+      glow.addColorStop(0, `rgba(150,230,255,${0.16 + pulse * 0.10})`);
+      glow.addColorStop(1, 'rgba(120,200,255,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(sx, npc.y - 42 + ghostBob, 46, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
 
     if (sheetImage && sheetConfig) {
       const col = Math.floor(t * 6.5) % 5;
       ctx.save();
-      ctx.translate(Math.round(sx), Math.round(npc.y));
+      if (echo) ctx.globalAlpha = 0.52;
+      ctx.translate(Math.round(sx), Math.round(npc.y + ghostBob));
       ctx.scale(0.5, 0.5);
       ctx.translate(-sheetConfig.anchorX, -sheetConfig.anchorY);
       ctx.drawImage(
@@ -4746,11 +4850,11 @@ const Art = {
       );
       ctx.restore();
     } else {
-      // 느린 대기 애니메이션이므로 폴백은 프레임 버킷별로 캐시한다
+      /* 폴백 */
       const bucket = Math.floor(t * 2) % 16;
       const blink = ((t * 0.72 + (npc.x || 0) * 0.011) % 3.7) < 0.13;
       const bob = Math.round(Math.sin(t * 1.9 + (npc.x || 0) * 0.02) * 1.4) / 2;
-      const key = npc.type + '|' + bucket + '|' + (blink ? 1 : 0) + '|' + bob;
+      const key = drawType + '|' + bucket + '|' + (blink ? 1 : 0) + '|' + bob;
       let S = SD_NPC_CACHE[key];
       if (!S) {
         S = sd_npc(npc, t);
@@ -4761,19 +4865,20 @@ const Art = {
       }
 
       ctx.save();
-      ctx.translate(Math.round(sx), Math.round(npc.y));
+      if (echo) ctx.globalAlpha = 0.52;
+      ctx.translate(Math.round(sx), Math.round(npc.y + ghostBob));
       ctx.translate(-SD_ANCHOR_X, -SD_ANCHOR_Y);
       S.blit(ctx, 0, 0);
       ctx.restore();
     }
 
     // 지팡이/랜턴/별가루 빛무리 — NPC별 손 위치
-    const glowCfg = NPC_GLOW[npc.type] || NPC_GLOW.shop;
+    const glowCfg = NPC_GLOW[drawType] || NPC_GLOW.shop;
     ctx.save();
     {
       const off = sheetImage ? glowCfg.sheet : glowCfg.fallback;
       const pulse = 0.5 + 0.5 * Math.sin(t * 3);
-      ctx.globalAlpha = (npc.type === 'shop' ? 0.1 : 0.13) + pulse * (npc.type === 'shop' ? 0.05 : 0.1);
+      ctx.globalAlpha = (echo ? 0.20 : npc.type === 'shop' ? 0.1 : 0.13) + pulse * (npc.type === 'shop' ? 0.05 : 0.1);
       const gx = sx + off[0];
       const gy = npc.y - off[1];
       const radius = glowCfg.r + pulse * 3;
@@ -6296,9 +6401,112 @@ const Art = {
   /* ============================================================
      마을 모닥불
      ============================================================ */
-  campfire(ctx, x, baseY, cam, t, near) {
+  /* 꺼진 모닥불 — 재와 장작, 재 아래의 아주 약한 불씨 */
+  campfireCold(ctx, sx, baseY, t, near) {
+    const ember = 0.5 + 0.5 * Math.sin(t * 1.7);
+    ctx.save();
+    const stones = [[-38, -4], [-28, -8], [-14, -9.5], [1, -9.5], [15, -9], [28, -6], [37, -2]];
+    for (const [ox, oy] of stones) {
+      pxRect(ctx, sx + ox - 7, baseY + oy - 6, 15, 9, '#6e7278');
+      pxRect(ctx, sx + ox - 7, baseY + oy - 6, 15, 3, '#8a8e94');
+      pxRect(ctx, sx + ox - 7, baseY + oy + 1, 15, 2, '#4c5056');
+    }
+    ctx.save();
+    ctx.translate(sx, baseY - 2);
+    ctx.rotate(0.30);
+    pxRect(ctx, -28, -6, 56, 11, '#4a3a2c');
+    pxRect(ctx, -28, -6, 56, 3.6, '#5f4b38');
+    ctx.restore();
+    ctx.save();
+    ctx.translate(sx, baseY - 3);
+    ctx.rotate(-0.28);
+    pxRect(ctx, -25, -6, 50, 10, '#40332a');
+    pxRect(ctx, -25, -6, 50, 3.2, '#54443a');
+    ctx.restore();
+    ctx.globalAlpha = 0.85;
+    for (let i = 0; i < 7; i++) {
+      pxRect(ctx, sx - 22 + i * 7, baseY - 3 - (i % 3), 6, 2, i % 2 ? '#8a8378' : '#a39a8c');
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(sx, baseY - 7, 1, sx, baseY - 7, 20);
+    g.addColorStop(0, `rgba(255,110,50,${0.10 + ember * 0.16})`);
+    g.addColorStop(1, 'rgba(255,90,30,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(sx, baseY - 7, 20, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    pxRect(ctx, sx - 3, baseY - 8, 6, 2, `rgba(255,140,60,${0.35 + ember * 0.35})`);
+    if (near) {
+      ctx.globalAlpha = 0.55 + 0.35 * Math.sin(t * 5);
+      ctx.strokeStyle = '#ffe9a6';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(sx, baseY, 50, 11, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  },
+
+  /* 거꾸로 매달린 집 — 잔향의 마을 천장 소품 */
+  hangHouse(ctx, d, cam, t) {
+    const x = d.x - cam.x;
+    const y = d.y || 110;
+    const s = d.s || 1;
+    if (x < -220 || x > GAME_W + 220) return;
+    const sway = Math.sin(t * 0.8 + d.x * 0.01) * 1.6;
+    ctx.save();
+    ctx.translate(x + sway, y);
+    ctx.scale(s, s);
+    pxRect(ctx, -2, -70, 4, 44, '#3a4a5a');
+    ctx.fillStyle = '#4a5a7a';
+    ctx.beginPath();
+    ctx.moveTo(-52, 34); ctx.lineTo(0, 4); ctx.lineTo(52, 34);
+    ctx.lineTo(44, 40); ctx.lineTo(0, 14); ctx.lineTo(-44, 40);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5f7298';
+    ctx.beginPath();
+    ctx.moveTo(-52, 34); ctx.lineTo(0, 4); ctx.lineTo(52, 34); ctx.lineTo(44, 34); ctx.lineTo(0, 8); ctx.lineTo(-44, 34);
+    ctx.closePath(); ctx.fill();
+    pxRect(ctx, -40, 38, 80, 46, '#6a7a96');
+    pxRect(ctx, -40, 38, 80, 4, '#8294b0');
+    pxRect(ctx, -26, 48, 18, 16, '#2a3448');
+    pxRect(ctx, 8, 48, 18, 16, '#2a3448');
+    ctx.globalAlpha = 0.55 + 0.2 * Math.sin(t * 2 + d.x * 0.03);
+    pxRect(ctx, -24, 50, 14, 12, '#8fe8ff');
+    pxRect(ctx, 10, 50, 14, 12, '#8fe8ff');
+    ctx.globalAlpha = 1;
+    pxRect(ctx, -8, 56, 16, 24, '#3a4458');
+    pxRect(ctx, -6, 58, 12, 20, '#2a3448');
+    ctx.restore();
+  },
+
+  hangLamp(ctx, d, cam, t) {
+    const x = d.x - cam.x;
+    const y = d.y || 140;
+    if (x < -40 || x > GAME_W + 40) return;
+    const sway = Math.sin(t * 1.1 + d.x * 0.02) * 2.2;
+    ctx.save();
+    ctx.translate(x + sway, y);
+    pxRect(ctx, -1, -26, 2, 26, '#3a4458');
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + d.x * 0.01);
+    ctx.globalAlpha = 0.20 + pulse * 0.18;
+    ctx.fillStyle = '#8fe8ff';
+    ctx.beginPath(); ctx.arc(0, 6, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+    pxRect(ctx, -5, -2, 10, 14, '#2a3448');
+    pxRect(ctx, -4, 0, 8, 10, '#a8f0ff');
+    ctx.restore();
+  },
+
+  campfire(ctx, x, baseY, cam, t, near, lit) {
     const sx = x - cam.x;
     if (sx < -160 || sx > GAME_W + 160) return;
+    /* 3단계 — 첫불 전에는 꺼진 화로: 돌테두리·장작·차가운 재와 아주 약한 불씨만 */
+    if (!lit) {
+      this.campfireCold(ctx, sx, baseY, t, near);
+      return;
+    }
     const flick = 0.78 + 0.16 * Math.sin(t * 9.1) + 0.06 * Math.sin(t * 17.7);
     const glowR = 152 * flick;
 

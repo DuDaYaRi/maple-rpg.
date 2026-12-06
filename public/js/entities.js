@@ -611,7 +611,10 @@ function normalizeHome(raw) {
      · 별빛 고원 · 안개 해안 · 구름 길 · 시계탑의 현지 NPC 대화 진행
      · v1~v12 세이브는 빈 기록으로 병합된다
    ============================================================ */
-const REGION_NPC_TYPES = ['starwatcher', 'lighthouse', 'postman', 'clockwright', 'danbi', 'hyeonbok', 'isol', 'sundeok'];
+const REGION_NPC_TYPES = ['starwatcher', 'lighthouse', 'postman', 'clockwright', 'danbi', 'hyeonbok', 'isol', 'sundeok',
+  /* 3단계 — 잔향의 마을 */
+  'tuner', 'echo_danbi', 'echo_isol', 'echo_hyeonbok'];
+const ECHO_NPC_TYPES = { echo_danbi: 'danbi', echo_isol: 'isol', echo_hyeonbok: 'hyeonbok' };
 
 function normalizeRegion(raw) {
   const out = { seen: {}, talk: {} };
@@ -1367,7 +1370,11 @@ const MAPS = {
       { type: 'sign', x: 1730, y: 452, text: '낚시터 →' }
     ],
     start: { x: 300, y: 452 },
-    hint: '← → 이동 · Alt/Space 점프 · 공중에서 한 번 더 = 2단 점프'
+    hint: '← → 이동 · Alt/Space 점프 · 공중에서 한 번 더 = 2단 점프',
+    /* 3단계 — 제9장 빈 의자 */
+    storyProps: [
+      { id: 'emptyChair', x: 1350, y: 452, label: '빈 의자' }
+    ]
   },
   hill: {
     id: 'hill',
@@ -1813,7 +1820,9 @@ const MAPS = {
       { x: 700, top: 250, bottom: 336 }
     ],
     portals: [
-      { x: 36, y: 388, w: 72, h: 64, to: 'clocktower', tx: 1690, ty: 182, label: '잊혀진 시계탑' }
+      { x: 36, y: 388, w: 72, h: 64, to: 'clocktower', tx: 1690, ty: 182, label: '잊혀진 시계탑' },
+      /* 3단계 — 성소 아래 잔향의 마을 */
+      { x: 1492, y: 388, w: 72, h: 64, to: 'echo_village', tx: 160, ty: 452, label: '잔향의 마을' }
     ],
     npcs: [],
     gathers: [],
@@ -1870,7 +1879,9 @@ const MAPS = {
     storyProps: [
       { id: 'door', x: 500, y: 452, label: '문짝 · 경첩' },
       { id: 'boxes', x: 640, y: 452, label: '매각 상자' },
-      { id: 'buyerCar', x: 1180, y: 452, label: '매수인의 차' }
+      { id: 'buyerCar', x: 1180, y: 452, label: '매수인의 차' },
+      /* 3단계 — 제12장 첫 편지 */
+      { id: 'homeMailbox', x: 820, y: 452, label: '오두막 우편함' }
     ],
     start: { x: 130, y: 452 },
     hint: '문 앞에서 ↑ 집 안으로 · 텃밭 앞에서 ↑ · H 내 집 가구/텃밭/트로피'
@@ -2072,7 +2083,9 @@ const MAPS = {
     storyProps: [
       { id: 'tideLantern1', x: 1120, y: 452, label: '육지 유도등 1' },
       { id: 'tideLantern2', x: 1520, y: 452, label: '육지 유도등 2' },
-      { id: 'tideLantern3', x: 1920, y: 452, label: '육지 유도등 3' }
+      { id: 'tideLantern3', x: 1920, y: 452, label: '육지 유도등 3' },
+      /* 3단계 — 제9장 첫 출항 */
+      { id: 'returnShip', x: 2260, y: 452, label: '돌아오는 배' }
     ],
     start: { x: 150, y: 452 },
     hint: 'Lv.8+ 권장 · 순덕·현복에게 ↑로 말 걸기 · 유도등 세 개를 밝히세요'
@@ -2196,6 +2209,73 @@ const MAPS = {
     deco: [{ type: 'sign', x: 150, y: 452, text: '← 정거장' }],
     start: { x: 120, y: 452 },
     hint: '출발 박과 돌아오는 박을 이어 호롱을 진정시키세요 (E)'
+  },
+  /* ============================================================
+     3단계 — 성소 아래 거꾸로 된 마을 「잔향의 마을」 (제10장)
+       지붕이 발밑(천장)에 매달려 있고, 우물물이 위로 떨어진다.
+       주민은 같은 말을 같은 자리에서 반복하고, 공방에 조율사가 있다.
+     ============================================================ */
+  echo_village: {
+    id: 'echo_village',
+    name: '잔향의 마을',
+    bgArt: 'echo_village',
+    echo: true,
+    width: 2200,
+    seed: 61117,
+    groundY: 452,
+    sky: ['#101a3a', '#1e2c58', '#4a6a8a'],
+    grass: '#7fd8d0', grassDark: '#4a9a9a', grassHi: '#c8fff4',
+    soilTop: '#5a6a86', soilBottom: '#2a3450',
+    hillFar: '#3a5a78', hillMid: '#2a4666',
+    fog: 'rgba(150,220,230,0.30)',
+    ambient: 'floatUp',
+    night: true,
+    recommendedLevel: 25,
+    platforms: [
+      { x: 0, y: 452, w: 2200, h: 30, ground: true },
+      { x: 220, y: 346, w: 340, h: 14 },
+      { x: 640, y: 252, w: 320, h: 14 },
+      { x: 1080, y: 352, w: 380, h: 14 },
+      { x: 1540, y: 268, w: 340, h: 14 },
+      { x: 1920, y: 360, w: 220, h: 14 }
+    ],
+    ladders: [
+      { x: 280, top: 346, bottom: 452 },
+      { x: 700, top: 252, bottom: 346 },
+      { x: 1140, top: 352, bottom: 452 },
+      { x: 1600, top: 268, bottom: 352 }
+    ],
+    portals: [
+      { x: 36, y: 388, w: 72, h: 64, to: 'sanctum', tx: 1460, ty: 452, label: '성소 제단' }
+    ],
+    npcs: [
+      { id: 'echo_danbi', name: '잔향 · 단비', x: 620, y: 452, type: 'echo_danbi' },
+      { id: 'echo_isol', name: '잔향 · 이솔', x: 980, y: 452, type: 'echo_isol' },
+      { id: 'tuner', name: '악기장 조율사', x: 1440, y: 452, type: 'tuner' },
+      { id: 'echo_hyeonbok', name: '잔향 · 현복', x: 1830, y: 452, type: 'echo_hyeonbok' }
+    ],
+    gathers: [
+      { kind: 'time_shard', x: 400, y: 346 },
+      { kind: 'time_shard', x: 1300, y: 352 },
+      { kind: 'cloud_veil', x: 1700, y: 268 }
+    ],
+    spawns: [],
+    deco: [
+      { type: 'sign', x: 150, y: 452, text: '← 성소 제단' },
+      { type: 'sign', x: 1320, y: 452, text: '악기장의 공방 →' },
+      { type: 'hangHouse', x: 300, y: 118, s: 1.05 },
+      { type: 'hangHouse', x: 940, y: 96, s: 0.86 },
+      { type: 'hangHouse', x: 1700, y: 110, s: 1.0 },
+      { type: 'hangLamp', x: 520, y: 150 },
+      { type: 'hangLamp', x: 1160, y: 140 },
+      { type: 'hangLamp', x: 2000, y: 156 },
+      { type: 'lamp', x: 1420, y: 452 }
+    ],
+    storyProps: [
+      { id: 'workbench', x: 1560, y: 452, label: '공방 작업대' }
+    ],
+    start: { x: 160, y: 452 },
+    hint: '같은 말을 반복하는 주민들 사이로, 공방의 조율사를 찾으세요'
   }
 };
 
@@ -2528,6 +2608,25 @@ class Player {
   get bondCdr() { return this.bondBonus('cdr'); }
   get bondDef() { return this.bondBonus('def'); }
   get bondSight() { return this.bondBonus('sight'); }
+  get bondExp() { return this.bondBonus('exp'); }
+  get bondRevive() { return this.bondBonus('revive'); }
+  get bondShield() { return this.bondBonus('shield'); }
+  get bondExtraMat() { return this.bondBonus('extraMat'); }
+  /** 3단계 시그니처 — 소하: 비치명 4연타 뒤 다음 타격 확정 치명 */
+  rollCrit() {
+    if (!this.bondBonus('critGuarantee')) return Math.random() < this.critChance;
+    if ((this.critGuaranteed || 0) > 0) {
+      this.critGuaranteed = 0; this.critStreak = 0;
+      return true;
+    }
+    const crit = Math.random() < this.critChance;
+    if (crit) this.critStreak = 0;
+    else {
+      this.critStreak = (this.critStreak || 0) + 1;
+      if (this.critStreak >= 4) { this.critGuaranteed = 1; this.critStreak = 0; }
+    }
+    return crit;
+  }
   /* ---------- v14 내실 중심 성장 ---------- */
   get baseAtk() { return baseAtkFor(this.level); }
   get baseHp() { return baseHpFor(this.level); }
@@ -3137,7 +3236,7 @@ class Player {
       if (rectOverlap(box, mb)) {
         const mult = this.attackKind === 'skill' ? 2.1 : COMBO_MULT[step - 1];
         const base = this.atk * mult;
-        const crit = Math.random() < this.critChance;
+        const crit = this.rollCrit();
         let dmg = base * rand(0.88, 1.12) * (crit ? this.critDmgMult : 1);
         dmg = Math.max(1, Math.round(dmg));
         m.takeDamage(dmg, this.x, this.attackKind, crit, game, {
@@ -3182,6 +3281,17 @@ class Player {
   takeDamage(dmg, fromX, game) {
     if (this.invuln > 0 || this.dead) return;
     dmg = Math.max(1, Math.round(dmg * (1 - this.damageReduction)));
+    /* 3단계 — 단비: HP 30% 미만이 되는 순간 12% 보호막 (도전당 1회) */
+    const shieldRate = this.bondShield;
+    if (shieldRate > 0 && !this.bondShieldUsed && this.hp > this.maxHp * 0.3 && this.hp - dmg <= this.maxHp * 0.3) {
+      const sh = Math.max(1, Math.round(this.maxHp * shieldRate));
+      dmg = Math.max(1, dmg - sh);
+      this.bondShieldUsed = true;
+      if (game) {
+        game.addFloat(this.x, this.y - 92, `보호막 -${sh}`, '#a8e0a0', 15);
+        game.addEffect({ type: 'shockRing', x: this.x, y: this.y - 34, life: 0.6, maxLife: 0.6, r: 54, color: '#a8e0a0' });
+      }
+    }
     this.hp -= dmg;
     this.invuln = 1.15;
     const dir = fromX < this.x ? 1 : -1;
@@ -3202,7 +3312,7 @@ class Player {
   }
 
   gainExp(n, game) {
-    const mult = 1 + this.buffExp + this.trophyBonus.exp;
+    const mult = 1 + this.buffExp + this.trophyBonus.exp + this.bondExp;
     this.exp += n * mult;
     this.expFlash = 0.5;
     let leveled = false;
@@ -3343,6 +3453,12 @@ class Monster {
     this.calmed = false;
     this.calmTimer = 0;
     this.calmRatio = cfg.boss ? ((typeof Story !== 'undefined' && Story.bossCalm) ? Story.bossCalm(type).ratio : (type === 'boss2' ? 0.15 : 0.2)) : 0;
+    /* 3단계 — 제11장 최종 결전(3페이즈) 전용 상태 */
+    this.finalRaid = false;
+    this.raidPhase = 1;
+    this.raidCd = 2.4;
+    this.emptyCd = 2.0;
+    this.emptyBeat = null;
   }
 
   update(dt, game) {
@@ -3354,6 +3470,11 @@ class Monster {
     }
     /* v40 — 상태이상 타이머 · 지속 피해 */
     this.tickStatus(dt, game);
+    /* 3단계 — 제11장 최종 결전: 페이즈별 전용 진행 */
+    if (this.finalRaid) {
+      this.updateFinalRaid(dt, game);
+      return;
+    }
     /* 진정 대기 — 공격·이동을 멈추고 조용히 앉아 있다 (연주 입력을 기다림) */
     if (this.state === 'calm') {
       this.calmTimer = Math.max(0, this.calmTimer - dt);
@@ -3882,6 +4003,115 @@ class Monster {
        · HP 70% / 42% 에서 시간을 멈추고 E 선율 공명을 기다린다
        · HP 12% 에서는 진정 상태 — E 로 마무리해야 한다
      ============================================================ */
+  /* ============================================================
+     3단계 — 제11장 「울리지 않은 끝음」 최종 결전
+       1페이즈: E 봉인 · 빈 박 위에서 초침을 흘려보낸다 (HP 60%까지)
+       2페이즈: 되감기 — 인연의 화음이 침묵 게이지를 되돌린다 (Game 연출)
+       3페이즈: 합주 게이지 — E로 마지막 소절을 연주해 끝음을 올린다
+     ============================================================ */
+  setupFinalRaid() {
+    this.finalRaid = true;
+    this.raidPhase = 1;
+    this.maxHp = 1800;
+    this.hp = 1800;
+    this.dmg = 30;
+    this.b4Tier = 1;
+    this.resDone = { a: true, b: true };
+    this.calmReady = false;
+    this.calmed = false;
+    this.state = 'walk';
+    this.raidCd = 2.4;
+    this.emptyCd = 2.0;
+    this.emptyBeat = null;
+    this.pose = 'stand';
+    return this;
+  }
+
+  updateFinalRaid(dt, game) {
+    const p = game.player;
+    const map = MAPS[p.mapId];
+    const raid = game.raid;
+    if (this.hurtTimer > 0) this.hurtTimer -= dt;
+    this.vy = Math.min(this.vy + GRAV * dt, MAX_FALL);
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.land(game);
+    this.x = clamp(this.x, 80 + this.w * 0.2, map.width - 80 - this.w * 0.2);
+    const dx = p.x - this.x;
+    if (!p.dead) this.facing = dx >= 0 ? 1 : -1;
+    if (!raid) { this.vx = approach(this.vx, 0, 900 * dt); return; }
+    if (raid.phase === 1) {
+      this.pose = 'stand';
+      const speed = this.cfg.speed * 0.8;
+      const want = Math.abs(dx) > 280 ? this.facing * speed : (Math.abs(dx) < 170 ? -this.facing * speed * 0.4 : 0);
+      this.vx = approach(this.vx, want, 260 * dt);
+      this.emptyCd -= dt;
+      if (this.emptyCd <= 0) {
+        this.emptyCd = rand(4.0, 5.2);
+        this.emptyBeat = { x: clamp(p.x + rand(-140, 140), 180, map.width - 180), t: 2.8, life: 2.8 };
+        game.addEffect({ type: 'magicCircle', x: this.emptyBeat.x, y: map.groundY - 4, life: 2.8, maxLife: 2.8, r: 58, color: '#ffe6a0' });
+        if (typeof UI !== 'undefined') UI.toast('빈 박이 바닥에 드러납니다 — 그 위에서 초침을 흘려보내세요', '#ffe6a0');
+      }
+      if (this.emptyBeat) {
+        this.emptyBeat.t -= dt;
+        if (this.emptyBeat.t <= 0) this.emptyBeat = null;
+      }
+      this.raidCd -= dt;
+      if (this.raidCd <= 0 && !p.dead && !game.transition) this.raidAttack(game);
+    } else if (raid.phase === 2) {
+      this.pose = 'cast';
+      this.vx = approach(this.vx, 0, 900 * dt);
+    } else {
+      this.pose = 'cast';
+      this.vx = approach(this.vx, 0, 900 * dt);
+      const prog = raid.notes ? Math.min(1, raid.noteIdx / raid.notes) : 0;
+      this.hp = Math.max(1, Math.ceil(this.maxHp * (0.30 - 0.30 * prog)));
+    }
+  }
+
+  raidAttack(game) {
+    const p = game.player;
+    const map = MAPS[p.mapId];
+    this.raidCd = rand(2.1, 3.0);
+    const eb = this.emptyBeat;
+    const onBeat = !!(eb && Math.abs(p.x - eb.x) < 66 && p.y > map.groundY - 90);
+    const r = Math.random();
+    if (r < 0.46) {
+      /* 초침 강타 — 빈 박 위에 서 있으면 흘려보내고, 초침이 흔들린다 */
+      if (onBeat) {
+        const d = Math.round(this.maxHp * 0.06);
+        this.hp = Math.max(Math.ceil(this.maxHp * 0.60), this.hp - d);
+        game.addFloat(p.x, p.y - 104, '빈 박 — 초침이 흔들립니다', '#ffe6a0', 16);
+        game.addSparkle(eb.x, map.groundY - 30, '#ffe6a0', 24);
+        game.addEffect({ type: 'shockRing', x: eb.x, y: map.groundY - 10, life: 0.5, maxLife: 0.5, r: 90, color: '#ffe6a0', thin: true });
+        game.shake(5);
+        Sound.play('guitar');
+        this.emptyBeat = null;
+      } else {
+        this.pose = 'slam';
+        this.slamFlash = 0.4;
+        game.emitShockwave(this.x, this.y, this.dmg, true);
+        game.addEffect({ type: 'slam', x: this.x, y: this.y, life: 0.8, maxLife: 0.8, big: true, color: '#ffe6a0' });
+        game.shake(14);
+        Sound.play('quake');
+      }
+    } else if (r < 0.80) {
+      const sy = this.y - this.h * 0.62;
+      const base = Math.atan2((p.y - 40) - sy, p.x - this.x);
+      for (let i = 0; i < 5; i++) {
+        const ang = base + (i - 2) * 0.15;
+        game.spawnBolt({ x: this.x + Math.cos(ang) * this.w * 0.3, y: sy, vx: Math.cos(ang) * 330, vy: Math.sin(ang) * 330, dmg: this.dmg - 9, r: 10, color: '#ffd06a', kind: 'gear' });
+      }
+      game.addEffect({ type: 'ring', x: this.x, y: sy, life: 0.4, maxLife: 0.4 });
+      Sound.play('chronoscast');
+    } else {
+      for (const off of [0, -150, 150]) {
+        game.spawnZone({ x: clamp(p.x + off, 60, map.width - 60), y: map.groundY, r: 62, dmg: this.dmg - 5, delay: 0.82, color: '#c8a8ff' });
+      }
+      Sound.play('magic');
+    }
+  }
+
   updateBoss4(dt, game) {
     const p = game.player;
     const map = MAPS[p.mapId];
@@ -4322,6 +4552,8 @@ class Monster {
 
   takeDamage(dmg, fromX, kind, crit, game, opts) {
     if (this.state === 'dead') return;
+    /* 3단계 — 최종 결전: 2·3페이즈에는 피해가 통하지 않는다 */
+    if (this.finalRaid && (!game || !game.raid || game.raid.phase >= 2)) return;
     opts = opts || {};
     /* 검수 반영 — HP 임계값에 닿으면 마지막 타격 대신 기타 선율(E)로 마무리한다 */
     if (this.isBoss && (this.state === 'calm' || this.calmReady)) return;
@@ -4378,6 +4610,11 @@ class Monster {
       this.hp = 0;
       /* 유령 몬스터의 처치는 방장이 'kill'로 알려 준다 (여기서 죽이면 보상이 두 번 들어간다) */
       if (!ghost) this.die(game);
+    }
+    /* 3단계 — 1페이즈 끝: HP 60%에서 반드시 멈추고 되감기로 넘어간다 */
+    if (this.finalRaid && this.hp <= Math.ceil(this.maxHp * 0.60)) {
+      this.hp = Math.ceil(this.maxHp * 0.60);
+      if (game && typeof game.enterRaidPhase2 === 'function') game.enterRaidPhase2();
     }
   }
 

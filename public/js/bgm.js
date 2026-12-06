@@ -422,6 +422,30 @@ BGM_TRACKS.tide_port = Object.assign({}, BGM_TRACKS.coast, {
   })
 });
 
+BGM_TRACKS.echo_village = Object.assign({}, BGM_TRACKS.sanctum, {
+  id: 'echo_village',
+  name: '잔향의 마을',
+  desc: '성소 아래 거꾸로 된 마을 — 같은 마디를 도는 느린 변주',
+  bpm: 62,
+  mix: 1.15,
+  pad: { v: 0.055, attack: 1.8, release: 2.4, filt: 620 },
+  arp: { rate: 2, offset: 1, seq: [0, 3, 1, 2], oct: 1, v: 0.035, dur: 0.9, wave: 'sine', filt: 1800 },
+  melody: BGM_TRACKS.sanctum.melody.map(function (n) {
+    return [n[0], n[1], n[2] - 5, (n[3] || 0.18) * 0.8];
+  })
+});
+
+BGM_TRACKS.echo_village_calm = Object.assign({}, BGM_TRACKS.sanctum_calm, {
+  id: 'echo_village_calm',
+  name: '잔향의 침목',
+  desc: '조율사의 공방 — 백 년 동안 고쳐 온 기타의 낮은 울림',
+  bpm: 48,
+  mix: 1.2,
+  melody: BGM_TRACKS.sanctum_calm.melody.map(function (n) {
+    return [n[0], n[1], n[2] - 4, (n[3] || 0.18) * 0.7];
+  })
+});
+
 BGM_TRACKS.mail_stop = Object.assign({}, BGM_TRACKS.cloud_road, {
   id: 'mail_stop',
   name: '바람우편정거장',
@@ -469,6 +493,7 @@ const BGM = {
     if (mapId === 'root_village') return 'root_village';
     if (mapId === 'tide_port') return 'tide_port';
     if (mapId === 'mail_stop') return 'mail_stop';
+    if (mapId === 'echo_village') return o.calm ? 'echo_village_calm' : 'echo_village';
     if (mapId === 'root_boss' || mapId === 'tide_reef' || mapId === 'mail_storm') return o.calm ? 'boss_calm' : 'boss';
     if (mapId === 'highland') return 'highland';
     if (mapId === 'hill' || mapId === 'field') return 'field';

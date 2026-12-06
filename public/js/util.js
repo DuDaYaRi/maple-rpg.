@@ -37,7 +37,7 @@ const SAVE_KEY = 'maple-rpg-save-v1';
 const SAVE_CODE_PREFIX = 'MAPLE1';
 
 const Save = {
-  VERSION: 16,
+  VERSION: 17,
   load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -132,6 +132,9 @@ const Save = {
     }
     /* v16: 2단계(5~8장) — normalizeStory가 옛 5장(해안) 완료를 새 5장으로,
        옛 6·7장 완료를 새 7장으로 이어받고 8장 반전은 열지 않는다 (스포일러 방지) */
+    if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story, fromV);
+    /* v17: 3단계(9~12장) — normalizeStory가 8장 완료 세이브에 9장을 열고,
+       9~12장 진행·엔딩·칭호·자유 플레이를 기본값으로 병합한다 */
     if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story, fromV);
     /* v9: 제6장 · 컷신 · 표정 · 칭호 기본값 병합 (5장 완료 세이브는 모닥불에서 6장이 열린다) */
     if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story, fromV);

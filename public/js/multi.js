@@ -52,6 +52,8 @@ class RemotePlayer {
     this.hp = 1;
     this.maxHp = 1;
     this.equip = {};          // 남의 장비는 동기화하지 않는다 (직업 시트만 공유)
+    this.bondBest = 0;        // 게스트가 가진 최고 인연 하나 (합주 게이지 +최대 5)
+    this.bondGauge = 0;
     this.samples = [];
     this.lastRecv = 0;
     this.bubble = null;
@@ -87,6 +89,8 @@ class RemotePlayer {
     this.job2 = p.job2 || null;
     this.hp = Number(p.hp) || 0;
     this.maxHp = Math.max(1, Number(p.mhp) || 1);
+    this.bondBest = Math.max(0, Math.min(5, Math.floor(Number(p.bb) || 0)));
+    this.bondGauge = Math.max(0, Math.min(45, Math.floor(Number(p.bg) || 0)));
     this.dead = !!p.dead;
     this.facing = s.facing;
     this.attackKind = s.ak;
@@ -458,6 +462,15 @@ const Net = {
   sendState(game) {
     const p = game && game.player;
     if (!p) return;
+    /* 3단계 — 합주 게이지: 호스트 인연 합 + 게스트 최고 인연 */
+    let bg = 0, bb = 0;
+    if (typeof Story !== 'undefined') bg = Story.bondGauge();
+    if (typeof BOND_NPCS !== 'undefined' && p.story && p.story.bonds) {
+      for (const npc of BOND_NPCS) {
+        const t = Math.max(0, Math.min(3, Math.floor(Number(p.story.bonds[npc.id]) || 0)));
+        if (t > 0) bb = Math.max(bb, BOND_TIERS[t - 1].gauge);
+      }
+    }
     this.send({
       t: 'state',
       p: {
@@ -468,7 +481,8 @@ const Net = {
         walk: +((p.walkPhase || 0)).toFixed(2),
         at: +((p.attackTimer || 0)).toFixed(2), ak: p.attackKind || 'basic', as: p.attackStep || 1,
         job: p.job || null, job2: p.job2 || null, lv: p.level,
-        hp: Math.round(p.hp), mhp: p.maxHp, dead: p.dead ? 1 : 0
+        hp: Math.round(p.hp), mhp: p.maxHp, dead: p.dead ? 1 : 0,
+        bg: bg, bb: bb
       }
     });
   },

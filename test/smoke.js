@@ -504,7 +504,7 @@ const v1 = { v: 1, level: 7, exp: 10, str: 9, dex: 5, ap: 3, hpBonus: 1, meso: 4
   potions: { hp: 4, mp: 2 }, hp: 100, mp: 30, mapId: 'hill', x: 600, y: 452, deaths: 1 };
 store['maple-rpg-save-v1'] = JSON.stringify(v1);
 const loaded = sandbox.Save.load();
-ok(loaded && loaded.v === 16 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v16 승격)');
+ok(loaded && loaded.v === 17 && loaded.inv && typeof loaded.inv === 'object' && !Array.isArray(loaded.inv), 'v1 세이브 → inv 기본값 병합 (v17 승격)');
 ok(loaded.mats && loaded.foods && Array.isArray(loaded.buffs), 'v1 세이브 → mats/foods/buffs 기본값 병합');
 ok(loaded.story && loaded.story.ch === 1 && loaded.story.guitar === 1, 'v1 세이브 → story 기본값 병합');
 ok(loaded.equip && loaded.equip.weapon === null && loaded.equip.hat === null, 'v1 세이브 → equip 기본값 병합');
@@ -746,7 +746,7 @@ const v2 = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v2);
 const m3 = sandbox.Save.load();
-ok(m3.v === 16, 'v2 세이브 → v16 승격', m3.v);
+ok(m3.v === 17, 'v2 세이브 → v17 승격', m3.v);
 ok(m3.mats && typeof m3.mats === 'object' && !Array.isArray(m3.mats), 'mats 기본값 병합');
 ok(m3.foods && typeof m3.foods === 'object' && !Array.isArray(m3.foods), 'foods 기본값 병합');
 ok(Array.isArray(m3.buffs) && m3.buffs.length === 0, 'buffs 기본값 병합');
@@ -1183,7 +1183,7 @@ ok(StoryT.chapter().n === 5 && StoryT.state().ending, '4장 엔딩 세이브에�
 ok(sandbox.Cutscene.queue.indexOf('ch5') >= 0, '4장 클리어 뒤 제5장 컷신 예약', sandbox.Cutscene.queue);
 ok(StoryT.dday() === 3, '5장부터 매수인까지 D-3 · D-2 · D-1로 이어진다');
 const finSave = G.player.toSave();
-ok(finSave.v === 16 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v16 세이브에 스토리 완료 저장');
+ok(finSave.v === 17 && finSave.story.ending === true && finSave.story.pieces.chorus, 'v17 세이브에 스토리 완료 저장');
 ok(finSave.story.bonds && finSave.story.bonds.mari === 2 && finSave.story.bonds.soha === 1, '세이브에 인연 단계가 남는다', finSave.story.bonds);
 const pBack = new sandbox.Player(JSON.parse(JSON.stringify(finSave)));
 ok(pBack.story.ending && pBack.story.guitar === 2 && pBack.story.pieces.lullaby, 'v4 세이브 → 스토리 복원');
@@ -1198,7 +1198,7 @@ const v3save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v3save);
 const m4 = sandbox.Save.load();
-ok(m4.v === 16, 'v3 → v16 승격', m4.v);
+ok(m4.v === 17, 'v3 → v17 승격', m4.v);
 ok(m4.story && m4.story.ch === 1 && m4.story.bloom === 1 && !m4.story.ending, 'v3 세이브에 story 기본값 병합', m4.story);
 ok(m4.mats.carp === 3 && m4.foods.grilled_carp === 1 && m4.buffs.length === 1, 'v3 재료·요리·버프 보존');
 const p4 = new sandbox.Player(m4);
@@ -1253,7 +1253,7 @@ const v4save = {
 };
 store['maple-rpg-save-v1'] = JSON.stringify(v4save);
 const m5 = sandbox.Save.load();
-ok(m5.v === 16, 'v4 세이브 → v16 승격', m5.v);
+ok(m5.v === 17, 'v4 세이브 → v17 승격', m5.v);
 ok(m5.job === null && m5.enh && Object.keys(m5.enh).length === 0, 'v5: 직업/강화 기본값 병합');
 ok(m5.codex && Object.keys(m5.codex.monsters).length === 0 && Array.isArray(Object.keys(m5.codex)), 'v5: 도감 기본값 병합');
 const p5 = new Player(m5);
@@ -1672,7 +1672,7 @@ console.log('\n[21] 3·4순위: 히트스톱 · 원화 배경 · 보스 컷인 �
 const ART_ASSETS = vm.runInContext('ART_ASSETS', sandbox);
 const assetDir = path.join(__dirname, '..', 'public', 'assets');
 const assetNames = Object.keys(ART_ASSETS);
-ok(assetNames.length === 36, '에셋 표 35종 (배경 11 · 컷인 3 · 초상화 18 · 컷신 3)', assetNames);
+ok(assetNames.length === 39, '에셋 표 39종 (배경 12 · 컷인 3 · 초상화 21 · 컷신 3)', assetNames);
 let assetsOk = true, smallAssets = [];
 for (const k of assetNames) {
   const fp = path.join(__dirname, '..', 'public', ART_ASSETS[k]);
@@ -1807,7 +1807,7 @@ const StoryT2 = sandbox.Story;
 const CH = sandbox.STORY_CHAPTERS;
 
 /* 9-4 시스템 문구표 · 길이 기준 */
-ok(CH.length === 8 && CH[4].title === '잠든 별의 무게' && CH[5].title === '배가 돌아오는 쪽' && CH[6].title === '돌아온 종이' && CH[7].title === '내가 치지 않은 음', '2단계 — 제5~8장 대본 제목 연결');
+ok(CH.length === 12 && CH[4].title === '잠든 별의 무게' && CH[5].title === '배가 돌아오는 쪽' && CH[6].title === '돌아온 종이' && CH[7].title === '내가 치지 않은 음' && CH[8].title === '빈 소절' && CH[9].title === '같은 마디를 도는 마을' && CH[10].title === '울리지 않은 끝음' && CH[11].title === '첫불', '2단계 — 제5~8장 · 3단계 — 제9~12장 대본 제목 연결');
 ok(CH[0].ribbon === '팔 집' && CH[1].ribbon === '아래 밭부터' && CH[2].ribbon === '눈을 감는 박자' && CH[3].ribbon === '한 박 먼저', '리본 제목 = 확정 시나리오 (팔 집 · 아래 밭부터 · 눈을 감는 박자 · 한 박 먼저)');
 ok(CH.every(c => c.hint.length <= 38), '챕터 안내 1줄 38자 이내', CH.map(c => c.hint.length));
 ok(CH.every(c => c.clearLine1.length <= 30 && c.clearLine2.length <= 30), '클리어 배너 각 줄 30자 이내', CH.map(c => [c.clearLine1.length, c.clearLine2.length]));
@@ -1832,31 +1832,31 @@ ok(StoryT2.campfireLine() === CH[0].campfireRepeat, '두 번째 방문 = 반복 
 G.player.story.pieces.ember = true;
 ok(StoryT2.campfireLine() === CH[0].campfireLit, '불씨를 되찾은 뒤 = 살아난 불씨 내레이션');
 
-/* 에필로그 모닥불 — 시간대 · 고원 4종 분기 */
-G.player.story = sandbox.normalizeStory({ ch: 8, cleared: [1, 2, 3, 4, 5, 6, 7, 8], pieces: { ember: true, water: true, lullaby: true, chorus: true, star: true, tide: true, finale: true, memory: true }, guitar: 3, bloom: 2, ending: true, ch5Complete: true, ch6Started: true, ch6Complete: true, ch7Started: true, ch7Complete: true, ch8Started: true, ch8Complete: true, ch8AfterwordSeen: true, revealed: { ch8: true } });
+/* 자유 플레이 — 새 계절 모닥불 4종 분기 */
+G.player.story = sandbox.normalizeStory({ ch: 12, cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], ch5Complete: true, ch6Started: true, ch6Complete: true, ch7Started: true, ch7Complete: true, ch8Started: true, ch8Complete: true, ch9Started: true, ch9Complete: true, ch10Started: true, ch10Complete: true, ch11Started: true, ch11Complete: true, ch12Started: true, ch12Complete: true, firstFire: 1, endingScore: 120, endingTier: 3, revealed: { ch8: true } });
 const lineBase = StoryT2.campfireLine({ hour: 14, highland: false });
 const lineMorn = StoryT2.campfireLine({ hour: 8 });
 const lineNight = StoryT2.campfireLine({ hour: 23 });
 const lineHigh = StoryT2.campfireLine({ hour: 14, highland: true });
-ok(lineBase.includes('노래하고 있습니다') && lineMorn.includes('아침이 와') && lineNight.includes('밤이 깊어도') && lineHigh.includes('별빛이 모닥불'), '엔딩 후 모닥불 내레이션 4종 분기');
-ok([lineBase, lineMorn, lineNight, lineHigh].every(l => l.length >= 55 && l.length <= 68), '에필로그 내레이션 55~65자대', [lineBase.length, lineMorn.length, lineNight.length, lineHigh.length]);
+ok(StoryT2.state().freePlay && lineBase.includes('불씨가 잔잔합니다') && lineMorn.includes('아침 불씨') && lineNight.includes('장작이 타는') && lineHigh.includes('별빛이 불꽃'), '자유 플레이 — 새 계절 모닥불 내레이션 4종 분기');
+ok([lineBase, lineMorn, lineNight, lineHigh].every(l => l.length >= 55 && l.length <= 68), '자유 플레이 내레이션 55~65자대', [lineBase.length, lineMorn.length, lineNight.length, lineHigh.length]);
 G.player.story.highland = true;
 ok(StoryT2.campfireLine({ hour: 14 }) === lineHigh, '고원 다녀온 뒤 = 별빛 내레이션');
 G.player.story.highland = false;
 
-/* 에필로그 NPC — 첫 대사 · 재방문 · 전직/도감 분기 */
+/* 자유 플레이 NPC — 칭호 후 후일담 순환 */
 G.player.job = null;
 G.player.story.npcSeen = {};
-ok(StoryT2.npcLine('healer') === '멜로디가 완성되었네요. 마을이 이렇게 포근했던가요?', '에필로그 마리 첫 대사');
+ok(StoryT2.npcLine('healer') === '오늘은 이 자리 비워 둘게요. 앉으세요.', '자유 플레이 — 마리 첫 후일담');
 StoryT2.noteNpcTalk('healer');
-ok(StoryT2.npcLine('healer').includes('어떤 노래를'), '에필로그 마리 재방문 대사');
-G.player.job = 'warrior';
-ok(StoryT2.npcLine('healer').includes('다른 길'), '전직 후 마리 대사 분기');
+ok(StoryT2.npcLine('healer').includes('이제 안 놓으시죠'), '자유 플레이 — 마리 두 번째 후일담');
+StoryT2.noteNpcTalk('healer');
+ok(StoryT2.npcLine('healer').includes('삼 년 만에 손이 녹는'), '자유 플레이 — 마리 세 번째 후일담');
 G.player.job = null;
 G.player.story.npcSeen = {};
-ok(StoryT2.npcLine('shop') === '허허, 이 노래는 오래 들어도 좋구먼!', '에필로그 덕팔 첫 대사');
+ok(StoryT2.npcLine('shop') === '장부에 칸이 하나 늘었어. 「첫불」이라고 적어 놨어.', '자유 플레이 — 덕팔 첫 후일담');
 StoryT2.noteNpcTalk('shop'); StoryT2.noteNpcTalk('shop');
-ok(StoryT2.npcLine('shop').includes('장부 이제 네가 채워'), '에필로그 덕팔 장부 회수 대사');
+ok(StoryT2.npcLine('shop').includes('장사도 덩달아 따뜻해지는구먼'), '자유 플레이 — 덕팔 세 번째 후일담');
 
 /* 수호 단풍나무 — 프롤로그 1개 등불 → 3장 클리어 2단계 개화 */
 G.player.story = sandbox.normalizeStory(null);
@@ -2015,7 +2015,7 @@ const legacy = { v: 5, level: 4, exp: 0, str: 4, dex: 4, meso: 10, hp: 60, mp: 3
 ok(sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy))).bgmMuted === false, 'v5 세이브 → bgmMuted 기본값 false');
 const pBgm = new Player(JSON.parse(JSON.stringify(legacy)));
 const bgmSave = pBgm.toSave();
-ok(bgmSave.bgmMuted === false && bgmSave.v === 16, '구 세이브로 만든 플레이어도 bgmMuted 저장 (v16)');
+ok(bgmSave.bgmMuted === false && bgmSave.v === 17, '구 세이브로 만든 플레이어도 bgmMuted 저장 (v17)');
 
 /* HUD 버튼 배치 */
 G.player.mapId = 'town'; G.buildMonsters(); G.player.dead = false; G.paused = false; sandbox.UI.panel = null;
@@ -2309,11 +2309,11 @@ const legacy5 = {
   hp: 100, mp: 50, mapId: 'town', x: 300, y: 452, deaths: 0
 };
 const migrated6 = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacy5)));
-ok(migrated6.v === 16 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v10·5장·퀘스트 기본값 병합');
+ok(migrated6.v === 17 && migrated6.story.ch === 5 && migrated6.story.ending && !migrated6.story.ch5Complete && migrated6.quests.active.length === 0, 'v5 엔딩 세이브 → v10·5장·퀘스트 기본값 병합');
 const player6 = new Player(migrated6);
 player6.quests = normalizeQuestState({ active: [{ id: 'shore_gather', index: 0, progress: 2 }], completed: { coast_survey: 1, unknown: 9 } });
 const save6 = player6.toSave();
-ok(save6.v === 16 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v15에 정규화된 퀘스트 저장');
+ok(save6.v === 17 && save6.quests.active.length === 1 && !save6.quests.completed.unknown, '플레이어 저장 v15에 정규화된 퀘스트 저장');
 
 /* 초기화 프롤로그도 4장 엔딩 세이브에서 5장으로 한 번만 안내한다 */
 store['maple-rpg-save-v1'] = JSON.stringify(legacy5);
@@ -2426,7 +2426,7 @@ const legacyV6ForTown = {
   story: { ch: 5, ending: true }, quests: { active: [], completed: {} }
 };
 const townV7Migration = sandbox.Save.migrate(JSON.parse(JSON.stringify(legacyV6ForTown)));
-ok(townV7Migration.v === 16 && townV7Migration.level === 19 && townV7Migration.job === 'warrior' &&
+ok(townV7Migration.v === 17 && townV7Migration.level === 19 && townV7Migration.job === 'warrior' &&
   townV7Migration.town.lv === 1 && townV7Migration.petCos.owned.length === 0 &&
   townV7Migration.potions.hp_big === 0 && townV7Migration.enhBoost === 0,
   'Lv.19 전사 v6 세이브를 v9 기본값과 함께 복원');
@@ -2440,8 +2440,8 @@ ok(normalizedPetCos.owned.join(',') === 'golden_crown,adventurer_goggles' &&
   normalizedPetCos.equip.head === 'golden_crown' && normalizedPetCos.equip.face === null && normalizedPetCos.equip.neck === null,
   '잘못된 petCos 중복·미보유·부위 불일치 정규화');
 const v7PlayerSave = new Player(townV7Migration).toSave();
-ok(v7PlayerSave.v === 16 && v7PlayerSave.town.lv === 1 && v7PlayerSave.petCos.equip.head === null,
-  'Player.toSave가 v16 마을·펫 꾸미기를 포함');
+ok(v7PlayerSave.v === 17 && v7PlayerSave.town.lv === 1 && v7PlayerSave.petCos.equip.head === null,
+  'Player.toSave가 v17 마을·펫 꾸미기를 포함');
 
 const marketPlayer = new Player({
   level: 19, meso: 1000, inv: { wood_sword: 2, steel_sword: 1, flame_sword: 1 },
@@ -2817,7 +2817,7 @@ const migratedV7Warrior = sandbox.Save.migrate({
   v: 7, level: 19, exp: 0, job: 'warrior', inv: { steel_sword: 1, archer_hunter_bow: 1, unknown_item: 4 },
   equip: { weapon: 'steel_sword', hat: null }
 });
-ok(migratedV7Warrior.v === 16 && migratedV7Warrior.level === 19 && migratedV7Warrior.job === 'warrior' &&
+ok(migratedV7Warrior.v === 17 && migratedV7Warrior.level === 19 && migratedV7Warrior.job === 'warrior' &&
   migratedV7Warrior.equip.weapon === 'steel_sword' && migratedV7Warrior.inv.steel_sword === 1 &&
   migratedV7Warrior.inv.unknown_item === undefined,
   'v7 → v10 마이그레이션에서 Lv.19 전사 강철 롱소드와 정상 아이템 보존');
@@ -2928,10 +2928,10 @@ Object.assign(ClimbSheet.images, oldClimbImages);
 /* ---------- 25. 2단계: 컷신 대사창 · 표정 초상화 · 제6장 · v8→v9 ---------- */
 console.log('\n[25] 2단계: 컷신 대사창 · 표정 초상화 · 제6장 · v8→v9');
 
-ok(sandbox.Save.VERSION === 16, '세이브 버전 v16', sandbox.Save.VERSION);
+ok(sandbox.Save.VERSION === 17, '세이브 버전 v17', sandbox.Save.VERSION);
 const ART_ASSETS_ALL = vm.runInContext('ART_ASSETS', sandbox);
 const sceneIds = Object.keys(CUTSCENE_SCENES);
-ok(sceneIds.length === 12 && CUTSCENE_ORDER.length === 12 && CUTSCENE_ORDER.includes('ch8') && CUTSCENE_ORDER.includes('ch8reveal'), '컷신 12장 (프롤로그·1~8장·반전·매수인·클리어)', sceneIds);
+ok(sceneIds.length === 24 && CUTSCENE_ORDER.length === 24 && CUTSCENE_ORDER.includes('ch8') && CUTSCENE_ORDER.includes('ch8reveal') && CUTSCENE_ORDER.includes('ch11end') && CUTSCENE_ORDER.includes('ending_full'), '컷신 24장 (프롤로그·1~12장·반전·에필로그·엔딩 4종)', sceneIds);
 ok(sceneIds.every(id => CUTSCENE_SCENES[id].lines.length >= 4), '모든 컷신에 4줄 이상 대사', sceneIds.map(id => CUTSCENE_SCENES[id].lines.length));
 ok(sceneIds.every(id => CUTSCENE_SCENES[id].lines.every(l => l.who && typeof l.text === 'string' && l.text.length > 0 && l.text.length <= 92)),
   '모든 컷신 대사에 화자·본문(92자 이내)', sceneIds.map(id => Math.max.apply(null, CUTSCENE_SCENES[id].lines.map(l => l.text.length))));
@@ -3079,15 +3079,15 @@ sandbox.UI.closePanel();
 /* v8 → v9 마이그레이션: Lv.19 전사 5장 완료 세이브 보존 */
 const v8Story = { ch: 5, cleared: [1, 2, 3, 4, 5], pieces: { ember: true, water: true, lullaby: true, chorus: true, tide: true }, guitar: 2, bloom: 2, ending: true, ch5Complete: true, ch5AfterwordSeen: true, coastVisited: true, coastClues: 3, tidePlayed: 1 };
 const m9 = sandbox.Save.migrate({ v: 8, level: 19, exp: 0, job: 'warrior', inv: { steel_sword: 1 }, equip: { weapon: 'steel_sword' }, hp: 464, mp: 138, meso: 24827, story: JSON.parse(JSON.stringify(v8Story)) });
-ok(m9.v === 16 && m9.level === 19 && m9.meso === 24827 && m9.equip.weapon === 'steel_sword',
-  'v8→v16: Lv.19 전사 장비·메소 보존', [m9.v, m9.equip.weapon]);
+ok(m9.v === 17 && m9.level === 19 && m9.meso === 24827 && m9.equip.weapon === 'steel_sword',
+  'v8→v17: Lv.19 전사 장비·메소 보존', [m9.v, m9.equip.weapon]);
 ok(m9.story.ch === 5 && !m9.story.ch5Complete && m9.story.pieces.tide && !m9.story.ch6Started,
-  'v8→v16: 새 5장부터 다시 잇고 뱃노래 조각은 유지', [m9.story.ch, m9.story.ch6Started]);
+  'v8→v17: 새 5장부터 다시 잇고 뱃노래 조각은 유지', [m9.story.ch, m9.story.ch6Started]);
 const p9 = new sandbox.Player(m9);
-ok(p9.level === 19 && p9.story.ch === 5 && p9.job === 'warrior', 'v8→v16 플레이어 복원 정상');
+ok(p9.level === 19 && p9.story.ch === 5 && p9.job === 'warrior', 'v8→v17 플레이어 복원 정상');
 const m9c = sandbox.Save.migrate({ v: 8, level: 19, story: { ch: 6, ch5Complete: true, ch6Started: true, ch6Complete: true, cleared: [1, 2, 3, 4, 5, 6], guitar: 3 } });
-ok(m9c.v === 16 && m9c.story.ch === 5 && m9c.story.pieces.finale && m9c.story.guitar === 3,
-  'v8→v16: 옛 6장 완료 세이브는 남은 악보 조각을 유지하고 새 5장부터', [m9c.story.ch, m9c.story.title]);
+ok(m9c.v === 17 && m9c.story.ch === 5 && m9c.story.pieces.finale && m9c.story.guitar === 3,
+  'v8→v17: 옛 6장 완료 세이브는 남은 악보 조각을 유지하고 새 5장부터', [m9c.story.ch, m9c.story.title]);
 
 /* 프롤로그 첫 입력 */
 G.player.story = sandbox.normalizeStory(null);
@@ -3346,10 +3346,10 @@ const v9Save = {
   story: { ch: 5, cleared: [1, 2, 3, 4, 5], pieces: { ember: true, water: true, lullaby: true, chorus: true, tide: true }, guitar: 2, ch5Complete: true }
 };
 const m10 = sandbox.Save.migrate(JSON.parse(JSON.stringify(v9Save)));
-ok(m10.v === 16 && m10.level === 19 && m10.job === 'warrior' && m10.meso === 24827, 'v9 → v16: Lv.19 전사·메소 보존');
+ok(m10.v === 17 && m10.level === 19 && m10.job === 'warrior' && m10.meso === 24827, 'v9 → v17: Lv.19 전사·메소 보존');
 ok(m10.equip.weapon === 'steel_sword' && m10.equip.hat === null && m10.equip.ring === null && m10.equip.cape === null,
   'v9 → v10: 장비 슬롯이 반지·망토까지 확장되고 기존 장비 유지');
-ok(m10.job2 === null && m10.story.ch === 5 && !m10.story.ch5Complete && m10.story.pieces.tide, 'v9 → v16: 2차 직업 없음 · 새 5장부터 (뱃노래 유지)');
+ok(m10.job2 === null && m10.story.ch === 5 && !m10.story.ch5Complete && m10.story.pieces.tide, 'v9 → v17: 2차 직업 없음 · 새 5장부터 (뱃노래 유지)');
 const p10 = new Player(m10);
 ok(p10.level === 19 && p10.equip.weapon === 'steel_sword' && p10.itemCount('ring_maple') === 1 && p10.equip.ring === null,
   'v9 → v10 플레이어 복원 — 기존 세이브로도 플레이 가능');
@@ -3975,7 +3975,7 @@ const wiz3 = new Player({ level: 25, job: 'mage', job2: 'wizard', job3: 'archmag
 ok(Math.abs(wiz3.cdrMult - (1 - 0.2 - 0.12)) < 1e-9 && Math.abs(wiz3.mpRegen - (0.5 + 1.3 + 1.2)) < 1e-9,
   '아크메이지 — 쿨타임 -12% · MP 회복 +1.2/초', [wiz3.cdrMult, wiz3.mpRegen]);
 const save3c = new Player({ level: 25, job: 'warrior', job2: 'knight', job3: 'paladin' }).toSave();
-ok(save3c.v === 16 && save3c.job3 === 'paladin' && new Player(save3c).job3 === 'paladin',
+ok(save3c.v === 17 && save3c.job3 === 'paladin' && new Player(save3c).job3 === 'paladin',
   '세이브 v14에 job3 저장·복원');
 
 /* U 궁극기 3종 */
@@ -4040,9 +4040,9 @@ setP.inv.tide_sword = 1; setP.toggleEquip('tide_sword');
 ok(setP.setCount('chrono') === 3 && setP.setActive.length === 1, '부위를 바꾸면 4세트 효과가 꺼진다');
 
 /* ---------- (6) 세이브 v12 · 제7장 ---------- */
-ok(sandbox.Save.VERSION === 16, '세이브 버전 v16');
+ok(sandbox.Save.VERSION === 17, '세이브 버전 v17');
 const mig11 = sandbox.Save.migrate({ v: 10, level: 25, job: 'warrior', job2: 'knight', job3: 'paladin', story: {} });
-ok(mig11.v === 16 && mig11.job3 === 'paladin', 'v11 → v12 → v16 승격에서 3차 직업 유지');
+ok(mig11.v === 17 && mig11.job3 === 'paladin', 'v11 → v12 → v17 승격에서 3차 직업 유지');
 const migBad3 = sandbox.Save.migrate({ v: 10, level: 25, job: 'archer', job2: 'ranger', job3: 'paladin', story: {} });
 ok(migBad3.job3 === null, '짝이 안 맞는 job3은 버린다');
 const oldStory11 = sandbox.Save.migrate({ v: 10, level: 19, job: 'warrior', story: { ch: 6, ch6Started: true, ch6Complete: true, cleared: [1, 2, 3, 4, 5, 6] } });
@@ -4199,7 +4199,7 @@ const workerSrcHome = fsMod.readFileSync(require('path').join(__dirname, '..', '
 ok(/my_home/.test(workerSrcHome) && /home_room/.test(workerSrcHome), 'worker 맵 화이트리스트에 my_home · home_room');
 
 /* --- 세이브 v12 기본값 --- */
-ok(sandbox.Save.VERSION === 16, '세이브 버전 16');
+ok(sandbox.Save.VERSION === 17, '세이브 버전 17');
 const freshHome = new Player({ level: 1 });
 ok(freshHome.home && Array.isArray(freshHome.home.garden) && freshHome.home.garden.length === HOME_PLOTS &&
   freshHome.home.garden.every(x => x === null), 'v1 세이브 → 빈 집 · 빈 텃밭 병합');
@@ -4569,11 +4569,11 @@ const v12Save = { v: 12, level: 19, job: 'warrior', exp: 0, hp: 464, mp: 138, me
   equip: { weapon: 'steel_sword' }, inv: { steel_sword: 1 },
   story: { ch: 7, ch5Complete: true, ch6Started: true, ch6Complete: true, ch7Started: true, cleared: [1,2,3,4,5,6] } };
 const migratedV12 = sandbox.Save.migrate(JSON.parse(JSON.stringify(v12Save)));
-ok(migratedV12.v === 16 && migratedV12.level === 19 && migratedV12.meso === 24827, 'v12 세이브 → v16 승격 (Lv.19 · 메소 보존)');
+ok(migratedV12.v === 17 && migratedV12.level === 19 && migratedV12.meso === 24827, 'v12 세이브 → v17 승격 (Lv.19 · 메소 보존)');
 ok(migratedV12.region && migratedV12.region.seen && Object.keys(migratedV12.region.seen).length === 0,
   'v1~v12 세이브는 현지 NPC 기록을 빈 값으로 병합');
 const regionSave = new Player(Object.assign({}, migratedV12, { region: { seen: { starwatcher: true, bogus: true }, talk: { starwatcher: 3, lighthouse: -2 } } })).toSave();
-ok(regionSave.v === 16 && regionSave.region.seen.starwatcher === true && regionSave.region.seen.bogus === undefined &&
+ok(regionSave.v === 17 && regionSave.region.seen.starwatcher === true && regionSave.region.seen.bogus === undefined &&
   regionSave.region.talk.starwatcher === 3 && regionSave.region.talk.lighthouse === undefined,
   '현지 NPC 기록을 v14 세이브에 저장하고 알 수 없는 값은 버린다');
 
@@ -4614,7 +4614,7 @@ ok(lvP.ap === undefined && lvP.str === undefined && lvP.dex === undefined && lvP
 ok(apGained.every(r => r.dHp === 14), '레벨업마다 최대HP +14 (기본 성장)', apGained.map(r => r.dHp));
 ok(lvP.atk === sandbox.baseAtkFor(9), 'Lv.9 기본 공격력은 baseAtkFor(9)와 같다 (장비 없음)', [lvP.atk, sandbox.baseAtkFor(9)]);
 const lvSave = lvP.toSave();
-ok(lvSave.v === 16 && lvSave.legacy && lvSave.legacy.points === 0 &&
+ok(lvSave.v === 17 && lvSave.legacy && lvSave.legacy.points === 0 &&
   lvSave.ap === undefined && lvSave.str === undefined && lvSave.hpBonus === undefined,
   'toSave에 legacy만 남고 ap·str·hpBonus는 저장하지 않는다', Object.keys(lvSave).filter(k => /^(ap|str|dex|hpBonus)$/.test(k)));
 
@@ -4668,7 +4668,7 @@ const oldApSave = {
   town: { lv: 1 }, hp: 464, mp: 138, mapId: 'town', x: 161, y: 452, deaths: 7
 };
 const migAp = sandbox.Save.migrate(JSON.parse(JSON.stringify(oldApSave)));
-ok(migAp.v === 16 && migAp.level === 19 && migAp.meso === 24827 && migAp.deaths === 7, 'v13 → v16 승격 (Lv.19 · 메소 · 사망 기록 보존)');
+ok(migAp.v === 17 && migAp.level === 19 && migAp.meso === 24827 && migAp.deaths === 7, 'v13 → v17 승격 (Lv.19 · 메소 · 사망 기록 보존)');
 ok(migAp.str === undefined && migAp.dex === undefined && migAp.ap === undefined && migAp.hpBonus === undefined,
   'v14 마이그레이션이 ap·str·dex·hpBonus를 지운다');
 ok(migAp.legacy && migAp.legacy.points === 120 && migAp.legacy.atk === 4 && migAp.legacy.hp === 48,
@@ -4683,7 +4683,7 @@ ok(overSave.legacy.points === 150 && overSave.legacy.atk === 6 && overSave.legac
   '과투자 세이브도 상한 150점까지만 환산 (공격력 +6 · 최대HP +60)', overSave.legacy);
 const freshSave = sandbox.Save.migrate({ v: 5, level: 3, str: 4, dex: 4, ap: 0, hpBonus: 0 });
 ok(freshSave.legacy.points === 0 && freshSave.legacy.atk === 0, '투자 없는 옛 세이브는 이전 수련 기록 0');
-ok(sandbox.Save.VERSION === 16, '세이브 버전 v15', sandbox.Save.VERSION);
+ok(sandbox.Save.VERSION === 17, '세이브 버전 v17', sandbox.Save.VERSION);
 
 /* --- (6) 내실이 곧 스펙 — 장비 강화·도감·트로피·요리 --- */
 const rawP = new Player({ level: 19 });
@@ -4810,9 +4810,9 @@ const TILE_PROP_NAMES = sandbox.TILE_PROP_NAMES;
 const TileArt = sandbox.TileArt;
 const tilePath = (rel) => path.join(__dirname, '..', 'public', rel);
 
-ok(Array.isArray(TILE_SETS) && TILE_SETS.length === 18 &&
+ok(Array.isArray(TILE_SETS) && TILE_SETS.length === 19 &&
   Object.keys(MAPS).every(id => TILE_SETS.indexOf(id) >= 0),
-  '18개 지역 모두 자기 타일 세트를 가진다', { sets: TILE_SETS.length, maps: Object.keys(MAPS).length });
+  '19개 지역 모두 자기 타일 세트를 가진다', { sets: TILE_SETS.length, maps: Object.keys(MAPS).length });
 
 let tileRows = [], tileOk = true;
 for (const id of TILE_SETS) {
@@ -5281,7 +5281,7 @@ ok(oldNorm.hinge === 0 && oldNorm.salePhoto === 0 && oldNorm.letterSeen === fals
 /* 41.5 인연 데이터 · 정규화 */
 ok(sandbox.BOND_NPCS.length === 9 && sandbox.BOND_TIERS.length === 3, '인연 NPC 9명 × 3단계');
 ok(sandbox.BOND_NPCS.every(n => n.tiers.length === 3 && n.tiers.every(t => t.effect && t.cond)), '인연마다 효과·조건 3단계');
-ok(sandbox.BOND_EVENTS.length === 15 && sandbox.BOND_EVENTS.every(e => e.ch >= 1 && e.ch <= 7), '1·2단계 인연 사건 15개가 1~7장에 배치');
+ok(sandbox.BOND_EVENTS.length === 27 && sandbox.BOND_EVENTS.every(e => e.ch >= 1 && e.ch <= 12), '1~3단계 인연 사건 27개가 1~12장에 배치');
 const bn = sandbox.normalizeStory({ ch: 2, bonds: { mari: 9, deokpal: 2, ghost: 3 }, bondEvents: { mari1: true, zzz: true } });
 ok(bn.bonds.mari === 3 && bn.bonds.deokpal === 2 && !('ghost' in bn.bonds), '인연 단계 0~3 정규화 · 알 수 없는 키 제거', bn.bonds);
 ok(bn.bondEvents.mari1 === true && !bn.bondEvents.zzz, '인연 사건 기록 정규화', bn.bondEvents);
@@ -5518,6 +5518,186 @@ sandbox.UI.renderLocal(danbiNpc);
 ok(sandbox.UI.npcEl.innerHTML.includes('잠긴 밭의 사람들') && sandbox.UI.npcEl.innerHTML.includes('portrait-danbi.webp'), '단비 창 — 전용 의뢰와 초상화');
 sandbox.UI.closePanel();
 ok(StoryT.bondTier('danbi') === 1, '단비 첫 대화 → 인연 1단계');
+
+/* ============================================================
+   [43] 3단계 — 9~12장 · 잔향의 마을 · 최종 결전 · 엔딩 4분기
+   ============================================================ */
+console.log('\n[43] 3단계 — 9~12장 · 잔향의 마을 · 최종 결전 · 엔딩 4분기');
+const RegionStory = sandbox.RegionStory;
+const Story3 = sandbox.Story;
+
+/* (1) 세이브 v16 → v17 호환성 */
+const mig16 = sandbox.Save.migrate({ v: 16, level: 19, meso: 24827, exp: 373, story: { ch: 5, cleared: [1, 2, 3, 4], ch5Started: true, migrated16: true, bonds: { mari: 2 }, revealed: { ch8: false } } });
+ok(mig16.v === 17 && mig16.story.ch === 5 && mig16.story.migrated17 === true && !mig16.story.ch9Started && !mig16.story.revealed.ch8,
+  'v16 → v17: 5장 세이브는 9장·반전 스포일러 없이 유지', [mig16.v, mig16.story.ch]);
+const mig8c = sandbox.Save.migrate({ v: 16, level: 19, story: { ch: 8, ch8Started: true, ch8Complete: true, migrated16: true, cleared: [1, 2, 3, 4, 5, 6, 7, 8], revealed: { ch8: true } } });
+ok(mig8c.story.ch9Started === true && mig8c.story.ch === 9, 'v16 8장 완료 세이브는 제9장 「빈 소절」로 이어진다', mig8c.story.ch);
+const oldV1 = sandbox.Save.migrate({ v: 1, level: 19, meso: 24827, story: { ch: 4, cleared: [1, 2, 3, 4], ending: true } });
+ok(oldV1.v === 17 && oldV1.story.ch === 5 && !oldV1.story.ch9Started, 'v1 세이브도 v17로 승격되고 5장에서 이어진다');
+
+/* (2) 잔향의 마을 · 조율사 */
+const echo = MAPS.echo_village;
+ok(echo && echo.echo && echo.ambient === 'floatUp' && echo.bgArt === 'echo_village', '잔향의 마을 — 거꾸로 된 마을 맵');
+ok(echo.npcs.some(n => n.id === 'tuner' && n.type === 'tuner') && echo.deco.filter(d => d.type === 'hangHouse').length >= 3,
+  '잔향의 마을 — 천장에 매달린 집과 공방의 조율사');
+ok(['echo_danbi', 'echo_isol', 'echo_hyeonbok'].every(t => echo.npcs.some(n => n.type === t)) &&
+  ['echo_danbi', 'echo_isol', 'echo_hyeonbok'].every(t => RegionStory.pages(t)[0] === RegionStory.pages(t)[1]),
+  '반복하는 주민 — 같은 말을 같은 자리에서 되풀이한다');
+ok(MAPS.sanctum.portals.some(pt => pt.to === 'echo_village') && echo.portals.some(pt => pt.to === 'sanctum'), '성소 제단 ↔ 잔향의 마을 입구');
+const tunerCfg = NPC_SHEET_CONFIG.tuner;
+const tunerJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'assets', 'npc-tuner-latale-sheet.json'), 'utf8'));
+ok(tunerCfg && tunerCfg.path === 'assets/npc-tuner-latale-sheet.png' && tunerJson.cellW === tunerCfg.cellW && tunerJson.cols === 5 && tunerJson.feetFinal.every(f => f === tunerJson.feetFinal[0]),
+  '조율사 스프라이트 시트 — 5프레임 · 발바닥 기준선 일치');
+ok(fs.existsSync(path.join(__dirname, '..', 'public', 'assets', 'portrait-tuner.webp')) &&
+  fs.existsSync(path.join(__dirname, '..', 'public', 'assets', 'bg-echo_village.webp')), '조율사 초상화 · 잔향의 마을 원화');
+ok(RegionStory.npc('tuner').pages[0].includes('그 기타는 제가 만든 겁니다'), '조율사 첫 대사 = 대본 문구');
+
+/* (3) 제9장 — 빈 소절 · 세 거점 인사 · 빈 의자 */
+G.player = new Player({ level: 30, mapId: 'home_room' });
+G.player.story = sandbox.normalizeStory({ ch: 9, ch8Complete: true, ch9Started: true, cleared: [1, 2, 3, 4, 5, 6, 7, 8],
+  bonds: { mari: 2, deokpal: 2, soha: 2, eundongi: 1, noeul: 2, haram: 1, dodam: 1, danbi: 2, isol: 2 } });
+G.buildMonsters(); G.drops = []; G.effects = []; G.cutin = null; G.transition = null; G.paused = false; sandbox.UI.closePanel();
+ok(G.useStoryPoint({ id: 'board', x: 640, y: 452 }), '제9장 연습판 — 은동이의 건반');
+if (Cutscene.isActive()) Cutscene.skip();
+ok(G.player.story.lastSection === 1 && G.player.story.bonds.eundongi >= 2 && G.player.story.bonds.soha === 3 && G.player.story.bonds.dodam >= 2,
+  '연습판 → 마지막 소절 · 은동이 2단계 · 소하 3단계 · 도담 2단계');
+G.useStoryPoint({ id: 'saplings', x: 780, y: 452 });
+ok(G.player.story.farewell === 1 && G.player.story.bonds.danbi === 3, '잔뿌리골 첫 묘목 → 단비 3단계');
+G.useStoryPoint({ id: 'returnShip', x: 2260, y: 452 });
+ok(G.player.story.farewell === 2 && G.player.story.bonds.noeul === 3, '물때포구 첫 출항 → 노을 3단계');
+G.useStoryPoint({ id: 'postbox', x: 1300, y: 452 });
+ok(G.player.story.farewell === 3 && G.player.story.bonds.haram === 2, '정거장 새 주소 → 하람 2단계');
+G.useStoryPoint({ id: 'postbox', x: 1300, y: 452 });
+ok(G.player.story.farewell === 3, '같은 거점 인사는 한 번만 센다');
+G.player.mapId = 'town';
+ok(G.useStoryPoint({ id: 'emptyChair', x: 1350, y: 452 }), '수호 단풍나무 아래 빈 의자');
+ok(G.player.story.emptyChair === 1 && G.player.story.bonds.eundongi === 3, '빈 의자 → 은동이 3단계');
+ok(G.player.story.ch9Complete && G.player.story.pieces.last, '제9장 클리어 — 「마지막 소절」 획득');
+
+/* (4) 제10장 — 조율사 · 이중주 */
+Story3.startCh10();
+G.player.mapId = 'echo_village';
+G.player.story.echoVisit = 1;
+G.player.story.tunerTalk = 0;
+const tunerNpc = MAPS.echo_village.npcs.find(n => n.id === 'tuner');
+sandbox.UI.game = G; sandbox.UI.closePanel(); sandbox.UI.openNpc(tunerNpc);
+ok(G.player.story.tunerTalk === 1, '조율사 첫 대화 → 제10장 목표');
+while (sandbox.UI.dialogOpen()) sandbox.UI.dialogNext();
+sandbox.UI.closePanel();
+ok(G.useStoryPoint({ id: 'workbench', x: 1560, y: 452 }) && G.player.story.tunerNote === 1, '공방 작업대 — 기타 몸통의 한 음');
+ok(Story3.canDuet(), '조율사와 이중주를 할 수 있다');
+sandbox.UI.openNpc(tunerNpc);
+ok(Cutscene.isActive() && Cutscene.active.id === 'ch10duet', '두 번째 대화 → 이중주 컷신');
+Cutscene.skip();
+ok(G.player.story.duet === 1 && G.player.story.ch10Complete && G.player.story.pieces.tuner, '제10장 클리어 — 「조율사의 소절」');
+
+/* (5) 제11장 — 3페이즈 · E 봉인/해제 · 합주 게이지 */
+const ALL3 = { mari: 3, deokpal: 3, soha: 3, eundongi: 3, noeul: 3, haram: 3, dodam: 3, danbi: 3, isol: 3 };
+G.player = new Player({ level: 30, mapId: 'sanctum' });
+G.player.story = sandbox.normalizeStory({ ch: 11, ch8Complete: true, ch9Complete: true, ch10Complete: true, ch11Started: true,
+  cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], bonds: ALL3, revealed: { ch8: true } });
+G.buildMonsters(); G.drops = []; G.effects = []; G.cutin = null; G.transition = null; G.paused = false; sandbox.UI.closePanel();
+const raidBoss = G.monsters.find(m => m.finalRaid);
+ok(raidBoss && G.raid && G.raid.phase === 1 && Story3.melodySealed(), '성소 제단 — 1페이즈 · E 봉인');
+G.melodyCd = 0;
+ok(G.playMelody() === false, '1페이즈에는 기타 선율(E)이 닿지 않는다');
+raidBoss.hp = Math.ceil(raidBoss.maxHp * 0.66);
+raidBoss.takeDamage(Math.ceil(raidBoss.maxHp * 0.2), raidBoss.x - 20, 'basic', false, G, {});
+ok(G.raid.phase === 2 && G.player.story.raid1 === 1 && raidBoss.hp === Math.ceil(raidBoss.maxHp * 0.60), 'HP 60% — 되감기 2페이즈');
+ok(G.raid.lines.length === 9, '인연 화음 9명이 침묵을 되돌린다');
+for (let i = 0; i < 30 && G.raid.phase === 2; i++) { G.raid.lineT = 2; G.updateRaid(0.05); }
+ok(G.raid.phase === 3 && G.player.story.raid2 === 1, '2페이즈 완료 — 합주 게이지 개방');
+ok(G.raid.capacity === 45 && G.raid.notes === 8, '합주 게이지 45/50 · 8마디 연주', [G.raid.capacity, G.raid.notes]);
+ok(!Story3.melodySealed(), '3페이즈 — E 해제');
+for (let i = 0; i < G.raid.notes; i++) G.ensemblePress();
+ok(G.raid.noteIdx === G.raid.notes, 'E로 마지막 소절 8마디 연주');
+G.ensemblePress();
+ok(G.player.story.ch11Complete && G.player.story.raid3 === 1, '끝음 — 제11장 클리어');
+ok(G.player.story.endingScore === 120 && G.player.story.endingTier === 3 && G.player.story.endingName.includes('한 박 너머'),
+  '엔딩 점수 30 + 45×2 = 120 → 완전 엔딩', [G.player.story.endingScore, G.player.story.endingName]);
+ok(['chrono_hat', 'chrono_ring', 'chrono_cape'].every(id => (G.player.inv[id] || 0) >= 1), '「시간의 수호자」 세트 획득');
+
+/* (6) 엔딩 4분기 · 협동 합주 게이지 계산 */
+G.player.story = sandbox.normalizeStory({ bonds: {} });
+ok(Story3.finaleScore(0) === 30 && Story3.endingTierFor(30) === 0, '인연 0 — 30점 · 작은 엔딩');
+G.player.story = sandbox.normalizeStory({ bonds: { mari: 3, deokpal: 3, soha: 3, eundongi: 3, noeul: 3, haram: 3 } });
+ok(Story3.finaleScore(0) === 90 && Story3.endingTierFor(90) === 2, '인연 중간 — 90점 · 세 길의 첫날');
+G.player.story = sandbox.normalizeStory({ bonds: ALL3 });
+ok(Story3.finaleScore(0) === 120 && Story3.endingTierFor(120) === 3, '최대 인연 — 120점 · 완전 엔딩');
+ok(Story3.ensembleCapacity(5) === 50 && Story3.finaleScore(5) === 130, '2인 협동 — 호스트 45 + 게스트 최고 5 = 50 · 130점');
+ok(Story3.ensembleCapacity(0) === 45, '솔로 — 본인 인연 합 45');
+const oldNetActive = sandbox.Net.active, oldNetList = sandbox.Net.renderList;
+sandbox.Net.active = true;
+sandbox.Net.renderList = () => [{ bondBest: 5, bondGauge: 45 }];
+ok(Story3.guestBest() === 5 && Story3.ensembleCapacity() === 50, 'Net 게스트의 최고 인연이 게이지에 더해진다');
+sandbox.Net.active = oldNetActive; sandbox.Net.renderList = oldNetList;
+const netPayload = [];
+const prevSend = sandbox.Net.send;
+sandbox.Net.send = (o) => { netPayload.push(o); return true; };
+G.player.story = sandbox.normalizeStory({ ch: 11, bonds: ALL3 });
+sandbox.Net.sendState(G);
+sandbox.Net.send = prevSend;
+ok(netPayload[0] && netPayload[0].p && netPayload[0].p.bg === 45 && netPayload[0].p.bb === 5, '협동 상태 전송에 인연 합·최고 인연이 실린다');
+
+/* (7) 제12장 — 첫불 · 매각 상자 · 첫 편지 · 칭호 · 자유 플레이 */
+G.player.story = sandbox.normalizeStory({ ch: 11, ch8Complete: true, ch9Complete: true, ch10Complete: true, ch11Started: true, ch11Complete: true,
+  cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], bonds: ALL3, endingScore: 120, endingTier: 3, revealed: { ch8: true } });
+Story3.startCh12();
+ok(G.player.story.ch === 12 && G.player.story.ch12Started, '제12장 첫불 시작');
+G.player.mapId = 'town';
+Story3.progress('firstFire');
+ok(G.player.story.firstFire === 1, '광장 모닥불에 첫불');
+G.player.mapId = 'my_home';
+ok(G.useStoryPoint({ id: 'boxes', x: 640, y: 452 }) && G.player.story.boxClear === 1, '매각 상자 비우기 — 컵 두 개');
+ok(G.useStoryPoint({ id: 'homeMailbox', x: 820, y: 452 }), '새 계절 첫 편지');
+if (Cutscene.isActive()) Cutscene.skip();
+ok(G.player.story.firstLetter === 1 && G.player.story.bonds.haram === 3 && G.player.story.bonds.isol === 3, '첫 편지 → 하람·이솔 3단계');
+ok(G.player.story.ch12Complete && G.player.story.freePlay, '제12장 클리어 — 자유 플레이 전환');
+ok(G.player.story.title === '첫불을 피운 사람', '칭호 — 「첫불을 피운 사람」');
+ok(G.player.story.endingTier === 3 && G.player.story.endingName === '완전 엔딩 · 한 박 너머', '엔딩 분기가 칭호와 함께 저장된다');
+
+/* (8) 인연 3단계 시그니처 */
+const s3p = new Player({ level: 20, story: sandbox.normalizeStory({ bonds: ALL3 }) });
+ok(Math.abs(s3p.bondRevive - 0.25) < 1e-9, '마리 3단계 — HP 25% 부활 (은동이보다 먼저)');
+ok(Math.abs(s3p.bondShield - 0.12) < 1e-9, '단비 3단계 — 12% 보호막');
+ok(Math.abs(s3p.bondExtraMat - 0.15) < 1e-9, '덕팔 3단계 — 재료 15% 추가 추첨');
+ok(Math.abs(s3p.bondExp - 0.15) < 1e-9, '하람 2단계 — 경험치 +15%');
+ok(Story3.bondBonus('cdrBurst', s3p.story) === 3, '도담 3단계 — 공명 시 쿨타임 3초 감소');
+const s3e = new Player({ level: 20, story: sandbox.normalizeStory({ bonds: { eundongi: 3 } }) });
+ok(Math.abs(s3e.bondRevive - 0.40) < 1e-9, '은동이 3단계 — HP 40% 부활');
+const s3s = new Player({ level: 20, story: sandbox.normalizeStory({ bonds: { soha: 3 } }) });
+const s3Random = Math.random;
+let seq = [0.99, 0.99, 0.99, 0.99];
+Math.random = () => (seq.length ? seq.shift() : 0.99);
+const c1 = s3s.rollCrit(), c2 = s3s.rollCrit(), c3 = s3s.rollCrit(), c4 = s3s.rollCrit();
+const c5 = s3s.rollCrit();
+Math.random = s3Random;
+ok(!c1 && !c2 && !c3 && !c4 && c5 === true, '소하 3단계 — 비치명 4연타 뒤 확정 치명타');
+
+/* (9) 8장 플래시백 건너뛰기 후 9~12장 진행 */
+G.player = new Player({ level: 30, mapId: 'clocktower' });
+G.player.story = sandbox.normalizeStory({ ch: 8, ch7Complete: true, ch8Started: true, cleared: [1, 2, 3, 4, 5, 6, 7], ch5Complete: true, ch6Started: true, ch6Complete: true, ch7Started: true });
+Cutscene.play('ch8reveal');
+Cutscene.skip();
+G.player.story.ch8Score = 1; G.player.story.ch8Vial = 1; G.player.story.ch8Buyer = 1;
+G.player.story.ch8Complete = true;
+Story3.startCh9();
+ok(G.player.story.ch === 9 && G.player.story.ch9Started && !G.player.story.ch12Complete, '8장 반전을 건너뛰어도 9장이 정상 진행된다');
+
+/* (10) 9~12장 컷신 · 엔딩 4종 렌더·건너뛰기 */
+let sceneErr = null;
+for (const id of ['ch9', 'ch9end', 'ch10duet', 'ch10end', 'ch11', 'ch11end', 'ch12fire', 'ch12letter', 'ending_small', 'ending_chair', 'ending_paths', 'ending_full']) {
+  try {
+    Cutscene.play(id, { after: () => {} });
+    Cutscene.update(0.2, G);
+    Cutscene.draw(ctx, G);
+    Cutscene.skip();
+  } catch (e) { sceneErr = id + ': ' + e.message; break; }
+}
+ok(!sceneErr && !Cutscene.isActive(), '3단계 컷신 12종 재생·건너뛰기 예외 없음', sceneErr);
+let s3HudErr = null;
+try { sandbox.UI.drawRaidHud(ctx, G); } catch (e) { s3HudErr = e.message; }
+ok(!s3HudErr, '합주 게이지 HUD 렌더 예외 없음', s3HudErr);
 
 console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);
 process.exit(fail ? 1 : 0);

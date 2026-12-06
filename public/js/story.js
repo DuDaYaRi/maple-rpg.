@@ -15,7 +15,10 @@ const MELODY_PIECES = {
   star: { name: '잠든 별의 멜로디', short: '잠든 별', color: '#cfe4ff' },
   tide: { name: '조류의 뱃노래', short: '뱃노래', color: '#9bd8df' },
   finale: { name: '남은 악보의 선율', short: '남은 악보', color: '#ff9e6a' },
-  memory: { name: '돌아온 기억의 선율', short: '기억', color: '#ffd6a0' }
+  memory: { name: '돌아온 기억의 선율', short: '기억', color: '#ffd6a0' },
+  /* 3단계 — 제9장 은동이의 기억 · 제10장 조율사의 소절 */
+  last: { name: '마지막 소절', short: '마지막 소절', color: '#ffd6a0' },
+  tuner: { name: '조율사의 소절', short: '이중주', color: '#c8b8ff' }
 };
 
 /* ============================================================
@@ -197,6 +200,79 @@ const BOND_EVENTS = [
     line1: '도담이 작은 태엽을 유준 손에 쥐여 주고, 초침을 함께 지켜봅니다.',
     line2: '태엽을 함께 감은 사이가 되었습니다 — 스킬 쿨타임 -5%p.',
     when: (s) => (s.bellHeard || 0) > 0
+  },
+  /* ---------------- 3단계 — 9~12장 인연의 시그니처 ---------------- */
+  {
+    id: 'mari3', npc: 'mari', tier: 3, ch: 9, title: '인연 · 마리',
+    line1: '마리가 그날 밤 이야기를 끝내고, 유준의 손등에 자기 손을 포갭니다.',
+    line2: '쓰러진 이를 깨우는 손 — 도전당 1회 HP 25%로 부활합니다.',
+    when: (s) => !!s.ch8Complete
+  },
+  {
+    id: 'deokpal3', npc: 'deokpal', tier: 3, ch: 9, title: '인연 · 덕팔',
+    line1: '덕팔이 장부의 마지막 장을 넘기고, 재료를 한 번 더 뒤져 냅니다.',
+    line2: '장부의 마지막 장 — 일반 몬스터 재료를 15% 더 추첨합니다.',
+    when: (s) => !!s.ch8Complete
+  },
+  {
+    id: 'soha3', npc: 'soha', tier: 3, ch: 9, title: '인연 · 소하',
+    line1: '소하가 별지도를 펴고, 유준의 네 번째 박에 손끝을 맞춥니다.',
+    line2: '별지도 — 비치명 4연타 뒤 다음 타격이 확정 치명타가 됩니다.',
+    when: (s) => !!s.lastSection
+  },
+  {
+    id: 'eundongi2', npc: 'eundongi', tier: 2, ch: 9, title: '인연 · 은동이',
+    line1: '은동이가 젖은 티셔츠를 말리고, 문턱에 앉아 유준을 기다립니다.',
+    line2: '문턱에서 기다리는 사이가 되었습니다 — 최대 HP +120.',
+    when: (s) => !!s.lastSection
+  },
+  {
+    id: 'eundongi3', npc: 'eundongi', tier: 3, ch: 9, title: '인연 · 은동이',
+    line1: '은동이가 연습판 앞에서 마지막 쉼까지 발로 짚고, 꼬리를 칩니다.',
+    line2: '마지막 쉼 — 도전당 1회 HP 40%로 부활합니다. 마리 부활이 먼저입니다.',
+    when: (s) => !!s.emptyChair
+  },
+  {
+    id: 'noeul3', npc: 'noeul', tier: 3, ch: 9, title: '인연 · 노을',
+    line1: '노을이 등대 불을 한 번 크게 밝혀, 안개 속 첫 배를 들여보냅니다.',
+    line2: '불빛을 놓쳐도 — 안개 속 첫 피격을 50% 줄입니다 (30초).',
+    when: (s) => (s.farewell || 0) >= 2
+  },
+  {
+    id: 'haram2', npc: 'haram', tier: 2, ch: 9, title: '인연 · 하람',
+    line1: '하람이 새 주소가 적힌 봉투를 품에 넣고 지름길로 먼저 달립니다.',
+    line2: '지름길을 아는 사이가 되었습니다 — 경험치 +15%.',
+    when: (s) => (s.farewell || 0) >= 3
+  },
+  {
+    id: 'dodam2', npc: 'dodam', tier: 2, ch: 9, title: '인연 · 도담',
+    line1: '도담이 시계에서 손을 떼고, 초침의 오차를 함께 지켜봅니다.',
+    line2: '손을 떼고 지켜보는 사이 — 스킬 쿨타임 -10%p.',
+    when: (s) => !!s.lastSection
+  },
+  {
+    id: 'danbi3', npc: 'danbi', tier: 3, ch: 9, title: '인연 · 단비',
+    line1: '단비가 첫 묘목을 오두막 텃밭으로 옮기고, 뿌리에 흙을 덮습니다.',
+    line2: '첫 묘목 — 최대 HP +30%, HP 30% 미만에서 12% 보호막.',
+    when: (s) => (s.farewell || 0) >= 1
+  },
+  {
+    id: 'dodam3', npc: 'dodam', tier: 3, ch: 11, title: '인연 · 도담',
+    line1: '되감긴 박이 풀리는 순간, 도담의 톱니가 가장 오래 남은 쿨타임을 감아 줍니다.',
+    line2: '저절로 풀리는 박 — 보스 공명 시 쿨타임 3초 감소.',
+    when: (s) => !!s.raid2
+  },
+  {
+    id: 'haram3', npc: 'haram', tier: 3, ch: 12, title: '인연 · 하람',
+    line1: '하람이 유준과 함께 수취인 칸에 이름을 적고, 마을 밖으로 먼저 나섭니다.',
+    line2: '함께 적은 이름 — 마을을 나선 뒤 12초간 이동 +20.',
+    when: (s) => !!s.firstLetter
+  },
+  {
+    id: 'isol3', npc: 'isol', tier: 3, ch: 12, title: '인연 · 이솔',
+    line1: '이솔이 첫 편지의 봉투를 접고, 반송함을 처음으로 비웁니다.',
+    line2: '편지가 갈 곳 — 마을을 나선 뒤 8초간 스킬 쿨타임 -15%.',
+    when: (s) => !!s.firstLetter
   }
 ];
 
@@ -208,7 +284,23 @@ const CAMPFIRE_ENDING_LINES = {
   highland: '별빛이 모닥불 불꽃에 섞여 듭니다. 은동이의 발끝이 아직 별가루로 반짝입니다. 오늘은 조금 먼 곳까지 다녀왔습니다.'
 };
 
+/* 자유 플레이 — 새 계절 모닥불 내레이션 (제12장 이후) */
+const CAMPFIRE_FREE_LINES = {
+  base: '불씨가 잔잔합니다. 은동이가 재 옆에 코를 대고, 아주 작게 짖습니다. 오늘은 이 자리에 오래 앉아 있어도 좋겠습니다.',
+  morning: '아침 불씨가 잔잔합니다. 은동이가 재 옆에 코를 대고 아주 작게 짖습니다. 새 계절의 첫 아침이 이렇게 시작됩니다.',
+  night: '장작이 타는 소리만 남았습니다. 은동이가 발치에서 잠들었습니다. 오늘은 이 자리에 오래 앉아 있어도 좋겠습니다.',
+  highland: '별빛이 불꽃에 섞여 듭니다. 은동이가 고개를 들어 하늘을 봅니다. 새 계절의 별은 조금 더 가까이 있는 것 같습니다.'
+};
+
 /* NPC 반응 — 에필로그(엔딩 후) 분기 · 40~60자 */
+const ENDING_NAMES = ['작은 엔딩', '두 번째 의자', '세 길의 첫날', '완전 엔딩 · 한 박 너머'];
+const ENDING_CUTSCENES = ['ending_small', 'ending_chair', 'ending_paths', 'ending_full'];
+const ENDING_SUMMARY = [
+  '첫불을 피우고 오두막 문을 연다. 기타와 기본 합주가 울린다.',
+  '깊어진 인연 둘의 후일담이 이어지고, 오두막에 첫 손님이 온다.',
+  '세 거점의 새 계절이 열린다. 정화한 수호자도 각자의 일상으로 돌아간다.',
+  '인연의 소리가 편곡으로 돌아오고, 주민들이 다음 합주의 첫 마디를 시작한다.'
+];
 const NPC_ENDING_LINES = {
   healer: {
     main: '멜로디가 완성되었네요. 마을이 이렇게 포근했던가요?',
@@ -222,6 +314,20 @@ const NPC_ENDING_LINES = {
     ledger: '자, 이 장부 이제 네가 채워. 만난 것들은 여기 남을 테니까.',
     enhance: '강화는 담금질이야. 실패해도 부러지진 않으니 편하게 와.'
   }
+};
+
+/* 자유 플레이 — 주민 후일담 (제12장 이후 · 두세 번마다 다른 말) */
+const NPC_FREE_LINES = {
+  healer: [
+    '오늘은 이 자리 비워 둘게요. 앉으세요.',
+    '그 기타, 이제 안 놓으시죠?',
+    '불이 따뜻해서 좋네요. 삼 년 만에 손이 녹는 것 같아요.'
+  ],
+  shop: [
+    '장부에 칸이 하나 늘었어. 「첫불」이라고 적어 놨어.',
+    '오늘은 뭐 사러 왔어? 아니면 그냥 앉아 있으려고?',
+    '불 앞에 사람이 모이니 장사도 덩달아 따뜻해지는구먼.'
+  ]
 };
 
 const STORY_CHAPTERS = [
@@ -410,6 +516,99 @@ const STORY_CHAPTERS = [
     clearTitle: '제8장 클리어',
     clearLine1: '빈 의자 옆에 상자가 다시 쌓였습니다.',
     clearLine2: '집은 팔지 않았습니다 — 「돌아온 기억」 획득!'
+  },
+  {
+    n: 9,
+    title: '빈 소절',
+    ribbon: '빈 소절',
+    where: '오두막 연습판 · 세 거점 · 수호 단풍나무',
+    campfire: '집은 팔지 않았습니다. 그런데 곡은 아직 끝나지 않았습니다. 마지막 소절을 들은 건 은동이뿐입니다. 오늘 그 박을 받아 적어 봅니다.',
+    campfireRepeat: '연습판의 건반 네 개가 아직 따뜻합니다. 은동이가 그 앞에 앉아 있습니다. 세 거점의 인사도 아직 남아 있습니다.',
+    afterword: '빈 의자가 나무 아래 놓였습니다. 바람이 의자 등받이를 한 번 울리고 지나갑니다.',
+    hint: '오두막 연습판에서 시작해, 세 거점 인사와 빈 의자까지.',
+    goals: [
+      { id: 'lastSection', text: '오두막 연습판에서 마지막 소절 받아 적기', need: 1, get: (s) => s.lastSection || 0 },
+      { id: 'farewell', text: '세 거점 주민과 새 계절 인사 나누기', need: 3, get: (s) => s.farewell || 0 },
+      { id: 'emptyChair', text: '수호 단풍나무 아래 빈 의자 놓기', need: 1, get: (s) => s.emptyChair || 0 }
+    ],
+    npc: {
+      healer: '그 소절을 아는 건 은동이뿐이래요. 오늘은 그 아이 앞에서 천천히 치셔도 돼요.',
+      shop: '장부에 칸 하나가 더 생겼어. 「빈 소절」이라고 적어 놨어. 아직 비어 있지만.'
+    },
+    piece: 'last',
+    clearTitle: '제9장 클리어',
+    clearLine1: '은동이가 밟은 네 건반이 악보 위에 남았습니다.',
+    clearLine2: '빈 의자가 소리를 기다립니다 — 「마지막 소절」!'
+  },
+  {
+    n: 10,
+    title: '같은 마디를 도는 마을',
+    ribbon: '같은 마디를 도는 마을',
+    where: '성소 제단 아래 · 잔향의 마을',
+    campfire: '성소 제단 아래에 거꾸로 된 마을이 있다고 합니다. 백 년 동안 자기 곡의 끝을 기다린 악기장이 그곳에 있습니다.',
+    campfireRepeat: '잔향의 마을에서는 같은 말이 같은 자리에서 반복됩니다. 공방의 조율사를 찾아가야 합니다. 그 손이 유준의 기타를 만들었습니다.',
+    afterword: '조율사의 소절이 기타 몸통에서 낮게 울립니다. 두 사람의 마디가 아직 공명하고 있습니다.',
+    hint: '성소 제단 오른쪽 아래 길로 내려가 잔향의 마을과 공방을 찾으세요.',
+    goals: [
+      { id: 'echoVisit', text: '성소 아래 잔향의 마을 찾기', need: 1, get: (s) => s.echoVisit || 0 },
+      { id: 'tuner', text: '공방에서 조율사와 첫 대화 나누기', need: 1, get: (s) => s.tunerTalk || 0 },
+      { id: 'tunerNote', text: '기타 몸통에 심긴 한 음 듣기', need: 1, get: (s) => s.tunerNote || 0 },
+      { id: 'duet', text: '조율사와 소절을 주고받기', need: 1, get: (s) => s.duet || 0 }
+    ],
+    npc: {
+      healer: '성소 아래 이야기는 저도 들었어요. 거기 사람들은 다음 말을 하지 못한대요.',
+      shop: '백 년 동안 고친 기타라… 그건 물건이 아니라, 사람 손이구먼. 나도 한번 보고 싶네.'
+    },
+    piece: 'tuner',
+    clearTitle: '제10장 클리어',
+    clearLine1: '두 사람의 마디가 공명판 세 개를 밝혔습니다.',
+    clearLine2: '조율사의 소절을 받았습니다 — 「이중주」!'
+  },
+  {
+    n: 11,
+    title: '울리지 않은 끝음',
+    ribbon: '울리지 않은 끝음',
+    where: '성소 제단',
+    campfire: '마지막 소절과 조율사의 소절이 한 손에 모였습니다. 이제 성소 제단으로 올라가 끝음을 올려보내야 합니다. 초침이 아직 기다립니다.',
+    campfireRepeat: '성소 제단의 초침이 아직 같은 자리에 멈춰 있습니다. 끝음이 울려야 계절이 닫힙니다. 기타 선율은 세 번째 페이즈에 열립니다.',
+    afterword: '끝음이 지상으로 올라와 빈 의자에 닿았습니다. 나무가 마지막 잎을 떨어뜨립니다.',
+    hint: '성소 제단에서 크로노스의 세 페이즈를 지나 끝음을 울리세요.',
+    goals: [
+      { id: 'raid1', text: '크로노스의 붙잡힌 초침 흘려보내기', need: 1, get: (s) => s.raid1 || 0 },
+      { id: 'raid2', text: '되감긴 인연의 화음 되돌리기', need: 1, get: (s) => s.raid2 || 0 },
+      { id: 'raid3', text: '조율사와 마지막 소절의 끝음 올리기', need: 1, get: (s) => s.raid3 || 0 }
+    ],
+    npc: {
+      healer: '이제 정말 마지막이네요. 저희는 여기서 기다릴게요. 꼭, 돌아오세요. 불은 켜 둘게요.',
+      shop: '끝음은 네 손에 달렸어. 대신, 우리가 박을 세고 있을게. 준비됐으면 가 보자.'
+    },
+    piece: null,
+    clearTitle: '제11장 클리어',
+    clearLine1: '끝음이 공명관을 타고 지상으로 올라갑니다.',
+    clearLine2: '초침이 눈금을 넘었습니다 — 「시간의 수호자」!'
+  },
+  {
+    n: 12,
+    title: '첫불',
+    ribbon: '첫불',
+    where: '단풍마을 광장 · 유준의 오두막',
+    campfire: '첫겨울 아침입니다. 광장 모닥불 앞에 장작이 묶인 채 놓여 있습니다. 주머니에는 프롤로그의 빈 성냥갑이 있습니다.',
+    campfireRepeat: '장작은 아직 묶여 있습니다. 성냥갑에는 성냥 한 개비가 남아 있습니다. 이제 피우면 됩니다. 광장이 기다립니다.',
+    afterword: '첫불이 광장 끝까지 번졌습니다. 주민들이 각자의 불씨를 가져갑니다.',
+    hint: '광장 모닥불에 장작을 얹고, 오두막 상자와 우편함을 확인하세요.',
+    goals: [
+      { id: 'firstFire', text: '광장 모닥불에 첫 장작 얹고 불 피우기', need: 1, get: (s) => s.firstFire || 0 },
+      { id: 'boxClear', text: '오두막 매각 상자 비우기', need: 1, get: (s) => s.boxClear || 0 },
+      { id: 'firstLetter', text: '오두막 우편함에서 새 계절 첫 편지 받기', need: 1, get: (s) => s.firstLetter || 0 }
+    ],
+    npc: {
+      healer: '이제 피우시면 돼요. 우리는 그 불을 삼 년 동안 기다렸어요. 손이 떨려도 괜찮아요.',
+      shop: '장부 마지막 칸에 오늘 날짜를 적어 둘게. 「첫불」이라고. 이건 오래 남을 거야.'
+    },
+    piece: null,
+    clearTitle: '제12장 클리어',
+    clearLine1: '첫불이 광장 끝까지 번지고, 마을이 따뜻해집니다.',
+    clearLine2: '「첫불을 피운 사람」 — 이제 자유롭게!'
   }
 ];
 
@@ -505,7 +704,15 @@ function defaultStory() {
     ch8Started: false, ch8Complete: false, ch8Score: 0, ch8Vial: 0, ch8Buyer: 0,
     rootVisit: 0, rootBoss: 0, flashbackSeen: false,
     revealed: { ch8: false }, migrated16: false,
-    ch6AfterwordSeen: false, ch7AfterwordSeen: false, ch8AfterwordSeen: false
+    ch6AfterwordSeen: false, ch7AfterwordSeen: false, ch8AfterwordSeen: false,
+    /* v17 — 시나리오 3단계: 9~12장 · 잔향의 마을 · 최종 결전 · 엔딩 */
+    ch9Started: false, ch9Complete: false, lastSection: 0, farewell: 0, emptyChair: 0,
+    farewellRoot: false, farewellTide: false, farewellMail: false,
+    ch10Started: false, ch10Complete: false, echoVisit: 0, tunerTalk: 0, tunerNote: 0, duet: 0,
+    ch11Started: false, ch11Complete: false, raid1: 0, raid2: 0, raid3: 0,
+    endingScore: 0, endingTier: -1, endingName: '',
+    ch12Started: false, ch12Complete: false, firstFire: 0, boxClear: 0, firstLetter: 0,
+    freePlay: false, chronoSet: false, migrated17: false
   };
 }
 
@@ -524,7 +731,10 @@ function normalizeStory(raw, fromVersion) {
     'coastClues', 'tidePlayed', 'finalPlay', 'ch7Boss',
     'starShards', 'starKills', 'arka', 'tideVisit', 'wetScore', 'lanterns', 'whale',
     'mailVisit', 'envelopes', 'mailBoss', 'bellHeard', 'ch8Score', 'ch8Vial', 'ch8Buyer',
-    'rootVisit', 'rootBoss'
+    'rootVisit', 'rootBoss',
+    /* v17 — 9~12장 */
+    'lastSection', 'farewell', 'emptyChair', 'echoVisit', 'tunerTalk', 'tunerNote', 'duet',
+    'raid1', 'raid2', 'raid3', 'endingScore', 'firstFire', 'boxClear', 'firstLetter'
   ];
   for (const k of numKeys) {
     const n = Math.floor(Number(raw[k]));
@@ -538,12 +748,12 @@ function normalizeStory(raw, fromVersion) {
   }
   if (Array.isArray(raw.cleared)) {
     out.cleared = raw.cleared.map(n => Math.floor(Number(n)))
-      .filter(n => n >= 1 && n <= 8)
+      .filter(n => n >= 1 && n <= 12)
       .filter((n, i, a) => a.indexOf(n) === i)
       .sort((a, b) => a - b);
   }
   const fireRead = Math.floor(Number(raw.fireRead));
-  if (fireRead >= 1 && fireRead <= 8) out.fireRead = fireRead;
+  if (fireRead >= 1 && fireRead <= 12) out.fireRead = fireRead;
   if (raw.npcSeen && typeof raw.npcSeen === 'object' && !Array.isArray(raw.npcSeen)) {
     for (const k of Object.keys(raw.npcSeen)) {
       const n = Math.floor(Number(raw.npcSeen[k]));
@@ -604,6 +814,29 @@ function normalizeStory(raw, fromVersion) {
   out.ch8AfterwordSeen = !!raw.ch8AfterwordSeen;
   out.revealed = { ch8: !!(raw.revealed && raw.revealed.ch8) };
   out.migrated16 = true;
+  /* ---- v17: 시나리오 3단계 (9~12장 · 잔향의 마을 · 최종 결전 · 엔딩) ---- */
+  for (const k of ['ch9Started', 'ch9Complete', 'ch10Started', 'ch10Complete',
+    'ch11Started', 'ch11Complete', 'ch12Started', 'ch12Complete', 'freePlay', 'chronoSet',
+    'farewellRoot', 'farewellTide', 'farewellMail']) {
+    out[k] = !!raw[k];
+  }
+  /* 8장을 마쳤다면 빈 소절(9장)은 열려 있다 — v16 세이브도 이어진다 */
+  if (out.ch8Complete) out.ch9Started = true;
+  if (out.ch9Complete) out.ch10Started = out.ch10Started || false;
+  if (out.ch10Complete) out.ch10Started = true;
+  if (out.ch11Complete) { out.ch11Started = true; out.ch12Started = true; }
+  if (out.ch12Complete) {
+    out.ch12Started = true; out.freePlay = true;
+    out.chronoSet = true;
+  }
+  const et = Math.floor(Number(raw.endingTier));
+  out.endingTier = (et >= 0 && et <= 3) ? et : -1;
+  out.endingName = typeof raw.endingName === 'string' ? raw.endingName.slice(0, 40) : '';
+  if (out.endingScore > 0 && out.endingTier < 0) {
+    out.endingTier = out.endingScore >= 120 ? 3 : out.endingScore >= 90 ? 2 : out.endingScore >= 60 ? 1 : 0;
+    out.endingName = ENDING_NAMES[out.endingTier];
+  }
+  out.migrated17 = true;
   /* 반전은 8장 완료로만 참이 된다 */
   if (out.ch8Complete) out.revealed.ch8 = true;
   if (legacy) {
@@ -632,11 +865,23 @@ function normalizeStory(raw, fromVersion) {
   if (!out.ch5Complete && !out.arka && out.pieces.star) out.pieces.star = false;
   if (out.ch7Complete) out.pieces.finale = true;
   if (out.ch8Complete) { out.pieces.memory = true; out.title = out.title || '한 박 너머'; out.guitar = 3; }
+  if (out.ch12Complete) {
+    out.pieces.last = true;
+    out.pieces.tuner = true;
+    out.title = '첫불을 피운 사람';
+    out.freePlay = true;
+  }
+  if (out.ch9Complete) out.pieces.last = true;
+  if (out.ch10Complete) out.pieces.tuner = true;
   out.ending = !!raw.ending || out.cleared.includes(4) || out.ch5Started;
 
   const clearedMax = out.cleared.length ? out.cleared[out.cleared.length - 1] : 0;
   let ch;
-  if (out.ch8Started || out.ch8Complete) ch = 8;
+  if (out.ch12Started || out.ch12Complete) ch = 12;
+  else if (out.ch11Started) ch = 11;
+  else if (out.ch10Started) ch = 10;
+  else if (out.ch9Started) ch = 9;
+  else if (out.ch8Started || out.ch8Complete) ch = 8;
   else if (out.ch7Started) ch = 7;
   else if (out.ch6Started) ch = 6;
   else if (out.ch5Started || out.ch5Complete) ch = 5;
@@ -646,7 +891,7 @@ function normalizeStory(raw, fromVersion) {
   }
   /* 4장까지 마친(ending) 세이브는 5장부터 시작한다 */
   if (out.ending && ch < 5 && out.cleared.includes(4)) ch = 5;
-  out.ch = clamp(ch, 1, 8);
+  out.ch = clamp(ch, 1, 12);
   out.deadline = out.ch <= 4 ? Math.max(1, 8 - out.ch) : (out.ch <= 7 ? 8 - out.ch : (out.ch === 8 && !out.ch8Complete ? -1 : 0));
   return out;
 }
@@ -700,21 +945,17 @@ const Story = {
     if (kind === 'mp') return t('isol') >= 1 ? 20 : 0;
     if (kind === 'mpRegen') return t('isol') >= 2 ? 0.3 : 0;
     if (kind === 'move') return t('haram') >= 1 ? 0.08 : 0;
-    if (kind === 'cdr') return t('dodam') >= 1 ? 0.05 : 0;
+    if (kind === 'cdr') return t('dodam') >= 2 ? 0.10 : t('dodam') >= 1 ? 0.05 : 0;
     if (kind === 'def') return t('noeul') >= 2 ? 0.08 : 0;
     if (kind === 'sight') return t('noeul') >= 1 ? 2 : 0;
+    if (kind === 'exp') return t('haram') >= 2 ? 0.15 : 0;
+    /* 3단계 시그니처 */
+    if (kind === 'revive') return t('mari') >= 3 ? 0.25 : t('eundongi') >= 3 ? 0.40 : 0;
+    if (kind === 'shield') return t('danbi') >= 3 ? 0.12 : 0;
+    if (kind === 'critGuarantee') return t('soha') >= 3 ? 1 : 0;
+    if (kind === 'extraMat') return t('deokpal') >= 3 ? 0.15 : 0;
+    if (kind === 'cdrBurst') return t('dodam') >= 3 ? 3 : 0;
     return 0;
-  },
-
-  /** 합주 게이지용 인연 기여 합 (1단계 2 · 2단계 3 · 3단계 5) */
-  bondGauge() {
-    const b = this.state().bonds || {};
-    let n = 0;
-    for (const npc of BOND_NPCS) {
-      const t = clamp(Math.floor(Number(b[npc.id]) || 0), 0, 3);
-      if (t > 0) n += BOND_TIERS[t - 1].gauge;
-    }
-    return n;
   },
 
   /** 인연 창·스탯 창이 쓰는 목록 */
@@ -830,6 +1071,79 @@ const Story = {
     } else if (id === 'ch8Buyer') {
       if (s.ch !== 8 || s.ch8Buyer) return false;
       s.ch8Buyer = 1;
+    /* ---------------- 3단계 — 9~12장 ---------------- */
+    } else if (id === 'lastSection') {
+      if (s.ch !== 9 || s.lastSection) return false;
+      s.lastSection = 1;
+      say('은동이가 밟은 네 건반을 악보에 옮겼습니다', '#ffd6a0');
+      if (typeof Game !== 'undefined' && Game.player) {
+        Game.addFloat(Game.player.x, Game.player.y - 92, '마지막 소절', '#ffd6a0', 16);
+        Game.addSparkle(Game.player.x, Game.player.y - 46, '#ffd6a0', 24);
+      }
+    } else if (id === 'farewell') {
+      if (s.ch !== 9 || s.ch9Complete) return false;
+      if ((s.farewell || 0) >= 3) return false;
+      s.farewell = Math.min(3, (s.farewell || 0) + 1);
+      say(`새 계절 인사 ${s.farewell}/3 — 마음이 조금씩 가벼워집니다`, '#a8e0a0');
+      if (typeof Game !== 'undefined' && Game.player) {
+        Game.addSparkle(Game.player.x, Game.player.y - 46, '#a8e0a0', 18);
+      }
+    } else if (id === 'farewellRoot' || id === 'farewellTide' || id === 'farewellMail') {
+      const key = id === 'farewellRoot' ? 'farewellRoot' : id === 'farewellTide' ? 'farewellTide' : 'farewellMail';
+      if (s.ch !== 9 || s.ch9Complete || s[key]) return false;
+      s[key] = true;
+      return this.progress('farewell');
+    } else if (id === 'emptyChair') {
+      if (s.ch !== 9 || s.emptyChair) return false;
+      if (!s.lastSection || (s.farewell || 0) < 3) {
+        say('아직 준비가 덜 되었습니다 — 연습판과 세 거점 인사를 먼저', '#ffe9b8');
+        return false;
+      }
+      s.emptyChair = 1;
+      if (typeof Game !== 'undefined' && Game.player) {
+        Game.addFloat(Game.player.x, Game.player.y - 96, '빈 의자', '#ffe6a0', 16);
+        Game.addSparkle(Game.player.x, Game.player.y - 46, '#ffe6a0', 20);
+      }
+    } else if (id === 'tuner') {
+      if (s.ch !== 10 || s.tunerTalk) return false;
+      s.tunerTalk = 1;
+      say('조율사가 기타 안쪽의 칼자국을 짚어 줍니다', '#c8b8ff');
+    } else if (id === 'tunerNote') {
+      if (s.ch !== 10 || s.tunerNote) return false;
+      if (!s.tunerTalk) { say('먼저 공방의 조율사와 이야기해야 합니다', '#c8b8ff'); return false; }
+      s.tunerNote = 1;
+      say('현을 막아도 몸통에서 낮은 한 음이 남습니다', '#c8b8ff');
+      if (typeof Game !== 'undefined' && Game.player) {
+        Game.addFloat(Game.player.x, Game.player.y - 92, '현이 멎은 자리의 음', '#c8b8ff', 16);
+        Game.addSparkle(Game.player.x, Game.player.y - 46, '#c8b8ff', 24);
+      }
+    } else if (id === 'duet') {
+      if (s.ch !== 10 || s.duet) return false;
+      if (!s.tunerNote) return false;
+      s.duet = 1;
+    } else if (id === 'raid1') {
+      if (s.ch !== 11 || s.raid1) return false;
+      s.raid1 = 1;
+      say('되감기가 시작됩니다 — 인연의 화음이 박을 되돌립니다', '#ffe6a0');
+    } else if (id === 'raid2') {
+      if (s.ch !== 11 || s.raid2) return false;
+      s.raid2 = 1;
+      say('합주 게이지가 열렸습니다 — E로 마지막 소절을 연주하세요', '#ffe6a0');
+    } else if (id === 'raid3') {
+      if (s.ch !== 11 || s.raid3) return false;
+      s.raid3 = 1;
+    } else if (id === 'firstFire') {
+      if (s.ch !== 12 || s.firstFire) return false;
+      s.firstFire = 1;
+      say('장작에 불이 붙었습니다 — 광장이 따뜻해집니다', '#ffb45a');
+    } else if (id === 'boxClear') {
+      if (s.ch !== 12 || s.boxClear) return false;
+      s.boxClear = 1;
+      say('매각 상자에서 컵 두 개를 꺼내 식탁에 놓았습니다', '#ffe9b8');
+    } else if (id === 'firstLetter') {
+      if (s.ch !== 12 || s.firstLetter) return false;
+      s.firstLetter = 1;
+      say('마른 단풍잎이 든 첫 편지를 받았습니다', '#ffd6a0');
     } else {
       return false;
     }
@@ -842,6 +1156,7 @@ const Story = {
   /** 매수인 방문까지 남은 날 (5~7장 3·2·1, 8장 당일 = -1, 그 외 0) */
   dday() {
     const s = this.state();
+    if (s.ch >= 9) return 0;
     if (s.ch >= 5 && s.ch <= 7) return 8 - s.ch;
     if (s.ch === 8 && !s.ch8Complete) return -1;
     if (s.ch >= 1 && s.ch <= 4) return Math.max(1, 8 - s.ch);
@@ -858,7 +1173,9 @@ const Story = {
       const ch = chapter || this.chapter();
       const done = (st.ending && ch.n < 5) ||
         (ch.n === 5 && st.ch5Complete) || (ch.n === 6 && st.ch6Complete) ||
-        (ch.n === 7 && st.ch7Complete) || (ch.n === 8 && st.ch8Complete) || prog >= g.need;
+        (ch.n === 7 && st.ch7Complete) || (ch.n === 8 && st.ch8Complete) ||
+        (ch.n === 9 && st.ch9Complete) || (ch.n === 10 && st.ch10Complete) ||
+        (ch.n === 11 && st.ch11Complete) || (ch.n === 12 && st.ch12Complete) || prog >= g.need;
       return { id: g.id, text: g.text, need: g.need, prog: done ? g.need : Math.min(g.need, prog), done };
     });
   },
@@ -1069,6 +1386,26 @@ const Story = {
       this.check(); this.save();
       return first;
     }
+    /* 3단계 — 잔향의 마을 도착 · 성소에서 제11장 시작 */
+    if (mapId === 'echo_village') {
+      const first = !s.echoVisit;
+      s.echoVisit = 1;
+      if (first && typeof Game !== 'undefined') {
+        const banner = {
+          t: 5.2, max: 5.2, style: 'start', title: '잔향의 마을',
+          lines: ['지붕이 발밑에 있고, 우물물이 위로 떨어집니다. 지나가는 주민이 유준을 보지 않습니다.']
+        };
+        if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+        if (typeof UI !== 'undefined') UI.toast('같은 말이 같은 자리에서 반복됩니다', '#c8b8ff');
+      }
+      this.check(); this.save();
+      return first;
+    }
+    if (mapId === 'sanctum' && s.ch10Complete && !s.ch11Started) {
+      if (typeof Cutscene !== 'undefined') Cutscene.play('ch11', { after: () => this.startCh11() });
+      else this.startCh11();
+      return true;
+    }
     /* 7장을 마친 뒤 시계탑·성소 쪽에 서면 8장이 이어진다 */
     if ((mapId === 'clocktower' || mapId === 'sanctum') && s.ch7Complete && !s.ch8Started) {
       if (typeof Cutscene !== 'undefined') Cutscene.play('ch8', { after: () => this.startCh8() });
@@ -1125,7 +1462,11 @@ const Story = {
   /* ---------------- 완료 ---------------- */
   check() {
     const s = this.state();
-    if (s.ch8Complete) return false;
+    if (s.ch12Complete) return false;
+    if (s.ch8Complete && !s.ch9Started) return false;
+    if (s.ch9Complete && !s.ch10Started) return false;
+    if (s.ch10Complete && !s.ch11Started) return false;
+    if (s.ch11Complete && !s.ch12Started) return false;
     if (s.ch7Complete && !s.ch8Started) return false;
     if (s.ch6Complete && !s.ch7Started) return false;
     if (s.ch5Complete && !s.ch6Started) return false;
@@ -1172,6 +1513,34 @@ const Story = {
       s.title = s.title || '한 박 너머';
       s.guitar = 3;
       if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch8end');
+    }
+    /* ---------------- 3단계 — 9~12장 ---------------- */
+    else if (ch.n === 9) {
+      s.ch9Complete = true; s.ch = 9;
+      if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch9end');
+    }
+    else if (ch.n === 10) {
+      s.ch10Complete = true; s.ch = 10;
+      if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch10end');
+    }
+    else if (ch.n === 11) {
+      s.ch11Complete = true; s.ch = 11; s.raid3 = 1;
+      s.endingScore = this.finaleScore();
+      s.endingTier = this.endingTierFor(s.endingScore);
+      s.endingName = ENDING_NAMES[s.endingTier];
+      s.chronoSet = true;
+      this.grantChronoSet();
+      if (typeof Cutscene !== 'undefined') Cutscene.queueScene('ch11end');
+    }
+    else if (ch.n === 12) {
+      s.ch12Complete = true; s.ch = 12; s.freePlay = true;
+      s.title = '첫불을 피운 사람';
+      if (typeof Cutscene !== 'undefined') {
+        const tier = this.endingTierFor(s.endingScore || this.finaleScore());
+        s.endingTier = tier;
+        s.endingName = ENDING_NAMES[tier];
+        Cutscene.queueScene(ENDING_CUTSCENES[tier]);
+      }
     }
     else {
       s.ch = ch.n + 1;
@@ -1264,6 +1633,185 @@ const Story = {
     return true;
   },
 
+  /* ---------------- 3단계: 9~12장 시작 ---------------- */
+  startCh9() {
+    const s = this.state();
+    if (s.ch9Complete) { s.ch = 9; return false; }
+    if (!s.ch8Complete) return false;
+    const first = !s.ch9Started;
+    s.ch9Started = true;
+    s.ending = true;
+    s.ch = 9;
+    if (first && typeof Game !== 'undefined') {
+      const banner = {
+        t: 5.4, max: 5.4, style: 'start', title: '제9장 · 빈 소절',
+        lines: ['마지막 소절을 들은 건 은동이뿐입니다. 연습판의 건반 네 개가 아직 따뜻합니다.']
+      };
+      if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+      Game.saveGame();
+    }
+    this.save();
+    return first;
+  },
+
+  startCh10() {
+    const s = this.state();
+    if (s.ch10Complete) { s.ch = 10; return false; }
+    if (!s.ch9Complete) return false;
+    const first = !s.ch10Started;
+    s.ch10Started = true;
+    s.ch = 10;
+    if (first && typeof Game !== 'undefined') {
+      const banner = {
+        t: 5.4, max: 5.4, style: 'start', title: '제10장 · 같은 마디를 도는 마을',
+        lines: ['성소 제단 아래, 지붕이 발밑에 있는 마을이 있습니다. 같은 말이 같은 자리에서 반복됩니다.']
+      };
+      if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+      Game.saveGame();
+    }
+    this.save();
+    return first;
+  },
+
+  startCh11() {
+    const s = this.state();
+    if (s.ch11Complete) { s.ch = 11; return false; }
+    if (!s.ch10Complete) return false;
+    const first = !s.ch11Started;
+    s.ch11Started = true;
+    s.ch = 11;
+    s.raid1 = 0; s.raid2 = 0; s.raid3 = 0;
+    if (first && typeof Game !== 'undefined') {
+      const banner = {
+        t: 5.4, max: 5.4, style: 'start', title: '제11장 · 울리지 않은 끝음',
+        lines: ['성소의 초침이 아직 같은 자리에 멈춰 있습니다. 크로노스가 빈 박 위로 내려옵니다.']
+      };
+      if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+      if (typeof Game.buildMonsters === 'function') Game.buildMonsters();
+      Game.saveGame();
+    }
+    this.save();
+    return first;
+  },
+
+  startCh12() {
+    const s = this.state();
+    if (s.ch12Complete) { s.ch = 12; return false; }
+    if (!s.ch11Complete) return false;
+    const first = !s.ch12Started;
+    s.ch12Started = true;
+    s.ch = 12;
+    if (first && typeof Game !== 'undefined') {
+      const banner = {
+        t: 5.4, max: 5.4, style: 'start', title: '제12장 · 첫불',
+        lines: ['첫겨울 아침입니다. 광장 모닥불 앞에 장작이 묶인 채 놓여 있습니다.']
+      };
+      if (Game.storyBanner) Game.storyBannerNext = banner; else Game.storyBanner = banner;
+      Game.saveGame();
+    }
+    this.save();
+    return first;
+  },
+
+  /* ---------------- 합주 게이지 · 엔딩 점수 ---------------- */
+  /** 합주 게이지에 보태는 인연 기여 합 (1단계 2 · 2단계 3 · 3단계 5) — 9명 최대 45 */
+  bondGauge() {
+    const b = this.state().bonds || {};
+    let n = 0;
+    for (const npc of BOND_NPCS) {
+      const t = clamp(Math.floor(Number(b[npc.id]) || 0), 0, 3);
+      if (t > 0) n += BOND_TIERS[t - 1].gauge;
+    }
+    return n;
+  },
+
+  /** 2인 협동 — 게스트가 가진 가장 높은 인연 하나 (최대 5) */
+  guestBest() {
+    if (typeof Net === 'undefined' || !Net.active || typeof Net.renderList !== 'function') return 0;
+    let best = 0;
+    for (const rp of Net.renderList()) best = Math.max(best, Math.floor(Number(rp.bondBest) || 0));
+    return clamp(best, 0, 5);
+  },
+
+  /** 합주 게이지 상한 50 = 호스트 인연 합 + 게스트 최고 인연 */
+  ensembleCapacity(guest) {
+    const g = guest === undefined ? this.guestBest() : clamp(Math.floor(Number(guest) || 0), 0, 5);
+    return clamp(this.bondGauge() + g, 0, 50);
+  },
+
+  /** 엔딩 점수 = 30(페이즈 완료) + (인연 합 + 게스트 최고) × 2 → 30~130 */
+  finaleScore(guest) {
+    const g = guest === undefined ? this.guestBest() : clamp(Math.floor(Number(guest) || 0), 0, 5);
+    return 30 + (this.bondGauge() + g) * 2;
+  },
+
+  endingTierFor(score) {
+    const n = Math.floor(Number(score) || 0);
+    return n >= 120 ? 3 : n >= 90 ? 2 : n >= 60 ? 1 : 0;
+  },
+
+  endingInfo() {
+    const s = this.state();
+    const score = s.endingScore || this.finaleScore();
+    const tier = s.endingTier >= 0 ? s.endingTier : this.endingTierFor(score);
+    return { score, tier, name: ENDING_NAMES[tier] || ENDING_NAMES[0], summary: ENDING_SUMMARY[tier] || ENDING_SUMMARY[0] };
+  },
+
+  /** 제11장 클리어 — 「시간의 수호자」 세트를 실제로 인벤에 넣는다 */
+  grantChronoSet() {
+    if (typeof Game === 'undefined' || !Game.player || typeof ITEMS === 'undefined') return false;
+    const p = Game.player;
+    p.inv = p.inv || {};
+    const ids = ['chrono_hat', 'chrono_ring', 'chrono_cape'];
+    if (!p.job || p.job === 'warrior') ids.push('chrono_sword');
+    for (const id of ids) {
+      if (!ITEMS[id]) continue;
+      p.inv[id] = (p.inv[id] || 0) + 1;
+    }
+    if (typeof UI !== 'undefined') UI.toast('「시간의 수호자」 세트를 얻었습니다 — I 키로 장착', '#ffe6a0');
+    return true;
+  },
+
+  /** 제11장 2페이즈 — 인연 3단계의 화음이 침묵을 밀어낸다 */
+  raidHarmonyLines() {
+    const s = this.state();
+    const b = s.bonds || {};
+    const lines = [
+      { id: 'mari', who: '마리(화음)', text: '유준 님, 제 목소리 들려요?', color: '#8fe0a8' },
+      { id: 'deokpal', who: '덕팔(화음)', text: '박 놓치지 마라. 내가 세고 있응께.', color: '#ffcf8a' },
+      { id: 'soha', who: '소하(화음)', text: '별이 켜지는 순서, 보고 있어요.', color: '#cfe4ff' },
+      { id: 'noeul', who: '노을(화음)', text: '불은 아직 켜져 있어요. 돌아오세요.', color: '#9bd8df' },
+      { id: 'haram', who: '하람(화음)', text: '다음 마디, 제가 미리 보여 드릴게요.', color: '#ffe0a8' },
+      { id: 'dodam', who: '도담(화음)', text: '되감긴 박은, 내가 잡아 둘게.', color: '#ffd06a' },
+      { id: 'eundongi', who: '은동이(화음)', text: '멍!', color: '#ffd9a0' },
+      { id: 'danbi', who: '단비(화음)', text: '물소리로, 쉼을 채워요.', color: '#a8e0a0' },
+      { id: 'isol', who: '이솔(화음)', text: '종이 넘기는 소리, 들리세요?', color: '#f0d8ff' }
+    ];
+    const heard = lines.filter(l => (b[l.id] || 0) > 0);
+    if (heard.length) return heard;
+    return [
+      { id: 'panel', who: '공명판', text: '받침음이 아직 남아 있습니다.', color: '#ffe6a0' },
+      { id: 'panel', who: '공명판', text: '박을 세는 손이 하나 있습니다.', color: '#ffe6a0' },
+      { id: 'panel', who: '공명판', text: '끝음 자리는 비어 있습니다.', color: '#ffe6a0' }
+    ];
+  },
+
+  /** E(기타 선율) 봉인 — 제11장 3페이즈 전까지 */
+  melodySealed() {
+    const s = this.state();
+    if (s.ch !== 11 || s.ch11Complete) return false;
+    const g = (typeof Game !== 'undefined') ? Game : null;
+    if (!g || !g.player || g.player.mapId !== 'sanctum') return false;
+    const raid = g.raid;
+    return !raid || raid.phase < 3;
+  },
+
+  /** 조율사와 이중주를 할 수 있는가 (제10장) */
+  canDuet() {
+    const s = this.state();
+    return s.ch === 10 && !!s.tunerTalk && !!s.tunerNote && !s.duet && !s.ch10Complete;
+  },
+
   /* ---------------- 모닥불 도입 컷신 ---------------- */
   /** 모닥불 상호작용 때 재생할 컷신이 있는가 (1장 도입 · 5~8장 도입) */
   beginCampfireCutscene() {
@@ -1309,6 +1857,23 @@ const Story = {
   campfireLine(opts) {
     const o = opts || {};
     const s = this.state();
+    /* 3단계 — 자유 플레이(새 계절)와 9~12장 */
+    if (s.freePlay) {
+      if (s.highland || o.highland) return CAMPFIRE_FREE_LINES.highland;
+      const hour = o.hour === undefined ? new Date().getHours() : Number(o.hour);
+      if (hour >= 5 && hour < 11) return CAMPFIRE_FREE_LINES.morning;
+      if (hour >= 20 || hour < 5) return CAMPFIRE_FREE_LINES.night;
+      return CAMPFIRE_FREE_LINES.base;
+    }
+    if (s.ch >= 9) {
+      const ch = this.chapter();
+      if (!ch) return '';
+      if (ch.n === 9 && s.ch9Complete) return ch.afterword || ch.campfire;
+      if (ch.n === 10 && s.ch10Complete) return ch.afterword || ch.campfire;
+      if (ch.n === 11 && s.ch11Complete) return ch.afterword || ch.campfire;
+      if (ch.campfireRepeat && s.fireRead === ch.n) return ch.campfireRepeat;
+      return ch.campfire;
+    }
     /* 2단계 — 5~8장 (반전 전후 문구를 가른다) */
     if (s.ch >= 5 && s.ch <= 8) {
       const ch = this.chapter();
@@ -1357,6 +1922,13 @@ const Story = {
     const s = this.state();
     const ch = this.chapter();
     if (!ch) return '';
+    if (s.freePlay) {
+      const set = NPC_FREE_LINES[npcId];
+      if (!set || !set.length) return '';
+      const n = (s.npcSeen && s.npcSeen[npcId]) || 0;
+      return set[n % set.length];
+    }
+    if (s.ch >= 9 && !s.ch12Complete) return (ch.npc && ch.npc[npcId]) || '';
     if (s.ch >= 5 && !s.ch8Complete) return (ch.npc && ch.npc[npcId]) || '';
     if (s.ending) {
       const set = NPC_ENDING_LINES[npcId];
@@ -1453,7 +2025,14 @@ const Story = {
       bondGauge: this.bondGauge(),
       ch8Complete: !!s.ch8Complete,
       revealed: !!(s.revealed && s.revealed.ch8),
-      title: s.title || ''
+      title: s.title || '',
+      ch9Complete: !!s.ch9Complete,
+      ch10Complete: !!s.ch10Complete,
+      ch11Complete: !!s.ch11Complete,
+      ch12Complete: !!s.ch12Complete,
+      freePlay: !!s.freePlay,
+      ensemble: this.ensembleCapacity(),
+      endingInfo: this.endingInfo()
     };
   }
 };
@@ -1608,7 +2187,68 @@ const REGION_NPC_STORY = {
       '태엽 톱니는 수호병에게서 떨어져요. 무겁게 휘두르니 가까이 서지 마세요.'
     ],
     hint: '태엽 톱니를 모아 멈춘 초침을 맞춰 봐 주세요.'
+  },
+  /* ---------------- 3단계 — 잔향의 마을: 조율사와 반복하는 주민 ---------------- */
+  tuner: {
+    quest: null,
+    role: '잔향의 마을 · 악기장 조율사',
+    color: '#c8b8ff',
+    portrait: 'portrait-tuner',
+    pages: [
+      '이쪽에 앉으시죠. 그 기타는 제가 만든 겁니다.',
+      '백 년 전에 만든 게 아닙니다. 백 년 동안 고친 겁니다.',
+      '제 마지막 곡의 한 음을, 이 몸통에 심어 두었습니다.',
+      '그 음은 현이 아니라 나무에서 나니까요.',
+      '이 소리, 저만 들었어요 — 이제는, 둘이 듣는군요.',
+      '제 소절을 받아 주시겠습니까. 대신, 제 소절도 받아 주세요.'
+    ],
+    repeat: [
+      '공방의 나무 냄새는 백 년이 지나도 같습니다.',
+      '기타는 아직 제 손을 기억합니다. 조금만 더 조율해 보죠.',
+      '작업대에서 몸통을 한 번 두드려 보세요. 그 음이 아직 있습니다.'
+    ],
+    hint: '공방 작업대에서 기타 몸통에 심긴 한 음을 들어 보세요.'
+  },
+  echo_danbi: {
+    quest: null,
+    role: '잔향의 마을 · 반복하는 주민',
+    color: '#9fb8c8',
+    portrait: 'portrait-danbi',
+    pages: ['…네. 다음에요.', '…네. 다음에요.', '…네. 다음에요.'],
+    repeat: ['…네. 다음에요.', '…네. 다음에요.'],
+    hint: '이 주민은 같은 말을 같은 자리에서 반복합니다.'
+  },
+  echo_isol: {
+    quest: null,
+    role: '잔향의 마을 · 반복하는 주민',
+    color: '#b8c8d8',
+    portrait: 'portrait-isol',
+    pages: ['…문은 제가 닫을게요.', '…문은 제가 닫을게요.', '…문은 제가 닫을게요.'],
+    repeat: ['…문은 제가 닫을게요.', '…문은 제가 닫을게요.'],
+    hint: '이 주민은 같은 말을 같은 자리에서 반복합니다.'
+  },
+  echo_hyeonbok: {
+    quest: null,
+    role: '잔향의 마을 · 반복하는 주민',
+    color: '#a8b8c0',
+    portrait: 'portrait-hyeonbok',
+    pages: ['…아직, 끝나지 않았어요.', '…아직, 끝나지 않았어요.', '…아직, 끝나지 않았어요.'],
+    repeat: ['…아직, 끝나지 않았어요.', '…아직, 끝나지 않았어요.'],
+    hint: '이 주민은 같은 말을 같은 자리에서 반복합니다.'
   }
+};
+
+/* 자유 플레이 — 거점 주민 후일담 (한 번씩) */
+const REGION_EPILOGUE = {
+  starwatcher: '별이 하나 늘었어요. 아, 저건 새로 생긴 게 아니라, 돌아온 거예요.',
+  lighthouse: '등대는 오늘도 켜 둘게요. 돌아올 배가 있으니까요.',
+  postman: '편지가 늘었어요. 다들 새 주소로 보내더라고요.',
+  clockwright: '초침이 조금 빨라. …나쁘지 않아.',
+  danbi: '묘목이 뿌리 내렸어요. 물이 와도 안 무너져요.',
+  isol: '반송함이 비었어요. 처음이에요.',
+  sundeok: '배가 돌아왔어. 이름값 하더라.',
+  hyeonbok: '고칠 게 있으면 가져와요. 이번엔 안 잃어버리게요.',
+  tuner: '제 곡의 끝을, 이 아이가 냈습니다. 이제는 제가 들을 차례군요.'
 };
 
 const RegionStory = {
@@ -1617,6 +2257,10 @@ const RegionStory = {
   pages(type) {
     const npc = this.npc(type);
     if (!npc) return [];
+    const s = (typeof Story !== 'undefined') ? Story.state() : null;
+    if (s && s.freePlay && REGION_EPILOGUE[type]) {
+      return [REGION_EPILOGUE[type]].concat((npc.repeat || []).slice(0, 1));
+    }
     const seen = this.seen(type);
     return seen ? npc.repeat.slice() : npc.pages.slice();
   },

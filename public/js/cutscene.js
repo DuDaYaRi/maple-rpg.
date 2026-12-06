@@ -225,11 +225,170 @@ const CUTSCENE_SCENES = {
       { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '…네가 기억하고 있었구나. 같이 들어 볼까, 은동아.' },
       { who: '나레이션', text: '제8장 · 내가 치지 않은 음 — 다음 장 「빈 소절」에서 이어집니다.' }
     ]
+  },
+
+  /* ============================================================
+     3단계 — 제9장~제12장 · 에필로그
+     ============================================================ */
+  ch9: {
+    id: 'ch9', chapter: 9, kicker: 'CHAPTER 9', title: '빈 소절',
+    bg: 'cutscene-cabin', tint: 'rgba(255,200,140,0.10)',
+    lines: [
+      { who: '나레이션', text: '오두막 연습판 앞. 은동이가 앞발로 건반 하나를 누릅니다. 유준이 연필을 듭니다.' },
+      { who: '은동이', portrait: 'portrait-eundong', expr: 'base', side: 'left', text: '(건반 네 개를 차례로 밟는다) 멍.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '이거… 네가 기억하고 있었구나.' },
+      { who: '나레이션', text: '유준이 음과 박을 악보에 옮깁니다. 손이 떨려 두 번 지우고, 은동이가 같은 건반을 다시 밟습니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '마지막 쉼에서 네가 멈춘 거구나. 나는 그 박을 몰랐어.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'worry', side: 'left', text: '그 소절을 아는 건, 이제 은동이뿐이래요.' },
+      { who: '나레이션', text: '네 건반이 종이 위에 남습니다. 제9장의 마지막 소절 — 「빈 소절」이 천천히 채워집니다.' }
+    ]
+  },
+
+  ch9end: {
+    id: 'ch9end', chapter: 9, kicker: 'CHAPTER 9 · 클리어', title: '빈 의자',
+    bg: 'cutscene-ensemble', tint: 'rgba(255,214,150,0.12)',
+    lines: [
+      { who: '나레이션', text: '수호 단풍나무 아래, 유준이 낡은 의자를 놓고 옆에 걸상을 하나 더 놓습니다.' },
+      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'serious', side: 'left', text: '비워 두는 거랑, 놓치는 거랑은 다르다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '알아요. 그래서, 비워 둘게요.' },
+      { who: '나레이션', text: '은동이가 의자 밑에 눕고, 마리가 천을 걸어 둡니다. 바람이 등받이를 한 번 울립니다.' },
+      { who: '나레이션', text: '성소 아래에서, 기다린 악기장이 아직 자기 곡의 끝을 붙잡고 있습니다.' }
+    ]
+  },
+
+  ch10duet: {
+    id: 'ch10duet', chapter: 10, kicker: 'CHAPTER 10', title: '이중주',
+    bg: 'bg-echo_village', tint: 'rgba(40,90,120,0.42)',
+    lines: [
+      { who: '나레이션', text: '공방 한가운데. 조율사가 먼저 한 마디를 칩니다. 유준이 그 끝에 자기 마디를 얹습니다.' },
+      { who: '조율사', portrait: 'portrait-tuner', expr: 'base', side: 'left', text: '제 소절을 받아 주시겠습니까.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'resolve', side: 'right', text: '…네. 대신, 제 소절도 받아 주세요.' },
+      { who: '나레이션', text: '두 번째에는 순서가 바뀝니다. 낮은 음과 높은 음이 같은 박에서 겹칩니다.' },
+      { who: '조율사', portrait: 'portrait-tuner', expr: 'base', side: 'left', text: '이 소리, 저만 들었어요 — 이제는, 둘이 듣는군요.' },
+      { who: '나레이션', text: '공명판 세 개가 차례로 밝아집니다. 기타 몸통의 한 음이 처음으로 밖에 울립니다.' }
+    ]
+  },
+
+  ch10end: {
+    id: 'ch10end', chapter: 10, kicker: 'CHAPTER 10 · 클리어', title: '조율사의 소절',
+    bg: 'bg-echo_village', tint: 'rgba(40,80,110,0.40)',
+    lines: [
+      { who: '나레이션', text: '조율사가 기타 안쪽의 칼자국을 손끝으로 더듬습니다.' },
+      { who: '조율사', portrait: 'portrait-tuner', expr: 'base', side: 'left', text: '백 년 전에 만든 게 아닙니다. 백 년 동안 고친 겁니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '그 끝을, 제가 받아도 될까요.' },
+      { who: '조율사', portrait: 'portrait-tuner', expr: 'base', side: 'left', text: '…그 말을, 백 년 만에 듣는군요.' },
+      { who: '나레이션', text: '공방 벽의 기타들이 낮게 울립니다. 이제 성소로 올라갈 차례입니다.' }
+    ]
+  },
+
+  ch11: {
+    id: 'ch11', chapter: 11, kicker: 'CHAPTER 11', title: '울리지 않은 끝음',
+    bg: 'bg-sanctum', tint: 'rgba(30,20,60,0.46)',
+    lines: [
+      { who: '나레이션', text: '성소 제단. 초침이 공중에 멈춰 있고, 크로노스가 내려옵니다.' },
+      { who: '크로노스', side: 'left', text: '오래 기다렸다, 조율자여.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'surprise', side: 'right', text: '기다리셨어요?' },
+      { who: '크로노스', side: 'left', text: '네가 울리지 않은 끝음을, 내가 붙잡고 있었다.' },
+      { who: '나레이션', text: '공명관이 하나씩 켜집니다. 이곳에서는 기타 선율이 닿지 않습니다.' },
+      { who: '나레이션', text: '바닥에 드러나는 빈 박 위에서 초침을 흘려보내고, 마지막에 끝음을 올려보내세요.' }
+    ]
+  },
+
+  ch11end: {
+    id: 'ch11end', chapter: 11, kicker: 'CHAPTER 11 · 클리어', title: '끝음',
+    bg: 'bg-sanctum', tint: 'rgba(255,240,200,0.18)',
+    lines: [
+      { who: '나레이션', text: '마지막 음이 공명관을 타고 위로 올라갑니다. 화면이 하얗게 번집니다.' },
+      { who: '크로노스', side: 'left', text: '…울렸구나.' },
+      { who: '조율사', portrait: 'portrait-tuner', expr: 'base', side: 'left', text: '제 곡의 끝을, 이 아이가 냈습니다.' },
+      { who: '나레이션', text: '성소의 초침이 천천히 눈금을 넘습니다. 삼 년 만에 계절이 닫힙니다.' },
+      { who: '나레이션', text: '끝음이 지상으로 올라와 빈 의자와 나무에 닿습니다. 나무가 마지막 잎을 떨어뜨립니다.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'happy', side: 'left', text: '…끝났네요. 이제, 첫불을 피우면 돼요.' }
+    ]
+  },
+
+  ch12fire: {
+    id: 'ch12fire', chapter: 12, kicker: 'CHAPTER 12', title: '첫불',
+    bg: 'bg-town', tint: 'rgba(40,30,50,0.38)',
+    lines: [
+      { who: '나레이션', text: '새벽. 광장 모닥불 앞에 장작이 묶인 채 놓여 있습니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '불은… 제가 끈 거였네요.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'base', side: 'left', text: '이제, 피우시면 돼요.' },
+      { who: '나레이션', text: '유준이 장작을 얹고, 코트 주머니에서 프롤로그의 빈 성냥갑을 꺼냅니다.' },
+      { who: '나레이션', text: '성냥 한 개비. 긁는 소리. 불이 붙습니다.' },
+      { who: '나레이션', text: '마을 전체의 조명이 따뜻해집니다. 주민들이 하나둘 광장으로 모입니다.' },
+      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'laugh', side: 'left', text: '허허, 삼 년 만에 손이 따뜻하구먼.' },
+      { who: '소하', portrait: 'portrait-soha', expr: 'base', side: 'left', text: '별보다 밝아요, 지금.' }
+    ]
+  },
+
+  ch12letter: {
+    id: 'ch12letter', chapter: 12, kicker: 'EPILOGUE', title: '편지',
+    bg: 'bg-home', tint: 'rgba(255,220,170,0.14)',
+    lines: [
+      { who: '나레이션', text: '오두막 우편함. 이솔이 새 봉투를 들고 서 있습니다.' },
+      { who: '이솔', portrait: 'portrait-isol', expr: 'base', side: 'left', text: '새 주소로 보냅니다. 받는 사람 — 임유준.' },
+      { who: '나레이션', text: '봉투 안에 마른 단풍잎이 한 장 들어 있습니다.' },
+      { who: '나레이션', text: '뒤집으면 연필로 아주 작게 적혀 있습니다. 「다음 소절도, 네가 써라.」' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '…다음 소절, 써 볼까.' },
+      { who: '나레이션', text: '유준이 연습판 앞에 앉습니다. 은동이가 건반 옆에 앉아 꼬리를 칩니다.' }
+    ]
+  },
+
+  ending_small: {
+    id: 'ending_small', chapter: 12, kicker: 'ENDING · 작은 엔딩', title: '첫불을 피운 사람',
+    bg: 'bg-town', tint: 'rgba(255,190,120,0.14)',
+    lines: [
+      { who: '나레이션', text: '첫불을 피우고 오두막 문을 엽니다. 기타와 기본 합주가 마당까지 울립니다.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'base', side: 'right', text: '여기서, 조금 더 살아 볼게요.' },
+      { who: '은동이', portrait: 'portrait-eundong', expr: 'base', side: 'left', text: '(문턱에 앉아 꼬리를 흔든다) 멍.' },
+      { who: '나레이션', text: '작은 엔딩 — 첫불은 피었고, 유준은 단풍마을에 남았습니다.' }
+    ]
+  },
+
+  ending_chair: {
+    id: 'ending_chair', chapter: 12, kicker: 'ENDING · 두 번째 의자', title: '첫불을 피운 사람',
+    bg: 'cutscene-ensemble', tint: 'rgba(255,200,140,0.16)',
+    lines: [
+      { who: '나레이션', text: '첫불 곁에 의자가 둘 놓였습니다. 하나는 유준의 것, 하나는 손님의 것입니다.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'happy', side: 'left', text: '오늘은 이 자리 비워 둘게요. 앉으세요.' },
+      { who: '덕팔', portrait: 'portrait-deokpal', expr: 'laugh', side: 'left', text: '장부에 칸이 하나 늘었어. 「첫불」이라고 적어 놨어.' },
+      { who: '나레이션', text: '깊어진 인연 둘의 후일담이 불꽃 위로 이어집니다. 오두막에 첫 손님이 옵니다.' },
+      { who: '나레이션', text: '두 번째 의자 — 첫불은 피었고, 이제 기다리던 사람이 곁에 앉습니다.' }
+    ]
+  },
+
+  ending_paths: {
+    id: 'ending_paths', chapter: 12, kicker: 'ENDING · 세 길의 첫날', title: '첫불을 피운 사람',
+    bg: 'bg-tide_port', tint: 'rgba(200,230,240,0.16)',
+    lines: [
+      { who: '나레이션', text: '잔뿌리골의 첫 묘목이 뿌리를 내리고, 물때포구의 첫 배가 안개를 밀고 나갑니다.' },
+      { who: '단비', portrait: 'portrait-danbi', expr: 'base', side: 'left', text: '묘목이 뿌리 내렸어요. 물이 와도 안 무너뜨려요.' },
+      { who: '순덕', portrait: 'portrait-sundeok', expr: 'base', side: 'left', text: '배가 돌아왔어. 이름값 하더라.' },
+      { who: '이솔', portrait: 'portrait-isol', expr: 'base', side: 'left', text: '반송함이 비었어요. 처음이에요.' },
+      { who: '나레이션', text: '골잠이와 등불등, 호롱도 각자의 자리에서 새 계절을 맞습니다.' },
+      { who: '나레이션', text: '세 길의 첫날 — 첫불은 피었고, 세 거점의 계절도 함께 열렸습니다.' }
+    ]
+  },
+
+  ending_full: {
+    id: 'ending_full', chapter: 12, kicker: 'ENDING · 한 박 너머', title: '첫불을 피운 사람',
+    bg: 'cutscene-ensemble', tint: 'rgba(255,214,150,0.18)',
+    lines: [
+      { who: '나레이션', text: '첫불 위로 아홉 명의 화음이 겹칩니다. 인연의 소리가 하나의 편곡으로 돌아옵니다.' },
+      { who: '마리', portrait: 'portrait-mari', expr: 'happy', side: 'left', text: '이제, 우리가 다음 마디를 시작해도 될까요.' },
+      { who: '유준', portrait: 'portrait-yujun', expr: 'happy', side: 'right', text: '네. 이번엔, 같이 써요.' },
+      { who: '나레이션', text: '덕팔이 장구를 세우고, 소하가 별지도를 펴고, 은동이가 첫 박을 짚습니다.' },
+      { who: '나레이션', text: '주민들이 다음 합주의 첫 마디를 시작합니다. 끝난 노래가, 다음 소절이 됩니다.' },
+      { who: '나레이션', text: '완전 엔딩 · 한 박 너머 — 첫불은 피었고, 기다림은 합주가 되었습니다.' }
+    ]
   }
 };
 
 /* 다시보기 목록 순서 */
-const CUTSCENE_ORDER = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'ch7', 'ch8', 'ch8reveal', 'ch8refuse', 'ch8end'];
+const CUTSCENE_ORDER = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'ch7', 'ch8', 'ch8reveal', 'ch8refuse', 'ch8end',
+  'ch9', 'ch9end', 'ch10duet', 'ch10end', 'ch11', 'ch11end', 'ch12fire', 'ch12letter',
+  'ending_small', 'ending_chair', 'ending_paths', 'ending_full'];
 
 /* 다시보기 카드 문구 */
 const CUTSCENE_LABELS = {
@@ -244,7 +403,19 @@ const CUTSCENE_LABELS = {
   ch8: { name: '제8장', sub: '내가 치지 않은 음' },
   ch8reveal: { name: '제8장 · 진실', sub: '빈 박·삼 년 전' },
   ch8refuse: { name: '제8장 · 오두막', sub: '차 먼저 보내세요' },
-  ch8end: { name: '제8장 · 클리어', sub: '빈 소절 하나' }
+  ch8end: { name: '제8장 · 클리어', sub: '빈 소절 하나' },
+  ch9: { name: '제9장', sub: '빈 소절' },
+  ch9end: { name: '제9장 · 클리어', sub: '빈 의자' },
+  ch10duet: { name: '제10장', sub: '이중주' },
+  ch10end: { name: '제10장 · 클리어', sub: '조율사의 소절' },
+  ch11: { name: '제11장', sub: '울리지 않은 끝음' },
+  ch11end: { name: '제11장 · 클리어', sub: '끝음' },
+  ch12fire: { name: '제12장', sub: '첫불' },
+  ch12letter: { name: '에필로그', sub: '편지' },
+  ending_small: { name: '엔딩', sub: '작은 엔딩' },
+  ending_chair: { name: '엔딩', sub: '두 번째 의자' },
+  ending_paths: { name: '엔딩', sub: '세 길의 첫날' },
+  ending_full: { name: '엔딩', sub: '한 박 너머' }
 };
 
 const CUTSCENE_SPEAKER = {
@@ -263,7 +434,8 @@ const CUTSCENE_SPEAKER = {
   '순덕': '#8fcbb8',
   '이솔': '#f0d8ff',
   '할아버지(기억)': '#ffd6a0',
-  '매수인': '#d8c8b0'
+  '매수인': '#d8c8b0',
+  '조율사': '#c8b8ff'
 };
 
 const Cutscene = {
@@ -339,6 +511,15 @@ const Cutscene = {
     }
     if (id === 'ch8') {
       return () => { if (typeof Story !== 'undefined') Story.startCh8(); };
+    }
+    if (id === 'ch8end') {
+      return () => { if (typeof Story !== 'undefined') Story.startCh9(); };
+    }
+    if (id === 'ch9end') {
+      return () => { if (typeof Story !== 'undefined') Story.startCh10(); };
+    }
+    if (id === 'ch11end') {
+      return () => { if (typeof Story !== 'undefined') Story.startCh12(); };
     }
     return null;
   },
@@ -439,6 +620,15 @@ const Cutscene = {
     if (id === 'ch8reveal') return !!s.ch8Complete;
     if (id === 'ch8refuse') return !!s.ch8Complete;
     if (id === 'ch8end') return !!s.ch8Complete;
+    if (id === 'ch9') return !!s.ch8Complete;
+    if (id === 'ch9end') return !!s.ch9Complete;
+    if (id === 'ch10duet') return !!s.duet || !!s.ch10Complete;
+    if (id === 'ch10end') return !!s.ch10Complete;
+    if (id === 'ch11') return !!s.ch10Complete;
+    if (id === 'ch11end') return !!s.ch11Complete;
+    if (id === 'ch12fire') return !!s.firstFire;
+    if (id === 'ch12letter') return !!s.firstLetter;
+    if (String(id).indexOf('ending_') === 0) return !!s.ch12Complete;
     const n = Number(String(id).replace('ch', ''));
     if (!n) return false;
     /* 현재 진행 중인 장까지 열어 둔다 (5장 완료 세이브는 6장 도입까지) */
