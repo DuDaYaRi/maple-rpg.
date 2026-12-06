@@ -3696,7 +3696,7 @@ class Monster {
       this.b2phase = 'summon_wind';
       this.b2Timer = 0.6;
       Sound.play('boss2cast');
-      game.addFloat(this.x, this.y - this.h - 26, '정령 소환!', '#c8ffb0', 14);
+      game.addFloat(this.x, this.y - this.h - 26, this.type === 'boss_whale' ? '안개 정령 소환!' : '정령 소환!', '#c8ffb0', 14);
     }
   }
 
@@ -3745,7 +3745,8 @@ class Monster {
     const n = this.rage ? 2 : 1;
     for (let i = 0; i < n; i++) {
       const x = clamp(this.x + rand(-190, 190), 80, map.width - 80);
-      const m = new Monster('star_sprite', x, 452, { rollElite: false });
+      const unit = this.type === 'boss_whale' ? 'cloud_spirit' : 'star_sprite';
+      const m = new Monster(unit, x, 452, { rollElite: false });
       m.minion = true;
       game.monsters.push(m);
       game.addSparkle(x, 452 - 30, '#cff0ff', 14);
@@ -3817,7 +3818,7 @@ class Monster {
       Sound.play('magic'); game.addFloat(this.x, this.y - this.h - 24, '안개 장판!', '#b8d7d6', 15);
     } else {
       this.b3phase = 'summon_wind'; this.b3Timer = 0.72 * haste;
-      Sound.play('bosscast'); game.addFloat(this.x, this.y - this.h - 24, '망령 선원 소환!', '#c8dcff', 14);
+      Sound.play('bosscast'); game.addFloat(this.x, this.y - this.h - 24, this.type === 'boss_mail' ? '봉투 정령 소환!' : '망령 선원 소환!', '#c8dcff', 14);
     }
   }
 
@@ -3866,7 +3867,8 @@ class Monster {
     const count = Math.min(this.rage ? 2 : 1, 2 - minions);
     for (let i = 0; i < count; i++) {
       const x = clamp(this.x + rand(-180, 180), 80, map.width - 80);
-      const m = new Monster('wraith_sailor', x, map.groundY, { rollElite: false });
+      const unit = this.type === 'boss_mail' ? 'cloud_spirit' : 'wraith_sailor';
+      const m = new Monster(unit, x, map.groundY, { rollElite: false });
       m.minion = true; game.monsters.push(m);
       game.addSparkle(x, map.groundY - 38, '#b8d6ff', 15);
     }

@@ -628,6 +628,8 @@ function normalizeStory(raw, fromVersion) {
   out.cleared.sort((a, b) => a - b);
   /* 보상 조각 — 완료한 장에 맞춰 되살린다 */
   if (out.ch5Complete) out.pieces.star = true;
+  /* 5장을 끝내지 않았는데 별 조각만 남은 세이브(구 판 마이그레이션 흔적)는 되돌린다 */
+  if (!out.ch5Complete && !out.arka && out.pieces.star) out.pieces.star = false;
   if (out.ch7Complete) out.pieces.finale = true;
   if (out.ch8Complete) { out.pieces.memory = true; out.title = out.title || '한 박 너머'; out.guitar = 3; }
   out.ending = !!raw.ending || out.cleared.includes(4) || out.ch5Started;
