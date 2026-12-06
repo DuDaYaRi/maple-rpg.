@@ -50,6 +50,7 @@ const Save = {
   /* 예전 세이브(v1: 장비 없음 / v2: 생활·제작 없음)도 기본값 병합으로 안전하게 불러온다 */
   migrate(data) {
     const out = Object.assign({}, data);
+    const fromV = Math.floor(Number(data.v) || 0);
     out.v = this.VERSION;
     if (!out.potions || typeof out.potions !== 'object') out.potions = {};
     out.potions.hp_big = Math.max(0, Math.min(999, Math.floor(Number(out.potions.hp_big) || 0)));
@@ -94,7 +95,7 @@ const Save = {
         .map(b => Object.assign({}, b, { value: Number(b.value) || 0, time: Number(b.time) || 0 }));
     }
     /* v4: 통합 스토리 진행 상태 (v1~v3 세이브는 기본값으로 병합) */
-    if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story);
+    if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story, fromV);
     /* v5: 직업 / 장비 강화 / 수집 도감 (v1~v4 세이브는 기본값으로 병합) */
     if (typeof JOBS !== 'undefined') out.job = (out.job && JOBS[out.job]) ? out.job : null;
     else out.job = out.job || null;
@@ -131,9 +132,9 @@ const Save = {
     }
     /* v16: 2단계(5~8장) — normalizeStory가 옛 5장(해안) 완료를 새 5장으로,
        옛 6·7장 완료를 새 7장으로 이어받고 8장 반전은 열지 않는다 (스포일러 방지) */
-    if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story);
+    if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story, fromV);
     /* v9: 제6장 · 컷신 · 표정 · 칭호 기본값 병합 (5장 완료 세이브는 모닥불에서 6장이 열린다) */
-    if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story);
+    if (typeof normalizeStory === 'function') out.story = normalizeStory(out.story, fromV);
     /* v10: 2차 전직(job2) — 1차 직업과 짝이 맞을 때만 유지 */
     if (typeof JOBS2 !== 'undefined') {
       out.job2 = (out.job2 && JOBS2[out.job2] && JOBS2[out.job2].base === out.job) ? out.job2 : null;

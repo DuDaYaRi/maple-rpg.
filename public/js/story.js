@@ -504,7 +504,7 @@ function defaultStory() {
     mailVisit: 0, envelopes: 0, mailBoss: 0, bellHeard: 0,
     ch8Started: false, ch8Complete: false, ch8Score: 0, ch8Vial: 0, ch8Buyer: 0,
     rootVisit: 0, rootBoss: 0, flashbackSeen: false,
-    revealed: { ch8: false },
+    revealed: { ch8: false }, migrated16: false,
     ch6AfterwordSeen: false, ch7AfterwordSeen: false, ch8AfterwordSeen: false
   };
 }
@@ -513,9 +513,12 @@ function defaultStory() {
    · v15 이하 세이브의 옛 5장(해안·루카) 완료 → 새 5장 완료로 이어받는다.
    · 옛 6장(남은 악보)·7장(시계탑) 완료 → 새 7장 완료로 이어받고,
      반전(8장)은 어떤 경우에도 미리 열지 않는다 (스포일러 방지). */
-function normalizeStory(raw) {
+function normalizeStory(raw, fromVersion) {
   const out = defaultStory();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  /* v16 이전 세이브의 5~7장은 새 5장부터 다시 잇는다 (보상 조각만 유지) */
+  /* v16 표식이 없는 세이브는 이전 판이 남긴 것으로 보고 새 5장부터 다시 잇는다 */
+  const legacy = fromVersion !== undefined && (Number(fromVersion) < 16 || !raw.migrated16);
   const numKeys = [
     'hunt', 'deliver', 'fish', 'play', 'boss', 'boss3', 'chorus', 'rest', 'played',
     'coastClues', 'tidePlayed', 'finalPlay', 'ch7Boss',
@@ -600,22 +603,21 @@ function normalizeStory(raw) {
   out.ch7AfterwordSeen = !!raw.ch7AfterwordSeen;
   out.ch8AfterwordSeen = !!raw.ch8AfterwordSeen;
   out.revealed = { ch8: !!(raw.revealed && raw.revealed.ch8) };
+  out.migrated16 = true;
   /* 반전은 8장 완료로만 참이 된다 */
   if (out.ch8Complete) out.revealed.ch8 = true;
-  /* 옛 5장(해안·루카) 완료 → 새 5장 완료 */
-  if (raw.ch5Complete && !out.ch5Complete) {
-    out.ch5Complete = true;
-    out.ch5Started = true;
-    if (!out.cleared.includes(5)) out.cleared.push(5);
-  }
-  /* 옛 7장(시계탑·크로노스) 완료 → 새 7장 완료로 이어받는다 (8장은 열지 않는다) */
-  if (raw.ch7Complete) {
-    out.ch7Complete = true;
-    out.ch7Started = true;
-    out.ch6Started = true;
-    out.ch5Complete = true;
-    out.ch5Started = true;
-    for (const n of [1, 2, 3, 4, 5, 6, 7]) if (!out.cleared.includes(n)) out.cleared.push(n);
+  if (legacy) {
+    /* 옛 5장(해안·루카) 완료 → 같은 보상(뱃노래)은 남기되, 새 5장은 다시 연다 */
+    out.cleared = out.cleared.filter(n => n <= 4);
+    if (raw.ch5Complete || raw.ch6Complete || raw.ch7Complete) {
+      out.pieces.tide = true;
+      out.boss3 = Math.max(out.boss3, 1);
+    }
+    if (raw.ch6Complete || raw.ch7Complete) out.pieces.finale = true;
+    out.ch5Started = false; out.ch5Complete = false;
+    out.ch6Started = false; out.ch6Complete = false;
+    out.ch7Started = false; out.ch7Complete = false;
+    out.ch7Boss = 0; out.cloudVisited = false; out.clockVisited = false;
   }
   if (out.ch7Complete) {
     if (!out.cleared.includes(7)) out.cleared.push(7);

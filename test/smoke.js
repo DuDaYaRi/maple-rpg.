@@ -3081,13 +3081,13 @@ const v8Story = { ch: 5, cleared: [1, 2, 3, 4, 5], pieces: { ember: true, water:
 const m9 = sandbox.Save.migrate({ v: 8, level: 19, exp: 0, job: 'warrior', inv: { steel_sword: 1 }, equip: { weapon: 'steel_sword' }, hp: 464, mp: 138, meso: 24827, story: JSON.parse(JSON.stringify(v8Story)) });
 ok(m9.v === 16 && m9.level === 19 && m9.meso === 24827 && m9.equip.weapon === 'steel_sword',
   'v8→v16: Lv.19 전사 장비·메소 보존', [m9.v, m9.equip.weapon]);
-ok(m9.story.ch === 5 && m9.story.ch5Complete && m9.story.pieces.star && !m9.story.ch6Started && m9.story.title === '',
-  'v8→v16: 5장 완료 상태 그대로 · 6장은 미개방', [m9.story.ch, m9.story.ch6Started]);
+ok(m9.story.ch === 5 && !m9.story.ch5Complete && m9.story.pieces.tide && !m9.story.ch6Started,
+  'v8→v16: 새 5장부터 다시 잇고 뱃노래 조각은 유지', [m9.story.ch, m9.story.ch6Started]);
 const p9 = new sandbox.Player(m9);
-ok(p9.level === 19 && p9.story.ch5Complete && p9.job === 'warrior', 'v8→v9 플레이어 복원 정상');
+ok(p9.level === 19 && p9.story.ch === 5 && p9.job === 'warrior', 'v8→v16 플레이어 복원 정상');
 const m9c = sandbox.Save.migrate({ v: 8, level: 19, story: { ch: 6, ch5Complete: true, ch6Started: true, ch6Complete: true, cleared: [1, 2, 3, 4, 5, 6], guitar: 3 } });
-ok(m9c.v === 16 && m9c.story.ch === 6 && m9c.story.ch6Complete && m9c.story.guitar === 3,
-  'v8→v9: 6장 완료 세이브는 칭호·기타 3단계 복원', [m9c.story.ch, m9c.story.title]);
+ok(m9c.v === 16 && m9c.story.ch === 5 && m9c.story.pieces.finale && m9c.story.guitar === 3,
+  'v8→v16: 옛 6장 완료 세이브는 남은 악보 조각을 유지하고 새 5장부터', [m9c.story.ch, m9c.story.title]);
 
 /* 프롤로그 첫 입력 */
 G.player.story = sandbox.normalizeStory(null);
@@ -3349,7 +3349,7 @@ const m10 = sandbox.Save.migrate(JSON.parse(JSON.stringify(v9Save)));
 ok(m10.v === 16 && m10.level === 19 && m10.job === 'warrior' && m10.meso === 24827, 'v9 → v16: Lv.19 전사·메소 보존');
 ok(m10.equip.weapon === 'steel_sword' && m10.equip.hat === null && m10.equip.ring === null && m10.equip.cape === null,
   'v9 → v10: 장비 슬롯이 반지·망토까지 확장되고 기존 장비 유지');
-ok(m10.job2 === null && m10.story.ch === 5 && m10.story.ch5Complete, 'v9 → v10: 2차 직업 없음 · 5장 완료 유지');
+ok(m10.job2 === null && m10.story.ch === 5 && !m10.story.ch5Complete && m10.story.pieces.tide, 'v9 → v16: 2차 직업 없음 · 새 5장부터 (뱃노래 유지)');
 const p10 = new Player(m10);
 ok(p10.level === 19 && p10.equip.weapon === 'steel_sword' && p10.itemCount('ring_maple') === 1 && p10.equip.ring === null,
   'v9 → v10 플레이어 복원 — 기존 세이브로도 플레이 가능');
@@ -4046,8 +4046,8 @@ ok(mig11.v === 16 && mig11.job3 === 'paladin', 'v11 → v12 → v16 승격에서
 const migBad3 = sandbox.Save.migrate({ v: 10, level: 25, job: 'archer', job2: 'ranger', job3: 'paladin', story: {} });
 ok(migBad3.job3 === null, '짝이 안 맞는 job3은 버린다');
 const oldStory11 = sandbox.Save.migrate({ v: 10, level: 19, job: 'warrior', story: { ch: 6, ch6Started: true, ch6Complete: true, cleared: [1, 2, 3, 4, 5, 6] } });
-ok(oldStory11.story.ch === 6 && oldStory11.story.ch7Started === false && oldStory11.story.ch7Complete === false,
-  '6장 완료 세이브는 제7장 미개방 상태로 병합');
+ok(oldStory11.story.ch === 5 && oldStory11.story.ch7Started === false && oldStory11.story.ch7Complete === false && oldStory11.story.pieces.finale,
+  'v10 세이브(옛 6장 완료)는 새 5장부터 · 반전은 닫힘');
 const ch7Fresh = sandbox.normalizeStory({ ch: 7, ch6Started: true, ch6Complete: true, ch7Started: true, cleared: [1, 2, 3, 4, 5, 6] });
 ok(ch7Fresh.ch === 7 && ch7Fresh.ch7Started && !ch7Fresh.ch7Complete, '제7장 진행 세이브는 ch 7로 복원');
 const ch7Done = sandbox.normalizeStory({ ch: 7, ch6Complete: true, ch6Started: true, ch7Started: true, ch7Complete: true, cleared: [1, 2, 3, 4, 5, 6, 7] });
