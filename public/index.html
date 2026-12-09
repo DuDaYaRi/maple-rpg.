@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>여음록 — 단풍마을의 마지막 소절</title>
 <meta name="description" content="단풍마을의 마지막 소절을 찾아 떠나는 2D 횡스크롤 웹 RPG · 여음록">
 <meta name="theme-color" content="#2B1B2E">
@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon-180.png">
 <link rel="stylesheet" href="style.css?v=47">
 <link rel="stylesheet" href="style-v6.css?v=47">
+<link rel="stylesheet" href="touch.css?v=48">
 </head>
 <body>
 <div id="app">
@@ -58,6 +59,8 @@
       </div>
     </div>
 
+    <div id="rotatehint" class="rotate-hint">📱↻<br>가로로 돌려서 플레이해 주세요</div>
+
     <div id="importwin" class="overlay">
       <div class="modal-box">
         <h3>세이브 불러오기</h3>
@@ -80,6 +83,7 @@
 <script src="js/entities.js?v=47"></script>
 <script src="js/cutscene.js?v=47"></script>
 <script src="js/multi.js?v=47"></script>
+<script src="js/touch.js?v=48"></script>
 <script src="js/ui.js?v=47"></script>
 <script src="js/main.js?v=47"></script>
 </body>

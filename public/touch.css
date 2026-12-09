@@ -1,0 +1,127 @@
+/* ============================================================
+   모바일 터치 조작 (touch.js) — 좌표는 960×540 기준 × --s
+   ============================================================ */
+#touchpad {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#touchpad > * { pointer-events: auto; touch-action: none; }
+
+.tp-stick {
+  position: absolute;
+  left: calc(26px * var(--s, 1));
+  bottom: calc(82px * var(--s, 1));
+  width: calc(156px * var(--s, 1));
+  height: calc(156px * var(--s, 1));
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 210, 0.10) 0%, rgba(255, 240, 210, 0.18) 70%, rgba(74, 47, 22, 0.30) 100%);
+  border: calc(3px * var(--s, 1)) solid rgba(255, 230, 180, 0.45);
+  box-shadow: 0 0 calc(12px * var(--s, 1)) rgba(0, 0, 0, 0.35);
+}
+.tp-knob {
+  position: absolute;
+  left: 30%; top: 30%;
+  width: 40%; height: 40%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff4dc, #e2b472 70%, #8a5f2a);
+  box-shadow: 0 calc(3px * var(--s, 1)) calc(8px * var(--s, 1)) rgba(0, 0, 0, 0.45);
+  transition: transform 0.06s linear;
+  pointer-events: none;
+}
+.tp-stick.on .tp-knob { transition: none; }
+
+.tp-btn {
+  position: absolute;
+  right: calc(var(--r) * 1px * var(--s, 1));
+  bottom: calc(var(--b) * 1px * var(--s, 1));
+  width: calc(var(--sz) * 1px * var(--s, 1));
+  height: calc(var(--sz) * 1px * var(--s, 1));
+  border-radius: 50%;
+  padding: 0;
+  border: calc(3px * var(--s, 1)) solid rgba(74, 47, 22, 0.85);
+  background: radial-gradient(circle at 40% 30%, rgba(255, 246, 225, 0.78), rgba(231, 200, 150, 0.62) 65%, rgba(138, 95, 42, 0.66));
+  color: #3a2410;
+  font: bold calc(13px * var(--s, 1)) "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow: 0 calc(3px * var(--s, 1)) calc(8px * var(--s, 1)) rgba(0, 0, 0, 0.4);
+  -webkit-tap-highlight-color: transparent;
+}
+.tp-btn.main {
+  font-size: calc(18px * var(--s, 1));
+  background: radial-gradient(circle at 40% 30%, rgba(255, 228, 196, 0.86), rgba(255, 160, 90, 0.72) 65%, rgba(160, 64, 24, 0.78));
+}
+.tp-btn.on {
+  transform: scale(0.92);
+  filter: brightness(1.2);
+}
+.tp-btn[hidden] { display: none; }
+
+.tp-menu-btn {
+  position: absolute;
+  right: calc(16px * var(--s, 1));
+  top: calc(130px * var(--s, 1));
+  width: calc(52px * var(--s, 1));
+  height: calc(52px * var(--s, 1));
+  border-radius: calc(10px * var(--s, 1));
+  border: calc(3px * var(--s, 1)) solid #4a2f16;
+  background: rgba(246, 231, 200, 0.88);
+  color: #3a2410;
+  font-size: calc(24px * var(--s, 1));
+  line-height: 1;
+  padding: 0;
+}
+.tp-menu {
+  position: absolute;
+  right: calc(76px * var(--s, 1));
+  top: calc(130px * var(--s, 1));
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(6px * var(--s, 1));
+  padding: calc(8px * var(--s, 1));
+  background: #f6e7c8;
+  border: calc(3px * var(--s, 1)) solid #4a2f16;
+  border-radius: calc(8px * var(--s, 1));
+  box-shadow: 0 calc(8px * var(--s, 1)) calc(18px * var(--s, 1)) rgba(0, 0, 0, 0.5);
+}
+#touchpad.menu-open .tp-menu { display: grid; }
+.tp-menu button {
+  min-width: calc(104px * var(--s, 1));
+  min-height: calc(48px * var(--s, 1));
+  border: calc(2px * var(--s, 1)) solid #8a5f2a;
+  border-radius: calc(6px * var(--s, 1));
+  background: #fff6e2;
+  color: #3a2410;
+  font: bold calc(14px * var(--s, 1)) "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.tp-menu button small { font-weight: normal; font-size: 0.72em; opacity: 0.6; }
+
+/* 창이 열려 있으면 조작 버튼은 비켜 준다 (메뉴 버튼만 남김) */
+#touchpad.dim .tp-btn,
+#touchpad.dim .tp-stick { opacity: 0.18; pointer-events: none; }
+
+/* 세로 화면 안내 — 터치 모드에서만 */
+.rotate-hint { display: none; }
+@media (orientation: portrait) {
+  body.touch-on .rotate-hint {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: rgba(18, 12, 7, 0.94);
+    color: #ffe9c4;
+    font: bold 20px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  }
+}
+body.touch-on { touch-action: none; overscroll-behavior: none; }

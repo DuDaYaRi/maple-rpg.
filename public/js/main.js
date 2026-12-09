@@ -82,6 +82,9 @@ const Game = {
     UI.init(this);
     /* 3-2단계 — 협동 방 클라이언트 (방에 들어가기 전에는 아무것도 하지 않는다) */
     if (typeof Net !== 'undefined') Net.init(this);
+    /* 모바일 — 휴대폰·태블릿에서 가상 스틱과 버튼을 띄운다 */
+    if (typeof Touch !== 'undefined') Touch.init();
+    this.registerServiceWorker();
     /* BGM — 첫 입력/클릭 전까지는 트랙만 정해 두고 AudioContext는 열지 않는다 */
     BGM.track = this.bgmDesired();
     BGM.duckValue = 1;
@@ -130,6 +133,18 @@ const Game = {
 
     this.last = performance.now();
     requestAnimationFrame((t) => this.loop(t));
+  },
+
+  /** 오프라인 실행·빠른 재방문 — https(또는 localhost)에서만 */
+  registerServiceWorker() {
+    try {
+      if (typeof navigator === 'undefined' || !navigator.serviceWorker) return false;
+      const host = (typeof location !== 'undefined' && location.hostname) || '';
+      const secure = location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1';
+      if (!secure) return false;
+      navigator.serviceWorker.register('sw.js').catch(() => { /* 실패해도 게임은 그대로 */ });
+      return true;
+    } catch (e) { return false; }
   },
 
   resize() {
@@ -337,6 +352,7 @@ const Game = {
     this.time += dt;
 
     this.update(dt);
+    if (typeof Touch !== 'undefined') Touch.update(dt, this);
     this.draw();
     Input.endFrame();
     requestAnimationFrame((t) => this.loop(t));
@@ -3881,7 +3897,13 @@ const Game = {
       ctx.fillStyle = 'rgba(255,206,140,0.9)';
       ctx.fillText(GAME_SUBTITLE, 24, HUD_Y - 184);
       ctx.font = `12px ${FONT}`;
-      const lines = [
+      const touchOn = typeof Touch !== 'undefined' && Touch.enabled;
+      const lines = touchOn ? [
+        '왼쪽 스틱으로 이동 · 위로 밀면 사다리·포탈·대화 · 아래로 밀고 점프 = 하향 점프',
+        '공격 3연타 콤보 · 점프를 공중에서 한 번 더 = 2단 점프 · 슬래시·선율·멍! 버튼',
+        '전직하면 R·T·Y·U 스킬 버튼이 생겨요 · NPC와 아래 HUD 슬롯은 직접 눌러요',
+        '☰ 메뉴: 정보·의뢰·전직·제작·도감·협동·창 닫기 · 화면이 무거우면 이펙트 강도를 낮추세요'
+      ] : [
         '← → 이동   Alt/Space/C 점프   공중에서 한 번 더 = 2단 점프   ↓+점프 하향',
         'Z/Ctrl/X 3연타 콤보   A/Shift 파워 슬래시   R·T 직업 스킬   E 기타 선율   Q 은동이 멍!',
         'D 또는 ←←/→→ 회피 대시 (0.3초 무적 + 잔상, 1.4초 쿨)   연속으로 때리면 COMBO 보너스',

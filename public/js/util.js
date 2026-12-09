@@ -758,6 +758,27 @@ const Input = {
     const tag = String(el.tagName).toUpperCase();
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!el.isContentEditable;
   },
+  /** 게임 동작 누름 — 키보드와 터치(touch.js)가 같은 길을 쓴다 */
+  press(act) {
+    if (!act) return;
+    if (!this.down.has(act)) {
+      this.justDown.add(act);
+      /* 같은 방향키를 짧은 간격에 두 번 — 더블탭 회피 */
+      if (act === 'left' || act === 'right') {
+        const now = Date.now();
+        if (this.lastTap[act] && now - this.lastTap[act] <= this.DBL_MS) this.dblTap.add(act);
+        this.lastTap[act] = now;
+      }
+    }
+    this.down.add(act);
+  },
+  release(act) { if (act) this.down.delete(act); },
+  /** 사용자 제스처 — 효과음·BGM(AudioContext)을 열고, 새 게임이면 프롤로그를 시작한다 */
+  gesture() {
+    Sound.init(); Sound.resume();
+    if (typeof BGM !== 'undefined') BGM.unlock();
+    if (typeof Game !== 'undefined' && Game.tryPrologue) Game.tryPrologue();
+  },
   init() {
     window.addEventListener('keydown', (e) => {
       if (this.isTextTarget(e.target)) return;
@@ -766,30 +787,17 @@ const Input = {
         if (['left', 'right', 'up', 'down', 'jump', 'attack', 'skill', 'hp', 'mp', 'food', 'interact', 'bark', 'melody', 'js1', 'js2', 'js3', 'js4', 'dex', 'job', 'quest', 'dodge'].includes(act)) {
           e.preventDefault();
         }
-        if (!this.down.has(act)) {
-          this.justDown.add(act);
-          /* 같은 방향키를 짧은 간격에 두 번 — 더블탭 회피 */
-          if (act === 'left' || act === 'right') {
-            const now = Date.now();
-            if (this.lastTap[act] && now - this.lastTap[act] <= this.DBL_MS) this.dblTap.add(act);
-            this.lastTap[act] = now;
-          }
-        }
-        this.down.add(act);
+        this.press(act);
       }
       if (e.code === 'Space' || e.code === 'Tab') e.preventDefault();
-      Sound.init(); Sound.resume();
-      /* 첫 키 입력 제스처에서 BGM(AudioContext)도 함께 연다 */
-      if (typeof BGM !== 'undefined') BGM.unlock();
-      /* 새 게임의 첫 입력에서 프롤로그 컷신을 연다 */
-      if (typeof Game !== 'undefined' && Game.tryPrologue) Game.tryPrologue();
+      this.gesture();
     }, { passive: false });
 
     window.addEventListener('keyup', (e) => {
       if (this.isTextTarget(e.target)) return;
       const act = KEYMAP[e.code];
       if (act) {
-        this.down.delete(act);
+        this.release(act);
         if (['left', 'right', 'up', 'down'].includes(act)) e.preventDefault();
       }
     });
