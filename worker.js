@@ -10,8 +10,14 @@
 
 const ROOM_MAX = 4;
 const CODE_RE = /^[A-Z0-9]{4,8}$/;
+/* 협동에서 허용하는 맵 — public/js/entities.js 의 MAPS 키와 반드시 같아야 한다.
+   (test/worker.test.js 가 두 목록이 어긋나면 실패한다) */
 const MAPS = ['town', 'hill', 'boss', 'highland', 'star_boss', 'coast', 'shipwreck',
-  'cloud_road', 'clocktower', 'sanctum', 'my_home', 'home_room'];
+  'cloud_road', 'clocktower', 'sanctum', 'my_home', 'home_room',
+  'root_village', 'root_boss', 'tide_port', 'tide_reef', 'mail_stop', 'mail_storm', 'echo_village'];
+/* 피해량 상한 — 실제 최대치(3차 궁극기 크리티컬)보다 넉넉히 크고, Infinity·거대 값은 막는다 */
+const DMG_MAX = 99999;
+const MOB_FIELDS_MAX = 20;
 /* 초당 메시지 상한 — 클라이언트는 초당 ~40개(상태 15 + 몬스터 10 + 여유)를 보낸다 */
 const RATE_LIMIT = 90;
 
@@ -178,14 +184,17 @@ class MapleRoom {
       const p = msg.p;
       if (!p || typeof p !== 'object') return;
       if (p.map && MAPS.indexOf(p.map) < 0) return;
+      const prev = this.live.get(a.id);
+      const mhp = clamp(num(p.mhp, 1), 1, 1e6);
       const st = {
-        map: p.map, x: num(p.x), y: num(p.y), facing: num(p.facing, 1),
+        map: p.map || (prev && prev.map) || a.map || 'town',
+        x: num(p.x), y: num(p.y), facing: num(p.facing, 1) < 0 ? -1 : 1,
         vx: num(p.vx), vy: num(p.vy), g: p.g ? 1 : 0, climb: p.climb ? 1 : 0,
-        walk: num(p.walk), at: num(p.at), ak: p.ak || 'basic', as: num(p.as, 1),
-        job: p.job || null, job2: p.job2 || null, lv: num(p.lv, 1),
-        hp: num(p.hp), mhp: num(p.mhp), dead: p.dead ? 1 : 0
+        walk: num(p.walk), at: num(p.at), ak: str(p.ak, 16) || 'basic', as: num(p.as, 1),
+        job: str(p.job, 12), job2: str(p.job2, 12), lv: clamp(Math.floor(num(p.lv, 1)), 1, 999),
+        hp: clamp(num(p.hp), 0, mhp), mhp, dead: p.dead ? 1 : 0
       };
-      const before = this.live.get(a.id);
+      const before = prev;
       this.live.set(a.id, st);
       if (!before || before.map !== st.map) {
         const changed = this.recomputeClaims();
@@ -209,42 +218,45 @@ class MapleRoom {
       return;
     }
 
+    /* 아래 메시지는 모두 특정 맵의 몬스터를 가리킨다 — 모르는 맵·빈 sid 는 버린다 */
+    const map = MAPS.indexOf(msg.map) >= 0 ? msg.map : null;
+    const sid = str(msg.sid, 32);
+
     if (msg.t === 'dmg') {
+      if (!map || !sid) return;
       this.broadcast({
-        t: 'dmg', id: a.id, sid: String(msg.sid), map: msg.map,
-        dmg: num(msg.dmg), fromX: num(msg.fromX), kind: msg.kind || 'basic',
-        crit: msg.crit ? 1 : 0, step: num(msg.step, 1), attr: msg.attr || 'physical',
-        knock: num(msg.knock, 1)
+        t: 'dmg', id: a.id, sid, map,
+        dmg: clamp(Math.round(num(msg.dmg)), 0, DMG_MAX), fromX: num(msg.fromX),
+        kind: str(msg.kind, 16) || 'basic',
+        crit: msg.crit ? 1 : 0, step: clamp(Math.floor(num(msg.step, 1)), 1, 9),
+        attr: str(msg.attr, 16) || 'physical',
+        knock: clamp(num(msg.knock, 1), 0, 5)
       }, a.id);
       return;
     }
 
-    if (msg.t === 'kill') {
-      this.broadcast({ t: 'kill', id: a.id, sid: String(msg.sid), map: msg.map }, a.id);
-      return;
-    }
-
-    if (msg.t === 'calm') {
-      /* 보스 진정/계승 — 기타 선율(E)을 연주한 사람이 그 맵을 맡은 사람에게 알린다 */
-      this.broadcast({ t: 'calm', id: a.id, sid: String(msg.sid), map: msg.map }, a.id);
-      return;
-    }
-
-    if (msg.t === 'reson') {
-      /* 3차 레이드 — 멈춘 시간에 E 로 공명한 사람이 그 맵을 맡은 사람에게 알린다 */
-      this.broadcast({ t: 'reson', id: a.id, sid: String(msg.sid), map: msg.map }, a.id);
+    if (msg.t === 'kill' || msg.t === 'calm' || msg.t === 'reson') {
+      /* calm = 보스 진정/계승(E), reson = 3차 레이드 멈춘 시간 공명(E) — 그 맵을 맡은 사람에게 알린다 */
+      if (!map || !sid) return;
+      this.broadcast({ t: msg.t, id: a.id, sid, map }, a.id);
       return;
     }
 
     if (msg.t === 'mob') {
-      if (!Array.isArray(msg.list)) return;
-      this.broadcast({ t: 'mob', id: a.id, map: msg.map, list: msg.list.slice(0, 64) }, a.id);
+      if (!map || !Array.isArray(msg.list)) return;
+      const list = [];
+      for (const row of msg.list.slice(0, 64)) {
+        const clean = cleanMobRow(row);
+        if (clean) list.push(clean);
+      }
+      this.broadcast({ t: 'mob', id: a.id, map, list }, a.id);
       return;
     }
 
     if (msg.t === 'hz') {
-      if (!msg.hz || typeof msg.hz !== 'object') return;
-      this.broadcast({ t: 'hz', id: a.id, map: msg.map, hz: msg.hz }, a.id);
+      const hz = cleanHazard(msg.hz);
+      if (!map || !hz) return;
+      this.broadcast({ t: 'hz', id: a.id, map, hz }, a.id);
       return;
     }
   }
@@ -321,6 +333,51 @@ function num(v, d) {
   return isFinite(n) ? n : (d === undefined ? 0 : d);
 }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+/** 문자열만 받아 길이를 자른다 — 그 밖의 타입(객체·배열)은 null */
+function str(v, max) {
+  if (typeof v === 'number' && isFinite(v)) v = String(v);
+  if (typeof v !== 'string') return null;
+  return v.slice(0, max).replace(/[\u0000-\u001f]/g, '');
+}
+
+/** 몬스터 스냅샷 한 줄 — [sid, type, x, y, hp, maxHp, state, ...숫자/짧은 문자열, 상태이상 숫자 배열] */
+function cleanMobRow(row) {
+  if (!Array.isArray(row) || row.length < 6) return null;
+  const sid = str(row[0], 32);
+  const type = str(row[1], 24);
+  if (!sid || !type) return null;
+  const out = [sid, type];
+  for (const v of row.slice(2, MOB_FIELDS_MAX)) {
+    if (typeof v === 'number') out.push(isFinite(v) ? v : 0);
+    else if (typeof v === 'string') out.push(v.slice(0, 24));
+    else if (Array.isArray(v)) out.push(v.slice(0, 8).map(n => clamp(num(n), 0, 9999)));
+    else out.push(0);
+  }
+  return out;
+}
+
+/** 보스 장판·탄 — 알려진 종류와 필드만 숫자/짧은 문자열로 옮긴다 */
+const HZ_FIELDS = {
+  bolt: ['vx', 'vy', 'r', 'style'],
+  shock: ['dir', 'speed', 'w', 'h'],
+  zone: ['r', 'timer', 'owner']
+};
+function cleanHazard(hz) {
+  if (!hz || typeof hz !== 'object' || !HZ_FIELDS[hz.kind]) return null;
+  const out = {
+    kind: hz.kind, x: num(hz.x), y: num(hz.y), dmg: clamp(num(hz.dmg), 0, DMG_MAX),
+    life: clamp(num(hz.life), 0, 30), maxLife: clamp(num(hz.maxLife), 0, 30)
+  };
+  /* 보내지 않은 필드는 그대로 비워 둔다 — 받는 쪽의 기본값이 살아 있게 */
+  if (typeof hz.color === 'string') out.color = str(hz.color, 32);
+  for (const k of HZ_FIELDS[hz.kind]) {
+    const v = hz[k];
+    if (typeof v === 'string') out[k] = str(v, 16);
+    else if (typeof v === 'number') out[k] = num(v);
+    else if (typeof v === 'boolean') out[k] = v;
+  }
+  return out;
+}
 
 /* ============================================================
    Worker 엔트리 — 정적 자산 + /ws/room/:code

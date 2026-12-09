@@ -1,5 +1,8 @@
 {
   "devDependencies": {
     "wrangler": "^4.170.0"
+  },
+  "scripts": {
+    "test": "node test/smoke.js && node test/worker.test.js"
   }
 }
